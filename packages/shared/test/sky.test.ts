@@ -129,12 +129,14 @@ describe('the sky', () => {
     for (const biome of Object.keys(BIOME_WEATHER) as BiomeId[]) expect(weatherAt('x', biome, 0, { ...DEFAULT_SKY, weather: false })).toBe('clear');
   });
 
-  it('darkens and greys the light at night and in a storm', () => {
+  it('grades day in Perpetual Gloaming twilight and deepens at night and in a storm', () => {
     const lum = (c: number) => ((c >> 16) & 0xff) + ((c >> 8) & 0xff) + (c & 0xff);
     const noon = skyTint(0xffffff, at(12), 'clear');
-    expect(noon).toBe(0xffffff);
-    expect(lum(skyTint(0xffffff, at(1), 'clear'))).toBeLessThan(lum(noon) * 0.75);
+    expect(noon).toBeLessThan(0xffffff);
+    expect(lum(noon)).toBeGreaterThan(255 * 1.8);
+    expect(lum(skyTint(0xffffff, at(1), 'clear'))).toBeLessThan(lum(noon) * 0.35);
     expect(lum(skyTint(0xffffff, at(12), 'storm'))).toBeLessThan(lum(noon));
+    expect(skyWords(at(12), 'clear')).toBe('Day, clear skies');
     expect(skyWords(at(19), 'rain')).toBe('Dusk, rain');
   });
 

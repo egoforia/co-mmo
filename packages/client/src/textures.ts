@@ -128,6 +128,20 @@ export function registerWallFace(scene: Phaser.Scene, face: string, side: 'south
     else ctx.setTransform(-width / 2 / w, height / 2 / w, 0, stepRise / h, width / 2, s * stepRise);
     ctx.drawImage(source, 0, 0);
   }
+  // Bake a subtle upward-fading ambient occlusion band along the bottom foot of
+  // the wall so masonry and cliff faces feel grounded onto stone and moss.
+  const aoPx = Math.min(12, Math.max(4, rise * 0.18));
+  const aoH = Math.min(h, aoPx * (h / stepRise));
+  if (side === 'south') ctx.setTransform(width / 2 / w, height / 2 / w, 0, stepRise / h, 0, (storeys - 1) * stepRise);
+  else ctx.setTransform(-width / 2 / w, height / 2 / w, 0, stepRise / h, width / 2, (storeys - 1) * stepRise);
+  ctx.save();
+  ctx.globalCompositeOperation = 'source-atop';
+  const grad = ctx.createLinearGradient(0, h - aoH, 0, h);
+  grad.addColorStop(0, 'rgba(10, 12, 22, 0)');
+  grad.addColorStop(1, 'rgba(10, 12, 22, 0.42)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, h - aoH, w, aoH);
+  ctx.restore();
   scene.textures.addCanvas(key, canvas);
   return key;
 }

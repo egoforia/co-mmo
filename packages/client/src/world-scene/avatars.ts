@@ -218,7 +218,7 @@ export function makeAvatar(
   fallback = 'player-mara',
 ): Avatar {
   const key = scene.textures.exists(texture) ? texture : fallback;
-  const shadow = scene.add.ellipse(0, 0, T * 0.56, T * 0.19, 0x181425, 0.3);
+  const shadow = scene.add.ellipse(0, 0, T * 0.6, T * 0.22, 0x0c0e1a, 0.38);
   const body = litFigure(scene, scene.add.sprite(0, 0, key).setOrigin(0.5, 0.97));
   const label = scene.add
     .text(0, 0, name, {

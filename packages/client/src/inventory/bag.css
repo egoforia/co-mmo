@@ -1,28 +1,30 @@
 /* The Character window (inventory-ui.ts): Bag tab with the doll and 20 cells, and the Sheet tab. */
 /* Above the chat box, which comes later in the page and would cover the grid on a phone. */
-#inventory { width: min(600px, calc(100vw - 32px)); z-index: 2; background: var(--bg); }
-#inventory .tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--edge); }
+#inventory { width: min(600px, calc(100vw - 32px)); z-index: 2; }
+#inventory .tabs { display: flex; gap: 4px; margin: 0 0 12px; border-bottom: 1px solid var(--edge-dim); }
 #inventory .tabs button {
   background: transparent; color: var(--muted); border: 1px solid transparent; border-bottom: 0;
-  padding: 5px 14px; font: inherit; font-weight: 400; cursor: pointer; margin-bottom: -1px;
+  padding: 5px 14px; font: 600 13px/1.2 var(--font-display); letter-spacing: 0.04em; cursor: pointer; margin-bottom: -1px;
 }
-#inventory .tabs button.on { color: var(--ink); border-color: var(--edge); background: var(--panel); font-weight: 700; }
+#inventory .tabs button.on { color: var(--accent-bright); border-color: var(--edge); background: var(--bg); font-weight: 700; }
 #inventory .bag-body { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
 #inventory .keys { color: var(--muted); font-size: 11px; margin: 12px 0 0; }
 
 /* One square: a worn slot, a bag cell or an empty place. Rarity shows on the edge. */
 #inventory .cell {
   position: relative; width: 52px; height: 52px; padding: 2px; display: flex; align-items: center; justify-content: center;
-  background: rgba(255, 255, 255, 0.04); border: 1px solid var(--edge); color: var(--ink); font: inherit; cursor: pointer;
+  background: linear-gradient(to bottom var(--in-oklab), rgba(28, 25, 38, 0.9), rgba(14, 13, 21, 0.9));
+  border: 1px solid var(--edge-dim); color: var(--ink); font: inherit; cursor: pointer;
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.55);
 }
-#inventory button.cell:hover, #inventory button.cell:focus-visible { border-color: var(--accent); outline: none; background: rgba(255, 255, 255, 0.1); }
-#inventory .cell img { width: 44px; height: 44px; object-fit: contain; }
+#inventory button.cell:hover, #inventory button.cell:focus-visible { border-color: var(--accent-bright); outline: none; background: rgba(242, 207, 126, 0.1); }
+#inventory .cell img { width: 44px; height: 44px; object-fit: contain; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.5)); }
 #inventory .cell .qty { position: absolute; right: 2px; bottom: 1px; font-size: 11px; font-weight: 700; text-shadow: 0 1px 2px #000; }
 #inventory .cell.empty { border-style: dashed; opacity: 0.55; cursor: default; }
 #inventory .rarity-edge-uncommon { border-color: #6fd08c; }
 #inventory .rarity-edge-rare { border-color: #73b7f7; }
 #inventory .rarity-edge-epic { border-color: #c08ef0; }
-#inventory .rarity-edge-legendary { border-color: #feae34; }
+#inventory .rarity-edge-legendary { border-color: var(--accent-bright); }
 
 /* The paper doll: worn slots down both sides of the standing picture. */
 #inventory .doll { display: grid; grid-template-columns: 52px 1fr 52px; gap: 6px; flex: 0 0 220px; }

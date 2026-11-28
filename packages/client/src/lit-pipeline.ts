@@ -46,7 +46,8 @@ void main ()
     if (outTintEffect == 1.0) color.rgb = mix(texture.rgb, outTint.bgr * outTint.a, texture.a);
     else if (outTintEffect == 2.0) color = texel;
 
-    vec3 facing = texture2D(uNormSampler, outTexCoord).rgb * 2.0 - 1.0;
+    vec4 normTex = texture2D(uNormSampler, outTexCoord);
+    vec3 facing = normTex.rgb * 2.0 - 1.0;
     facing.x *= uFlipX;
     vec3 normal = normalize(uInverseRotationMatrix * facing);
     vec2 res = vec2(min(uResolution.x, uResolution.y)) * uCamera.w;
@@ -72,9 +73,11 @@ void main ()
     float edge = 1.0 - clamp(normal.z, 0.0, 1.0);
     light += uRim * edge * edge;
 
-    // Room for a glow map next: painted flames and windows that shine on
-    // their own would be added here, after the light, so night cannot dim them.
-    gl_FragColor = color * vec4(light, 1.0);
+    // Crisp self-lit cores (flames, Wishstuff orbs, runes, spore-veins) packed
+    // inverted in uNormSampler.a (1.0 = matte, 0.0 = full glow), zero post-FX bloom.
+    float emissive = 1.0 - normTex.a;
+    vec3 litRgb = color.rgb * light;
+    gl_FragColor = vec4(mix(litRgb, max(litRgb, color.rgb), emissive), color.a);
 }
 `;
 

@@ -1,4 +1,5 @@
 import Phaser from 'phaser';
+import { fitOf, onFitChange } from '@co-mmo/shared';
 import type { ReliefJob } from './relief-worker.ts';
 
 // Normal maps tell the light which way each pixel of a picture faces, so a
@@ -29,6 +30,14 @@ export function reliefFrom(picture: HTMLCanvasElement, standIn: HTMLCanvasElemen
 /** True for textures that are pictures of the world rather than Phaser's own. */
 function isPicture(key: string): boolean {
   return !key.startsWith('__') && !key.endsWith('-normal');
+}
+
+/** Self-glow scale for `key`: tile strips and masonry faces stay matte unless fitted otherwise. */
+function emissiveScaleFor(key: string): number {
+  const own = fitOf(key)?.light?.emissive;
+  if (own !== undefined) return own;
+  if (key.startsWith('tileset-') || key.includes('-face-') || key.includes('-cap-')) return 0;
+  return 1;
 }
 
 /** Hands `map` to the light as `texture`'s normal map, in place of any it had. */
@@ -66,9 +75,10 @@ export function shadePictures(scene: Phaser.Scene): void {
       const shape = standIns.get(source) ?? source;
       if (!shape.width || !shape.height || shape.width * shape.height > MAX_PIXELS) continue;
       const id = next++;
+      const emissiveScale = emissiveScaleFor(key);
       working.set(id, { key, source });
       void createImageBitmap(shape).then(
-        (picture) => worker.postMessage({ id, picture } satisfies ReliefJob, [picture]),
+        (picture) => worker.postMessage({ id, picture, emissiveScale } satisfies ReliefJob, [picture]),
         () => { working.delete(id); pump(); },
       );
     }
@@ -89,9 +99,16 @@ export function shadePictures(scene: Phaser.Scene): void {
     else if (key.endsWith('-normal')) queue.add(key.slice(0, -'-normal'.length));
     pump();
   };
+  const offFit = onFitChange((asset) => {
+    if (scene.textures.exists(asset) && isPicture(asset)) {
+      queue.add(asset);
+      pump();
+    }
+  });
   scene.textures.on(Phaser.Textures.Events.ADD, onAdd);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     closed = true;
+    offFit();
     scene.textures.off(Phaser.Textures.Events.ADD, onAdd);
     worker.terminate();
   });

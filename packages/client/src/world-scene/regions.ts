@@ -63,6 +63,7 @@ import {
   within,
 } from './types.ts';
 import { groundLayer, ownLooks, rockWalls, wallFaceKey } from './walls.ts';
+import { addContactShadow } from './atmosphere.ts';
 import { markScenery } from './park.ts';
 
 export function dropChunk(chunk: Chunk): void {
@@ -106,11 +107,14 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       // Moved as the Owner fitted it in the Art Studio, the other way across when mirrored.
       const flip = rand2(x, y, 8) > 0.5;
       const fit = fittedAt({ x: at.x + jitter, y: at.y, scale: 0.85 + rand2(x, y, 7) * 0.3 }, fitOf(key), flip);
+      const baseDepth = PROJECTION.depth(feet.x, feet.y);
+      const shadowW = (tile === Tile.Tree ? T * 1.45 : T * 1.05) * fit.scale;
+      const shadow = addContactShadow(scene, fit.x, at.y + 2, shadowW, baseDepth - 1.8).setVisible(currentFloor >= 0);
       const img = scene.add.image(fit.x, fit.y, key).setOrigin(0.5, 0.97);
       img.setScale(fit.scale).setFlipX(flip);
-      img.setDepth(PROJECTION.depth(feet.x, feet.y) - 1);
+      img.setDepth(baseDepth - 1);
       setDepthShade(img, groundDelta);
-      objects.push(img.setVisible(currentFloor >= 0));
+      objects.push(shadow, img.setVisible(currentFloor >= 0));
     }
   }
   markScenery([layer, ...objects]);
@@ -312,6 +316,13 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
     for (const part of parts) {
       part.y -= lift;
       part.setDepth(part.depth + depthOff);
+    }
+    if (parts.length > 0) {
+      const centre = PROJECTION.toScreen((tiles.left + tiles.right) * 0.5, (tiles.top + tiles.bottom) * 0.5);
+      const minDepth = Math.min(...parts.map((p) => p.depth));
+      const shadowSpan = Math.min(Math.max(pic.width, pic.height), 4) * T * 1.15;
+      const shadow = addContactShadow(scene, centre.x, centre.y - lift + 2, shadowSpan, minDepth - 0.18);
+      parts.unshift(shadow);
     }
     const [tx, ty] = [Math.floor(l.x), Math.floor(l.y - 0.01)];
     if (l.floor) floorAt(floors, tx, ty, l.floor)?.objects.push(...parts);

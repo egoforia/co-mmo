@@ -104,6 +104,7 @@ import {
 } from './world-scene/types.ts';
 
 import { FreeCamera } from './world-scene/free-camera.ts';
+import { WorldAtmosphere } from './world-scene/atmosphere.ts';
 
 export type { MapFigure, MiniMapView, SceneCounts, WorldSceneOptions } from './world-scene/types.ts';
 
@@ -179,6 +180,8 @@ export class WorldScene extends Phaser.Scene {
   private artLoaded = 0;
   /** Cached figure heights and ground-contact vertical origins. */
   private readonly metrics = new FigureMetricsCache();
+  /** Grounded biome motes, active precipitation, puddle ripples, and creeping mist. */
+  private atmosphere?: WorldAtmosphere;
 
   constructor(private readonly options: WorldSceneOptions) {
     super('world');
@@ -357,6 +360,11 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.fitTint, this));
     // Pictures well off screen are not drawn: each would cost a draw call.
     cullOffscreen(this);
+    this.atmosphere = new WorldAtmosphere(this);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.atmosphere?.destroy();
+      this.atmosphere = undefined;
+    });
   }
 
   /**
@@ -629,11 +637,13 @@ export class WorldScene extends Phaser.Scene {
     const predictor = this.predictor;
     if (!predictor) return;
     const sky = this.sky.tint(deltaMs);
+    const dark = this.sky.darkness();
     if (this.lit) {
       const { sun, fill } = this.sky.sun(deltaMs);
       setSkyLight(this, sky, sun, fill);
-      lightLamps(this, this.drawn, this.sky.darkness());
+      lightLamps(this, this.drawn, dark);
     } else this.tint?.setFillStyle(sky);
+    this.atmosphere?.update(deltaMs, this.welcome.region.def.biome, this.sky.currentWeather(), dark, this.shownFloor);
     // Fixed-rate input: one input per server tick, however fast we render.
     this.accumulator += Math.min(deltaMs, 250) / 1000;
     while (this.accumulator >= TICK_SECONDS) {

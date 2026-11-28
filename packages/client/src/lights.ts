@@ -36,8 +36,9 @@ export function lightScene(scene: Phaser.Scene, labelDepth: number): boolean {
   const onPreRender = () => {
     for (const o of added) {
       const pic = o as Phaser.GameObjects.Image;
-      // Characters were already given the figure pipeline, with its rim light.
-      if (pic.active && PICTURES.has(o.type) && pic.depth < labelDepth && pic.pipeline?.name !== LIT_FIGURE) pic.setPipeline(LIT);
+      // Characters were already given the figure pipeline, with its rim light;
+      // contact shadows and luminous atmosphere sprites opt out via `unlit`.
+      if (pic.active && PICTURES.has(o.type) && pic.depth < labelDepth && pic.pipeline?.name !== LIT_FIGURE && !pic.getData('unlit')) pic.setPipeline(LIT);
     }
     added = [];
   };

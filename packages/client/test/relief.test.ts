@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { normalMapOf } from '../src/relief.ts';
+import { emissiveOf, normalMapOf } from '../src/relief.ts';
 
 /** A w-by-h picture of a grey disc on a clear background. */
 function disc(size: number): Uint8ClampedArray {
@@ -34,9 +34,33 @@ describe('normalMapOf', () => {
     expect(b).toBeGreaterThan(250);
   });
 
-  it('stays flat across a plain ground tile, edges included', () => {
-    const tile = new Uint8ClampedArray(16 * 16 * 4).fill(200);
+  it('stays flat and matte across a plain ground tile, edges included', () => {
+    const tile = new Uint8ClampedArray(16 * 16 * 4);
+    // Even a bright, warm sand tile stays 100 % matte (alpha = 255) when fully opaque.
+    for (let i = 0; i < tile.length; i += 4) tile.set([255, 200, 90, 255], i);
     const flat = normalMapOf(tile, 16, 16);
-    for (let i = 0; i < flat.length; i += 4) expect([flat[i], flat[i + 1]]).toEqual([128, 128]);
+    for (let i = 0; i < flat.length; i += 4) expect([flat[i], flat[i + 1], flat[i + 3]]).toEqual([128, 128, 255]);
+  });
+
+  it('packs crisp self-lit core weights into normal-map alpha for luminous cut-out pixels only', () => {
+    // Neutral white fur/marble (zero chroma) never self-glows.
+    expect(emissiveOf(245, 245, 245, 255)).toBe(0);
+    // Dark stone or transparent pixels never self-glow.
+    expect(emissiveOf(40, 48, 60, 255)).toBe(0);
+    expect(emissiveOf(100, 240, 223, 0)).toBe(0);
+    // Saturated cyan Wishstuff and amber brazier flames self-glow strongly.
+    expect(emissiveOf(100, 240, 223, 255)).toBeGreaterThan(0.8);
+    expect(emissiveOf(255, 179, 92, 255)).toBeGreaterThan(0.75);
+    expect(emissiveOf(100, 240, 223, 255, 0)).toBe(0);
+
+    // Cut-out sprite with a glowing cyan centre pixel packs inverted emissive into alpha (< 64),
+    // while matte grey pixels and clear background stay at alpha 255.
+    const sprite = disc(16);
+    const mid = (8 * 16 + 8) * 4;
+    sprite.set([80, 245, 230, 255], mid);
+    const mapped = normalMapOf(sprite, 16, 16);
+    expect(mapped[mid + 3]).toBeLessThan(64);
+    expect(mapped[3]).toBe(255);
+    expect(normalMapOf(sprite, 16, 16, 0)[mid + 3]).toBe(255);
   });
 });

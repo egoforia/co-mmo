@@ -35,39 +35,41 @@ export type SoundId =
   | 'notify';
 
 /** Said before every effect, so they sound like one game. */
-export const EFFECT_STYLE = 'Clean, close-miked sound effect for a cosy hand-painted fantasy role-playing game. One single sound, no music, no voices, no background noise.';
+export const EFFECT_STYLE =
+  'Clean, close-miked tactile foley and crystalline arcane sound effect for a dark-mythic isometric fantasy RPG: grounded materials (forged iron, weathered stone, worn leather, bronze bells, resonant glass shimmer), never cartoonish. One single clear sound, no music, no voices, no background hiss.';
 
 export const SOUND_EFFECTS: Record<SoundId, SoundEffect> = {
-  swing: { id: 'swing', name: 'Swinging a weapon', seconds: 0.6, volume: 0.5, prompt: 'A quick light whoosh of a short sword swung through the air.' },
-  hit: { id: 'hit', name: 'Striking a creature', seconds: 0.6, volume: 0.6, prompt: 'A soft cartoonish thump of a blow landing on a creature, with a small bright smack.' },
-  hurt: { id: 'hurt', name: 'Being struck', seconds: 0.6, volume: 0.6, prompt: 'A dull padded impact of being hit, with a short low wobble.' },
-  defeat: { id: 'defeat', name: 'A creature falls', seconds: 1.2, volume: 0.6, prompt: 'A creature vanishing in a puff: a soft pop followed by a sparkly fading shimmer.' },
-  spell: { id: 'spell', name: 'Casting a spell', seconds: 1, volume: 0.55, prompt: 'A magical bolt cast from the hand: a rising crackle of energy and a swift airy zip.' },
-  pickup: { id: 'pickup', name: 'Picking something up', seconds: 0.5, volume: 0.5, prompt: 'Picking up a small item into a leather satchel: a light rustle and a soft pluck.' },
-  coin: { id: 'coin', name: 'Buying and selling', seconds: 0.6, volume: 0.5, prompt: 'A few gold coins clinking into a purse.' },
-  'level-up': { id: 'level-up', name: 'Reaching a new level', seconds: 2, volume: 0.6, prompt: 'A short triumphant fantasy level-up jingle on harp and bells, rising and bright.' },
-  favor: { id: 'favor', name: 'Gaining Favor', seconds: 1, volume: 0.45, prompt: 'A warm soft chime of holy light, a gentle shimmering glimmer.' },
-  'wish-granted': { id: 'wish-granted', name: 'A wish comes true', seconds: 2.5, volume: 0.6, prompt: 'A wish being granted by a god: a swelling heavenly choir pad with sparkling glittering bells.' },
-  'god-speaks': { id: 'god-speaks', name: 'The God answers', seconds: 1.2, volume: 0.45, prompt: 'A soft ethereal bell tone with a gentle airy shimmer, like a divine presence appearing.' },
-  talk: { id: 'talk', name: 'Talking to someone', seconds: 0.4, volume: 0.4, prompt: 'A tiny friendly blip, like a dialogue box opening in a storybook game.' },
-  notify: { id: 'notify', name: 'Someone wants you', seconds: 0.6, volume: 0.45, prompt: 'A small pleasant two-note wooden chime calling for attention.' },
+  swing: { id: 'swing', name: 'Swinging a weapon', seconds: 0.6, volume: 0.5, prompt: 'A swift, crisp air-cut of a tempered steel blade swung through twilight air, with a subtle leather grip shift.' },
+  hit: { id: 'hit', name: 'Striking a creature', seconds: 0.6, volume: 0.6, prompt: 'A grounded, weighty strike of forged iron landing against thick hide and weathered plate, firm and tactile.' },
+  hurt: { id: 'hurt', name: 'Being struck', seconds: 0.6, volume: 0.6, prompt: 'A dull heavy impact against leather armour with a brief low resonant thud.' },
+  defeat: { id: 'defeat', name: 'A creature falls', seconds: 1.2, volume: 0.6, prompt: 'A hollow, resonant hush-sigh collapsing inward and dissolving into faint crystalline glass-chime dust.' },
+  spell: { id: 'spell', name: 'Casting a spell', seconds: 1, volume: 0.55, prompt: 'An arcane bolt loosed from the hand: a taut bowed-glass harmonic igniting into a swift luminous rush.' },
+  pickup: { id: 'pickup', name: 'Picking something up', seconds: 0.5, volume: 0.5, prompt: 'Stowing a small relic into a heavy worn leather satchel: a tactile leather rustle and a soft brass clasp.' },
+  coin: { id: 'coin', name: 'Buying and selling', seconds: 0.6, volume: 0.5, prompt: 'Heavy minted bronze and silver coins clinking softly into a stitched leather pouch.' },
+  'level-up': { id: 'level-up', name: 'Reaching a new level', seconds: 2, volume: 0.6, prompt: 'A solemn, uplifting dark-fantasy milestone motif: a resonant bronze sanctum bell answered by warm concert harp harmonics.' },
+  favor: { id: 'favor', name: 'Gaining Favor', seconds: 1, volume: 0.45, prompt: 'A warm resonant antique bronze chime blooming into a quiet crystalline glass shimmer.' },
+  'wish-granted': { id: 'wish-granted', name: 'A wish comes true', seconds: 2.5, volume: 0.6, prompt: 'A deep cathedral bronze bell toll blooming into luminous astral harp arpeggios and warm resonant glass harmonics.' },
+  'god-speaks': { id: 'god-speaks', name: 'The God answers', seconds: 1.2, volume: 0.45, prompt: 'A hushed, ancient sanctuary bell harmonic with a warm bowed-glass overtone, intimate and sacred.' },
+  talk: { id: 'talk', name: 'Talking to someone', seconds: 0.4, volume: 0.4, prompt: 'A soft smoked-vellum folio turn paired with a quiet tarnished brass reliquary latch.' },
+  notify: { id: 'notify', name: 'Someone wants you', seconds: 0.6, volume: 0.45, prompt: 'A clear, unhurried two-note tarnished bronze sanctum bell calling softly through dusk air.' },
 };
 
 /** Said before every land's track, so the music sounds like one game. */
-export const MUSIC_STYLE = 'Instrumental background music for a gentle hand-painted fantasy role-playing game, in the spirit of 1990s Japanese RPG soundtracks: warm, melodic and storybook-like. No vocals, no lyrics. It loops as background music: a steady tempo and mood the whole way through, no intro, no big ending, no fade-out.';
+export const MUSIC_STYLE =
+  "Instrumental chamber soundtrack for a luminous dark-mythic fantasy RPG (in the spirit of Hollow Knight, Death's Door and acoustic 1990s dark-fairytale RPG scores): intimate acoustic instruments, modal melancholy mingled with quiet magical wonder, warm resonant room air, never harsh horror or loud epic brass. No vocals, no lyrics. Designed to loop seamlessly as background music: steady tempo and dynamics throughout, no intro, no climax, no fade-out.";
 
 /** Each land's own music, in words. */
 export const MUSIC: Record<BiomeId, string> = {
-  sanctum: 'A serene, reverent theme for a sunlit temple garden: soft harp arpeggios, a gentle wooden flute melody, a warm string pad, slow and peaceful.',
-  'verdant-meadows': 'A breezy pastoral theme for rolling green hills: light acoustic guitar, a cheerful recorder melody, pizzicato strings, an easy walking pace.',
-  'whispering-woods': 'A mysterious, gentle forest theme: plucked dulcimer, a breathy flute melody, soft marimba, distant chimes, a little magical and curious.',
-  'mushroom-hollow': 'A whimsical, dreamy theme for a glowing mushroom village: celesta and music box, playful bassoon, soft bouncy pizzicato, slightly odd and charming.',
-  'sunlit-shore': 'A sunny, relaxed seaside theme: steel-string guitar, a light accordion melody, gentle hand percussion, carefree and warm.',
-  frostpeak: 'A cold, quiet mountain theme: glassy bells, slow felt piano, airy strings, a lonely flute, crisp and calm.',
-  'ember-wastes': 'A tense, smouldering theme for a volcanic wasteland: low frame drums, a deep cello ostinato, a dark reedy duduk melody, brooding but not frightening.',
-  'mirage-desert': 'A hot, shimmering desert theme: oud and plucked strings, a winding ney flute melody, soft frame drum, hazy and adventurous.',
-  'murkmire-swamp': 'A murky, sleepy swamp theme: slow plucked banjo, low clarinet, soft muted percussion, a lazy and a little eerie mood.',
-  'sky-ruins': 'A soaring, wistful theme for ruins floating among clouds: airy choir pad without words, harp, light strings, a lofty flute melody.',
+  sanctum: 'Reverent twilight sanctuary theme: resonant bronze bell harmonics, solemn concert harp arpeggios, warm solo cello, and soft felt piano—a safe hearth against encroaching silence.',
+  'verdant-meadows': 'Wistful gloaming pastoral theme over ancient barrow hills: fingerpicked gut-string guitar, breathy wooden alto recorder, warm viola drone, and gentle brushed frame drum at a steady walking pace.',
+  'whispering-woods': 'Enchanted ancient forest in dusk mist: bowed viola da gamba, plucked gut-string lute, breathy alto flute, and distant glass wind-chimes, mysterious and folkloric.',
+  'mushroom-hollow': 'Uncanny bioluminescent cavern theme: antique celesta and music-box harmonics over bowed contrabass pizzicato, muted bass clarinet, and eerie glass marimba—strange, enchanted, and slightly wry.',
+  'sunlit-shore': 'Nocturnal volcanic shore and bioluminescent tidepools: resonant harp-guitar, mournful solo cello melody, crystalline water-bell harmonics, and a slow deep tide-like frame-drum swell.',
+  frostpeak: 'Storm-slate crags and glowing aurora ice fissures: bowed glass harmonica, sparse low felt piano, shivering sul-ponticello chamber strings, and deep distant horn warmth.',
+  'ember-wastes': 'Smouldering basalt citadel ruins: low resonant frame drums, dark cello ostinato, mournful reedy duduk melody in Phrygian mode, brooding and ancient without harsh distortion.',
+  'mirage-desert': 'Twilight dunes and sunken Sun-Court tombs: deep oud ostinato, haunting ney flute in Phrygian Dominant mode, low dumbek pulse, and faint obsidian chime resonance.',
+  'murkmire-swamp': 'Lantern-lit bog shrines in black water mist: slow plucked gut-string lute, low chalumeau clarinet, bowed waterphone shimmer, and muted heartbeat percussion, hushed and eerie.',
+  'sky-ruins': 'Shattered astral colonnades among twilight clouds: antique harmonium pad, delicate harp harmonics, high solo violin, and distant tarnished sanctuary bells, lofty and elegiac.',
 };
 
 /** Seconds of music made per land; it loops. */

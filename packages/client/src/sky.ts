@@ -68,6 +68,11 @@ export class SkyClock {
     return this.preview.weather ?? this.view.weather;
   }
 
+  /** The weather shown: the editor's look, else the land's. */
+  currentWeather(): Weather {
+    return this.weather;
+  }
+
   /** Where the day is now. */
   phase(): number {
     return this.preview.phase ?? dayPhase(Date.now() + this.offset, this.view.config);

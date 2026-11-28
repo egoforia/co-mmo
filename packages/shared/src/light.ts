@@ -49,10 +49,10 @@ export function lightStrength(light: Light, ms: number, seed = 0): number {
   return (0.875 + wave * 0.125) * own;
 }
 
-/** How much light a lamp adds at its centre by day, on top of the sky's (1 is full daylight). */
-const DAY_GLOW = 0.3;
+/** How much light a lamp adds at its centre by day, on top of Perpetual Gloaming's twilight (1 is full daylight). */
+const DAY_GLOW = 0.85;
 /** How much it adds at night, when it is all that lights the ground. */
-const NIGHT_GLOW = 1.4;
+const NIGHT_GLOW = 1.45;
 
 /**
  * How much light a lamp adds at its centre, from day (`dark` 0) to night

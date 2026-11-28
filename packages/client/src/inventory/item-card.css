@@ -1,16 +1,23 @@
 /* The item card (inventory/item-card.ts): beside the slot the pointer or focus is on. */
 #item-card {
-  position: fixed; z-index: 1001; width: 260px; padding: 10px 12px; pointer-events: none;
-  background: var(--bg); border: 1px solid var(--edge); color: var(--ink);
-  font-size: 12px; line-height: 1.4; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.6);
+  position: fixed; z-index: 1001; width: 260px; padding: 11px 13px; pointer-events: none;
+  background:
+    linear-gradient(to right, var(--accent-bright) 5px, transparent 0) 2px 2px / calc(100% - 4px) 1px no-repeat,
+    linear-gradient(to left, var(--accent-bright) 5px, transparent 0) 2px 2px / calc(100% - 4px) 1px no-repeat,
+    linear-gradient(to right, var(--accent-bright) 5px, transparent 0) 2px calc(100% - 3px) / calc(100% - 4px) 1px no-repeat,
+    linear-gradient(to left, var(--accent-bright) 5px, transparent 0) 2px calc(100% - 3px) / calc(100% - 4px) 1px no-repeat,
+    linear-gradient(to bottom var(--in-oklab), rgba(24, 22, 36, 0.97), rgba(14, 13, 21, 0.97));
+  border: 1px solid var(--edge); color: var(--ink);
+  font-size: 12px; line-height: 1.4;
+  box-shadow: inset 0 0 0 1px rgba(242, 207, 126, 0.14), 0 8px 26px rgba(4, 5, 12, 0.78);
 }
 #item-card p { margin: 6px 0 0; }
 #item-card .card-head { display: flex; gap: 8px; align-items: center; }
-#item-card .card-head img { width: 40px; height: 40px; object-fit: contain; }
-#item-card .card-head b { display: block; font-size: 13px; }
+#item-card .card-head img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)); }
+#item-card .card-head b { display: block; font: 600 13.5px/1.25 var(--font-display); letter-spacing: 0.03em; }
 #item-card .kind { color: var(--muted); }
-#item-card .bonus { color: var(--accent); }
-#item-card .compare { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--edge); }
+#item-card .bonus { color: var(--accent-bright); }
+#item-card .compare { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--edge-dim); }
 #item-card .compare .label { flex-basis: 100%; color: var(--muted); }
 #item-card .gain { color: #6fd08c; }
 #item-card .loss { color: var(--error); }

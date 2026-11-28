@@ -17,11 +17,12 @@ export const LIGHT_GROUPS = ['pieces'];
 
 /** A light kept within its limits; nothing when it changes nothing. */
 export function clampLight(l: FitLight): FitLight | undefined {
-  const { most, strength: S, radius: R } = FIT_LIGHT;
+  const { most, strength: S, radius: R, emissive: E } = FIT_LIGHT;
   const px = (n: number) => Math.max(-most, Math.min(most, Math.round(n)));
   const at: [number, number] = [px(l.at?.[0] ?? 0), px(l.at?.[1] ?? 0)];
   const strength = l.strength === undefined ? 1 : Math.max(S.least, Math.min(S.most, Math.round(l.strength * 100) / 100));
   const radius = l.radius === undefined ? undefined : Math.max(R.least, Math.min(R.most, Math.round(l.radius * 2) / 2));
+  const emissive = l.emissive === undefined ? 1 : Math.max(E.least, Math.min(E.most, Math.round(l.emissive * 100) / 100));
   const color = l.color && /^#[0-9a-f]{6}$/i.test(l.color) ? l.color.toLowerCase() : undefined;
   const kept: FitLight = {
     ...(at[0] || at[1] ? { at } : {}),
@@ -29,6 +30,7 @@ export function clampLight(l: FitLight): FitLight | undefined {
     ...(strength !== 1 ? { strength } : {}),
     ...(radius !== undefined ? { radius } : {}),
     ...(typeof l.flicker === 'boolean' ? { flicker: l.flicker } : {}),
+    ...(emissive !== 1 ? { emissive } : {}),
   };
   return Object.keys(kept).length ? kept : undefined;
 }
@@ -60,13 +62,15 @@ export function lightPanelHtml(a: StudioAsset, draft: FitDraft): string {
   const shown = glow?.light ?? { ...(kind ?? LAMP_LIGHT), ...own };
   const [x, y] = own?.at ?? [0, 0];
   const strength = Math.round((own?.strength ?? 1) * 100);
-  const { most, strength: S, radius: R } = FIT_LIGHT;
+  const emissive = Math.round((own?.emissive ?? 1) * 100);
+  const { most, strength: S, radius: R, emissive: E } = FIT_LIGHT;
   return `${title}
     <p class="note">Drag the light's marker on the canvas to move it, or type. Pick a time of day above the canvas to see it glow.</p>
     <div class="fit-fields light-fields">
       <label>Colour <input type="color" name="light-color" value="${escapeHtml(shown.color)}" /></label>
       <label>Brightness <input type="number" name="light-strength" min="${S.least * 100}" max="${S.most * 100}" step="5" value="${strength}" /> %</label>
       <label>Reach <input type="number" name="light-radius" min="${R.least}" max="${R.most}" step="0.5" value="${shown.radius}" /> tiles</label>
+      <label>Self-glow <input type="number" name="light-emissive" min="${E.least * 100}" max="${E.most * 100}" step="10" value="${emissive}" /> %</label>
       <label>x <input type="number" name="light-x" min="${-most}" max="${most}" step="1" value="${x}" /> px</label>
       <label>y <input type="number" name="light-y" min="${-most}" max="${most}" step="1" value="${y}" /> px</label>
       <label><input type="checkbox" name="light-flicker"${shown.flicker ? ' checked' : ''} /> Flickers</label>
@@ -91,12 +95,14 @@ export function lightFromFields(el: HTMLElement, now: FitState, kind: Light | un
   const flickerBox = el.querySelector<HTMLInputElement>('input[name=light-flicker]');
   const flicker = flickerBox ? flickerBox.checked : (own.flicker ?? !!kind?.flicker);
   const radius = num('light-radius', own.radius ?? kind?.radius ?? LAMP_LIGHT.radius);
+  const emissive = num('light-emissive', (own.emissive ?? 1) * 100) / 100;
   const light: FitLight = {
     at: [num('light-x', own.at?.[0] ?? 0), num('light-y', own.at?.[1] ?? 0)],
     ...(color && (color !== (kind ?? LAMP_LIGHT).color || !kind) ? { color } : {}),
     strength: num('light-strength', (own.strength ?? 1) * 100) / 100,
     ...(radius !== (kind?.radius ?? LAMP_LIGHT.radius) ? { radius } : {}),
     ...(flicker !== !!(kind ?? LAMP_LIGHT).flicker ? { flicker } : {}),
+    emissive,
   };
   // A piece with no light of its own keeps one even when nothing else is changed: its colour says so.
   const kept = clampLight(light) ?? (kind ? undefined : { color: LAMP_LIGHT.color });

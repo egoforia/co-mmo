@@ -3,6 +3,7 @@ import path from 'node:path';
 import { tmpdir } from 'node:os';
 import { describe, expect, it } from 'vitest';
 import {
+  ProfilerManager,
   deleteProfile,
   getProfileFile,
   getProfilerConfig,
@@ -134,6 +135,34 @@ describe('CPU profile and heap snapshot session', () => {
 
     await fs.promises.rm(tempDir, { recursive: true, force: true });
   }, 30_000);
+
+  it('keeps recording status true until remote profile data is atomically persisted on disk', async () => {
+    const tempDir = await fs.promises.mkdtemp(path.join(tmpdir(), 'atomic-remote-'));
+    const manager = new ProfilerManager({ dir: tempDir, maxFiles: 5, pruneHours: 1 });
+    const fakeCoordinator = {
+      list: () => [{ id: 'r1' }],
+      startProfile: () => {},
+    } as any;
+
+    const active = await manager.startProfile({ host: 'r1', kind: 'cpu', durationSeconds: 0.1 }, fakeCoordinator);
+    const payload = JSON.stringify({ nodes: [{ id: 1, callFrame: { functionName: '(root)' } }], samples: [], timeDeltas: [] });
+
+    // Start handleProfileDone without awaiting yet: recording must stay true while disk persistence is in flight
+    const donePromise = manager.handleProfileDone({ profileId: active.id, data: payload });
+    expect(manager.getActiveStatus().recording).toBe(true);
+
+    await donePromise;
+    expect(manager.getActiveStatus().recording).toBe(false);
+
+    const saved = await manager.getProfileFile(active.id);
+    expect(saved).not.toBeNull();
+    expect(saved!.sizeBytes).toBe(Buffer.byteLength(payload));
+    const parsed = JSON.parse(await fs.promises.readFile(saved!.filePath, 'utf8'));
+    expect(parsed.nodes).toHaveLength(1);
+
+    manager.close();
+    await fs.promises.rm(tempDir, { recursive: true, force: true });
+  });
 });
 
 describe('Admin profiling HTTP endpoints', () => {

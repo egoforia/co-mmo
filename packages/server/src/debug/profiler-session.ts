@@ -192,13 +192,29 @@ export async function recordCpuProfile(durationSeconds: number): Promise<string>
   return JSON.stringify(profile);
 }
 
-/** Takes a heap snapshot using node:inspector and streams it to disk. */
+let tmpSeq = 0;
+
+/** Atomically writes text content to `filePath` via a temporary file rename so readers never observe truncated or partial files. */
+async function writeProfileAtomically(filePath: string, data: string): Promise<void> {
+  await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${++tmpSeq}.tmp`;
+  try {
+    await fs.promises.writeFile(tmpPath, data, 'utf8');
+    await fs.promises.rename(tmpPath, filePath);
+  } catch (err) {
+    await fs.promises.unlink(tmpPath).catch(() => {});
+    throw err;
+  }
+}
+
+/** Takes a heap snapshot using node:inspector and streams it atomically to disk. */
 export async function recordHeapSnapshotToFile(filePath: string): Promise<number> {
   const session = new inspector.Session();
   session.connect();
 
   await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
-  const writeStream = fs.createWriteStream(filePath);
+  const tmpPath = `${filePath}.${process.pid}.${Date.now()}.${++tmpSeq}.tmp`;
+  const writeStream = fs.createWriteStream(tmpPath);
 
   session.on('HeapProfiler.addHeapSnapshotChunk', (m: { params: { chunk: string } }) => {
     writeStream.write(m.params.chunk);
@@ -209,12 +225,15 @@ export async function recordHeapSnapshotToFile(filePath: string): Promise<number
       writeStream.end(async () => {
         session.disconnect();
         if (err) {
+          await fs.promises.unlink(tmpPath).catch(() => {});
           reject(err);
         } else {
           try {
+            await fs.promises.rename(tmpPath, filePath);
             const stat = await fs.promises.stat(filePath);
             resolve(stat.size);
           } catch (e) {
+            await fs.promises.unlink(tmpPath).catch(() => {});
             reject(e);
           }
         }
@@ -233,7 +252,7 @@ export async function recordProfileLocally(
   await fs.promises.mkdir(path.dirname(filePath), { recursive: true });
   if (kind === 'cpu') {
     const data = await recordCpuProfile(durationSeconds);
-    await fs.promises.writeFile(filePath, data, 'utf8');
+    await writeProfileAtomically(filePath, data);
     const stat = await fs.promises.stat(filePath);
     await pruneProfiles(config);
     return { sizeBytes: stat.size, data };
@@ -353,18 +372,21 @@ export class ProfilerManager {
     if (this.activeRecording?.id === m.profileId) {
       if (this.activeRecording.watchdog) clearTimeout(this.activeRecording.watchdog);
       const { kind } = this.activeRecording;
-      this.activeRecording = undefined;
-
-      if (!m.error) {
-        const ext = kind === 'cpu' ? 'cpuprofile' : 'heapsnapshot';
-        const filePath = path.join(this.config.dir, `${m.profileId}.${ext}`);
-        if (m.data) {
-          await fs.promises.mkdir(this.config.dir, { recursive: true });
-          await fs.promises.writeFile(filePath, m.data, 'utf8');
+      try {
+        if (!m.error) {
+          const ext = kind === 'cpu' ? 'cpuprofile' : 'heapsnapshot';
+          const filePath = path.join(this.config.dir, `${m.profileId}.${ext}`);
+          if (m.data) {
+            await writeProfileAtomically(filePath, m.data);
+          }
+          await pruneProfiles(this.config);
+        } else {
+          console.warn(`Remote profile ${m.profileId} finished with error: ${m.error}`);
         }
-        await pruneProfiles(this.config);
-      } else {
-        console.warn(`Remote profile ${m.profileId} finished with error: ${m.error}`);
+      } finally {
+        if (this.activeRecording?.id === m.profileId) {
+          this.activeRecording = undefined;
+        }
       }
     }
   }

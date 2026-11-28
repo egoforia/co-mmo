@@ -180,11 +180,108 @@ Measuring solid-pixel luminance ($L = 0.299R + 0.587G + 0.114B$, $0\text{–}255
 
 ---
 
-## 5. Approved Rollout Plan & Style Bible v4 Illustrated Decision Record
+## 5. Music & Sound Direction ("Acoustic Twilight Mythic")
 
-Following the section-by-section design review (`/grill-me`, 2026-11-28), **Style Bible v4 ("Twilight Mythic")** is approved as the **single canonical visual direction** of *co-MMO* (retiring Pastel v3 across four staged Pull Requests):
+### 5.1 Current Audio Audit: Daytime Storybook Prompts vs. Twilight Visuals
 
-### 5.1 Locked Design Decisions — Complete Illustrated Visual Spec
+In *co-MMO*, every region track and gameplay sound effect is generated through a provider-agnostic audio pipeline—[`MUSIC_STYLE`](../packages/shared/src/sounds.ts), [`MUSIC`](../packages/shared/src/sounds.ts), [`EFFECT_STYLE`](../packages/shared/src/sounds.ts), and [`SOUND_EFFECTS`](../packages/shared/src/sounds.ts) feed [`LyriaMusicProvider`](../packages/server/src/assets/sound.ts) (`lyria-3-clip-preview`, `30s` clips) and [`ElevenLabsSoundProvider`](../packages/server/src/assets/sound.ts) (`eleven_text_to_sound_v2`), normalized by `ffmpeg` in [`packages/server/src/assets/sound-finish.ts`](../packages/server/src/assets/sound-finish.ts) (`-20 LUFS` + `LOOP_BLEND = 2s` seamless loop crossfade for music; `-16 LUFS` silence-trimmed MP3s for effects) and played via Web Audio in [`packages/client/src/sound.ts`](../packages/client/src/sound.ts) (`FADE = 2s` crossfades).
+
+Today, the shared audio prompts mirror Pastel v3's sunny life-sim tone:
+- `MUSIC_STYLE` asks for *"a gentle hand-painted fantasy role-playing game... warm, melodic and storybook-like"*, with `sanctum` set in *"a sunlit temple garden"* and `sunlit-shore` asking for *"steel-string guitar, a light accordion melody... carefree and warm."*
+- `EFFECT_STYLE` asks for *"a cosy hand-painted fantasy role-playing game"*, producing cues like *"A soft cartoonish thump... with a small bright smack"* (`hit`) and *"A tiny friendly blip"* (`talk`).
+
+Left unchanged, sunny accordions and cartoon smacks will clash immediately with obsidian-slate plazas, Perpetual Gloaming skies, and uncanny Hush creatures.
+
+### 5.2 The "Acoustic Twilight Mythic" Sonic Rule (60 / 30 / 10 Mirror)
+
+To make *Wishmere* sound darker **without turning into harsh industrial horror or exhausting brass bombast**, the audio palette mirrors our visual 60 / 30 / 10 architecture—drawing on ***Hollow Knight*** (Christopher Larkin's intimate chamber strings & felt piano), ***Death's Door*** (melancholic cello, solo woodwinds & bells), and ***Hades II*** (modal acoustic folk & nocturnal chime textures):
+
+- **60% Resonant Twilight Bed (Shadow & Space):** Bowed cello and viola da gamba drones, felt-damped piano, breathy bass flute / duduk, low frame drums, and natural stone/cathedral room air—intimate, modal (Dorian / Aeolian / Phrygian Dominant), and non-fatiguing across `30s` seamless loops.
+- **30% Tactile Heritage Timbres (Stone, Wood & Iron):** Gut-strung lute, plucked dulcimer, concert harp, aged harmonium, forged steel, heavy leather satchels, and carved stone foley.
+- **10% Luminous *Wishstuff* & Sanctuary Spark (Wonder):** Cast bronze sanctum bells, antique celesta, bowed glass / crystal harmonics, and distant wordless choral resonance reserved for Shrine prayers, Favor, and granted Wishes.
+
+### 5.3 Concrete Prompt Evolution for [`packages/shared/src/sounds.ts`](../packages/shared/src/sounds.ts)
+
+```ts
+export const MUSIC_STYLE =
+  'Instrumental chamber soundtrack for a luminous dark-mythic fantasy RPG (in the spirit of Hollow Knight, Death\'s Door and acoustic 1990s dark-fairytale RPG scores): intimate acoustic instruments, modal melancholy mingled with quiet magical wonder, warm resonant room air, never harsh horror or loud epic brass. No vocals, no lyrics. Designed to loop seamlessly as background music: steady tempo and dynamics throughout, no intro, no climax, no fade-out.';
+
+export const EFFECT_STYLE =
+  'Clean, close-miked tactile foley and crystalline arcane sound effect for a dark-mythic isometric fantasy RPG: grounded materials (forged iron, weathered stone, worn leather, bronze bells, resonant glass shimmer), never cartoonish. One single clear sound, no music, no voices, no background hiss.';
+```
+
+| Biome / Sound ID | Current Pastel v3 Prompt | Approved "Acoustic Twilight Mythic" Prompt |
+| :--- | :--- | :--- |
+| `sanctum` | Sunlit temple garden, cheerful harp & flute | Reverent twilight sanctuary: resonant bronze bell harmonics, solemn harp arpeggios, warm solo cello, felt piano—a safe hearth against encroaching silence. |
+| `whispering-woods` | Gentle forest dulcimer & marimba | Enchanted ancient forest in dusk mist: bowed viola da gamba, plucked gut-string lute, breathy alto flute, distant glass wind-chimes, mysterious and folkloric. |
+| `sunlit-shore` | Carefree sunny seaside accordion | Nocturnal volcanic shore & bioluminescent tidepools: resonant harp-guitar, mournful solo cello, crystalline water-bell harmonics, slow deep frame-drum swell. |
+| `mirage-desert` | Bright adventurous desert oud | Twilight dunes & sunken Sun-Court tombs: deep oud ostinato, haunting ney flute in Phrygian mode, low dumbek pulse, faint obsidian chime resonance. |
+| `frostpeak` | Quiet lonely mountain bells | Storm-slate crags & glowing aurora fissures: bowed glass harmonica, sparse low felt piano, shivering sul-ponticello strings, deep distant horn warmth. |
+| `mushroom-hollow` | Playful bouncy bassoon & music box | Uncanny bioluminescent cavern: antique celesta over bowed contrabass, muted bass clarinet, eerie glass marimba—strange, enchanted, and slightly humorous. |
+| `swing` / `hit` / `defeat` | Light whoosh / cartoonish smack / sparkly puff | Tempered blade air-cut (`swing`); grounded leather-and-iron strike (`hit`); hollow resonant hush-sigh dissolving into faint crystalline Wishstuff dust (`defeat`). |
+| `talk` / `notify` | Tiny friendly blip / wooden chime | Soft smoked-vellum page & brass reliquary latch (`talk`); two-note tarnished bronze sanctum bell (`notify`). |
+| `favor` / `wish-granted` | Bright harp jingle / glittery choir | Warm resonant bronze chime (`favor`); deep cathedral bell toll blooming into luminous astral harp and wordless sanctuary choir (`wish-granted`). |
+
+- **Zero Pipeline Rewrites Required:** Keeping `MUSIC_SECONDS = 30`, `-20 LUFS` music normalization + `LOOP_BLEND = 2` in [`sound-finish.ts`](../packages/server/src/assets/sound-finish.ts), and `FADE = 2` in [`sound.ts`](../packages/client/src/sound.ts) means regenerating all 10 land tracks (`\$0.40` total on `lyria-3-clip-preview`) and 13 effects (~`\$0.03` total on ElevenLabs) works through the existing Art Studio **Sounds** tab with version rollback intact.
+
+---
+
+## 6. Strategy for AI-Generated Art: Following the Art Guide & Keeping New Art Concise in Style Bible v4
+
+Because *co-MMO* generates art both **offline** (`npm run game-art`, `npm run building-art`, Art Studio redos) and **live at runtime when players pray Wishes** ([`packages/server/src/assets/wish-art.ts`](../packages/server/src/assets/wish-art.ts)), shifting to Dark Fantasy will drift or bloat unless every generation path is governed by deterministic guardrails that strictly obey [`docs/art-pipeline.md`](./art-pipeline.md) and [`docs/buildings-and-walls.md`](./buildings-and-walls.md).
+
+```mermaid
+flowchart LR
+    W["Player Wish or CLI Spec (Concise Slot Budget)"] --> SP["1. StyleProfile v4 (style-profile.ts v2)"]
+    SP --> REF["2. v4 Reference Anchors + 2:1 Footprint Guide"]
+    REF --> GEN["3. Provider Render (promptExpansion: false)"]
+    GEN --> CUT["4. Deterministic Post (key-cut.ts + feet.ts)"]
+    CUT --> CHK["5. v4 Style Gate (freeChecks + Vision Judge)"]
+    CHK -->|Pass| REL["6. Runtime Relief (uNormSampler.rgb + .a)"]
+    CHK -->|Fail: retryNote| GEN
+```
+
+### 6.1 Pillar 1 — Concise Two-Part Prompt Architecture (`style-profile.ts` + `style.ts`)
+
+Long, poetic dark-fantasy prompts cause diffusion models to hallucinate baked spotlights, foggy backdrops on `#FF00FF`, comic ink outlines, or noisy grunge. We prevent this by strictly separating **How It Is Painted** (`STYLE.base`) from **What The Subject Is** (`AssetDescription`):
+
+1. **Single Compact `DEFAULT_STYLE` (`version: 2` in [`packages/server/src/assets/style-profile.ts`](../packages/server/src/assets/style-profile.ts)):** Keep `STYLE.base` under **~90 words** of hard geometric and material rules:
+   - *Geometry:* Lineless carved low-poly isometric planes with crisp edges, subtle chipped stone bevels, and recessed mortar seams—zero black comic-ink outlines.
+   - *Lighting Neutrality:* **Unlit flat base colours (`NO BAKED DIRECTIONAL LIGHTING`)**—no cast shadows, no drop shadows, no gradients, and no outer air-glow halos (all lighting and `uNormSampler.a` emissives happen in `LitPipeline`).
+   - *Palette:* 60/30/10 twilight-mineral base (`L >= 24`, charcoal-slate, smoked oak, tarnished bronze, bone-ivory, oxblood, deep pine-teal) with concise jewel-tone *Wishstuff* cores (cyan-teal, warm amber); zero `#000000` and zero `#FF00FF`-adjacent magenta on subjects.
+2. **Strict Conciseness Budget on Subject Prompts ([`describeWish`](../packages/server/src/assets/wish-art.ts) & `AssetDescription`):**
+   - `silhouetteHook`: **$\le 12$ words** naming the unmistakable outer silhouette (e.g., *"a bell-shouldered iron lantern golem"*).
+   - `body`: **$\le 25$ words** of physical construction & materials—forbidding lighting/weather words (*"dramatic moonlight"*, *"foggy background"*, *"glowing aura"*).
+   - `colors.main`: **2–3 twilight-mineral/heritage hues + at most 1 *Wishstuff* accent** (never more than 4 named colours).
+   - `details`: **$\le 2$ short clauses**; `mood`: **2–4 words** (*"solemn, ancient, enchanted"*).
+3. **Disable Provider Prompt Rewriting (`promptExpansion: false`):** Per [`docs/art-pipeline.md`](./art-pipeline.md), keep provider-side LLM prompt expansion disabled across all image and video adapters so concise prompts are never rewritten into two-handed spell-auras or painterly illustrations.
+
+### 6.2 Pillar 2 — Reference-Anchor Cascade Renewal (`wish-art.ts` & `held-anchors.ts`)
+
+Image models weight **attached reference images** (`REFERENCE_NOTE` in [`gemini.ts`](../packages/server/src/assets/gemini.ts) / `input_images` in [`replicate-image.ts`](../packages/server/src/assets/replicate-image.ts)) more heavily than text. If `REFERENCES` or `BIOME_REFERENCES` in [`wish-art.ts`](../packages/server/src/assets/wish-art.ts) still send Pastel v3 PNGs, wished items and creatures will regress toward pastels.
+- **Anchor First Rule:** Repaint the canonical anchor sprites (`item-tonic`, `item-goat-horn`, `item-scroll`, `sanctum-pilgrim`, `woods-mushroom`, `woods-herbalist`, `shore-crab-knight`, `desert-scarab`, plus adding `frostpeak` and `mushroom-hollow` entries in `BIOME_REFERENCES`), the 14 weapon / 4 off-hand [`held-<family>`](../packages/server/src/assets/held-anchors.ts) anchors, and the 5 re-graded `RACES[race].body` figures **before** opening v4 Wish generation—guaranteeing every runtime Wish receives two Style Bible v4 style anchors automatically.
+
+### 6.3 Pillar 3 — Strict Adherence to Art Guide & Building/Wall Invariants
+
+Every generated asset continues to pass the exact deterministic geometric contracts in [`docs/art-pipeline.md`](./art-pipeline.md) and [`docs/buildings-and-walls.md`](./buildings-and-walls.md):
+- **Sprites vs. Full-Bleed Tiles:** Characters, creatures, props, and interior furniture render isolated on solid `#FF00FF` magenta and run through CIELAB [`removeKeyBackground`](../packages/server/src/assets/postprocess/key-cut.ts) + `removeKeySpill`; ground, floor, and `KitLook` wall sheets render **square-on, edge-to-edge seamless** with zero magenta and zero 3D block edges.
+- **2:1 Footprint Guide & Free Hull Angle Check:** Every tile-standing prop, set-piece, and low-poly furniture sprite sends [`footprintGuide(fp)`](../packages/server/src/assets/footprint-guide.ts) (`1024×1024` white wireframe diamond at $26.6^\circ$) and is verified at `\$0` by [`feet.ts`](../packages/server/src/assets/feet.ts) (`GROUND_DEGREES ≈ 26.6° ± 7°`).
+- **Canonical Height Tiers, 4-Way Turnarounds & Combat Rig Rules:** Normalize heights strictly to `64 / 112 / 168 / 224 / 320px`; preserve clockwise turntable column mapping (`Col 0 = FL`, `Col 1 = FR`, `Col 2 = BR`, `Col 3 = BL`); keep character hands empty for `held-*` grip placement; and enforce anatomical **RIGHT-arm-only** `12`-frame (`0.8s @ 15fps`) attacks with $\ge 230\text{px}$ horizontal `#FF00FF` margins.
+- **Architectural Visibility Floors:** Enforce $L \in [45, 95]$ on ground/wall sheets while preserving $L \ge 135$ on `WALL_RISE = 0.25` cutaway coping caps, $L \ge 110$ on 4-heading (`stairHeading()`) stairs, closed ground exteriors (`v.outside`) when `mine > 0`, and $\ge 2$-tile cliff buffers.
+
+### 6.4 Pillar 4 — Recalibrating [`packages/server/src/assets/style-check.ts`](../packages/server/src/assets/style-check.ts) for Style Bible v4
+
+To keep automated QA aligned with Style Bible v4:
+1. **Free Pixel Gate (`freeChecks`):** Tighten crushed-black rejection (`max < 18` share $\le 0.15$ so darkest facets keep $L \ge 24$), retain `s.magenta <= 0.02` spill rejection, allow compact high-chroma *Wishstuff* cores (`s.neon <= 0.20`), and add a tile-luminance ceiling ($L_{\text{mean}} \le 115$) on terrain/wall textures so pastel high-key tiles cannot slip back in.
+2. **Vision Style Judge (`judgePicture`):** Composite transparent sprites onto a **neutral mid-slate card `(72, 76, 88)`** instead of bright `(200, 200, 200)` grey, and update `STYLE.judge.look` from `"soft muted pastels"` to `"lineless carved low-poly facets with crisp geometric edges, weathered dark mineral and tarnished-metal base colours accented sparingly by crisp cyan or amber Wishstuff, no comic ink outlines, no baked cast shadows or outer glow, seen from the 2:1 isometric corner"`. Failed attempts automatically self-correct via `retryNote(why)`.
+
+---
+
+## 7. Approved Rollout Plan & Style Bible v4 Illustrated Decision Record
+
+Following the section-by-section design review (`/grill-me`, 2026-11-28), **Style Bible v4 ("Twilight Mythic")** is approved as the **single canonical visual and audio direction** of *co-MMO* (retiring Pastel v3 across four staged Pull Requests):
+
+### 7.1 Locked Design Decisions — Complete Illustrated Visual & Audio Spec
 
 | # | Area & Approved Choice | Key Technical & Artistic Rules | Chosen Concept / Prototype |
 | :---: | :--- | :--- | :---: |
@@ -201,20 +298,22 @@ Following the section-by-section design review (`/grill-me`, 2026-11-28), **Styl
 | **8B** | **Playable Beastfolk**<br/>*Lossless Local Re-grade (60 Strips)* | Preserve all 5 animated Beastfolk rigs (`60` walk/run/attack strips & calibrated hand-grip coordinates) via lossless local twilight-mineral palette re-grading. | ![Beastfolk Lossless Re-grade](./art-research/dark-fantasy/concepts/chosen-beastfolk-lossless-regrade.png) |
 | **9** | **Emissives**<br/>*Crisp `uNormSampler.a` Cores + `LitPoint` Spill* | Pack automatic + Art-Studio-overridable emissive weight into `uNormSampler.a` in `relief.ts` and apply after diffuse light in `lit-pipeline.ts`, with zero blurry post-FX bloom. | ![Crisp Emissive Cores](./art-research/dark-fantasy/concepts/chosen-emissives-crisp-cores-point-spill.jpg) |
 | **10** | **HUD & World Bible**<br/>*Tarnished-Brass Reliquary UI + Smoked Vellum* | Unify `#hud`, `#inventory`, Item Cards, and `#prayer` in `#12111a` obsidian-vellum with `#8f7242` tarnished-brass corner filigree, carved serif headers, crisp sans/mono stats & chat, and aged smoked vellum in `#bible`. | ![Reliquary UI & Smoked Vellum Bible](./art-research/dark-fantasy/concepts/chosen-ui-reliquary-hud-and-bible.png) |
-| **11** | **Asset Production**<br/>*Hybrid Free-First + `.env` Fallback* | Use the free IDE `image-generator` subagent first, with Owner-approved fallback to the configured `.env` image provider (~`\$0.047`/pic) whenever the IDE subagent hits its 3-hour quota limit. | *Workflow Policy* |
+| **11** | **Music & Sound**<br/>*"Acoustic Twilight Mythic"* | Evolve `MUSIC_STYLE`, `MUSIC`, `EFFECT_STYLE`, and `SOUND_EFFECTS` in `sounds.ts` to intimate modal chamber music (`30s` `-20 LUFS` seamless `LOOP_BLEND = 2s` loops) and tactile iron/stone/bell/crystal foley (`-16 LUFS`). | *Section 5 Audio Spec* |
+| **12** | **AI Art Consistency**<br/>*6-Layer Art-Guide & Style Gate* | Enforce concise slot budgets, `promptExpansion: false`, v4 reference anchors (`wish-art.ts` / `held-anchors.ts`), 2:1 `footprint-guide.ts` + `feet.ts` hull checks, canonical height/turnaround rules, and v4 `style-check.ts` pixel + judge gates. | *Section 6 Pipeline Spec* |
+| **13** | **Asset Production**<br/>*Hybrid Free-First + `.env` Fallback* | Use the free IDE `image-generator` subagent first, with Owner-approved fallback to the configured `.env` image provider (~`\$0.047`/pic) whenever the IDE subagent hits its 3-hour quota limit. | *Workflow Policy* |
 
-### 5.2 Four-PR Execution Roadmap
+### 7.2 Four-PR Execution Roadmap
 
 ```mermaid
 flowchart LR
-    PR1["PR 1: Engine, Sky & Reliquary HUD<br/>(Gloaming, uNormSampler.a, AO, Particles, CSS)"] --> PR2["PR 2: Sanctum Vertical Slice<br/>(Obsidian Plaza, Ember Blossoms, Shrine)"]
-    PR2 --> PR3["PR 3: Biomes, 6 KitLooks & Furniture<br/>(All Lands + Low-Poly Cutaway Props)"]
-    PR3 --> PR4["PR 4: StyleProfile v4, Monsters & Peoples<br/>(14 Monsters, 13 NPCs, 60 Strip Re-grade)"]
+    PR1["PR 1: Engine, Sky, UI & Audio Prompts (Gloaming, uNormSampler.a, AO, CSS, sounds.ts)"] --> PR2["PR 2: Sanctum Vertical Slice (Obsidian Plaza, Ember Blossoms, Shrine)"]
+    PR2 --> PR3["PR 3: Biomes, 6 KitLooks & Furniture (All Lands + Low-Poly Cutaway Props)"]
+    PR3 --> PR4["PR 4: StyleProfile v4, Anchors, Audio & Cast (style-check.ts, 14 Monsters, 13 NPCs, 60 Strips)"]
 ```
 
-| Milestone PR | Concrete Engineering & Art Scope | Verification |
+| Milestone PR | Concrete Engineering, Art & Audio Scope | Verification |
 | :--- | :--- | :--- |
-| **PR 1: Engine, Sky & Reliquary UI** | Visual-only Perpetual Gloaming sky tints & `KEYS`, `DAY_GLOW = 0.85`, `uNormSampler.a` emissive pass in `relief.ts` + `lit-pipeline.ts`, wall/prop contact shadows, `biomes.ts` ambient particles, active weather/mist layers, and Reliquary brass/obsidian CSS (`style.css`, `#bible`). | `npm run typecheck`, `npm test`, live `shots` across hours & weathers. |
-| **PR 2: The Sanctum Vertical Slice** | Repaint `sanctum-flagstones`, `sanctum-meadow`, `sanctum-pond`, `sanctum-blossom-tree-a/b`, `sanctum-rock`, and Shrine emissive mask in Option 1's Obsidian-Slate + Ember-Rose palette. | Luminance check ($L \in [45, 85]$ ground, $L \ge 110$ stairs) + Sanctum `shots`. |
-| **PR 3: Biomes, `KitLook`s & Interiors** | Recast Woods, Shore, Desert, Frostpeak, and Mushroom Hollow kits; replace all 6 `KitLook` sheets in-place; repaint legacy pixel-art interior furniture into lineless carved low-poly. | `kit-houses.test.ts`, `biome-stairs.test.ts`, cutaway interior `shots`. |
-| **PR 4: `StyleProfile` v4, Monsters & Peoples** | Promote `StyleProfile` v4 as default; repaint 14 Hush monsters & 13 NPCs; run lossless local palette re-grading across all 60 Beastfolk walk/run/attack strips preserving hand-grip coordinates. | Chroma-key & hand-grip tests + full world visual review. |
+| **PR 1: Engine, Sky, Reliquary UI & Audio Prompts** | Visual-only Perpetual Gloaming sky tints & `KEYS`, `DAY_GLOW = 0.85`, `uNormSampler.a` emissive pass in `relief.ts` + `lit-pipeline.ts`, wall/prop contact shadows, `biomes.ts` ambient particles, active weather/mist layers, Reliquary brass/obsidian CSS (`style.css`, `#bible`), and updated "Acoustic Twilight Mythic" prompt definitions in `sounds.ts`. | `npm run typecheck`, `npm test`, live `shots` across hours & weathers. |
+| **PR 2: The Sanctum Vertical Slice** | Repaint `sanctum-flagstones`, `sanctum-meadow`, `sanctum-pond`, `sanctum-blossom-tree-a/b`, `sanctum-rock`, Shrine emissive mask, and `music-sanctum` loop in Option 1's Obsidian-Slate + Ember-Rose + chamber-bell direction. | Luminance check ($L \in [45, 85]$ ground, $L \ge 110$ stairs) + Sanctum `shots`. |
+| **PR 3: Biomes, `KitLook`s & Interiors** | Recast Woods, Shore, Desert, Frostpeak, and Mushroom Hollow visual & music kits; replace all 6 `KitLook` sheets in-place; repaint legacy pixel-art interior furniture into lineless carved low-poly passing `footprint-guide.ts` + `feet.ts`. | `kit-houses.test.ts`, `biome-stairs.test.ts`, cutaway interior `shots`. |
+| **PR 4: `StyleProfile` v4, Style Gate, Anchors & Cast** | Promote `StyleProfile` v4 (`version: 2`) + concise `describeWish` slot rules + v4 `style-check.ts` pixel/judge gates; refresh `wish-art.ts` & `held-*` style anchors; repaint 14 Hush monsters & 13 NPCs; regenerate 13 tactile SFX; run lossless local palette re-grading across all 60 Beastfolk strips. | `style-check` & `feet` tests, chroma-key & hand-grip tests + full audiovisual review. |

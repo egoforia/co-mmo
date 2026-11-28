@@ -71,6 +71,22 @@ Measuring solid-pixel luminance ($L = 0.299R + 0.587G + 0.114B$, $0\text{–}255
 3. **High Ambient Fill & Soft Lavender Night (`lighting.ts` & `sky.ts`):** `SKY_FILL = 0.55` floods facets facing away from the sun, muting normal-map faceted drama (`uNormSampler`), while `NIGHT_TINT = 0x5866a8` produces a cosy periwinkle night rather than deep obsidian-indigo (`~0x242e47`).
 4. **Unpopulated Emissive Pass (`lit-pipeline.ts:75`):** As the existing comment in `lit-pipeline.ts` already notes (*"Room for a glow map next: painted flames and windows that shine on their own would be added here, after the light, so night cannot dim them"*), magical runes, stained glass, creature eyes, and *wishstuff* currently get multiplied down by `NIGHT_TINT` at night instead of glowing autonomously.
 
+### 2.3 Sky Cycle Direction Comparison: Option 1 vs. Option 2 (Approved: Option 2)
+
+| Option 1 — Moody Chiaroscuro Day + Obsidian Night | Option 2 (Approved) — Visual-Only Perpetual Gloaming |
+| :---: | :---: |
+| ![Sky Option 1](./art-research/dark-fantasy/concepts/sky-option1-chiaroscuro-day-night.jpg) | ![Sky Option 2](./art-research/dark-fantasy/concepts/sky-option2-perpetual-gloaming.jpg) |
+
+### 2.4 Atmospheric Engine Layers Comparison (Approved: Options 2, 3 & 4; Option 1 Vignette Skipped)
+
+| Option 1 (Skipped) — Screen Vignette | Option 2 (Approved) — Contact Shadows & Wall AO |
+| :---: | :---: |
+| ![Atmo Option 1](./art-research/dark-fantasy/concepts/atmo-option1-vignette.jpg) | ![Atmo Option 2](./art-research/dark-fantasy/concepts/atmo-option2-contact-shadows-ao.jpg) |
+
+| Option 3 (Approved) — Ambient Biome Particles | Option 4 (Approved) — Active Weather & Ground Mist |
+| :---: | :---: |
+| ![Atmo Option 3](./art-research/dark-fantasy/concepts/atmo-option3-biome-particles.jpg) | ![Atmo Option 4](./art-research/dark-fantasy/concepts/atmo-option4-weather-mist.jpg) |
+
 ---
 
 ## 3. External Reference Benchmarks: Darker Without Losing Fantasy
@@ -120,6 +136,12 @@ Using the local image generation workflow, we produced six bespoke concept asset
 
 ![Concept: The Waking Shrine in the Hush](./art-research/dark-fantasy/concepts/concept-sanctum-twilight-shrine.jpg)
 *Generated Concept 1 — **The Sanctum Shrine Reimagined**: Concentric rings of weathered obsidian-slate flagstones ($L \approx 55\text{–}75$) replace near-white cream stone ($L = 216$). Pointed monolithic arches, oxblood banners, candle clusters, and wrought-iron braziers create warm amber pools around the pale-bone shrine, allowing the cyan-gold **Wishstuff Orb** and ember-petal blossom trees to genuinely radiate.*
+
+#### Live Phaser `LitPipeline` WebGL Prototypes (Approved: Option 1)
+
+| Option 1 (Approved) — Obsidian-Slate + Ember Blossoms | Option 2 — Dusk-Limestone + Dark Yew/Cypress | Option 3 — Overgrown Hush-Ruined Sanctuary |
+| :---: | :---: | :---: |
+| ![Sanctum WebGL Option 1](./art-research/dark-fantasy/concepts/sanctum-option1-obsidian-ember-webgl.png) | ![Sanctum WebGL Option 2](./art-research/dark-fantasy/concepts/sanctum-option2-dusk-limestone-yew-webgl.png) | ![Sanctum WebGL Option 3](./art-research/dark-fantasy/concepts/sanctum-option3-ruined-hush-webgl.png) |
 
 #### How It Preserves Fantasy While Going Darker
 - **Emotional Contrast, Not Despair:** The Sanctum remains warm, sacred, and welcoming—but that warmth now comes from **votive firelight and living Wishstuff** pushing back surrounding twilight mist, rather than flat midday sun.
@@ -205,18 +227,38 @@ const TWILIGHT_BASE = [
 
 ---
 
-## 5. Summary Roadmap: Incremental, Zero-Breakage Rollout
+## 5. Approved Rollout Plan & Style Bible v4 Decision Record
+
+Following the section-by-section design review (`/grill-me`, 2026-11-28), **Style Bible v4 ("Twilight Mythic")** is approved as the **single canonical visual direction** of *co-MMO* (retiring Pastel v3 across four staged Pull Requests):
+
+### 5.1 Locked Design Decisions (Sections 1–5)
+
+| Area | Approved Direction | Key Technical & Artistic Rules |
+| :--- | :--- | :--- |
+| **1. Core Tone** | **Luminous "Twilight Mythic"** (*Death's Door* + *Hades II*) | ~60% deep mineral shadows ($L \in [45, 95]$), ~30% weathered sacred/heritage stone & metal, ~10% high-chroma jewel-tone *Wishstuff* & warm hearths. Never muddy grimdark or gory. |
+| **2.1–2.2 Sky Cycle** | **Visual-Only Perpetual Gloaming** | `"Day"` renders in copper-amber / bruised-plum twilight (`DAY_GLOW ≈ 0.85`, `SKY_FILL ≈ 0.36`); `"Night"` deepens to abyssal witchlight (`NIGHT_TINT ≈ 0x182036`). Keep `skyWords` (`"Day, clear skies"`), `docs/world.md` text, and 4-phase NPC/creature simulation untouched. |
+| **2.4 Atmosphere** | **Contact Shadows + Biome Particles + Active Weather/Mist (No Vignette)** | Skip screen-space vignette to keep edges open; add soft contact shadows & wall-base AO, `biomes.ts` ambient particles (*Wishstuff* motes, fireflies, spores, embers), and active weather/ground mist (rain streaks + ripples, creeping indigo fog, snow/ash). |
+| **3. Geometry** | **Lineless Carved Low-Poly** | Preserve crisp lineless geometric planes (zero black ink contours), adding subtle chipped edges, mortar seams, and mineral facets that feed `normalMapOf()` in `relief.ts`. |
+| **4.1 Sanctum Hub** | **Option 1 — Obsidian-Slate + Bone Shrine + Ember-Rose Blossoms** | Invert flagstones to weathered obsidian-slate & moss ($L \approx 55\text{–}75$), keep pale bone-ivory on Shrine/Cathedral trim, and shift blossom trees to charcoal bark with glowing dusk-rose/ember petals. |
+| **4.2 Biomes** | **Full Dark-Mythic Material Recast (Keep Canonical IDs/Names)** | *Sunlit Shore* -> wet volcanic basalt-and-pearl sand + abyssal bioluminescent coral; *Mirage Desert* -> burnt umber twilight dunes + obsidian obelisks & turquoise soul-fire; *Frostpeak* -> storm-slate crags + aurora ice fissures. |
+| **4.3 Architecture** | **In-Place Replacement of All 6 `KitLook`s + Low-Poly Furniture Repaint** | Transform all 6 shipped `KitLook` sheets into dark-mythic stone/timber, top cutaway walls (`WALL_RISE = 0.25`) with pale $L \ge 135$ coping caps + $L \ge 110$ brass-lipped stairs, and replace legacy pixel-art furniture with crisp faceted low-poly props. |
+| **4.4 Characters** | **StyleProfile v4 + Uncanny Hush Monsters/NPCs + Local Beastfolk Re-grade** | Update `DEFAULT_STYLE` to v4; repaint 14 monsters & 13 NPCs in uncanny Hush designs; preserve all 60 Beastfolk walk/run/attack strips & hand grips via lossless local palette re-grading ($L \ge 24$, no magenta spill). |
+| **4.5A Emissives** | **Crisp Self-Lit Cores in `uNormSampler.a` + Soft `LitPoint` Spill** | Pack automatic + Art-Studio-overridable emissive weight into the unused alpha channel of `uNormSampler` in `relief.ts` and apply after diffuse light in `lit-pipeline.ts`, with zero blurry post-FX bloom. |
+| **4.5B UI / HUD** | **Tarnished-Brass & Obsidian Reliquary UI** | Unify `#hud`, `#inventory`, Item Cards, and `#prayer` in `#12111a` obsidian-vellum with `#8f7242` tarnished-brass chamfered/filigree corners, carved serif titles (`Cinzel`/`Georgia`), crisp sans/mono stats & chat, and aged smoked vellum in `#bible`. |
+| **5. Production** | **Hybrid Generation Workflow Approved** | Use the free IDE `image-generator` subagent first, with Owner-approved fallback to the configured `.env` image provider (~$0.047/pic) whenever the IDE subagent hits its 3-hour quota limit. |
+
+### 5.2 Four-PR Execution Roadmap
 
 ```mermaid
 flowchart LR
-    P1["Phase 1: Shader & Sky Tuning<br/>(Zero Asset Repaint Cost)"] --> P2["Phase 2: StyleProfile + Ground/Wall Kits<br/>(Figure-Ground Inversion)"]
-    P2 --> P3["Phase 3: Emissive Pass & Relics<br/>(Wishstuff Luminescence)"]
-    P3 --> P4["Phase 4: KitLooks, Cutaways & UI<br/>(Gothic Architecture & Brass HUD)"]
+    PR1["PR 1: Engine, Sky & Reliquary HUD<br/>(Gloaming, uNormSampler.a, AO, Particles, CSS)"] --> PR2["PR 2: Sanctum Vertical Slice<br/>(Obsidian Plaza, Ember Blossoms, Shrine)"]
+    PR2 --> PR3["PR 3: Biomes, 6 KitLooks & Furniture<br/>(All Lands + Low-Poly Cutaway Props)"]
+    PR3 --> PR4["PR 4: StyleProfile v4, Monsters & Peoples<br/>(14 Monsters, 13 NPCs, 60 Strip Re-grade)"]
 ```
 
-| Phase | Scope | Files Touched | Cost & Risk | Visual Impact |
-| :--- | :--- | :--- | :--- | :--- |
-| **Phase 1: Engine Chiaroscuro** | Tune `SKY_FILL` (`0.36`), `NIGHT_TINT` (`0x26314a`), weather tints, subtle vignette, and weather particles (rain streaks, drifting spores/embers). Gateable behind a mod or Sky preset. | `shared/src/lighting.ts`, `shared/src/sky.ts`, `client/src/lit-pipeline.ts` | **$0 API cost**, instant world-wide preview in God's View. | Immediate moodier nights, stronger normal-mapped facets, warmer lamp pools. |
-| **Phase 2: Ground & Wall Value Shift** | Add `TWILIGHT_ISOMETRIC` in `style-profile.ts`; repaint launch biome ground/path/wall tiles to $L \in [45, 95]$ while keeping stairs $L \ge 110$. | `server/src/assets/style-profile.ts`, `shared/src/biomes.ts` | ~15–20 tile textures (can use free local pipeline + `--process-only`). | Fixes inverted figure-ground contrast; characters and spells pop off dark stone. |
-| **Phase 3: Self-Lit Wishstuff (Emissive)** | Populate the `lit-pipeline.ts:75` glow map pass for shrines, lanterns, runes, windows, potions, and bioluminescent creatures. | `client/src/lit-pipeline.ts`, `client/src/textures.ts`, `shared/src/lighting.ts` | Zero breaking change (defaults to black/zero emissive when absent). | Magic, runes, eyes, and stained glass glow vividly in deep darkness. |
-| **Phase 4: Gothic Kits & Reliquary UI** | Add dark-mythic `KitLook` entries (`basalt-sanctuary`, `smoked-timber`, `abyssal-coral`) and restyle HUD/Wish Cards in tarnished brass & obsidian. | `shared/src/building-kit/looks.ts`, `client/src/style.css` | ~6 kit sheets + CSS theme variables. | Complete cohesive **Twilight Mythic** identity from UI to architecture. |
+| Milestone PR | Concrete Engineering & Art Scope | Verification |
+| :--- | :--- | :--- |
+| **PR 1: Engine, Sky & Reliquary UI** | Visual-only Perpetual Gloaming sky tints & `KEYS`, `DAY_GLOW = 0.85`, `uNormSampler.a` emissive pass in `relief.ts` + `lit-pipeline.ts`, wall/prop contact shadows, `biomes.ts` ambient particles, active weather/mist layers, and Reliquary brass/obsidian CSS (`style.css`, `#bible`). | `npm run typecheck`, `npm test`, live `shots` across hours & weathers. |
+| **PR 2: The Sanctum Vertical Slice** | Repaint `sanctum-flagstones`, `sanctum-meadow`, `sanctum-pond`, `sanctum-blossom-tree-a/b`, `sanctum-rock`, and Shrine emissive mask in Option 1's Obsidian-Slate + Ember-Rose palette. | Luminance check ($L \in [45, 85]$ ground, $L \ge 110$ stairs) + Sanctum `shots`. |
+| **PR 3: Biomes, `KitLook`s & Interiors** | Recast Woods, Shore, Desert, Frostpeak, and Mushroom Hollow kits; replace all 6 `KitLook` sheets in-place; repaint legacy pixel-art interior furniture into lineless carved low-poly. | `kit-houses.test.ts`, `biome-stairs.test.ts`, cutaway interior `shots`. |
+| **PR 4: `StyleProfile` v4, Monsters & Peoples** | Promote `StyleProfile` v4 as default; repaint 14 Hush monsters & 13 NPCs; run lossless local palette re-grading across all 60 Beastfolk walk/run/attack strips preserving hand-grip coordinates. | Chroma-key & hand-grip tests + full world visual review. |

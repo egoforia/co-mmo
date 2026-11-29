@@ -16,16 +16,19 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   // The Sanctum
   {
     id: 'sanctum-flagstones', name: 'Sanctum flagstones', kind: 'tile', biome: 'sanctum',
-    silhouetteHook: 'worn pale flagstones of mixed sizes in an irregular random-laid pattern', body: 'flat ground, stones with rounded edges, all about the same scale',
-    materials: ['pale stone', 'moss'], colors: { main: 'cream', secondary: 'pale gold', accent: 'clover green' },
-    details: ['tufts of clover between stones', 'a few small cracks'], mood: 'peaceful, sacred',
+    silhouetteHook: 'weathered dark obsidian-slate flagstones of mixed irregular shapes with recessed mortar seams',
+    body: 'flat square-on ground surface, chipped low-poly stone facets, dark pine-moss in thin crevices, low-value dark mineral palette',
+    materials: ['obsidian slate', 'dark moss', 'tarnished bronze inlay'],
+    colors: { main: 'deep charcoal obsidian-slate (#2b303d)', secondary: 'weathered dark pewter-slate (#3f4657)', accent: 'deep pine-moss green and tiny tarnished bronze flecks' },
+    details: ['recessed dark mortar seams', 'subtle chipped stone bevels', 'sparse dark moss between slabs'], mood: 'solemn, sacred, ancient',
   },
   {
     id: 'sanctum-shrine', name: 'Shrine of the God', kind: 'set-piece', biome: 'sanctum',
-    silhouetteHook: 'a glowing golden orb floating above a round white pedestal',
-    body: 'round stepped pedestal with carved arches, about twice a person\'s height',
-    materials: ['white marble', 'gold'], colors: { main: 'cream white', secondary: 'pale gold', accent: 'soft rose' },
-    details: ['rose vines climbing the steps', 'light motes around the orb'], mood: 'holy, welcoming',
+    silhouetteHook: 'a luminous cyan-and-gold Wishstuff orb floating above a carved pale bone-ivory gothic shrine pedestal on dark obsidian-slate steps',
+    body: 'octagonal stepped obsidian-slate base supporting a carved bone-ivory gothic reliquary pedestal with pointed lancet arches, twice a person\'s height',
+    materials: ['obsidian slate', 'weathered bone-ivory stone', 'tarnished brass', 'wishstuff crystal'],
+    colors: { main: 'weathered bone-ivory (#d6cbb5) and dark obsidian-slate (#2b303d)', secondary: 'tarnished brass and oxblood cloth trim', accent: 'vivid cyan-teal (#64f0df) and warm amber-gold (#ffd166) orb core' },
+    details: ['warm amber votive candles in brass holders on the steps', 'dark ember-rose vines', 'crisp faceted Wishstuff orb'], mood: 'sacred, ancient, luminous',
   },
   {
     id: 'sanctum-pilgrim', name: 'Sister Amala', kind: 'npc', biome: 'sanctum',

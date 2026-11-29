@@ -5,10 +5,10 @@ import type { ArtStudioOptions } from '../src/art-studio/types.ts';
 describe('ArtCatalog denied walk clips', () => {
   it('includes denied walk clip in walkerViews even when entry already exists in manifest', async () => {
     const deniedRecord = {
-      walkerId: 'player-mara',
+      walkerId: 'zephyr-falcon',
       direction: 'front-left' as const,
       at: 1700000000000,
-      videoUrl: '/wished-art/walks/raw/player-mara-walk-front-left.mp4',
+      videoUrl: '/wished-art/walks/raw/zephyr-falcon-walk-front-left.mp4',
       problems: ['Frame 2 has more grey than reference'],
       distinctPoses: 14,
     };
@@ -20,7 +20,7 @@ describe('ArtCatalog denied walk clips', () => {
         anchorWalker: (id: string) => ({ id, name: id, gear: [], body: 'two-legged' }),
         versions: async () => [],
         deniedClip: async (walker: string, dir: string) => {
-          if (walker === 'player-mara' && dir === 'front-left') return deniedRecord;
+          if (walker === 'zephyr-falcon' && dir === 'front-left') return deniedRecord;
           return undefined;
         },
         standing: async () => ({ url: '/stand.png' }),
@@ -34,12 +34,12 @@ describe('ArtCatalog denied walk clips', () => {
 
     // Even when shipped has an existing walk strip entry:
     const shipped = {
-      'player-mara-walk-front-left': { file: 'art/player-mara-walk-front-left.png', width: 256, height: 256, kind: 'walk' },
+      'zephyr-falcon-walk-front-left': { file: 'art/zephyr-falcon-walk-front-left.png', width: 256, height: 256, kind: 'walk' },
     };
     const views = await catalog.walkerViews(shipped as any, {}, 0.05);
-    const mara = views.find((v) => v.id === 'player-mara');
-    expect(mara).toBeDefined();
-    expect(mara?.walks['front-left']).toBeDefined();
-    expect(mara?.denied?.['front-left']).toEqual(deniedRecord);
+    const falcon = views.find((v) => v.id === 'zephyr-falcon');
+    expect(falcon).toBeDefined();
+    expect(falcon?.walks['front-left']).toBeDefined();
+    expect(falcon?.denied?.['front-left']).toEqual(deniedRecord);
   });
 });

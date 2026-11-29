@@ -31,6 +31,6 @@ describe('player bodies without a look of their own', () => {
   it("wear their people's body, or an approved player look before choosing a people", () => {
     expect(playerArt('anyone', 'ursine')).toBe('bramble-ursine');
     expect(playerArt('anyone', 'lutran')).toBe('tide-lutran');
-    expect(['player-mara', 'player-ilya']).toContain(playerArt('anyone'));
+    expect(['zephyr-falcon', 'bramble-ursine']).toContain(playerArt('anyone'));
   });
 });

@@ -1,6 +1,7 @@
 {
   "id": "desert-sultana",
   "description": {
+    "holes": true,
     "id": "desert-sultana",
     "name": "Sultana Zahra",
     "kind": "npc",
@@ -8,34 +9,35 @@
     "references": [
       "desert-cactus-folk"
     ],
-    "silhouetteHook": "an elegant sultana with a tall jewelled turban with a peacock feather and flowing silk robes",
-    "body": "3 heads tall, confident pose, hands together in front",
+    "silhouetteHook": "a regal Oasis Caracal sovereign with tall black-tufted lynx ears, obsidian-and-turquoise soul-stone collar, and oxblood-saffron silk robes",
+    "body": "Felid caracal beastfolk ruler, 4 heads tall, sleek golden-ochre feline muzzle, amber eyes, curved feline tail",
     "materials": [
-      "silk",
-      "gold",
-      "jewels"
+      "burnt-saffron silk",
+      "black obsidian",
+      "tarnished gold",
+      "turquoise soul-stones"
     ],
     "colors": {
-      "main": "saffron",
-      "secondary": "deep red",
-      "accent": "turquoise jewels"
+      "main": "burnt saffron-amber (#c46224)",
+      "secondary": "deep oxblood crimson (#5c181e)",
+      "accent": "turquoise soul-stone collar (#4de8d2) and gold bangles"
     },
     "details": [
-      "gold bangles",
-      "embroidered sash"
+      "black ear-tufts",
+      "heavy gold wrist-bangles"
     ],
-    "mood": "regal, warm",
+    "mood": "regal, piercing, sanctuary-warm",
     "extra": {
       "role": "ruler of the desert palace"
     }
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA single game sprite in three-quarter top-down view, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Mirage Desert. Palette leans on its key colours; light tint and mood of Mirage Desert.\nSubject: Sultana Zahra (npc). Most recognisable feature: an elegant sultana with a tall jewelled turban with a peacock feather and flowing silk robes. Body and shape: 3 heads tall, confident pose, hands together in front. Materials: silk, gold, jewels. Colours: main saffron, secondary deep red, small accent of turquoise jewels. Details: gold bangles; embroidered sash. role: ruler of the desert palace. Mood: regal, warm.\nAvoid: photorealistic, 3D render, anime cel shading, vector art, flat design, thick black outlines, pure black, pure white, harsh contrast, neon, lens flare, blur, noise, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, ground shadow, cast shadow, gradient background.",
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Mirage Desert. Palette leans on its key colours; light tint and mood of Mirage Desert.\nSubject: Sultana Zahra (npc). Most recognisable feature: a regal Oasis Caracal sovereign with tall black-tufted lynx ears, obsidian-and-turquoise soul-stone collar, and oxblood-saffron silk robes. Body and shape: Felid caracal beastfolk ruler, 4 heads tall, sleek golden-ochre feline muzzle, amber eyes, curved feline tail. Materials: burnt-saffron silk, black obsidian, tarnished gold, turquoise soul-stones. Colours: main burnt saffron-amber (#c46224), secondary deep oxblood crimson (#5c181e), small accent of turquoise soul-stone collar (#4de8d2) and gold bangles. Details: black ear-tufts; heavy gold wrist-bangles. role: ruler of the desert palace. Mood: regal, piercing, sanctuary-warm.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
   "references": [
     "desert-cactus-folk"
   ],
-  "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
+  "provider": "ide",
+  "model": "image-generator-v4",
   "styleVersion": 2,
   "mimeType": "image/png",
-  "createdAt": "2026-10-17T09:23:17.037Z"
+  "createdAt": "2026-11-29T06:39:30.983Z"
 }

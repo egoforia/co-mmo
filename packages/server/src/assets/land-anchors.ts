@@ -58,9 +58,11 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'sanctum-bell-keeper', name: 'Brother Tolle', kind: 'npc', biome: 'sanctum', references: ['sanctum-pilgrim'],
-    silhouetteHook: 'a round little monk with a big bronze hand bell held against his chest',
-    body: 'small, 3 heads tall, bald head with a white fringe, cheerful face, empty other hand', materials: ['brown wool robe', 'rope belt', 'bronze'],
-    colors: { main: 'chestnut brown', secondary: 'cream', accent: 'bronze' }, details: ['a ring of keys on his belt', 'sandals'], mood: 'jolly, kind', extra: { role: 'temple bell keeper' },
+    silhouetteHook: 'a stout Stone-Badger monk with bold black-and-bone head stripes cradling a patinated verdigris-bronze temple bell',
+    body: 'Meles badger-folk monk, 3.5 heads tall, broad striped badger snout, rounded badger ears, heavy clawed paws',
+    materials: ['smoked walnut wool', 'hemp rope', 'patinated bronze', 'forged iron'],
+    colors: { main: 'smoked walnut-umber (#423328)', secondary: 'bone-white and charcoal badger stripes', accent: 'verdigris-patinated bronze bell (#4ca38d)' },
+    details: ['iron belfry key on his rope belt', 'clawed badger feet'], mood: 'solemn, steadfast, gentle', extra: { role: 'temple bell keeper' },
   },
 
   // Whispering Woods
@@ -96,9 +98,11 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'woods-old-knight', name: 'Sir Alder', kind: 'npc', biome: 'whispering-woods', references: ['woods-herbalist'],
-    silhouetteHook: 'an old knight in dented green-tinted armour with a long white moustache and a tattered green cape',
-    body: 'tall and thin, 3 heads tall, helmet tucked under one arm, empty other hand', materials: ['steel armour', 'wool cape'],
-    colors: { main: 'mossy steel', secondary: 'forest green', accent: 'gold oak-leaf crest' }, details: ['a leaf crest on the breastplate', 'patched cape'], mood: 'proud, weary, noble', extra: { role: 'last knight of Mossgate' },
+    silhouetteHook: 'a scarred silver-muzzled Iron-Hound veteran knight in dented mossy-steel plate with a tattered pine-green cloak',
+    body: 'Canid wolfhound beastfolk knight, 4 heads tall, hound ears and scarred grey muzzle, plumed helm tucked under one arm',
+    materials: ['moss-patinated steel', 'tattered wool cloak', 'tarnished brass'],
+    colors: { main: 'mossy dark steel (#4a5850)', secondary: 'deep pine-green (#234236)', accent: 'tarnished brass oak-leaf crest (#c89b48)' },
+    details: ['oak-leaf crest on the breastplate', 'digitigrade armored greaves'], mood: 'vigilant, weary, noble', extra: { role: 'last knight of Mossgate' },
   },
 
   // Sunlit Shore
@@ -134,15 +138,19 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'shore-drowned-deckhand', name: 'Drowned Deckhand', kind: 'monster', biome: 'sunlit-shore', references: ['shore-crab-knight'],
-    silhouetteHook: 'a ghostly sailor made of seaweed and knotted rope with glowing green eyes and a striped shirt',
-    body: 'tall thin figure, hunched, dripping, holding a rusty boat hook', materials: ['seaweed', 'rope', 'wet cloth'],
-    colors: { main: 'murky green', secondary: 'faded blue and white stripes', accent: 'ghostly green glow' }, details: ['a small crab on its shoulder'], mood: 'spooky, sad', extra: { threat: 'normal', movement: 'shamble' },
+    silhouetteHook: 'an undead abyssal anglerfish corsair with a glowing cyan brow-lure, barnacled tricorn hat, and rusted iron boat hook',
+    body: 'hunched deep-sea fishfolk undead sailor, 3.5 heads tall, jagged maw, webbed clawed feet, rotting kelp-and-rope coat',
+    materials: ['abyssal scales', 'rotting kelp', 'tarred rope', 'rusted iron'],
+    colors: { main: 'abyssal slate-teal (#28464c)', secondary: 'charcoal shipwreck cloth (#262d2a)', accent: 'bioluminescent cyan lure and eye (#5ef2e4)' },
+    details: ['encrusted pale barnacles on the coat', 'knotted ship rope across the chest'], mood: 'haunted, brine-soaked, relentless', extra: { threat: 'normal', movement: 'shamble' },
   },
   {
     id: 'shore-sea-queen', name: 'Queen Nerissa', kind: 'npc', biome: 'sunlit-shore', references: ['shore-trader'],
-    silhouetteHook: 'a regal sea queen with a tall crown of coral branches and long flowing aqua hair',
-    body: '3 heads tall, gown of pearly scales flowing to the ground, hands folded in front', materials: ['scale silk', 'coral', 'pearls'],
-    colors: { main: 'aqua', secondary: 'pearly white', accent: 'coral red' }, details: ['a necklace of pearls', 'tiny shells in her hair'], mood: 'graceful, wise', extra: { role: 'queen of the Coral Palace' },
+    silhouetteHook: 'an Abyssal Coral Leviathan sovereign with swept bioluminescent fin-ears and a tall crown of crimson coral and black obsidian',
+    body: 'non-human aquatic Leviathan-folk queen, 4 heads tall, iridescent teal scales, flowing midnight-nacre scale gown',
+    materials: ['abyssal nacre scales', 'crimson coral', 'black obsidian', 'glowing pearls'],
+    colors: { main: 'midnight abyssal teal (#183b46)', secondary: 'iridescent mother-of-pearl (#d4d0dc)', accent: 'crimson coral crown (#9e2b3e) and cyan pearls (#5ef2e4)' },
+    details: ['draped strands of glowing cyan pearls', 'bioluminescent gill-frills'], mood: 'ancient, sovereign, fathomless', extra: { role: 'queen of the Coral Palace' },
   },
 
   // Mirage Desert
@@ -172,9 +180,11 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'desert-mummy-guard', name: 'Mummy Guard', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],
-    silhouetteHook: 'a tall mummy wrapped in old linen wearing a golden mask and holding a curved spear',
-    body: 'tall stiff figure, loose bandage ends trailing', materials: ['linen', 'gold', 'bronze'],
-    colors: { main: 'dusty cream linen', secondary: 'gold mask and a deep blue sash', accent: 'turquoise eyes' }, details: ['a scarab brooch on the chest', 'no pink or purple anywhere'], mood: 'grim, dutiful', extra: { threat: 'normal', movement: 'stiff march' },
+    silhouetteHook: 'a tall mummified jackal-folk sentinel wearing a tarnished-gold and black-obsidian jackal war-mask and holding a curved bronze spear',
+    body: 'digitigrade jackal beastfolk tomb guardian, 4 heads tall, tall pointed jackal ears, wrapped in spiced umber linen bandages',
+    materials: ['spiced ancient linen', 'tarnished gold', 'black obsidian', 'bronze'],
+    colors: { main: 'spiced umber linen (#7a5638)', secondary: 'tarnished gold and black obsidian mask (#b88b3c)', accent: 'glowing turquoise soul-stone eyes (#4de8d2) and lapis sash' },
+    details: ['digitigrade clawed jackal feet', 'no pink or purple anywhere'], mood: 'oath-bound, grim, relentless', extra: { threat: 'normal', movement: 'stiff march' },
   },
   {
     id: 'desert-sand-wyrm', name: 'Sand Wyrm', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],
@@ -184,9 +194,11 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'desert-sultana', name: 'Sultana Zahra', kind: 'npc', biome: 'mirage-desert', references: ['desert-cactus-folk'],
-    silhouetteHook: 'an elegant sultana with a tall jewelled turban with a peacock feather and flowing silk robes',
-    body: '3 heads tall, confident pose, hands together in front', materials: ['silk', 'gold', 'jewels'],
-    colors: { main: 'saffron', secondary: 'deep red', accent: 'turquoise jewels' }, details: ['gold bangles', 'embroidered sash'], mood: 'regal, warm', extra: { role: 'ruler of the desert palace' },
+    silhouetteHook: 'a regal Oasis Caracal sovereign with tall black-tufted lynx ears, obsidian-and-turquoise soul-stone collar, and oxblood-saffron silk robes',
+    body: 'Felid caracal beastfolk ruler, 4 heads tall, sleek golden-ochre feline muzzle, amber eyes, curved feline tail',
+    materials: ['burnt-saffron silk', 'black obsidian', 'tarnished gold', 'turquoise soul-stones'],
+    colors: { main: 'burnt saffron-amber (#c46224)', secondary: 'deep oxblood crimson (#5c181e)', accent: 'turquoise soul-stone collar (#4de8d2) and gold bangles' },
+    details: ['black ear-tufts', 'heavy gold wrist-bangles'], mood: 'regal, piercing, sanctuary-warm', extra: { role: 'ruler of the desert palace' },
   },
 
   // Treasures from the new creatures, shops and quests

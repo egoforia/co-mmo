@@ -20,7 +20,7 @@ async function shippedManifest(dir: string): Promise<string> {
   const ids = [
     ...Object.values(BUILDING_STYLES).flatMap(buildingArtIds),
     'sanctum-rock', 'desert-scarab', 'sanctum-pilgrim', 'sylvan-cervid',
-    ...['player-mara', 'player-ilya'].flatMap((look) => ISO_WAYS.map((d) => walkArt(look, d))),
+    ...['zephyr-falcon', 'bramble-ursine'].flatMap((look) => ISO_WAYS.map((d) => walkArt(look, d))),
   ];
   const path = join(dir, 'shipped.json');
   await writeFile(path, JSON.stringify(Object.fromEntries(ids.map(entry))));
@@ -83,12 +83,12 @@ describe('the Art tab', () => {
     expect(item('bramble-cottage-exterior')).toMatchObject({ name: 'outside', source: 'shipped', repaintable: true, place: { tab: 'biomes', page: 'Whispering Woods', section: "Old Bramble's cottage" } });
     expect(item('bramble-cottage-exterior').recipe.steps[0]).toMatchObject({ media: 'picture', prompt: expect.stringContaining('layout sketch') });
     expect(item('sanctum-rock').place).toEqual({ tab: 'biomes', page: 'Sanctum', section: 'Scenery' });
-    expect(item('player-ilya').place).toEqual({ tab: 'characters', page: 'Ilya' });
+    expect(item('bramble-ursine').place).toEqual({ tab: 'characters', page: 'Bramble Ursine' });
     expect(item('desert-scarab').place).toEqual({ tab: 'monsters', page: 'Sun Scarab' });
     expect(item('item-tonic').place).toEqual({ tab: 'items', page: 'Consumables' });
     expect(item('item-wooden-sword').place).toEqual({ tab: 'items', page: 'Weapons' });
     expect(body.groups.find((g: any) => g.id === "biomes/Whispering Woods/Old Bramble's cottage").items.length).toBeGreaterThan(3);
-    expect(body.walkers.find((w: any) => w.id === 'player-mara')).toMatchObject({ kind: 'player look', place: { tab: 'characters', page: 'Mara' } });
+    expect(body.walkers.find((w: any) => w.id === 'zephyr-falcon')).toMatchObject({ kind: 'player look', place: { tab: 'characters', page: 'Zephyr Falcon' } });
     expect(body.walkers.find((w: any) => w.id === 'desert-scarab')).toMatchObject({ kind: 'creature', walks: {} });
     expect(body.walkers.find((w: any) => w.id === 'desert-scarab').estimateUsd).toBeGreaterThan(0);
     expect(body.bodies).toEqual([

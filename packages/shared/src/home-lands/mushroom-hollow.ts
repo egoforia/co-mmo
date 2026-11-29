@@ -92,7 +92,7 @@ export const MUSHROOM_HOLLOW: HomeLand = {
   people: {
     'mother-morel': {
       name: 'Mother Morel',
-      greeting: 'Hush now, and listen. Can you hear the ground talking? No? It used to. Come, sit under my cap, and I will tell you what it said.',
+      greeting: 'Still your hooves and listen to the violet dark. Before the Hush severed the deep threads, every root sang through my antlers. Sit beneath my cap, child—some whispers remain.',
       shop: { sells: [{ item: 'tonic', price: 50 }, ...toolOffers('woodcarving')], teaches: [], buys: true, masters: ['woodcarving'] },
     },
   },

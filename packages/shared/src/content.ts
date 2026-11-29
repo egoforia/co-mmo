@@ -560,8 +560,8 @@ export function placeholderArt(def: WishDefinition | RuleItem): string {
   if (def.kind === 'ability' || def.kind === 'recipe' || def.kind === 'skill') return 'item-scroll';
   if (def.kind === 'npc') return 'sanctum-pilgrim';
   // A people's own body until the look is painted (races.ts).
-  if (def.kind === 'player') return def.race ? RACES[def.race].body : 'player-mara';
-  if (def.kind === 'calling') return 'player-mara';
+  if (def.kind === 'player') return def.race ? RACES[def.race].body : 'zephyr-falcon';
+  if (def.kind === 'calling') return 'zephyr-falcon';
   if (def.kind === 'region') return 'sanctum-shrine';
   if (def.kind === 'loot' || def.kind === 'size') return CREATURES[def.creature]?.art ?? 'woods-mushroom';
   if (def.kind === 'fit') return def.fit.asset;

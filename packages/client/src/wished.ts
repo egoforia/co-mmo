@@ -31,10 +31,10 @@ export function contentEntries(): ContentEntry[] {
   return [...entries.values()].sort((a, b) => b.at - a.at);
 }
 
-/** The body a player wears with no look of their own: their people's, or one of the two approved player looks before they chose a people. */
+/** The body a player wears with no look of their own: their people's, or one of the approved beastfolk bodies before they chose a people. */
 export function playerArt(playerId: string, race?: RaceId): string {
   if (race) return RACES[race].body;
-  return hashString(playerId) % 2 === 0 ? 'player-mara' : 'player-ilya';
+  return hashString(playerId) % 2 === 0 ? 'zephyr-falcon' : 'bramble-ursine';
 }
 
 /** The art key of a player's own look, once they have described it. */

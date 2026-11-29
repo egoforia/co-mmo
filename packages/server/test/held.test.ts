@@ -352,38 +352,38 @@ describe('the art points the game serves', () => {
     const entry = (id: string, kind = 'prop', frames?: number) => [id, { file: `art/${id}.png`, kind, width: 256, height: 192, ...(frames ? { frames } : {}) }];
     const manifest = Object.fromEntries([
       ...Object.values(BUILDING_STYLES).flatMap(buildingArtIds).map((id) => entry(id)),
-      ...['player-mara', 'player-ilya'].flatMap((look) => ISO_WAYS.map((d) => entry(walkArt(look, d), 'walk', 2))),
-      entry('player-mara', 'player'),
+      ...['zephyr-falcon', 'bramble-ursine'].flatMap((look) => ISO_WAYS.map((d) => entry(walkArt(look, d), 'walk', 2))),
+      entry('zephyr-falcon', 'player'),
       entry('item-wooden-sword', 'item'),
     ]);
     await writeFile(join(root, 'art/manifest.json'), JSON.stringify(manifest));
-    for (const id of [walkArt('player-mara', 'front-right'), 'player-mara', 'item-wooden-sword']) await writeFile(join(root, `art/${id}.png`), await picture(256, 192));
+    for (const id of [walkArt('zephyr-falcon', 'front-right'), 'zephyr-falcon', 'item-wooden-sword']) await writeFile(join(root, `art/${id}.png`), await picture(256, 192));
     const eye = fakeEye(Array(20).fill('{"point": [500, 500], "left": [500, 500], "right": [500, 500], "near": [500, 500], "far": [500, 500]}'));
     const { base, store } = await start({ shippedArt: join(root, 'art/manifest.json'), judge: () => eye, sound: { start: false } });
     await app!.hands.start();
     await app!.hands.job;
     const owner = account(store, 'Ego', 'owner');
     const { body } = await api(base, '/api/art-points', owner.token);
-    expect(body[walkArt('player-mara', 'front-right')]).toEqual({ hands: [[0.5, 0.5], [0.5, 0.5]], leftHands: [[0.5, 0.5], [0.5, 0.5]] });
-    expect(body['player-mara']).toEqual({ hands: [[0.5, 0.5]], leftHands: [[0.5, 0.5]] });
+    expect(body[walkArt('zephyr-falcon', 'front-right')]).toEqual({ hands: [[0.5, 0.5], [0.5, 0.5]], leftHands: [[0.5, 0.5], [0.5, 0.5]] });
+    expect(body['zephyr-falcon']).toEqual({ hands: [[0.5, 0.5]], leftHands: [[0.5, 0.5]] });
     expect(body['item-wooden-sword']).toEqual({ grip: [0.5, 0.5] });
     // God's View shows the questions and looks again at a walk when asked.
     expect((await api(base, '/api/admin/art/hands', owner.token)).body.questions.map((q: { facing: string }) => q.facing)).toEqual(['look', ...FACINGS]);
     // The Art tab's "Finding hands" line: nothing waiting once every painted picture was looked at.
     expect((await api(base, '/api/admin/art/hands/status', owner.token)).body).toMatchObject({ running: false, waiting: 0, last: { looked: 3, found: 3 } });
-    const again = await api(base, '/api/admin/art/hands/find', owner.token, 'POST', { ids: [walkArt('player-mara', 'front-right')], frame: 0 });
+    const again = await api(base, '/api/admin/art/hands/find', owner.token, 'POST', { ids: [walkArt('zephyr-falcon', 'front-right')], frame: 0 });
     expect(again.body).toMatchObject({ ok: true, looked: 1 });
     // A walk can take the hands of the walk turned to the other side, mirrored, but only that one:
     // front-right with front-left, never with back-right, nor with a retired way.
-    expect((await api(base, '/api/admin/art/hands/mirror', owner.token, 'POST', { from: walkArt('player-mara', 'front-right'), to: walkArt('player-mara', 'back-right') })).status).toBe(400);
-    expect((await api(base, '/api/admin/art/hands/mirror', owner.token, 'POST', { from: walkArt('player-mara', 'front-right'), to: 'player-mara-walk-left' })).status).toBe(400);
-    expect((await api(base, '/api/admin/art/hands/mirror', owner.token, 'POST', { from: walkArt('player-mara', 'front-right'), to: walkArt('player-mara', 'front-left') })).status).toBe(409);
+    expect((await api(base, '/api/admin/art/hands/mirror', owner.token, 'POST', { from: walkArt('zephyr-falcon', 'front-right'), to: walkArt('zephyr-falcon', 'back-right') })).status).toBe(400);
+    expect((await api(base, '/api/admin/art/hands/mirror', owner.token, 'POST', { from: walkArt('zephyr-falcon', 'front-right'), to: 'zephyr-falcon-walk-left' })).status).toBe(400);
+    expect((await api(base, '/api/admin/art/hands/mirror', owner.token, 'POST', { from: walkArt('zephyr-falcon', 'front-right'), to: walkArt('zephyr-falcon', 'front-left') })).status).toBe(409);
     // Pictures whose files are missing are left for later.
-    expect(body[walkArt('player-ilya', 'back-left')]).toBeUndefined();
+    expect(body[walkArt('bramble-ursine', 'back-left')]).toBeUndefined();
 
     // Manual frame-by-frame hand & grip placement and single-frame mirroring in the AI Art Studio:
     const setRes = await api(base, '/api/admin/art/hands/set', owner.token, 'POST', {
-      id: walkArt('player-mara', 'front-right'),
+      id: walkArt('zephyr-falcon', 'front-right'),
       frame: 1,
       right: [0.25, 0.65],
       left: [0.75, 0.55],
@@ -402,16 +402,16 @@ describe('the art points the game serves', () => {
     expect(gripRes.body.points).toEqual({ grip: [0.2, 0.85] });
 
     // Single-frame mirror from front-right frame 1 to front-left frame 1 (mirrors X while keeping each hand on its own side):
-    await writeFile(join(root, `art/${walkArt('player-mara', 'front-left')}.png`), await picture(256, 192));
+    await writeFile(join(root, `art/${walkArt('zephyr-falcon', 'front-left')}.png`), await picture(256, 192));
     const mirrorFrameRes = await api(base, '/api/admin/art/hands/mirror', owner.token, 'POST', {
-      from: walkArt('player-mara', 'front-right'),
-      to: walkArt('player-mara', 'front-left'),
+      from: walkArt('zephyr-falcon', 'front-right'),
+      to: walkArt('zephyr-falcon', 'front-left'),
       frame: 1,
       side: 'both',
     });
     expect(mirrorFrameRes.status).toBe(200);
     const pointsAfterMirror = (await api(base, '/api/art-points', owner.token)).body;
-    expect(pointsAfterMirror[walkArt('player-mara', 'front-left')]).toEqual({
+    expect(pointsAfterMirror[walkArt('zephyr-falcon', 'front-left')]).toEqual({
       hands: [null, [0.75, 0.65]],
       leftHands: [null, [0.25, 0.55]],
     });

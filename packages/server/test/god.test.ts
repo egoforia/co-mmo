@@ -17,7 +17,7 @@ describe('the God', () => {
   it('knows the story of the world, the peoples and the Callings', () => {
     const ctx = { playerName: 'Mara', role: 'player', favor: 10, regionName: 'The Sanctum', biome: 'sanctum', nearby: [], recentWishes: [] };
     const prompt = systemPrompt(ctx);
-    for (const word of ['the Listener', 'the Hush', 'wishstuff', 'young God', 'Wishbearers', 'Ursine', 'Lutran', 'Warden', 'Duelist', 'Ranger', 'Wishweaver', 'Bellkeeper', 'Oakheart', 'Style Bible v3']) {
+    for (const word of ['the Listener', 'the Hush', 'wishstuff', 'young God', 'Wishbearers', 'Ursine', 'Lutran', 'Warden', 'Duelist', 'Ranger', 'Wishweaver', 'Bellkeeper', 'Oakheart', 'Style Bible v4']) {
       expect(prompt).toContain(word);
     }
     expect(prompt).not.toContain('Legend of Mana');

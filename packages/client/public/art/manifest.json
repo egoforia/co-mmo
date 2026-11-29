@@ -1039,18 +1039,6 @@
     "width": 128,
     "height": 256
   },
-  "player-ilya": {
-    "file": "art/player-ilya.png",
-    "kind": "player",
-    "width": 128,
-    "height": 192
-  },
-  "player-mara": {
-    "file": "art/player-mara.png",
-    "kind": "player",
-    "width": 136,
-    "height": 192
-  },
   "ref-isometric-standing": {
     "file": "art/ref-isometric-standing.png",
     "kind": "prop",
@@ -2608,7 +2596,7 @@
   "woods-herbalist": {
     "file": "art/woods-herbalist.png",
     "kind": "npc",
-    "width": 128,
+    "width": 148,
     "height": 192
   },
   "woods-moss": {

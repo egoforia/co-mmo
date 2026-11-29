@@ -1,6 +1,7 @@
 {
   "id": "shore-sea-queen",
   "description": {
+    "holes": true,
     "id": "shore-sea-queen",
     "name": "Queen Nerissa",
     "kind": "npc",
@@ -8,34 +9,35 @@
     "references": [
       "shore-trader"
     ],
-    "silhouetteHook": "a regal sea queen with a tall crown of coral branches and long flowing aqua hair",
-    "body": "3 heads tall, gown of pearly scales flowing to the ground, hands folded in front",
+    "silhouetteHook": "an Abyssal Coral Leviathan sovereign with swept bioluminescent fin-ears and a tall crown of crimson coral and black obsidian",
+    "body": "non-human aquatic Leviathan-folk queen, 4 heads tall, iridescent teal scales, flowing midnight-nacre scale gown",
     "materials": [
-      "scale silk",
-      "coral",
-      "pearls"
+      "abyssal nacre scales",
+      "crimson coral",
+      "black obsidian",
+      "glowing pearls"
     ],
     "colors": {
-      "main": "aqua",
-      "secondary": "pearly white",
-      "accent": "coral red"
+      "main": "midnight abyssal teal (#183b46)",
+      "secondary": "iridescent mother-of-pearl (#d4d0dc)",
+      "accent": "crimson coral crown (#9e2b3e) and cyan pearls (#5ef2e4)"
     },
     "details": [
-      "a necklace of pearls",
-      "tiny shells in her hair"
+      "draped strands of glowing cyan pearls",
+      "bioluminescent gill-frills"
     ],
-    "mood": "graceful, wise",
+    "mood": "ancient, sovereign, fathomless",
     "extra": {
       "role": "queen of the Coral Palace"
     }
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA single game sprite in three-quarter top-down view, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Sunlit Shore. Palette leans on its key colours; light tint and mood of Sunlit Shore.\nSubject: Queen Nerissa (npc). Most recognisable feature: a regal sea queen with a tall crown of coral branches and long flowing aqua hair. Body and shape: 3 heads tall, gown of pearly scales flowing to the ground, hands folded in front. Materials: scale silk, coral, pearls. Colours: main aqua, secondary pearly white, small accent of coral red. Details: a necklace of pearls; tiny shells in her hair. role: queen of the Coral Palace. Mood: graceful, wise.\nAvoid: photorealistic, 3D render, anime cel shading, vector art, flat design, thick black outlines, pure black, pure white, harsh contrast, neon, lens flare, blur, noise, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, ground shadow, cast shadow, gradient background.",
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Sunlit Shore. Palette leans on its key colours; light tint and mood of Sunlit Shore.\nSubject: Queen Nerissa (npc). Most recognisable feature: an Abyssal Coral Leviathan sovereign with swept bioluminescent fin-ears and a tall crown of crimson coral and black obsidian. Body and shape: non-human aquatic Leviathan-folk queen, 4 heads tall, iridescent teal scales, flowing midnight-nacre scale gown. Materials: abyssal nacre scales, crimson coral, black obsidian, glowing pearls. Colours: main midnight abyssal teal (#183b46), secondary iridescent mother-of-pearl (#d4d0dc), small accent of crimson coral crown (#9e2b3e) and cyan pearls (#5ef2e4). Details: draped strands of glowing cyan pearls; bioluminescent gill-frills. role: queen of the Coral Palace. Mood: ancient, sovereign, fathomless.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
   "references": [
     "shore-trader"
   ],
-  "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
+  "provider": "ide",
+  "model": "image-generator-v4",
   "styleVersion": 2,
   "mimeType": "image/png",
-  "createdAt": "2026-10-17T09:22:21.416Z"
+  "createdAt": "2026-11-29T06:39:24.178Z"
 }

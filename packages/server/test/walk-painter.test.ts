@@ -29,17 +29,17 @@ describe('walk painter', () => {
     const root = await mkdtemp(join(tmpdir(), 'walks-'));
     const anchorDir = join(root, 'anchors'), artDir = join(root, 'art');
     await mkdir(join(anchorDir, 'raw'), { recursive: true });
-    for (const look of ['player-mara', 'player-ilya']) await writeFile(join(anchorDir, 'raw', `${look}.png`), await picture(300, 300, walker(150, 280)));
+    for (const look of ['zephyr-falcon', 'bramble-ursine']) await writeFile(join(anchorDir, 'raw', `${look}.png`), await picture(300, 300, walker(150, 280)));
     const images: ImageProvider = { id: 'gemini', model: 'gemini-3.1-flash-image', generate: async () => ({ mimeType: 'image/png', data: await picture(400, 300, walker(120, 280)) }) };
     let clips = 0;
     const video: VideoProvider = { id: 'gemini', model: 'veo-3.1-lite-generate-preview', generate: async (r) => (clips++, { mimeType: 'video/mp4', data: r.first.data, seconds: r.seconds }) };
     const options = { provider: () => images, video: () => video, overBudget: () => false, spend: () => {}, spendVideo: () => {}, anchorDir, artDir, shipped: async () => ({}), toFrames: frames };
     const first = new WalkPainter(options);
     await first.load();
-    const mara = first.anchorWalker('player-mara');
+    const mara = first.anchorWalker('zephyr-falcon');
     await first.paintView(mara, 'front-left', undefined);
     await first.makeClip(mara, 'front-left', undefined);
-    const id = walkArt('player-mara', 'front-left');
+    const id = walkArt('zephyr-falcon', 'front-left');
     const names = JSON.parse(await readFile(join(artDir, 'walks', 'frames', `${id}.json`), 'utf8')) as string[];
     const sizes = async () => Promise.all(names.map(async (n) => { const m = await sharp(join(artDir, 'walks', 'frames', n)).metadata(); return `${m.width}x${m.height}`; }));
     // Every frame shares one canvas, so the striding legs keep their places instead of being centred one by one.
@@ -65,7 +65,7 @@ describe('walk painter', () => {
     const root = await mkdtemp(join(tmpdir(), 'walks-'));
     const anchorDir = join(root, 'anchors'), artDir = join(root, 'art');
     await mkdir(join(anchorDir, 'raw'), { recursive: true });
-    for (const look of ['player-mara', 'player-ilya']) await writeFile(join(anchorDir, 'raw', `${look}.png`), await picture(300, 300, walker(150, 280)));
+    for (const look of ['zephyr-falcon', 'bramble-ursine']) await writeFile(join(anchorDir, 'raw', `${look}.png`), await picture(300, 300, walker(150, 280)));
 
     const asked: ImageRequest[] = [];
     let doubled = true;
@@ -95,7 +95,7 @@ describe('walk painter', () => {
       onPainted: (ids) => told.push(ids),
     });
     await painter.load();
-    for (const look of ['player-mara', 'player-ilya']) {
+    for (const look of ['zephyr-falcon', 'bramble-ursine']) {
       const w = painter.anchorWalker(look);
       for (const way of ISO_WAYS) {
         await painter.paintView(w, way, undefined);
@@ -104,15 +104,15 @@ describe('walk painter', () => {
     }
     // Open games are told about each look's walks once they are on disk, and each standing picture as it is painted.
     const walksTold = told.filter((ids) => ids[0]!.includes('-walk-'));
-    expect(walksTold.at(-1)).toEqual(ISO_WAYS.map((d) => walkArt('player-ilya', d)));
-    expect(told.filter((ids) => ids[0]!.includes('-stand-')).flat()).toEqual(['player-mara', 'player-ilya'].flatMap((look) => ISO_WAYS.map((d) => walkStandArt(look, d))));
-    expect(Object.keys(await painter.standingManifest())).toEqual(expect.arrayContaining([walkStandArt('player-mara', 'front-left')]));
+    expect(walksTold.at(-1)).toEqual(ISO_WAYS.map((d) => walkArt('bramble-ursine', d)));
+    expect(told.filter((ids) => ids[0]!.includes('-stand-')).flat()).toEqual(['zephyr-falcon', 'bramble-ursine'].flatMap((look) => ISO_WAYS.map((d) => walkStandArt(look, d))));
+    expect(Object.keys(await painter.standingManifest())).toEqual(expect.arrayContaining([walkStandArt('zephyr-falcon', 'front-left')]));
 
     const manifest = painter.manifest();
     expect(Object.keys(manifest)).toHaveLength(8);
-    const entry = manifest[walkArt('player-mara', 'front-left')]!;
-    expect(entry).toMatchObject({ file: expect.stringMatching(/^wished-art\/walks\/player-mara-walk-front-left\.png/), kind: 'walk', frames: 12, cycleSeconds: 0.6 });
-    const strip = await sharp(join(artDir, 'walks', 'player-mara-walk-front-left.png')).metadata();
+    const entry = manifest[walkArt('zephyr-falcon', 'front-left')]!;
+    expect(entry).toMatchObject({ file: expect.stringMatching(/^wished-art\/walks\/zephyr-falcon-walk-front-left\.png/), kind: 'walk', frames: 12, cycleSeconds: 0.6 });
+    const strip = await sharp(join(artDir, 'walks', 'zephyr-falcon-walk-front-left.png')).metadata();
     expect([strip.width, strip.height]).toEqual([entry.width, entry.height]);
     expect(entry.width % 12).toBe(0);
     // Four painted views a look, plus one repaint; four looping clips a look.
@@ -124,7 +124,7 @@ describe('walk painter', () => {
 
     // Everything is kept, and start-up paints nothing, even when an approved picture changed:
     // walkers are painted from the Art tab.
-    await writeFile(join(anchorDir, 'raw', 'player-mara.png'), await picture(300, 300, walker(150, 270)));
+    await writeFile(join(anchorDir, 'raw', 'zephyr-falcon.png'), await picture(300, 300, walker(150, 270)));
     const again = new WalkPainter({
       provider: () => images, video: () => video, overBudget: () => false,
       spend: (usd) => spent.push(usd), spendVideo: (usd) => spent.push(usd),
@@ -141,18 +141,18 @@ describe('walk painter', () => {
     const root = await mkdtemp(join(tmpdir(), 'walks-'));
     const anchorDir = join(root, 'anchors'), artDir = join(root, 'art');
     await mkdir(join(anchorDir, 'raw'), { recursive: true });
-    for (const look of ['player-mara', 'player-ilya']) await writeFile(join(anchorDir, 'raw', `${look}.png`), await picture(300, 300, walker(150, 280)));
+    for (const look of ['zephyr-falcon', 'bramble-ursine']) await writeFile(join(anchorDir, 'raw', `${look}.png`), await picture(300, 300, walker(150, 280)));
     const images: ImageProvider = { id: 'gemini', model: 'm', generate: async () => ({ mimeType: 'image/png', data: await picture(300, 300, walker(150, 280)) }) };
     const painter = new WalkPainter({
       provider: () => images, video: () => undefined, overBudget: () => false, spend: () => {}, spendVideo: () => {},
       anchorDir, artDir, shipped: async () => ({}), toFrames: frames,
     });
     await painter.load();
-    const mara = painter.anchorWalker('player-mara');
+    const mara = painter.anchorWalker('zephyr-falcon');
     expect(await painter.paintView(mara, 'front-left', undefined)).toBe(true);
     expect(await painter.makeClip(mara, 'front-left', undefined)).toBe(false);
     expect(painter.manifest()).toEqual({});
-    expect(Object.keys(await painter.standingManifest())).toEqual([walkStandArt('player-mara', 'front-left')]);
+    expect(Object.keys(await painter.standingManifest())).toEqual([walkStandArt('zephyr-falcon', 'front-left')]);
   }, 60_000);
 
   it('uses current redone version of an anchor walker for ways painting and reference resolution', async () => {
@@ -236,7 +236,7 @@ describe('walk painter', () => {
     const root = await mkdtemp(join(tmpdir(), 'walks-denied-'));
     const anchorDir = join(root, 'anchors'), artDir = join(root, 'art');
     await mkdir(join(anchorDir, 'raw'), { recursive: true });
-    await writeFile(join(anchorDir, 'raw', 'player-mara.png'), await picture(300, 300, walker(150, 280)));
+    await writeFile(join(anchorDir, 'raw', 'zephyr-falcon.png'), await picture(300, 300, walker(150, 280)));
 
     const painter = new WalkPainter({
       provider: () => undefined,
@@ -252,36 +252,36 @@ describe('walk painter', () => {
     await painter.load();
 
     // 1. Manually write a mock denied walk record
-    await painter.saveDenied('player-mara', 'front-left', {
-      walkerId: 'player-mara',
+    await painter.saveDenied('zephyr-falcon', 'front-left', {
+      walkerId: 'zephyr-falcon',
       direction: 'front-left',
       at: 1700000000000,
-      videoUrl: '/wished-art/walks/raw/player-mara-walk-front-left.mp4',
+      videoUrl: '/wished-art/walks/raw/zephyr-falcon-walk-front-left.mp4',
       problems: ['Frame 3 has less red than reference'],
       distinctPoses: 12,
       reason: 'Frame 3 has less red than reference',
     });
 
-    const denied = await painter.deniedClip('player-mara', 'front-left');
+    const denied = await painter.deniedClip('zephyr-falcon', 'front-left');
     expect(denied).toBeDefined();
-    expect(denied?.videoUrl).toBe('/wished-art/walks/raw/player-mara-walk-front-left.mp4');
+    expect(denied?.videoUrl).toBe('/wished-art/walks/raw/zephyr-falcon-walk-front-left.mp4');
     expect(denied?.problems).toContain('Frame 3 has less red than reference');
 
     // 2. Put a mock raw mp4 in place and a standing view
     await mkdir(join(artDir, 'walks', 'raw'), { recursive: true });
     await mkdir(join(artDir, 'walks', 'views'), { recursive: true });
     const viewPng = await picture(300, 300, walker(150, 280));
-    await writeFile(join(artDir, 'walks', 'views', 'player-mara-front-left.png'), viewPng);
-    await writeFile(join(artDir, 'walks', 'raw', 'player-mara-walk-front-left.mp4'), viewPng);
+    await writeFile(join(artDir, 'walks', 'views', 'zephyr-falcon-front-left.png'), viewPng);
+    await writeFile(join(artDir, 'walks', 'raw', 'zephyr-falcon-walk-front-left.mp4'), viewPng);
 
     // 3. Adopt the denied clip
-    const mara = painter.anchorWalker('player-mara');
+    const mara = painter.anchorWalker('zephyr-falcon');
     const adopted = await painter.adoptDeniedClip(mara, 'front-left');
     expect(adopted).toBe(true);
 
     // After adopting, it is admitted in painted manifest and denied record is cleaned up
-    expect(painter.manifest()['player-mara-walk-front-left']).toBeDefined();
-    const after = await painter.deniedClip('player-mara', 'front-left');
+    expect(painter.manifest()['zephyr-falcon-walk-front-left']).toBeDefined();
+    const after = await painter.deniedClip('zephyr-falcon', 'front-left');
     expect(after).toBeUndefined();
   }, 30_000);
 
@@ -289,9 +289,9 @@ describe('walk painter', () => {
     const root = await mkdtemp(join(tmpdir(), 'walks-422-'));
     const anchorDir = join(root, 'anchors'), artDir = join(root, 'art');
     await mkdir(join(anchorDir, 'raw'), { recursive: true });
-    await writeFile(join(anchorDir, 'raw', 'player-mara.png'), await picture(300, 300, walker(150, 280)));
+    await writeFile(join(anchorDir, 'raw', 'zephyr-falcon.png'), await picture(300, 300, walker(150, 280)));
     await mkdir(join(artDir, 'walks', 'views'), { recursive: true });
-    await writeFile(join(artDir, 'walks', 'views', 'player-mara-front-left.png'), await picture(300, 300, walker(150, 280)));
+    await writeFile(join(artDir, 'walks', 'views', 'zephyr-falcon-front-left.png'), await picture(300, 300, walker(150, 280)));
 
     let videoCalls = 0;
     const video: VideoProvider = {
@@ -324,7 +324,7 @@ describe('walk painter', () => {
       fail: (msg: string) => { failedMessages.push(msg); },
     };
 
-    const mara = painter.anchorWalker('player-mara');
+    const mara = painter.anchorWalker('zephyr-falcon');
     const result = await painter.makeClip(mara, 'front-left', undefined, mockHandle as any);
 
     expect(result).toBe(true);

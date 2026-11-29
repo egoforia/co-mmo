@@ -41,25 +41,26 @@ export interface StyleProfile {
 const MAGENTA = { r: 255, g: 0, b: 255, hex: '#FF00FF' };
 const ISO_VIEW = 'classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright';
 
-/** House style text of Style Bible v3: every picture is painted unlit, and the game lights it. */
+/** House style text of Style Bible v4 ("Twilight Mythic"): lineless carved low-poly facets painted unlit in dark-mineral values and lit by the game. */
 const FLAT_BASE = [
-  'Stylised low-poly isometric fantasy game art, light-neutral.',
-  'Flat faceted shapes built from a few large flat planes with crisp hard edges, like cut paper or a clean vector illustration.',
-  'NO LIGHTING AT ALL: every material is one single flat base colour on all its facets, with no lit side, no shadow side, no highlights, no gradients and no glow; facets are shown only by a very thin, slightly darker seam where two planes meet. No outlines, no texture, no noise.',
-  'A small harmonious palette of soft, muted warm pastels (sand, terracotta, dusty rose, sage green, teal, cream, brass). No writing anywhere.',
+  'Stylised low-poly luminous dark-fantasy isometric game art ("Twilight Mythic"), light-neutral.',
+  'Carved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.',
+  'NO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).',
+  '60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.',
 ].join('\n');
 
-/** The isometric camera's style (Style Bible v3, Art Direction v2): flat faceted low-poly pastel, painted unlit and lit by the game. */
+/** The isometric camera's style (Style Bible v4 — "Twilight Mythic"): carved low-poly dark-mythic facets, painted unlit and lit by the game. */
 export const FLAT_ISOMETRIC: StyleProfile = {
   id: 'flat-isometric',
-  name: 'Flat faceted isometric',
-  version: 1,
+  name: 'Twilight Mythic low-poly isometric',
+  version: 2,
   keyColor: MAGENTA,
   base: FLAT_BASE,
   negatives: [
     'photorealistic', 'painterly', 'watercolour', 'brush strokes', 'anime cel shading', 'outlines', 'thick black outlines',
     'shading', 'cast shadow', 'drop shadow', 'highlights', 'gradients', 'glow', 'texture', 'noise',
-    'pure black', 'pure white', 'harsh contrast', 'neon', 'lens flare', 'blur', 'top-down view',
+    'pure black', 'pure white', 'bright candy pastel', 'neon', 'lens flare', 'blur', 'top-down view',
+    'human', 'human face', 'human skin', 'human ears', 'human hands',
     'text', 'letters', 'words', 'labels with writing', 'watermark', 'signature', 'frame', 'border', 'vignette',
   ],
   view: ISO_VIEW,
@@ -82,7 +83,7 @@ export const FLAT_ISOMETRIC: StyleProfile = {
     negatives: ['isometric block', 'diamond shape', 'floating island', 'tile sides', 'drop shadow', 'perspective horizon'],
   },
   interior: {
-    // Insides follow the outside look (Style Bible v3 retires the pixel-art insides); the game lights them with their own lamps.
+    // Insides follow the outside look (Style Bible v4); the game lights them with their own lamps and braziers.
     style: FLAT_BASE,
     tileFraming: [
       'A floor or wall texture seen square-on, filling the entire square frame edge to edge.',
@@ -92,14 +93,14 @@ export const FLAT_ISOMETRIC: StyleProfile = {
     spriteFraming: [
       `A single sprite in ${ISO_VIEW}, centred, with empty margin all around it.`,
       `Background: one flat solid pure magenta (${MAGENTA.hex}) filling everything behind the subject, with no floor, gradient, glow or shadow on it. No magenta anywhere in the subject.`,
-      'Fire and light have no glow or halo spilling outside the object.',
+      'Fire and light have crisp faceted cores with no glow or halo spilling outside the object.',
     ].join('\n'),
     pixelArt: false,
   },
-  animation: 'Stylised low-poly isometric game character animation: flat faceted shapes in flat unlit colours that stay the same the whole time.',
+  animation: 'Stylised low-poly dark-fantasy isometric beastfolk animation: carved flat-faceted shapes in unlit twilight-mineral colours that stay constant across every frame.',
   judge: {
-    game: 'a stylised low-poly isometric fantasy RPG',
-    look: 'flat faceted shapes with crisp edges, soft muted pastels, no outlines or texture, no light or shadow painted in, seen from the same isometric corner',
+    game: 'a stylised low-poly luminous dark-fantasy isometric RPG populated exclusively by beastfolk',
+    look: 'carved flat-faceted low-poly shapes with crisp bevels, grounded twilight-mineral colours (obsidian-slate, smoked timber, weathered bone, tarnished brass, crisp amber/cyan accents), no outlines or baked shadows, zero human faces or skin on characters, seen from the same isometric corner',
   },
   normalMap: [
     'Make the tangent-space normal map of the attached game picture, for 2D lighting.',

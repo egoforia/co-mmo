@@ -86,7 +86,7 @@ export const JUDGE_SYSTEM = [
   'Answer two questions about the new sprite:',
   '1. subject: does it show the thing described (its kind and its most recognisable feature)? Small differences in detail are fine.',
   `2. style: does it look like it belongs with the references: ${STYLE.judge.look}?`,
-  'Fail style only for clear problems: a photo or 3D render look, anime cel shading, flat vector art, writing or letters, several subjects or a sprite sheet, or scenery behind the subject.',
+  'Fail style only for clear problems: a photo or 3D render look, anime cel shading, flat vector art, human faces or human skin on a character or monster (all people are beastfolk), writing or letters, several subjects or a sprite sheet, or scenery behind the subject.',
   'Reply with JSON: {"subject": true or false, "style": true or false, "problem": "one short plain sentence, empty when both are true"}.',
 ].join('\n');
 
@@ -101,8 +101,8 @@ export async function judgePicture(
   references: Buffer[],
   subject: string,
 ): Promise<StyleVerdict> {
-  // Transparent pixels read as black to some models; show the sprite on a soft grey, as the references are.
-  const flat = (png: Buffer) => sharp(png).flatten({ background: { r: 200, g: 200, b: 200 } }).png().toBuffer();
+  // Transparent pixels read as black to some models; flatten onto a neutral mid-slate backdrop suited to low-value Twilight Mythic sprites.
+  const flat = (png: Buffer) => sharp(png).flatten({ background: { r: 72, g: 76, b: 88 } }).png().toBuffer();
   const images = [...(await Promise.all(references.map(flat))), await flat(picture)].map((data) => ({ mimeType: 'image/png', data }));
   try {
     const result = await model.complete({

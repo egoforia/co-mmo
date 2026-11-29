@@ -75,16 +75,16 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   // Whispering Woods
   {
     id: 'woods-moss', name: 'Mossy forest floor', kind: 'tile', biome: 'whispering-woods',
-    silhouetteHook: 'thick soft moss with thin roots and fallen leaves scattered evenly', body: 'flat ground, no large roots',
-    materials: ['moss', 'roots', 'fallen leaves'], colors: { main: 'deep teal-green', secondary: 'bark brown', accent: 'firefly yellow' },
-    details: ['small ferns', 'scattered leaves'], mood: 'quiet, mysterious',
+    silhouetteHook: 'deep pine-slate forest moss interlaced with dark roots and damp fallen leaves', body: 'flat low-value ground, evenly spread faceted moss',
+    materials: ['pine moss', 'dark roots', 'fallen leaves'], colors: { main: 'deep pine-teal (#1e3b36)', secondary: 'charcoal-umber bark (#332620)', accent: 'sparse warm amber spore specks' },
+    details: ['small dark ferns', 'damp russet leaves'], mood: 'hushed, folkloric',
   },
   {
     id: 'woods-tree-house', name: 'Hollow tree house', kind: 'set-piece', biome: 'whispering-woods',
-    silhouetteHook: 'a huge twisting tree with a round door and glowing windows in its trunk',
-    body: 'enormous gnarled trunk, roots spreading wide, canopy of oversized leaves',
-    materials: ['bark', 'wood', 'leaves'], colors: { main: 'bark brown', secondary: 'deep teal-green', accent: 'warm yellow window light' },
-    details: ['a little wooden staircase around the trunk', 'hanging lantern', 'mushrooms at the roots'], mood: 'cosy, magical',
+    silhouetteHook: 'a towering ancient charcoal-teal tree with an iron-bound root door and warm amber lantern windows',
+    body: 'gnarled colossal trunk, spreading buttress roots, sculpted dark pine-teal canopy',
+    materials: ['charcoal bark', 'smoked oak', 'foliage'], colors: { main: 'charcoal-umber bark (#332620)', secondary: 'deep pine-teal (#1e3b36)', accent: 'warm amber lantern windows (#ffb35c)' },
+    details: ['carved root steps', 'hanging tarnished brass lantern', 'bioluminescent teal spore-caps at the roots'], mood: 'ancient, warded, sanctuary-warm',
   },
   {
     id: 'woods-mushroom', name: 'Walking Mushroom', kind: 'monster', biome: 'whispering-woods',
@@ -100,17 +100,17 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   // Sunlit Shore
   {
-    id: 'shore-sand', name: 'Shell-strewn sand', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'soft cream sand with tiny shells scattered evenly', body: 'flat ground with gentle ripples',
-    materials: ['sand', 'shells'], colors: { main: 'sand cream', secondary: 'warm beige', accent: 'coral pink' },
-    details: ['tiny shells', 'a few grains of coral'], mood: 'bright, carefree',
+    id: 'shore-sand', name: 'Volcanic basalt & pearl sand', kind: 'tile', biome: 'sunlit-shore',
+    silhouetteHook: 'wet volcanic black-and-pearl basalt sand scattered with pale shell shards and faint cyan tidepool glints', body: 'flat low-value coastal ground with subtle wave ripples',
+    materials: ['volcanic basalt sand', 'mother-of-pearl shells'], colors: { main: 'wet charcoal-basalt sand (#2d3442)', secondary: 'weathered pearl-taupe grit (#6e6a63)', accent: 'bioluminescent cyan tide specks (#5ef2e4)' },
+    details: ['tiny pale nacre shells', 'wet dark sea-wrack flecks'], mood: 'nocturnal, oceanic, ancient',
   },
   {
-    id: 'shore-lighthouse', name: 'Driftwood lighthouse', kind: 'set-piece', biome: 'sunlit-shore',
-    silhouetteHook: 'a leaning, curvy lighthouse built of driftwood with a shell-shaped lamp room',
-    body: 'tall rounded tower on rocks, slightly crooked', materials: ['driftwood', 'rope', 'shells'],
-    colors: { main: 'weathered cream', secondary: 'turquoise', accent: 'coral pink' },
-    details: ['rope railings', 'seagull on the roof', 'barnacles at the base'], mood: 'cheerful, breezy',
+    id: 'shore-lighthouse', name: 'Beacon tower of the Basalt Tide', kind: 'set-piece', biome: 'sunlit-shore',
+    silhouetteHook: 'a weathered dark basalt and barnacled shipwreck-timber beacon tower crowned with a brass-caged amber and cyan sea-lantern',
+    body: 'tall tapered coastal watchtower on volcanic rocks, iron-strapped driftwood ribs', materials: ['volcanic basalt', 'shipwreck timber', 'tarnished brass'],
+    colors: { main: 'dark basalt stone (#283040)', secondary: 'smoked driftwood and pale barnacles', accent: 'warm amber beacon flame (#ffb35c) and cyan sea-glass' },
+    details: ['barnacled base', 'iron chain railings'], mood: 'solemn, watchful, coastal',
   },
   {
     id: 'shore-crab-knight', name: 'Crab Knight', kind: 'monster', biome: 'sunlit-shore',
@@ -126,17 +126,17 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   // Mirage Desert
   {
-    id: 'desert-dunes', name: 'Rippled dunes', kind: 'tile', biome: 'mirage-desert',
-    silhouetteHook: 'fine wind ripples in apricot sand', body: 'flat ground with small, evenly spaced ripples, no dunes or large shadows',
-    materials: ['sand', 'clay'], colors: { main: 'apricot', secondary: 'ochre', accent: 'turquoise pebble' },
-    details: ['faint cracked-clay specks', 'a few tiny turquoise pebbles'], mood: 'hot, still',
+    id: 'desert-dunes', name: 'Twilight umber dunes', kind: 'tile', biome: 'mirage-desert',
+    silhouetteHook: 'wind-rippled burnt umber-ochre twilight sand flecked with black obsidian grit', body: 'flat low-value desert ground with small even wind ripples, no large shadows',
+    materials: ['burnt umber sand', 'obsidian grit'], colors: { main: 'burnt umber-ochre (#6b442a)', secondary: 'deep scorched sienna (#4a2f24)', accent: 'tiny turquoise soul-stone flecks (#4de8d2)' },
+    details: ['cracked dark clay seams', 'sparse obsidian and turquoise grains'], mood: 'ancient, starlit, solemn',
   },
   {
-    id: 'desert-ruin', name: 'Half-buried dome', kind: 'set-piece', biome: 'mirage-desert',
-    silhouetteHook: 'a sandstone dome half sunk in the sand with a huge stone face peeking out',
-    body: 'rounded dome with arched doorway, sand drifting over it', materials: ['sandstone', 'turquoise tiles'],
-    colors: { main: 'ochre', secondary: 'apricot', accent: 'turquoise tiles' },
-    details: ['cracked mosaic', 'a palm beside it'], mood: 'ancient, mysterious',
+    id: 'desert-ruin', name: 'Sunken Sun-Court dome', kind: 'set-piece', biome: 'mirage-desert',
+    silhouetteHook: 'a weathered burnt-sandstone and black-obsidian dome half buried in twilight sand beside a carved jackal-stone relief',
+    body: 'faceted low-poly dome with pointed gothic-desert arch, drifting umber sand', materials: ['burnt sandstone', 'black obsidian', 'turquoise soul-tile'],
+    colors: { main: 'burnt umber sandstone (#784d30)', secondary: 'faceted black obsidian (#28222e)', accent: 'luminous turquoise mosaic inlay (#4de8d2)' },
+    details: ['chipped star-tile mosaic', 'tarnished gold frieze'], mood: 'ancient, haunted, monumental',
   },
   {
     id: 'desert-scarab', name: 'Sun Scarab', kind: 'monster', biome: 'mirage-desert',

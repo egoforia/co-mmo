@@ -1,5 +1,6 @@
+import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { CREATURE_HEIGHTS, WORLD_REGIONS, generateRegion, type RegionDef } from '@co-mmo/shared';
+import { CREATURE_HEIGHTS, WORLD_REGIONS, generateRegion, type ArtManifest, type RegionDef } from '@co-mmo/shared';
 import { ANCHORS } from '../src/assets/anchors.ts';
 import { HOME_LAND_ANCHORS, homeLandBox, homeLandKit } from '../src/assets/home-land-art.ts';
 import { kitPieces } from '../src/assets/sea-cave-kit.ts';
@@ -39,5 +40,13 @@ describe('Frostpeak and Mushroom Hollow', () => {
     expect(homeLandBox('hollow-mother-morel')).toEqual({ width: 128, height: 192 });
     expect(homeLandBox('frostpeak-hoarfrost-roc')!.height).toBe(CREATURE_HEIGHTS.colossal);
     expect(homeLandBox('woods-rock')).toBeUndefined();
+  });
+
+  it('ships complete Style Bible v4 sprites for all Frostpeak and Mushroom Hollow kit pieces, creatures, and NPCs', async () => {
+    const manifest = JSON.parse(await readFile(new URL('../../client/public/art/manifest.json', import.meta.url), 'utf8')) as ArtManifest;
+    for (const a of [...homeLandKit(), ...HOME_LAND_ANCHORS]) {
+      expect(manifest[a.id], `${a.id} in manifest`).toBeDefined();
+      expect(manifest[a.id]!.height, `${a.id} height`).toBe(homeLandBox(a.id)!.height);
+    }
   });
 });

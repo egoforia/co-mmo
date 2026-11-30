@@ -463,6 +463,24 @@
     "frames": 12,
     "cycleSeconds": 0.9
   },
+  "frostpeak-aurius": {
+    "file": "art/frostpeak-aurius.png",
+    "kind": "npc",
+    "width": 130,
+    "height": 192
+  },
+  "frostpeak-crag-ram": {
+    "file": "art/frostpeak-crag-ram.png",
+    "kind": "monster",
+    "width": 182,
+    "height": 168
+  },
+  "frostpeak-deep-matriarch": {
+    "file": "art/frostpeak-deep-matriarch.png",
+    "kind": "monster",
+    "width": 218,
+    "height": 224
+  },
   "frostpeak-eyrie-door": {
     "file": "art/frostpeak-eyrie-door.png",
     "kind": "tile",
@@ -569,6 +587,60 @@
     "width": 128,
     "height": 128
   },
+  "frostpeak-ground": {
+    "file": "art/frostpeak-ground.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "frostpeak-hoarfrost-roc": {
+    "file": "art/frostpeak-hoarfrost-roc.png",
+    "kind": "monster",
+    "width": 354,
+    "height": 320
+  },
+  "frostpeak-ice-wisp": {
+    "file": "art/frostpeak-ice-wisp.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-kaen": {
+    "file": "art/frostpeak-kaen.png",
+    "kind": "npc",
+    "width": 150,
+    "height": 192
+  },
+  "frostpeak-kip": {
+    "file": "art/frostpeak-kip.png",
+    "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-rime-stalker": {
+    "file": "art/frostpeak-rime-stalker.png",
+    "kind": "monster",
+    "width": 210,
+    "height": 168
+  },
+  "frostpeak-rock": {
+    "file": "art/frostpeak-rock.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "frostpeak-snow-hare": {
+    "file": "art/frostpeak-snow-hare.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-sula": {
+    "file": "art/frostpeak-sula.png",
+    "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
   "frostpeak-sunken-drafts-door": {
     "file": "art/frostpeak-sunken-drafts-door.png",
     "kind": "tile",
@@ -642,6 +714,30 @@
     "width": 128,
     "height": 128
   },
+  "frostpeak-tree-a": {
+    "file": "art/frostpeak-tree-a.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
+  "frostpeak-tree-b": {
+    "file": "art/frostpeak-tree-b.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
+  "frostpeak-vail": {
+    "file": "art/frostpeak-vail.png",
+    "kind": "npc",
+    "width": 140,
+    "height": 192
+  },
+  "frostpeak-water": {
+    "file": "art/frostpeak-water.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
   "frostpeak-whiteledge-house-door": {
     "file": "art/frostpeak-whiteledge-house-door.png",
     "kind": "tile",
@@ -704,6 +800,12 @@
     "kind": "tile",
     "width": 128,
     "height": 128
+  },
+  "frostpeak-ysolde": {
+    "file": "art/frostpeak-ysolde.png",
+    "kind": "npc",
+    "width": 128,
+    "height": 192
   },
   "fx-bell": {
     "file": "art/fx-bell.png",
@@ -866,6 +968,36 @@
     "kind": "item",
     "width": 128,
     "height": 128
+  },
+  "hollow-glowcap-beetle": {
+    "file": "art/hollow-glowcap-beetle.png",
+    "kind": "monster",
+    "width": 130,
+    "height": 112
+  },
+  "hollow-mother-morel": {
+    "file": "art/hollow-mother-morel.png",
+    "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "hollow-mycelid": {
+    "file": "art/hollow-mycelid.png",
+    "kind": "monster",
+    "width": 160,
+    "height": 224
+  },
+  "hollow-rootless-king": {
+    "file": "art/hollow-rootless-king.png",
+    "kind": "monster",
+    "width": 288,
+    "height": 320
+  },
+  "hollow-spore-puff": {
+    "file": "art/hollow-spore-puff.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 112
   },
   "item-ancient-linen": {
     "file": "art/item-ancient-linen.png",
@@ -1040,6 +1172,36 @@
     "kind": "prop",
     "width": 128,
     "height": 256
+  },
+  "mushroom-hollow-ground": {
+    "file": "art/mushroom-hollow-ground.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "mushroom-hollow-rock": {
+    "file": "art/mushroom-hollow-rock.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "mushroom-hollow-tree-a": {
+    "file": "art/mushroom-hollow-tree-a.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
+  "mushroom-hollow-tree-b": {
+    "file": "art/mushroom-hollow-tree-b.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
+  "mushroom-hollow-water": {
+    "file": "art/mushroom-hollow-water.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
   },
   "ref-isometric-standing": {
     "file": "art/ref-isometric-standing.png",

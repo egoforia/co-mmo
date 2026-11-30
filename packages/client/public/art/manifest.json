@@ -1383,6 +1383,24 @@
     "width": 128,
     "height": 128
   },
+  "item-tool-fletching": {
+    "file": "art/item-tool-fletching.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-tool-herbalism": {
+    "file": "art/item-tool-herbalism.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-tool-jewellery": {
+    "file": "art/item-tool-jewellery.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-tool-leatherwork": {
     "file": "art/item-tool-leatherwork.png",
     "kind": "item",
@@ -1491,11 +1509,71 @@
     "width": 1376,
     "height": 768
   },
+  "sanctum-arcanum-door": {
+    "file": "art/sanctum-arcanum-door.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
   "sanctum-arcanum-exterior": {
     "file": "art/sanctum-arcanum-exterior.webp",
     "kind": "building",
     "width": 1024,
     "height": 901
+  },
+  "sanctum-arcanum-floor": {
+    "file": "art/sanctum-arcanum-floor.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-arcanum-furniture-counter": {
+    "file": "art/sanctum-arcanum-furniture-counter.png",
+    "kind": "furniture",
+    "width": 320,
+    "height": 256,
+    "view": "isometric"
+  },
+  "sanctum-arcanum-furniture-display-case": {
+    "file": "art/sanctum-arcanum-furniture-display-case.png",
+    "kind": "furniture",
+    "width": 240,
+    "height": 280,
+    "view": "isometric"
+  },
+  "sanctum-arcanum-furniture-herb-rack": {
+    "file": "art/sanctum-arcanum-furniture-herb-rack.png",
+    "kind": "furniture",
+    "width": 240,
+    "height": 388,
+    "view": "isometric"
+  },
+  "sanctum-arcanum-furniture-scrying-basin": {
+    "file": "art/sanctum-arcanum-furniture-scrying-basin.png",
+    "kind": "furniture",
+    "width": 160,
+    "height": 192,
+    "view": "isometric"
+  },
+  "sanctum-arcanum-furniture-shelf": {
+    "file": "art/sanctum-arcanum-furniture-shelf.png",
+    "kind": "furniture",
+    "width": 240,
+    "height": 400,
+    "view": "isometric"
+  },
+  "sanctum-arcanum-furniture-stool": {
+    "file": "art/sanctum-arcanum-furniture-stool.png",
+    "kind": "furniture",
+    "width": 160,
+    "height": 184,
+    "view": "isometric"
+  },
+  "sanctum-arcanum-wall": {
+    "file": "art/sanctum-arcanum-wall.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
   },
   "sanctum-bell-keeper": {
     "file": "art/sanctum-bell-keeper.png",
@@ -2030,6 +2108,30 @@
     "kind": "set-piece",
     "width": 896,
     "height": 640
+  },
+  "shore-sunken-galleon-door": {
+    "file": "art/shore-sunken-galleon-door.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "shore-sunken-galleon-exterior": {
+    "file": "art/shore-sunken-galleon-exterior.webp",
+    "kind": "building",
+    "width": 1152,
+    "height": 1489
+  },
+  "shore-sunken-galleon-floor": {
+    "file": "art/shore-sunken-galleon-floor.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "shore-sunken-galleon-wall": {
+    "file": "art/shore-sunken-galleon-wall.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
   },
   "shore-tide-shrine": {
     "file": "art/shore-tide-shrine.png",

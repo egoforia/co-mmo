@@ -10,7 +10,7 @@ describe("the Art tab's Buildings page", () => {
     const list = async () => (await api(base, '/api/admin/art/buildings', owner.token)).body.buildings as any[];
     const buildings = await list();
     const arcanum = buildings.find((b) => b.style === 'sanctum-arcanum');
-    expect(arcanum).toMatchObject({ region: 'sanctum', stands: 'kit', look: 'Timber-framed cottage', house: { status: expect.any(String) } });
+    expect(arcanum).toMatchObject({ region: 'sanctum', stands: 'kit', look: 'Smoked-oak cottage', house: { status: expect.any(String) } });
     expect(buildings.find((b) => b.style === 'bramble-cottage')).toMatchObject({ stands: 'walls', note: expect.stringContaining('no kit look') });
     const counter = arcanum.furniture.find((f: any) => f.name === 'counter');
     expect(counter).toMatchObject({ footprint: [3, 1], floor: 0, editable: true });

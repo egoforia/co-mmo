@@ -15,105 +15,105 @@ export interface KitLook {
   words: Record<KitTexture, string>;
 }
 
-/** The timber-framed cottage of the first kit houses (painted 2026-10-17, Art Direction v2). */
+/** Weathered dark-timber and smoked-plaster sanctuary cottage (Style Bible v4). */
 export const TIMBER_COTTAGE: KitLook = {
   id: 'timber-cottage',
-  name: 'Timber-framed cottage',
+  name: 'Smoked-oak cottage',
   words: {
-    panel: 'one outside wall section of a timber-framed cottage, between two posts: cream plaster with one slim warm-brown timber brace running diagonally from its lower left corner to its upper right corner.',
-    inside: 'the same wall seen from inside the room: plain warm cream plaster on the upper two thirds, and simple upright honey-brown boards on the lower third.',
-    door: 'a front door made of upright sage-green planks filling the whole arch, with two dark iron straps across it and a small iron ring handle on the right.',
-    window: 'a window: four panes of glass, each one flat even pale blue-grey with no reflections, glints or streaks, divided by a slim warm-brown timber cross that reaches all four edges; no outer frame.',
-    plaster: 'plain cream plaster with a few very faint flat facets, nothing else.',
-    floor: 'wooden floor boards running from left to right, honey-brown, six boards from top to bottom, each board split into planks of different lengths, with plank ends staggered from board to board.',
-    roof: 'roof shingles in rows running from left to right, rectangular flat shingles in dusty rose and terracotta, six rows from top to bottom, each row overlapping the one below it, joints offset from row to row.',
-    stone: 'a stone wall of rounded rectangular blocks in warm grey and sand only (no other colours), four rows of blocks from top to bottom, five or six blocks in each row, with the joints offset from row to row; thin pale mortar lines between the rows and between the blocks, all equally thick.',
-    timber: 'one timber beam: warm brown wood with a long grain running from left to right along the strip.',
+    panel: 'one outside wall section of a timber-framed sanctuary cottage, between two posts: weathered smoked-taupe lime plaster with one slim charred-oak timber brace running diagonally from its lower left corner to its upper right corner.',
+    inside: 'the same wall seen from inside the room: warm smoked-parchment plaster on the upper two thirds, and upright dark smoked-oak wainscoting boards on the lower third.',
+    door: 'a front door made of heavy upright dark oak planks filling the whole arch, bound with two forged black-iron straps across it and a tarnished brass ring handle on the right.',
+    window: 'a leaded window: four panes of glass, each one flat even twilight slate-blue with no reflections, glints or streaks, divided by a slim dark-oak cross that reaches all four edges; no outer frame.',
+    plaster: 'plain weathered smoked-taupe lime plaster with a few very faint flat facets, nothing else.',
+    floor: 'aged smoked-oak floor boards running from left to right, dark walnut-umber, six boards from top to bottom, each board split into planks of different lengths, with plank ends staggered from board to board.',
+    roof: 'weathered slate and oxblood roof shingles in rows running from left to right, rectangular flat shingles in dark charcoal-slate and muted oxblood, six rows from top to bottom, each row overlapping the one below it, joints offset from row to row.',
+    stone: 'a stone wall of dressed rectangular ashlar blocks in dark charcoal-slate and weathered pewter only (no other colours), four rows of blocks from top to bottom, five or six blocks in each row, with the joints offset from row to row; thin pale bone-mortar lines between the rows and between the blocks, all equally thick.',
+    timber: 'one heavy timber beam: dark smoked oak wood with a long grain running from left to right along the strip.',
   },
 };
 
-/** The Temple of the Bell: pale cream stone and a weathered green copper dome. */
+/** The Temple of the Bell: dark obsidian-slate ashlar, pale bone-ivory trim, and verdigris bronze dome. */
 export const TEMPLE_STONE: KitLook = {
   id: 'temple-stone',
-  name: 'Pale temple stone',
+  name: 'Obsidian & bone temple stone',
   words: {
-    panel: 'one outside wall section of a temple, between two posts: smooth pale cream stone blocks with one slim carved band of a simple leaf pattern running across it at two thirds of its height.',
-    inside: 'the same wall seen from inside the temple: smooth pale cream stone on the upper two thirds, and a band of soft violet-grey stone on the lower third.',
-    door: 'a tall double door of warm bronze filling the whole arch, divided down the middle, with a few raised square panels and two round bronze ring handles.',
-    window: 'a tall stained-glass window: flat panes in soft amber, violet and pale gold in a simple geometric pattern, divided by slim bronze lines that reach all four edges; no outer frame.',
-    plaster: 'plain smooth pale cream stone with a few very faint flat facets, nothing else.',
-    floor: 'a temple floor of large square pale cream and soft grey flagstones in a chequer, four rows from top to bottom, with thin even joints.',
-    roof: 'weathered green copper roofing: flat soft sea-green and pale verdigris sheets in rows running from left to right, five rows from top to bottom, with thin raised seams between them.',
-    stone: 'a wall of large smooth pale cream stone blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale mortar lines all equally thick.',
-    timber: 'one long beam of pale carved stone: smooth cream stone with a fine straight grain running from left to right along the strip.',
+    panel: 'one outside wall section of a gothic sanctuary temple, between two pilasters: dressed dark obsidian-slate stone blocks with one slim carved band of pale bone-ivory bell-and-leaf relief running across it at two thirds of its height.',
+    inside: 'the same wall seen from inside the temple: weathered bone-limestone blocks on the upper two thirds, and dark obsidian-slate wainscoting with tarnished brass trim on the lower third.',
+    door: 'a tall gothic double door of tarnished antique bronze filling the whole arch, divided down the middle, with recessed geometric coffers and two cast bronze sanctum ring handles.',
+    window: 'a tall gothic stained-glass window: flat panes in deep amber, oxblood crimson and cyan wishstuff in a crisp lancet pattern, divided by slim dark bronze leadlines that reach all four edges; no outer frame.',
+    plaster: 'plain dressed dark pewter-slate temple stone with a few very faint flat facets, nothing else.',
+    floor: 'a temple floor of large square dark obsidian-slate and muted bone-grey flagstones in a solemn chequer, four rows from top to bottom, with thin tarnished brass joints.',
+    roof: 'weathered verdigris bronze roofing: flat deep patina-teal and oxidized dark bronze sheets in rows running from left to right, five rows from top to bottom, with thin raised seams between them.',
+    stone: 'a wall of large dressed dark obsidian-slate ashlar blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale bone-limestone mortar lines all equally thick.',
+    timber: 'one long lintel beam of carved pale bone-ivory limestone (`L >= 135` coping contrast) with a fine straight chisel grain running from left to right along the strip.',
   },
 };
 
-/** Mossgate Castle: grey-green stone, moss and slate-blue roofs. */
+/** Mossgate Castle: deep pine-charcoal bastion stone, creeping dark moss, and storm-slate roofs. */
 export const CASTLE_STONE: KitLook = {
   id: 'castle-stone',
-  name: 'Mossy castle stone',
+  name: 'Mossgate bastion stone',
   words: {
-    panel: 'one outside wall section of an old forest castle, between two posts: rough grey-green stone blocks with a few soft patches of moss low down.',
-    inside: 'the same wall seen from inside the castle hall: grey-green stone blocks on the upper two thirds, and dark oak panelling on the lower third.',
-    door: 'a great castle gate of heavy dark oak planks filling the whole arch, with broad black iron straps across it and big round iron studs.',
-    window: 'a narrow castle window: four small panes of flat even pale blue-grey glass with no reflections, divided by a slim dark iron cross that reaches all four edges; no outer frame.',
-    plaster: 'plain rough grey-green stone with a few very faint flat facets, nothing else.',
-    floor: 'a castle floor of large worn grey flagstones of different sizes, four rows from top to bottom, with thin even joints.',
-    roof: 'slate roof tiles in rows running from left to right, flat rectangular slates in soft slate blue and blue-grey, six rows from top to bottom, each row overlapping the one below it, joints offset from row to row.',
-    stone: 'a castle wall of big rough grey-green stone blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale mortar lines all equally thick.',
-    timber: 'one dark oak beam: dark brown wood with a long grain running from left to right along the strip.',
+    panel: 'one outside wall section of an ancient overgrown forest fortress, between two piers: rough dark charcoal-green stone blocks with patches of deep pine-teal moss low down.',
+    inside: 'the same wall seen from inside the keep hall: dark moss-slate stone blocks on the upper two thirds, and smoked bog-oak panelling on the lower third.',
+    door: 'a great fortress gate of iron-bound bog-oak planks filling the whole arch, crossed by broad cold-forged iron straps and heavy iron rivets.',
+    window: 'a narrow fortress lancet window: four small panes of flat even nocturnal indigo-slate glass with no reflections, divided by a slim forged iron cross that reaches all four edges; no outer frame.',
+    plaster: 'plain rough dark charcoal-green bastion stone with a few very faint flat facets, nothing else.',
+    floor: 'a keep hall floor of large worn dark slate flagstones of varied sizes, four rows from top to bottom, with thin moss-darkened joints.',
+    roof: 'heavy storm-slate roof tiles in rows running from left to right, flat rectangular slates in deep indigo-slate and charcoal blue-grey, six rows from top to bottom, each row overlapping the one below it, joints offset from row to row.',
+    stone: 'a fortress wall of cyclopean dark grey-green stone blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale lichen-grey mortar lines all equally thick.',
+    timber: 'one ancient bog-oak beam: deep charred umber wood with a long grain running from left to right along the strip.',
   },
 };
 
-/** The Coral Palace: pastel pink and white coral, sea glass and pearl. */
+/** The Coral Palace: abyssal basalt-coral, dark mother-of-pearl, and bioluminescent sea glass. */
 export const CORAL_PALACE: KitLook = {
   id: 'coral-palace',
-  name: 'Pastel coral',
+  name: 'Abyssal coral & pearl',
   words: {
-    panel: 'one outside wall section of a palace grown from coral, between two posts: smooth pastel pink coral with a few small cream barnacles and one tiny pale starfish.',
-    inside: 'the same wall seen from inside the palace: smooth pearly white coral on the upper two thirds, and soft turquoise tiles on the lower third.',
-    door: 'a tall door of pearl filling the whole arch: smooth soft white mother-of-pearl in a few broad flat curved bands, with a small round pearl handle.',
-    window: 'a round-cornered window of sea glass: four flat panes of even soft turquoise, divided by a slim pearly white cross that reaches all four edges; no outer frame.',
-    plaster: 'plain smooth pastel pink coral with a few very faint flat facets, nothing else.',
-    floor: 'a palace floor of square tiles in soft turquoise and pearly white in a chequer, five rows from top to bottom, with thin even joints.',
-    roof: 'pearly roof scales in rows running from left to right: rounded flat scales in pale coral pink and pearly white, six rows from top to bottom, each row overlapping the one below it, joints offset from row to row.',
-    stone: 'a wall of rounded blocks of pale pink and cream coral stone, four rows from top to bottom, five blocks in each row, joints offset from row to row, thin pale lines all equally thick.',
-    timber: 'one beam of smooth pearly white coral with a faint long grain running from left to right along the strip.',
+    panel: 'one outside wall section of an abyssal sea-court palace, between two piers: sculpted dark indigo-crimson reef coral set with weathered barnacles and one faint cyan bioluminescent vein.',
+    inside: 'the same wall seen from inside the coral hall: smoked iridescent mother-of-pearl on the upper two thirds, and deep abyssal teal stone tiles on the lower third.',
+    door: 'a tall arched door of dark nacre mother-of-pearl filling the whole arch, built of broad curved iridescent slate-pearl bands with a tarnished brass-and-pearl ring handle.',
+    window: 'a sea-glass lancet window: four flat panes of even deep bioluminescent teal-cyan, divided by a slim pale bone-coral cross that reaches all four edges; no outer frame.',
+    plaster: 'plain sculpted dark plum-slate reef coral stone with a few very faint flat facets, nothing else.',
+    floor: 'a palace floor of square tiles in deep abyssal teal and smoked mother-of-pearl in a solemn chequer, five rows from top to bottom, with thin dark basalt joints.',
+    roof: 'overlapping abyssal shell-scales in rows running from left to right: rounded flat scales in deep burgundy-coral and dark slate-pearl, six rows from top to bottom, each row overlapping the one below it, joints offset from row to row.',
+    stone: 'a wall of carved volcanic basalt and dark reef-coral blocks, four rows from top to bottom, five blocks in each row, joints offset from row to row, thin pale shell-lime mortar lines all equally thick.',
+    timber: 'one structural rib of pale weathered whalebone-coral (`L >= 135`) with a faint long grain running from left to right along the strip.',
   },
 };
 
-/** The Desert Palace: warm sandstone, gold and turquoise tiles. */
+/** The Desert Palace: burnt umber-ochre twilight sandstone, black obsidian, and turquoise soul-tile. */
 export const DESERT_SANDSTONE: KitLook = {
   id: 'desert-sandstone',
-  name: 'Desert sandstone',
+  name: 'Obsidian & twilight sandstone',
   words: {
-    panel: 'one outside wall section of a desert palace, between two posts: smooth warm sand-coloured plaster with one slim band of turquoise and gold tiles running across it at two thirds of its height.',
-    inside: 'the same wall seen from inside the palace: smooth warm sand plaster on the upper two thirds, and turquoise and cream patterned tiles on the lower third.',
-    door: 'a tall door of carved dark cedar filling the whole arch, with a simple star pattern of raised flat panels and a small gold ring handle.',
-    window: 'a window with a carved screen: flat cream lattice in a simple star pattern over even pale gold glass, the lattice reaching all four edges; no outer frame.',
-    plaster: 'plain smooth warm sand-coloured plaster with a few very faint flat facets, nothing else.',
-    floor: 'a palace floor of square tiles in cream, terracotta and turquoise in a simple repeating star pattern, five rows from top to bottom, with thin even joints.',
-    roof: 'a dome covering of flat glazed tiles in rows running from left to right, soft turquoise and gold, six rows from top to bottom, joints offset from row to row.',
-    stone: 'a wall of smooth warm sandstone blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale mortar lines all equally thick.',
-    timber: 'one beam of dark cedar wood with a long grain running from left to right along the strip.',
+    panel: 'one outside wall section of a twilight desert court, between two piers: weathered burnt-ochre sandstone ashlar with one slim frieze of black obsidian, tarnished gold and turquoise soul-tiles at two thirds height.',
+    inside: 'the same wall seen from inside the palace: muted ochre-umber lime plaster on the upper two thirds, and faceted black obsidian and deep turquoise star-tiles on the lower third.',
+    door: 'a tall door of dark scorched cedar and bronze filling the whole arch, carved with raised geometric star panels and twin tarnished gold ring handles.',
+    window: 'a mashrabiya lattice window: carved dark bronze-wood geometric star lattice over flat warm amber-ochre glass, reaching all four edges; no outer frame.',
+    plaster: 'plain weathered burnt-ochre twilight sandstone plaster with a few very faint flat facets, nothing else.',
+    floor: 'a palace floor of square tiles in dark obsidian-slate, burnt terracotta-umber and deep turquoise in a repeating star mosaic, five rows from top to bottom, with thin brass joints.',
+    roof: 'a dome covering of flat glazed ceramic tiles in rows running from left to right, deep abyssal turquoise and tarnished antique gold, six rows from top to bottom, joints offset from row to row.',
+    stone: 'a wall of dressed burnt umber-sandstone and dark basalt blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale desert-lime mortar lines all equally thick.',
+    timber: 'one beam of dark scorched cedar inlaid with tarnished brass along a straight grain running from left to right along the strip.',
   },
 };
 
-/** Mount Zephyr and Whiteledge: sculpted mountain marble, frosted glass, and cold-forged silver. */
+/** Mount Zephyr and Whiteledge: storm-slate alpine stone, rime-silver trim, and aurora-tinted glass. */
 export const ZEPHYR_MARBLE: KitLook = {
   id: 'zephyr-marble',
-  name: 'Carved mountain marble',
+  name: 'Storm-slate & rime-silver',
   words: {
-    panel: 'one outside wall section of an alpine mountain redoubt, between two carved stone pillars: polished pure white marble blocks veined with pale silver-blue, with a frieze of swooping falcon wings along the upper edge.',
-    inside: 'the same wall seen from inside the mountain hall: smooth polished white marble on the upper two thirds, and fluted silver-grey slate wainscoting on the lower third.',
-    door: 'a tall double door of frost-rimed mountain cedar bound with cold-forged silver straps, filling the whole arch, with twin silver falcon talons for handles.',
-    window: 'a high lancet window of pale icy blue glass divided by a slim silver mullion that reaches all four edges; clear frostwork along the edges, no outer frame.',
-    plaster: 'plain smooth white alpine marble with a few very faint cool-grey facets, nothing else.',
-    floor: 'a mountain hall floor of large diamond-cut white marble tiles alternating with pale blue rime-stone, four rows from top to bottom, with thin even silver-grey joints.',
-    roof: 'weathered silver-grey slate shingles in rows running from left to right, overlapping flat rectangular mountain slates dusted with light frost, six rows from top to bottom, joints offset from row to row.',
-    stone: 'a thick bastion wall of cyclopean white marble ashlar blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale mortar lines all equally thick.',
-    timber: 'one long beam of pale carved white marble with a fine straight grain and a silver falcon-feather chevron running from left to right along the strip.',
+    panel: 'one outside wall section of a high storm-slate mountain redoubt, between two stone piers: dressed dark storm-slate ashlar veined with pale rime-silver, with a carved frieze of falcon wings along the upper edge.',
+    inside: 'the same wall seen from inside the eyrie hall: cool rime-grey alpine stone on the upper two thirds, and dark fluted storm-slate wainscoting on the lower third.',
+    door: 'a tall double door of dark frost-seasoned mountain cedar bound with cold-forged silver-iron straps, filling the whole arch, with twin silver falcon talons for handles.',
+    window: 'a high lancet window of flat deep aurora-teal and ice-slate glass divided by a slim cold-forged silver mullion that reaches all four edges; no outer frame.',
+    plaster: 'plain dressed cool storm-slate alpine stone with a few very faint flat facets, nothing else.',
+    floor: 'an eyrie hall floor of diamond-cut dark storm-slate flagstones alternating with muted rime-grey stone, four rows from top to bottom, with thin silver-iron joints.',
+    roof: 'heavy alpine storm-slate shingles in rows running from left to right, overlapping flat rectangular dark blue-grey slates edged with pale rime, six rows from top to bottom, joints offset from row to row.',
+    stone: 'a thick bastion wall of cyclopean dark storm-slate blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale rime-lime mortar lines all equally thick.',
+    timber: 'one long coping beam of pale rime-silver alpine limestone (`L >= 135`) with a straight grain and falcon-feather chevron running from left to right along the strip.',
   },
 };
 

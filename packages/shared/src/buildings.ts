@@ -14,8 +14,8 @@ import { LAND_BUILDING_STYLES } from './land-buildings.ts';
 // - Inside, floor, walls and door are tiles painted to repeat seamlessly,
 //   with the outside art as their colour reference, so walking in keeps the
 //   same wood, moss and light.
-// - Furniture is painted in the same pixel art, at the same pixel size, as
-//   the tiles it stands on.
+// - Furniture is painted as lineless carved low-poly isometric sprites
+//   fitted to the 2:1 diamond footprint of the tiles it stands on.
 
 /** A piece of furniture a building style paints. */
 export interface FurnitureStyle {
@@ -64,20 +64,20 @@ export const BUILDING_STYLES: Record<string, BuildingStyle> = {
     name: "Old Bramble's cottage",
     biome: 'whispering-woods',
     exterior:
-      "Old Bramble the herbalist's home inside a huge, wide hollow tree: a carved round-topped wooden front door with a little round window, " +
-      'a few short wooden steps down from the door, glowing round windows in the trunk, teal moss on the bark, ' +
-      'thick roots reaching out to both sides, colourful mushrooms among the roots, a vast canopy of deep teal-green leaves',
-    floor: "smooth honey-brown wooden floorboards cut from the tree's own heartwood, running left to right, with faint grain and a few small knots",
-    wall: 'the top of a thick wall of living tree wood: dark rough bark-brown wood with ridged grain and small patches of teal moss',
-    door: 'a worn doormat-like threshold of warm honey-brown boards running left to right, a little darker and more worn than the floorboards, with a thin dark groove along the top edge',
+      "Old Bramble the hedgehog herbalist's warded hollow inside an ancient charcoal-teal tree: a carved round-topped dark oak front door with a brass ward-ring, " +
+      'mossy slate steps down from the door, warm amber lantern windows set deep in the gnarled bark, pine-teal moss and bioluminescent spore-caps among thick roots, ' +
+      'and a dense twilight canopy of dark pine-teal foliage',
+    floor: 'aged dark heartwood floorboards in deep walnut-umber running left to right, with recessed seams and subtle carved wood facets',
+    wall: 'the top of a thick wall of ancient dark bark-wood (`L >= 135` pale lichen-wood coping rim) with ridged charcoal bark and deep pine-teal moss',
+    door: 'a worn dark heartwood threshold reinforced with a tarnished brass lip running left to right',
     furniture: {
-      bed: { name: 'bed', look: 'a cosy wooden bed carved from a root, with a patchwork quilt in teal-green and cream and a plump pillow, the head of the bed at the top', width: 2 },
-      bookshelf: { name: 'bookshelf', look: 'a tall wooden bookshelf grown from a root, full of old books with blank spines, jars and a candle', width: 2 },
-      hearth: { name: 'hearth', look: 'a round stone hearth with a crackling fire and a black kettle hanging over it', width: 3 },
-      'herb-rack': { name: 'herb rack', look: 'a wooden drying rack hung with bundles of herbs and flowers', width: 2 },
-      cauldron: { name: 'cauldron', look: 'a small black iron cauldron on three feet, full of bubbling green potion', width: 1.2 },
-      table: { name: 'table', look: 'a sturdy round-edged wooden table with a teapot, two cups and a bowl of berries on it', width: 2.6 },
-      barrel: { name: 'barrel', look: 'a small wooden barrel with iron hoops and a lid', width: 1 },
+      bed: { name: 'bed', look: 'a carved low-poly root-wood bed with an oxblood and pine-wool quilt and smoked-linen bolster, head of the bed at the back', width: 2 },
+      bookshelf: { name: 'bookshelf', look: 'a tall carved bog-oak apothecary shelf packed with leather herbals, stoppered cyan-and-amber spore jars, and a brass candle', width: 2 },
+      hearth: { name: 'hearth', look: 'a carved dark slate hearth with a warm amber log fire and a wrought-iron kettle hanging over it', width: 3 },
+      'herb-rack': { name: 'herb rack', look: 'a carved dark timber drying rack hung with bundles of night-spores, root-wards, and dried dusk-herbs', width: 2 },
+      cauldron: { name: 'cauldron', look: 'a forged black-iron three-legged cauldron simmering with luminous teal-green memory-tonic', width: 1.2 },
+      table: { name: 'table', look: 'a heavy faceted bog-oak apothecary table set with a stoneware pot, brass mortar, and dried roots', width: 2.6 },
+      barrel: { name: 'barrel', look: 'a dark smoked-oak barrel bound with cold-forged iron hoops', width: 1 },
     },
     references: ['woods-tree-house'],
   },
@@ -89,20 +89,19 @@ export const BUILDING_STYLES: Record<string, BuildingStyle> = {
     // A timber-framed shop: the kit builds it as a cottage until it has a look of its own.
     kit: 'timber-cottage',
     exterior:
-      'The Sanctum Arcanum, a whimsical little arcane shop of dark timber beams and grey slate: a steep crooked slate roof with a crooked stone chimney, ' +
-      'a wooden front door whose doorframe is etched with softly glowing violet runes, a small round stone step before the door, ' +
-      'amethyst-purple lanterns hanging either side of the door, small leaded windows glowing warm gold, ' +
-      'weeping willow boughs draping over the roof, a few shimmering pale-blue motes of light drifting in the air',
-    floor: 'aged cedar floorboards in warm reddish-brown, running left to right, with faint grain and a few small knots',
-    wall: 'the top of a thick timber-framed wall: dark oak beams over grey stone, with a thin line of slate along it',
-    door: 'a worn cedar threshold running left to right, a little darker than the floorboards, with small faint violet runes carved along it',
+      'The Sanctum Arcanum, an arcane reliquary shop of charred oak beams and dark obsidian-slate: a steep weathered slate roof with a carved stone chimney, ' +
+      'an iron-bound oak front door etched with crisp cyan-and-violet Wishstuff runes, dark slate steps before the threshold, ' +
+      'tarnished brass lanterns flanking the door, leaded lancet windows glowing warm amber, and dark willow boughs overhead',
+    floor: 'aged smoked-cedar floorboards in deep umber-mahogany running left to right, with recessed plank seams',
+    wall: 'the top of a timber-and-slate wall: charred oak beams over dark obsidian-slate with a pale bone-stone coping strip (`L >= 135`)',
+    door: 'a worn dark cedar threshold inlaid with a gleaming tarnished-brass strip and faint cyan runes',
     furniture: {
-      counter: { name: 'counter', look: 'a heavy carved wooden shop counter with polished brass weighing scales and a few small glass vials on it', width: 3 },
-      shelf: { name: 'shelf', look: 'a tall wooden shelf crowded with glimmering crystal globes and swirling coloured tonic vials', width: 2 },
-      'display-case': { name: 'display case', look: 'a glass-topped wooden display case holding rolled scrolls and small curios', width: 2 },
-      'scrying-basin': { name: 'scrying basin', look: 'a round stone scrying basin on a short pedestal, filled with softly glowing blue water', width: 1.4 },
-      'herb-rack': { name: 'herb rack', look: 'a wooden rack hung with bundles of dried arcane herbs and a rolled star chart', width: 2 },
-      stool: { name: 'stool', look: 'a small round wooden stool with a plum velvet cushion', width: 1 },
+      counter: { name: 'counter', look: 'a heavy carved smoked-oak reliquary counter with tarnished brass scales and faceted cyan Wishstuff vials', width: 3 },
+      shelf: { name: 'shelf', look: 'a tall carved dark-wood arcanum shelf holding crystal astrolabes and luminous cyan-and-amber tonic flasks', width: 2 },
+      'display-case': { name: 'display case', look: 'a tarnished-brass and bevelled-glass reliquary case holding wax-sealed vellum scrolls and bone talismans', width: 2 },
+      'scrying-basin': { name: 'scrying basin', look: 'a carved dark obsidian-slate scrying basin on a gothic pedestal filled with luminous cyan Wishstuff water', width: 1.4 },
+      'herb-rack': { name: 'herb rack', look: 'a dark timber rack hung with bundles of dried dusk-rose, astral charts, and brass censers', width: 2 },
+      stool: { name: 'stool', look: 'a carved smoked-oak three-legged stool with an oxblood velvet cushion', width: 1 },
     },
   },
   ...LAND_BUILDING_STYLES,

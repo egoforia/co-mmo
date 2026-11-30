@@ -562,7 +562,7 @@ describe('the Art tab', () => {
     const owner = account(store, 'Ego', 'owner');
     const review = await api(base, '/api/admin/art/review', owner.token, 'POST', { what: 'sheet', look: 'timber-cottage', textures: ['window'] });
     expect(review.status).toBe(200);
-    expect(review.body.title).toBe('Paint the window texture of the timber-framed cottage sheet again');
+    expect(review.body.title).toBe('Paint the window texture of the smoked-oak cottage sheet again');
     const [step] = review.body.parts[0].recipe.steps;
     expect(step).toMatchObject({ media: 'picture', model: 'gemini-3.1-flash-image', prompt: expect.stringContaining('window'), pictures: [{ name: 'Layout guide: the green shapes to paint', url: expect.any(String) }] });
     expect(step.settings).toEqual(expect.arrayContaining(['shape 16:9', 'size 2K']));

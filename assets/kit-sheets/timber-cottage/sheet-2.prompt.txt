@@ -2,26 +2,22 @@ This picture is a layout guide for a game texture sheet. Repaint it as the finis
 
 Every texture is flat and seen square-on, like a scan of a flat surface held straight in front of the camera: no perspective, no isometric view, no 3D, no depth, no objects drawn on top. Built from a few flat facets of solid colour with crisp edges and very low contrast, in one small palette of soft muted warm pastels: cream, sand, warm honey-brown timber, terracotta, dusty rose, sage green. No lighting at all: no shading, no shadows, no highlights, no gradients, no darker edges or corners, no glow; the same brightness all over each texture. No border, frame or outline round any shape. No writing, letters or symbols.
 
-Top row, left to right:
+1. The tall rectangle in the top row, first from the left: one outside wall section of a timber-framed sanctuary cottage, between two posts: weathered smoked-taupe lime plaster with one slim charred-oak timber brace running diagonally from its lower left corner to its upper right corner.
 
-1. The tall rectangle on the far left: one outside wall section of a timber-framed cottage, between two posts: cream plaster with one slim warm-brown timber brace running diagonally from its lower left corner to its upper right corner.
+2. The tall rectangle in the top row, second from the left: the same wall seen from inside the room: warm smoked-parchment plaster on the upper two thirds, and upright dark smoked-oak wainscoting boards on the lower third.
 
-2. The second tall rectangle: the same wall seen from inside the room: plain warm cream plaster on the upper two thirds, and simple upright honey-brown boards on the lower third.
+3. The round-topped arch in the top row, third from the left: a front door made of heavy upright dark oak planks filling the whole arch, bound with two forged black-iron straps across it and a tarnished brass ring handle on the right.
 
-3. The round-topped arch: a front door made of upright sage-green planks filling the whole arch, with two dark iron straps across it and a small iron ring handle on the right.
+4. The square in the top row, fourth from the left: a leaded window: four panes of glass, each one flat even twilight slate-blue with no reflections, glints or streaks, divided by a slim dark-oak cross that reaches all four edges; no outer frame.
 
-4. The small rectangle: a window: four panes of flat pale blue-grey glass divided by a slim warm-brown timber cross that reaches all four edges; no outer frame.
+5. The square in the top row, fifth from the left: plain weathered smoked-taupe lime plaster with a few very faint flat facets, nothing else.
 
-5. The square on the far right: plain cream plaster with a few very faint flat facets, nothing else.
+6. The square in the bottom row, first from the left: aged smoked-oak floor boards running from left to right, dark walnut-umber, six boards from top to bottom, each board split into planks of different lengths, with plank ends staggered from board to board.
 
-Bottom row:
+7. The wide rectangle in the bottom row, second from the left: weathered slate and oxblood roof shingles in rows running from left to right, rectangular flat shingles in dark charcoal-slate and muted oxblood, six rows from top to bottom, each row overlapping the one below it, joints offset from row to row.
 
-6. The big square on the left: wooden floor boards running from left to right, honey-brown, six boards from top to bottom with staggered plank ends.
+8. The wide rectangle in the bottom row, third from the left, the upper one: a stone wall of dressed rectangular ashlar blocks in dark charcoal-slate and weathered pewter only (no other colours), four rows of blocks from top to bottom, five or six blocks in each row, with the joints offset from row to row; thin pale bone-mortar lines between the rows and between the blocks, all equally thick.
 
-7. The wide rectangle in the middle: roof shingles in rows running from left to right, rectangular flat shingles in dusty rose and terracotta, four rows from top to bottom, each row overlapping the one below it.
+9. The long thin strip in the bottom row, third from the left, the lower one: one heavy timber beam: dark smoked oak wood with a long grain running from left to right along the strip.
 
-8. The rectangle at the upper right: a stone wall of rounded rectangular blocks in warm grey and sand with thin pale mortar lines between them, two rows of blocks; the blocks run right up to the top and bottom edges, with no mortar line along the top or bottom edge.
-
-9. The long thin strip at the lower right: one timber beam: warm brown wood with a long grain running from left to right along the strip.
-
-Textures 5 to 9 are repeated side by side and one above another in the game, so each must continue seamlessly across its left and right edges and across its top and bottom edges: no shape cut off at an edge, no line along an edge.
+Textures 5, 6, 7, 8, 9 are repeated side by side and one above another in the game, so keep every shape the same size all over and the lines between rows and shapes the same thickness all over.

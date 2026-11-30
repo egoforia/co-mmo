@@ -28,42 +28,42 @@ interface KitLook {
 const LOOKS: Partial<Record<BiomeId, KitLook>> = {
   'verdant-meadows': {
     ground: {
-      silhouetteHook: 'rolling short meadow grass in soft brushy clumps with tiny daisies', body: 'flat lawn, clumps spread evenly',
-      materials: ['grass', 'clover'], colors: { main: 'fresh spring green', secondary: 'deeper grass green', accent: 'white and butter-yellow daisy specks' },
-      details: ['tiny daisies', 'clover leaves'], mood: 'sunny, open',
+      silhouetteHook: 'twilight barrow-hill turf in dark mossy clumps with sparse pale moon-daisies', body: 'flat low-value lawn, faceted clumps spread evenly',
+      materials: ['twilight turf', 'dark clover'], colors: { main: 'deep barrow moss-green (#2d4530)', secondary: 'muted slate-green (#243628)', accent: 'sparse moon-ivory and tarnished gold buds' },
+      details: ['dark clover leaves', 'sparse moon-daisies'], mood: 'wistful, ancient',
     },
-    water: { name: 'Meadow pond water', silhouetteHook: 'clear sky-blue pond water with soft painted ripples', colors: { main: 'sky blue', secondary: 'deeper blue', accent: 'white glints' }, details: ['short soft ripple strokes spread evenly'], mood: 'calm' },
+    water: { name: 'Barrow pond water', silhouetteHook: 'deep twilight slate-blue water with subtle faceted ripples', colors: { main: 'deep slate-blue (#203345)', secondary: 'abyssal teal (#192a38)', accent: 'pale silver glints' }, details: ['even low-contrast ripple planes'], mood: 'hushed, still' },
     trees: [
-      { name: 'Great oak', silhouetteHook: 'a lone oversized oak with a huge round leafy crown', body: 'thick short trunk, crown much wider than it is tall', materials: ['bark', 'leaves'], colors: { main: 'leaf green', secondary: 'warm brown trunk', accent: 'butter yellow' }, details: ['a few acorns'], mood: 'sunny, generous' },
-      { name: 'Flowering bush', silhouetteHook: 'a round puffy bush dotted with white and yellow blossoms', body: 'low round shrub, wider than tall', materials: ['leaves', 'blossoms'], colors: { main: 'bright green', secondary: 'moss green', accent: 'white blossoms' }, details: ['a bee'], mood: 'cheerful' },
+      { name: 'Ancient barrow oak', silhouetteHook: 'a gnarled dark-barked oak with a broad sculpted crown of deep twilight green', body: 'stout furrowed trunk, wide faceted canopy', materials: ['charcoal oak bark', 'foliage'], colors: { main: 'deep moss-green (#2f4d34)', secondary: 'smoked oak trunk (#382b22)', accent: 'tarnished amber acorns' }, details: ['carved root flare'], mood: 'ancient, steadfast' },
+      { name: 'Blackthorn shrub', silhouetteHook: 'a sculpted dark blackthorn shrub dotted with moon-pale buds', body: 'low wide thorny bush', materials: ['thorny branches', 'leaves'], colors: { main: 'dark pine-green (#263d2c)', secondary: 'charcoal twigs', accent: 'pale ivory blossoms' }, details: ['dark thorns'], mood: 'folkloric' },
     ],
-    rock: { name: 'Field stone', silhouetteHook: 'a rounded grey field stone with grass tufts at its base', body: 'low wide boulder', materials: ['stone', 'grass'], colors: { main: 'warm grey', secondary: 'lavender shadow', accent: 'grass green' }, details: ['a small daisy'], mood: 'calm' },
+    rock: { name: 'Barrow stone', silhouetteHook: 'a weathered dark lichen-crusted standing boulder', body: 'low wide faceted stone', materials: ['slate stone', 'lichen'], colors: { main: 'dark pewter-slate (#383e4a)', secondary: 'moss green', accent: 'faint carved spiral' }, details: ['chipped bevels'], mood: 'ancient' },
   },
   'mushroom-hollow': {
     ground: {
-      silhouetteHook: 'spongy violet soil covered in soft spore mats and tiny glowing specks', body: 'flat soft ground, mats spread evenly',
-      materials: ['soil', 'spores'], colors: { main: 'dusky violet', secondary: 'deep plum', accent: 'tiny cyan glowing specks' },
-      details: ['tiny spore puffs', 'thread-like mycelium'], mood: 'dreamy, strange',
+      silhouetteHook: 'deep velvet-indigo mycelium mats woven over dark spore soil with cyan bioluminescent specks', body: 'flat low-value fungal ground, mats spread evenly',
+      materials: ['dark soil', 'mycelium'], colors: { main: 'deep velvet-indigo (#241c36)', secondary: 'dark plum-slate (#322345)', accent: 'crisp cyan bioluminescent specks (#5cf2e8)' },
+      details: ['fine silver-cyan mycelium threads', 'dark spore clusters'], mood: 'uncanny, enchanted',
     },
-    water: { name: 'Hollow pool water', silhouetteHook: 'still deep indigo water with faint cyan glimmers', colors: { main: 'deep indigo', secondary: 'plum', accent: 'cyan glimmers' }, details: ['short soft ripple strokes spread evenly'], mood: 'mysterious' },
+    water: { name: 'Hollow pool water', silhouetteHook: 'abyssal indigo cavern water with bioluminescent cyan and cerise glimmers', colors: { main: 'abyssal indigo (#181830)', secondary: 'deep violet-slate (#261e3d)', accent: 'cyan spore glimmers (#5cf2e8)' }, details: ['even low-contrast faceted ripples'], mood: 'uncanny, luminous' },
     trees: [
-      { name: 'Giant capped mushroom', silhouetteHook: 'a giant mushroom with a wide spotted magenta-pink cap on a pale stalk', body: 'tall pale stalk, broad domed cap', materials: ['mushroom flesh'], colors: { main: 'rose magenta cap', secondary: 'cream stalk', accent: 'cyan spots' }, details: ['gills under the cap'], mood: 'whimsical' },
-      { name: 'Mushroom cluster', silhouetteHook: 'a cluster of three violet mushrooms of different heights with spiral caps', body: 'low cluster, wider than tall', materials: ['mushroom flesh'], colors: { main: 'lilac', secondary: 'deep violet', accent: 'cyan glow' }, details: ['spiral patterns on the caps'], mood: 'dreamy' },
+      { name: 'Giant capped mushroom', silhouetteHook: 'a towering dark velvet-plum mushroom cap with glowing cyan and cerise gill-veins on a smoked-ivory stalk', body: 'tall sculpted stalk, broad faceted cap', materials: ['fungal cap', 'glowing gills'], colors: { main: 'deep plum-indigo (#3b244f)', secondary: 'smoked bone stalk (#b8b0a4)', accent: 'luminous cyan (#5cf2e8) and cerise (#d94c8f) gill-veins' }, details: ['glowing under-gills'], mood: 'uncanny, wondrous' },
+      { name: 'Mushroom cluster', silhouetteHook: 'three tiered dark-indigo spiral mushrooms with glowing cyan rims', body: 'low wide faceted cluster', materials: ['fungal flesh'], colors: { main: 'deep violet-slate (#2f2245)', secondary: 'dark burgundy', accent: 'bioluminescent cyan rim (#5cf2e8)' }, details: ['faceted spiral caps'], mood: 'enchanted, strange' },
     ],
-    rock: { name: 'Spore stone', silhouetteHook: 'a round dark stone crusted with tiny violet toadstools', body: 'low wide boulder', materials: ['stone', 'fungus'], colors: { main: 'slate violet', secondary: 'plum', accent: 'cyan specks' }, details: ['tiny toadstools'], mood: 'strange' },
+    rock: { name: 'Spore stone', silhouetteHook: 'a faceted dark cavern slate boulder encrusted with glowing cyan micro-fungi', body: 'low wide angular boulder', materials: ['cavern slate', 'shelf fungi'], colors: { main: 'dark indigo-slate (#2b2a3d)', secondary: 'deep plum', accent: 'cyan bioluminescent caps (#5cf2e8)' }, details: ['tiny glowing shelf fungi'], mood: 'subterranean' },
   },
   frostpeak: {
     ground: {
-      silhouetteHook: 'soft snow drifts with blue shading and faint wind ripples', body: 'flat snowy ground, drifts spread evenly',
-      materials: ['snow'], colors: { main: 'pale icy blue-white', secondary: 'lavender-blue shadow', accent: 'tiny sparkles' },
-      details: ['tiny frost sparkles', 'soft wind ripples'], mood: 'crisp, quiet',
+      silhouetteHook: 'wind-scoured storm-slate crags dusted with muted rime-silver frost', body: 'flat low-value alpine stone and dark rime drifts spread evenly',
+      materials: ['storm slate', 'rime frost'], colors: { main: 'dark storm-slate (#364254)', secondary: 'muted rime-blue (#5c6f87)', accent: 'faint aurora-mint ice veins (#6ef0d6)' },
+      details: ['wind-sheared slate facets', 'thin rime-silver seams'], mood: 'austere, windswept, ancient',
     },
-    water: { name: 'Icy lake water', silhouetteHook: 'cold slate-blue water with floating slivers of thin ice', colors: { main: 'slate blue', secondary: 'deep teal', accent: 'white ice slivers' }, details: ['short soft ripple strokes spread evenly'], mood: 'cold, still' },
+    water: { name: 'Glacial fissure water', silhouetteHook: 'black-slate glacial water with drifting rime shards and aurora-cyan glow', colors: { main: 'abyssal glacial slate (#1a2838)', secondary: 'deep storm-teal (#223b4d)', accent: 'aurora-mint ice glints (#6ef0d6)' }, details: ['faceted ice slivers spread evenly'], mood: 'bitter, luminous' },
     trees: [
-      { name: 'Frosted pine', silhouetteHook: 'a tall pointed pine tree heavy with snow on every bough', body: 'slim triangular evergreen', materials: ['pine needles', 'snow'], colors: { main: 'dark pine green', secondary: 'snow white', accent: 'pale blue shadow' }, details: ['icicles on the lowest bough'], mood: 'crisp, quiet' },
-      { name: 'Ice crystal spire', silhouetteHook: 'a cluster of tall pale blue ice crystals jutting from a snow mound', body: 'tall jagged crystals, softened by snow caps', materials: ['ice', 'snow'], colors: { main: 'pale ice blue', secondary: 'lavender', accent: 'white glints' }, details: ['snow cap on the tallest crystal'], mood: 'magical, cold' },
+      { name: 'Rime-clad pine', silhouetteHook: 'a tall storm-bent dark spruce dusted with rime-silver frost', body: 'slim angular evergreen', materials: ['dark spruce needles', 'rime frost'], colors: { main: 'deep slate-pine (#1f3633)', secondary: 'muted rime-silver (#b8c8dc)', accent: 'aurora-cyan icicles (#6ef0d6)' }, details: ['crystalline icicles on lower boughs'], mood: 'vigilant, cold' },
+      { name: 'Aurora ice monolith', silhouetteHook: 'jutting faceted shards of dark glacier ice veined with luminous aurora-cyan', body: 'tall angular crystal cluster', materials: ['glacier ice', 'storm slate'], colors: { main: 'deep glacier blue-slate (#2e465e)', secondary: 'rime-silver (#b8cce0)', accent: 'luminous aurora-mint core (#6ef0d6)' }, details: ['wind-carved facets'], mood: 'arcane, alpine' },
     ],
-    rock: { name: 'Snow-capped boulder', silhouetteHook: 'a round grey boulder with a thick cap of snow', body: 'low wide boulder', materials: ['stone', 'snow'], colors: { main: 'blue grey', secondary: 'snow white', accent: 'pine green moss' }, details: ['a little moss'], mood: 'quiet' },
+    rock: { name: 'Storm-slate boulder', silhouetteHook: 'a jagged storm-slate crag capped with rime-silver and First Watch runes', body: 'low wide angular boulder', materials: ['storm slate', 'rime'], colors: { main: 'charcoal storm-slate (#2d3747)', secondary: 'rime-silver (#aebfd4)', accent: 'aurora-cyan rune mark (#6ef0d6)' }, details: ['chipped alpine bevels'], mood: 'stoic' },
   },
   'ember-wastes': {
     ground: {
@@ -80,29 +80,29 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
   },
   'murkmire-swamp': {
     ground: {
-      silhouetteHook: 'dark olive mud with patches of reeds and soggy moss', body: 'flat wet ground, patches spread evenly',
-      materials: ['mud', 'moss', 'reeds'], colors: { main: 'muddy olive', secondary: 'deep brown', accent: 'lime moss specks' },
-      details: ['small puddles', 'short reeds'], mood: 'murky, damp',
+      silhouetteHook: 'black peat mud with dark lily-root mats and damp moss', body: 'flat low-value wet ground, patches spread evenly',
+      materials: ['peat mud', 'dark moss', 'reeds'], colors: { main: 'blackened peat-olive (#262e1e)', secondary: 'charcoal bog-brown (#241f18)', accent: 'witchlight green moss specks (#8ad95c)' },
+      details: ['dark slick puddles', 'skeletal reed shoots'], mood: 'hushed, eerie, damp',
     },
-    water: { name: 'Swamp water', silhouetteHook: 'murky green-brown water dotted with small lily pads', colors: { main: 'murky teal-green', secondary: 'brown', accent: 'lime lily pads' }, details: ['small lily pads spread evenly', 'a few bubbles'], mood: 'murky' },
+    water: { name: 'Swamp water', silhouetteHook: 'abyssal bog-black teal water dotted with dark lily pads and faint witchlight bubbles', colors: { main: 'abyssal bog-teal (#152826)', secondary: 'peat-black (#1a1814)', accent: 'pale witchlight green bubbles (#9ce06c)' }, details: ['dark lily pads spread evenly'], mood: 'eerie, still' },
     trees: [
-      { name: 'Hanging moss tree', silhouetteHook: 'a crooked swamp tree draped in long hanging grey-green moss', body: 'twisted trunk on spreading roots', materials: ['bark', 'moss'], colors: { main: 'olive green', secondary: 'dark brown', accent: 'lime' }, details: ['moss curtains'], mood: 'gloomy' },
-      { name: 'Dead snag', silhouetteHook: 'a bare dead tree with a split trunk and a few drooping vines', body: 'thin crooked trunk', materials: ['grey wood', 'vines'], colors: { main: 'grey brown', secondary: 'dark teal', accent: 'lime vine leaves' }, details: ['a perched frog'], mood: 'eerie' },
+      { name: 'Hanging moss tree', silhouetteHook: 'a crooked bog cypress draped in long curtains of dark witch-moss', body: 'twisted dark trunk on buttress roots', materials: ['bog bark', 'moss'], colors: { main: 'deep bog-olive (#2c3b28)', secondary: 'charred bark (#29221c)', accent: 'witchlight green moss tips (#9ce06c)' }, details: ['draped moss curtains'], mood: 'haunted, folkloric' },
+      { name: 'Dead snag', silhouetteHook: 'a skeletal split bog-snag hung with a tarnished brass ward-lantern', body: 'thin crooked dead trunk', materials: ['weathered bog wood', 'vines'], colors: { main: 'weathered ash-umber (#3b342d)', secondary: 'dark teal vines', accent: 'warm amber ward-lantern (#ffb35c)' }, details: ['tiny brass ward-bell'], mood: 'eerie, warded' },
     ],
-    rock: { name: 'Mossy stump', silhouetteHook: 'a squat rotten tree stump covered in moss and tiny mushrooms', body: 'low wide stump', materials: ['rotten wood', 'moss'], colors: { main: 'dark brown', secondary: 'olive moss', accent: 'pale mushrooms' }, details: ['tiny mushrooms'], mood: 'damp' },
+    rock: { name: 'Mossy stump', silhouetteHook: 'a sunken black-oak stump encrusted with glowing bog-fungi', body: 'low wide faceted stump', materials: ['bog oak', 'moss'], colors: { main: 'charcoal umber (#2b231d)', secondary: 'deep moss (#2f4028)', accent: 'luminous green spore caps (#9ce06c)' }, details: ['glowing shelf mushrooms'], mood: 'damp, ancient' },
   },
   'sky-ruins': {
     ground: {
-      silhouetteHook: 'pale cracked marble floor slabs with ivy creeping along the joints', body: 'flat stone floor, slabs spread evenly',
-      materials: ['marble', 'ivy'], colors: { main: 'warm white marble', secondary: 'periwinkle shadow', accent: 'soft green ivy' },
-      details: ['fine cracks', 'tiny feathers'], mood: 'airy, ancient',
+      silhouetteHook: 'weathered astral slate and bone-marble slabs with dark ivy along recessed seams', body: 'flat low-value stone floor, slabs spread evenly',
+      materials: ['astral slate', 'bone marble', 'dark ivy'], colors: { main: 'dark astral slate (#343b57)', secondary: 'weathered bone-marble (#78746e)', accent: 'tarnished gold inlay flecks (#e0b44c)' },
+      details: ['recessed mortar lines', 'sparse dark ivy'], mood: 'elegiac, ancient',
     },
-    water: { name: 'Cloud sea', silhouetteHook: 'a sea of soft fluffy white and periwinkle clouds seen from above', colors: { main: 'white cloud', secondary: 'periwinkle', accent: 'pale gold sunlight' }, details: ['soft cloud puffs spread evenly'], mood: 'airy, vast' },
+    water: { name: 'Twilight cloud sea', silhouetteHook: 'deep nocturnal indigo-violet cloud banks with faint star-gold crests', colors: { main: 'deep twilight indigo (#222845)', secondary: 'bruised-plum cloud (#36304f)', accent: 'faint astral gold glints (#e0b44c)' }, details: ['faceted cloud planes spread evenly'], mood: 'vast, nocturnal' },
     trees: [
-      { name: 'Broken column', silhouetteHook: 'a tall broken marble column wrapped in ivy', body: 'fluted column, snapped at the top', materials: ['marble', 'ivy'], colors: { main: 'warm white', secondary: 'periwinkle', accent: 'gold trim' }, details: ['a feather resting on top'], mood: 'ancient' },
-      { name: 'Sky bell arch', silhouetteHook: 'a small marble arch with a large old bronze bell hanging inside', body: 'narrow arch, taller than wide', materials: ['marble', 'bronze'], colors: { main: 'warm white', secondary: 'bronze gold', accent: 'ivy green' }, details: ['ivy on one side'], mood: 'serene' },
+      { name: 'Shattered astral column', silhouetteHook: 'a fluted bone-marble and dark slate column snapped across the top and wrapped in dark ivy', body: 'fluted low-poly column', materials: ['bone marble', 'astral slate', 'ivy'], colors: { main: 'weathered bone-stone (#9e988c)', secondary: 'dark astral slate (#343b57)', accent: 'tarnished gold capital (#e0b44c)' }, details: ['dark ivy tendrils'], mood: 'elegiac, ancient' },
+      { name: 'Sanctuary bell arch', silhouetteHook: 'a pointed gothic bone-stone arch suspending a verdigris bronze memory-bell', body: 'narrow gothic arch', materials: ['bone stone', 'patinated bronze'], colors: { main: 'weathered bone-stone (#9e988c)', secondary: 'verdigris bronze (#3d6e65)', accent: 'cyan rune sigil (#64f0df)' }, details: ['dark ivy on one pier'], mood: 'solemn, sacred' },
     ],
-    rock: { name: 'Fallen statue head', silhouetteHook: 'a large toppled marble statue head lying on its side, overgrown with ivy', body: 'low wide carved stone', materials: ['marble', 'ivy'], colors: { main: 'warm white', secondary: 'periwinkle', accent: 'ivy green' }, details: ['a serene closed-eyed face'], mood: 'ancient' },
+    rock: { name: 'Fallen owl-warden relief', silhouetteHook: 'a toppled carved stone owl-warden capital overgrown with dark ivy', body: 'low wide faceted stone fragment', materials: ['carved stone', 'ivy'], colors: { main: 'weathered pewter-stone (#4a5066)', secondary: 'bone-ivory relief (#a8a092)', accent: 'dark pine ivy' }, details: ['carved feather planes'], mood: 'forgotten, sacred' },
   },
 };
 

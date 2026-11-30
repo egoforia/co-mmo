@@ -12,17 +12,17 @@ export const LAND_ANCHORS: KitAsset[] = ([
   // Shared
   {
     id: 'bridge-planks', name: 'Plank bridge', kind: 'tile', biome: 'any', references: ['woods-path', 'sanctum-pond'],
-    silhouetteHook: 'weathered wooden planks laid side by side, seen from straight above', body: 'flat walkable deck of planks running left to right, filling the whole tile',
-    materials: ['old wood', 'iron nails'], colors: { main: 'warm honey brown', secondary: 'grey weathered wood', accent: 'dark iron nail heads' },
-    details: ['thin dark gaps between planks', 'a few knots'], mood: 'sturdy, inviting',
+    silhouetteHook: 'weathered smoked-oak bridge planks bound with forged iron rivets, seen from straight above', body: 'flat walkable deck of dark timber planks running left to right, filling the whole tile',
+    materials: ['smoked oak', 'forged iron'], colors: { main: 'dark smoked walnut-umber (#3d2e24)', secondary: 'weathered pewter-oak (#4a423b)', accent: 'tarnished iron rivet heads' },
+    details: ['recessed dark seams between planks', 'subtle carved wood facets'], mood: 'sturdy, weathered',
   },
 
   // The shared stash's chest (docs/stash.md), stood in any land's safe area by the world editor.
   {
     id: 'stash-chest', name: 'Stash chest', kind: 'set-piece', biome: 'any', references: ['sanctum-shrine'],
-    silhouetteHook: 'a sturdy closed wooden storage chest with iron bands, a big brass lock and the God\'s sigil carved on its lid',
-    body: 'long low chest about as wide as two people and knee high, lid closed', materials: ['oak', 'iron', 'brass'],
-    colors: { main: 'warm honey brown wood', secondary: 'dark iron bands', accent: 'gold sigil and lock' }, details: ['a faint gold glow from the keyhole', 'worn corners'], mood: 'safe, trusted',
+    silhouetteHook: 'a heavy smoked-oak reliquary chest bound in cold-forged iron straps with a tarnished brass lock and glowing cyan-gold Shrine sigil',
+    body: 'long low 2x1 isometric carved chest knee high, lid closed', materials: ['smoked oak', 'forged iron', 'tarnished brass'],
+    colors: { main: 'dark smoked oak (#3b2c22)', secondary: 'cold-forged iron straps (#2b303d)', accent: 'tarnished brass lock and cyan-gold Wishstuff keyhole glow' }, details: ['glowing sigil on the lid', 'bevelled iron corners'], mood: 'warded, trusted',
   },
 
   // The Sanctum

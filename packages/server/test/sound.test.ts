@@ -192,4 +192,44 @@ describe('the game\'s sounds', () => {
     expect(store.settings.ai.sound).toEqual({ effects: { provider: 'elevenlabs', model: 'eleven_text_to_sound_v2' }, music: { provider: 'none', model: '' } });
     await stop();
   });
+
+  it('ships default Twilight Mythic MP3s for every effect and biome, serves them without spending, and restores shipped after a remake', async () => {
+    const shippedPath = new URL('../../client/public/sounds/manifest.json', import.meta.url);
+    const shipped = JSON.parse(await readFile(shippedPath, 'utf8'));
+    for (const id of Object.keys(SOUND_EFFECTS)) {
+      expect(shipped[id], id).toMatchObject({ kind: 'effect', file: `sounds/${id}.mp3` });
+      expect((await readFile(new URL(`../../client/public/${shipped[id].file}`, import.meta.url))).length).toBeGreaterThan(1000);
+    }
+    for (const biome of Object.keys(BIOMES)) {
+      const id = musicId(biome as any);
+      expect(shipped[id], id).toMatchObject({ kind: 'music', file: `sounds/${id}.mp3` });
+      expect(shipped[id].seconds).toBeGreaterThan(25);
+      expect((await readFile(new URL(`../../client/public/${shipped[id].file}`, import.meta.url))).length).toBeGreaterThan(10_000);
+    }
+
+    const effects = fakeSounds('elevenlabs', 'eleven_text_to_sound_v2');
+    const music = fakeSounds('gemini', 'lyria-3-clip-preview');
+    const { base, store } = await start({ sound: { shipped: async () => shipped, effects: () => effects, music: () => music, finish, start: true } });
+    // Nothing missing -> zero paid API calls on start-up!
+    expect(effects.asked).toHaveLength(0);
+    expect(music.asked).toHaveLength(0);
+
+    const initialManifest = await (await fetch(`${base}/api/sounds`)).json();
+    expect(initialManifest.coin.file).toBe('sounds/coin.mp3');
+
+    // Owner remakes 'coin' -> overrides shipped, and restoring 'shipped' reverts cleanly
+    const owner = account(store, 'Ego', 'owner');
+    const review = await api(base, '/api/admin/art/review', owner.token, 'POST', { what: 'sound', sound: 'coin', note: 'ancient silver' });
+    expect((await api(base, '/api/admin/art/sound', owner.token, 'POST', { sound: 'coin', note: 'ancient silver', approved: review.body.fingerprint })).status).toBe(202);
+    await app!.art.idle();
+
+    const remadeManifest = await (await fetch(`${base}/api/sounds`)).json();
+    expect(remadeManifest.coin.file).toMatch(/^wished-art\/sounds\/coin-/);
+    const listed = (await api(base, '/api/admin/art', owner.token)).body.sounds.find((x: any) => x.id === 'coin');
+    expect(listed.versions.some((v: any) => v.id === 'shipped')).toBe(true);
+
+    expect((await api(base, '/api/admin/art/restore-sound', owner.token, 'POST', { sound: 'coin', version: 'shipped' })).status).toBe(200);
+    expect((await (await fetch(`${base}/api/sounds`)).json()).coin.file).toBe('sounds/coin.mp3');
+    await stop();
+  });
 });

@@ -1,0 +1,117 @@
+{
+  "coin": {
+    "file": "sounds/coin.mp3",
+    "kind": "effect",
+    "seconds": 0.679
+  },
+  "defeat": {
+    "file": "sounds/defeat.mp3",
+    "kind": "effect",
+    "seconds": 1.332
+  },
+  "favor": {
+    "file": "sounds/favor.mp3",
+    "kind": "effect",
+    "seconds": 1.097
+  },
+  "god-speaks": {
+    "file": "sounds/god-speaks.mp3",
+    "kind": "effect",
+    "seconds": 1.306
+  },
+  "hit": {
+    "file": "sounds/hit.mp3",
+    "kind": "effect",
+    "seconds": 0.549
+  },
+  "hurt": {
+    "file": "sounds/hurt.mp3",
+    "kind": "effect",
+    "seconds": 0.653
+  },
+  "level-up": {
+    "file": "sounds/level-up.mp3",
+    "kind": "effect",
+    "seconds": 2.194
+  },
+  "music-ember-wastes": {
+    "file": "sounds/music-ember-wastes.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-frostpeak": {
+    "file": "sounds/music-frostpeak.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-mirage-desert": {
+    "file": "sounds/music-mirage-desert.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-murkmire-swamp": {
+    "file": "sounds/music-murkmire-swamp.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-mushroom-hollow": {
+    "file": "sounds/music-mushroom-hollow.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-sanctum": {
+    "file": "sounds/music-sanctum.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-sky-ruins": {
+    "file": "sounds/music-sky-ruins.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-sunlit-shore": {
+    "file": "sounds/music-sunlit-shore.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-verdant-meadows": {
+    "file": "sounds/music-verdant-meadows.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "music-whispering-woods": {
+    "file": "sounds/music-whispering-woods.mp3",
+    "kind": "music",
+    "seconds": 30.25
+  },
+  "notify": {
+    "file": "sounds/notify.mp3",
+    "kind": "effect",
+    "seconds": 0.731
+  },
+  "pickup": {
+    "file": "sounds/pickup.mp3",
+    "kind": "effect",
+    "seconds": 0.601
+  },
+  "spell": {
+    "file": "sounds/spell.mp3",
+    "kind": "effect",
+    "seconds": 1.097
+  },
+  "swing": {
+    "file": "sounds/swing.mp3",
+    "kind": "effect",
+    "seconds": 0.601
+  },
+  "talk": {
+    "file": "sounds/talk.mp3",
+    "kind": "effect",
+    "seconds": 0.47
+  },
+  "wish-granted": {
+    "file": "sounds/wish-granted.mp3",
+    "kind": "effect",
+    "seconds": 2.691
+  }
+}

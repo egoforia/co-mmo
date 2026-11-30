@@ -38,14 +38,16 @@
   "bramble-cottage-furniture-cauldron": {
     "file": "art/bramble-cottage-furniture-cauldron.png",
     "kind": "furniture",
-    "width": 152,
-    "height": 148
+    "width": 160,
+    "height": 188,
+    "view": "isometric"
   },
   "bramble-cottage-furniture-hearth": {
     "file": "art/bramble-cottage-furniture-hearth.png",
     "kind": "furniture",
-    "width": 384,
-    "height": 432
+    "width": 320,
+    "height": 408,
+    "view": "isometric"
   },
   "bramble-cottage-furniture-herb-rack": {
     "file": "art/bramble-cottage-furniture-herb-rack.png",
@@ -2160,6 +2162,12 @@
     "kind": "prop",
     "width": 256,
     "height": 256
+  },
+  "stash-chest": {
+    "file": "art/stash-chest.png",
+    "kind": "set-piece",
+    "width": 256,
+    "height": 192
   },
   "status-bleeding": {
     "file": "art/status-bleeding.png",

@@ -1,0 +1,23 @@
+This picture is a layout guide for a game texture sheet. Repaint it as the finished sheet: keep the magenta background exactly as it is, and fill every green shape completely, right to its exact edges, with the texture described for it below. Keep every shape exactly where it is and exactly its size and outline; do not move, shrink, enlarge or round any shape. Paint nothing outside the green shapes and leave no green anywhere.
+
+Every texture is flat and seen square-on, like a scan of a flat surface held straight in front of the camera: no perspective, no isometric view, no 3D, no depth, no objects drawn on top. Built from a few flat facets of solid colour with crisp edges and very low contrast, soft and muted, in the colours each texture below names. No lighting at all: no shading, no shadows, no highlights, no gradients, no darker edges or corners, no glow; the same brightness all over each texture. No border, frame or outline round any shape. No writing, letters or symbols.
+
+1. The tall rectangle in the top row, first from the left: one outside wall section of a twilight desert court, between two piers: weathered burnt-ochre sandstone ashlar with one slim frieze of black obsidian, tarnished gold and turquoise soul-tiles at two thirds height.
+
+2. The tall rectangle in the top row, second from the left: the same wall seen from inside the palace: muted ochre-umber lime plaster on the upper two thirds, and faceted black obsidian and deep turquoise star-tiles on the lower third.
+
+3. The round-topped arch in the top row, third from the left: a tall door of dark scorched cedar and bronze filling the whole arch, carved with raised geometric star panels and twin tarnished gold ring handles.
+
+4. The square in the top row, fourth from the left: a mashrabiya lattice window: carved dark bronze-wood geometric star lattice over flat warm amber-ochre glass, reaching all four edges; no outer frame.
+
+5. The square in the top row, fifth from the left: plain weathered burnt-ochre twilight sandstone plaster with a few very faint flat facets, nothing else.
+
+6. The square in the bottom row, first from the left: a palace floor of square tiles in dark obsidian-slate, burnt terracotta-umber and deep turquoise in a repeating star mosaic, five rows from top to bottom, with thin brass joints.
+
+7. The wide rectangle in the bottom row, second from the left: a dome covering of flat glazed ceramic tiles in rows running from left to right, deep abyssal turquoise and tarnished antique gold, six rows from top to bottom, joints offset from row to row.
+
+8. The wide rectangle in the bottom row, third from the left, the upper one: a wall of dressed burnt umber-sandstone and dark basalt blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale desert-lime mortar lines all equally thick.
+
+9. The long thin strip in the bottom row, third from the left, the lower one: one beam of dark scorched cedar inlaid with tarnished brass along a straight grain running from left to right along the strip.
+
+Textures 5, 6, 7, 8, 9 are repeated side by side and one above another in the game, so keep every shape the same size all over and the lines between rows and shapes the same thickness all over.

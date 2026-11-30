@@ -1,0 +1,23 @@
+This picture is a layout guide for a game texture sheet. Repaint it as the finished sheet: keep the magenta background exactly as it is, and fill every green shape completely, right to its exact edges, with the texture described for it below. Keep every shape exactly where it is and exactly its size and outline; do not move, shrink, enlarge or round any shape. Paint nothing outside the green shapes and leave no green anywhere.
+
+Every texture is flat and seen square-on, like a scan of a flat surface held straight in front of the camera: no perspective, no isometric view, no 3D, no depth, no objects drawn on top. Built from a few flat facets of solid colour with crisp edges and very low contrast, soft and muted, in the colours each texture below names. No lighting at all: no shading, no shadows, no highlights, no gradients, no darker edges or corners, no glow; the same brightness all over each texture. No border, frame or outline round any shape. No writing, letters or symbols.
+
+1. The tall rectangle in the top row, first from the left: one outside wall section of a gothic sanctuary temple, between two pilasters: dressed dark obsidian-slate stone blocks with one slim carved band of pale bone-ivory bell-and-leaf relief running across it at two thirds of its height.
+
+2. The tall rectangle in the top row, second from the left: the same wall seen from inside the temple: weathered bone-limestone blocks on the upper two thirds, and dark obsidian-slate wainscoting with tarnished brass trim on the lower third.
+
+3. The round-topped arch in the top row, third from the left: a tall gothic double door of tarnished antique bronze filling the whole arch, divided down the middle, with recessed geometric coffers and two cast bronze sanctum ring handles.
+
+4. The square in the top row, fourth from the left: a tall gothic stained-glass window: flat panes in deep amber, oxblood crimson and cyan wishstuff in a crisp lancet pattern, divided by slim dark bronze leadlines that reach all four edges; no outer frame.
+
+5. The square in the top row, fifth from the left: plain dressed dark pewter-slate temple stone with a few very faint flat facets, nothing else.
+
+6. The square in the bottom row, first from the left: a temple floor of large square dark obsidian-slate and muted bone-grey flagstones in a solemn chequer, four rows from top to bottom, with thin tarnished brass joints.
+
+7. The wide rectangle in the bottom row, second from the left: weathered verdigris bronze roofing: flat deep patina-teal and oxidized dark bronze sheets in rows running from left to right, five rows from top to bottom, with thin raised seams between them.
+
+8. The wide rectangle in the bottom row, third from the left, the upper one: a wall of large dressed dark obsidian-slate ashlar blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale bone-limestone mortar lines all equally thick.
+
+9. The long thin strip in the bottom row, third from the left, the lower one: one long lintel beam of carved pale bone-ivory limestone (`L >= 135` coping contrast) with a fine straight chisel grain running from left to right along the strip.
+
+Textures 5, 6, 7, 8, 9 are repeated side by side and one above another in the game, so keep every shape the same size all over and the lines between rows and shapes the same thickness all over.

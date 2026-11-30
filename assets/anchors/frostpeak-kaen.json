@@ -33,9 +33,9 @@
   "references": [
     "zephyr-falcon"
   ],
-  "provider": "local-lowpoly-v4",
-  "model": "svg-beastfolk-compositor-v4",
+  "provider": "ide-subagent",
+  "model": "image-generator-v4",
   "styleVersion": 4,
   "mimeType": "image/png",
-  "createdAt": "2026-11-30T15:54:50.560Z"
+  "createdAt": "2026-11-30T20:35:56.080Z"
 }

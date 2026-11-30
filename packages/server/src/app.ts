@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
 import { resolve } from 'node:path';
-import { TICK_SECONDS, combatRules, type ArtManifest, type PhaseTimings, type SkyConfig } from '@co-mmo/shared';
+import { TICK_SECONDS, combatRules, type ArtManifest, type PhaseTimings, type SkyConfig, type SoundManifest } from '@co-mmo/shared';
 import { Auth, type Mailer } from './auth.ts';
 import { World } from './world.ts';
 import { Region } from './region.ts';
@@ -83,6 +83,8 @@ export interface AppOptions {
    * from it is painted at start-up with the image model chosen in God's View.
    */
   shippedArt?: string;
+  /** The sound manifest shipped with the client (`packages/client/public/sounds/manifest.json`). */
+  shippedSounds?: string;
   /** The building kit's texture sheets shipped with the game, one folder per look. */
   kitSheets?: string;
   /** The video model for painting walks; Veo through the Gemini key unless a test says otherwise. */
@@ -95,6 +97,7 @@ export interface AppOptions {
   sound?: {
     effects?: () => SoundProvider | undefined;
     music?: () => SoundProvider | undefined;
+    shipped?: () => Promise<SoundManifest>;
     finish?: { effect: (raw: Buffer) => Promise<FinishedSound>; music: (raw: Buffer) => Promise<FinishedSound> };
     /** Make missing sounds at start-up (on whenever shipped art is given). */
     start?: boolean;
@@ -296,6 +299,7 @@ export function createApp(options: AppOptions): App {
     spend: (usd, provider) => budget.spend('sound', { provider: provider.id, model: provider.model }, usd),
     artDir: options.wishes.artDir,
     jobs: artJobs,
+    shipped: options.sound?.shipped ?? (async () => (options.shippedSounds ? JSON.parse(await readFile(options.shippedSounds, 'utf8').catch(() => '{}')) : {})),
     ...(options.sound?.finish ? { finish: options.sound.finish } : {}),
   });
   // Buildings first: a building without its picture matters more than a stiff walk.

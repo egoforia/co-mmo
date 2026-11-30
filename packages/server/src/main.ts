@@ -90,6 +90,7 @@ const app = createApp({
   ...(regionBus ? { regionBus } : {}),
   builds: { repoDir: repoRoot },
   shippedArt: resolve(repoRoot, 'packages/client/public/art/manifest.json'),
+  shippedSounds: resolve(repoRoot, 'packages/client/public/sounds/manifest.json'),
   kitSheets: resolve(repoRoot, 'assets/kit-sheets'),
   wishes: {
     anchorDir: resolve(repoRoot, 'assets/anchors'),

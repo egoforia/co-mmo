@@ -78,6 +78,8 @@ export interface SoundMakerOptions {
   artDir: string;
   /** The painting log God's View shows. */
   jobs?: ArtJobs;
+  /** Default sounds shipped with the client (`packages/client/public/sounds/manifest.json`), served until remade. */
+  shipped?: () => Promise<SoundManifest>;
   /** Trims and levels a made sound; ffmpeg unless a test says otherwise. */
   finish?: { effect: (raw: Buffer) => Promise<FinishedSound>; music: (raw: Buffer) => Promise<FinishedSound> };
 }
@@ -115,26 +117,38 @@ export class SoundMaker {
     return resolve(this.options.artDir, 'sounds');
   }
 
-  /** Every sound made so far, for clients. */
+  private async shippedManifest(): Promise<SoundManifest> {
+    return (await this.options.shipped?.()) ?? {};
+  }
+
+  /** Every sound made or shipped so far, for clients (`made` overrides `shipped`). */
   async manifest(): Promise<SoundManifest> {
+    const shipped = await this.shippedManifest();
     await this.load();
-    return Object.fromEntries(Object.entries(this.made).map(([id, s]) => [id, { file: s.file, kind: s.kind, seconds: s.seconds, ...(s.redone ? { redone: s.redone } : {}) }]));
+    const made = Object.fromEntries(Object.entries(this.made).map(([id, s]) => [id, { file: s.file, kind: s.kind, seconds: s.seconds, ...(s.redone ? { redone: s.redone } : {}) }]));
+    return { ...shipped, ...made };
   }
 
   /** Every sound, made or not, for the Art tab. */
   async list(): Promise<SoundItem[]> {
+    const shipped = await this.shippedManifest();
     await this.load();
     return allSounds().map((job) => {
       const provider = this.providerFor(job);
       const made = this.made[job.id];
+      const ship = shipped[job.id];
+      const file = made?.file ?? ship?.file;
       return {
         id: job.id,
         name: job.name,
         kind: job.kind,
-        ...(made ? { url: `/${made.file}` } : {}),
+        ...(file ? { url: `/${file.replace(/^\//, '')}` } : {}),
         prompt: made?.prompt ?? job.prompt,
         ...(made ? { recipe: recipeOf(job, made) } : {}),
-        versions: (made?.earlier ?? []).map((e) => ({ id: e.at.toString(36), url: `/${e.file}`, recipe: recipeOf(job, e) })),
+        versions: [
+          ...(made?.earlier ?? []).map((e) => ({ id: e.at.toString(36), url: `/${e.file}`, recipe: recipeOf(job, e) })),
+          ...(made && ship ? [{ id: 'shipped', url: `/${ship.file.replace(/^\//, '')}`, recipe: { at: 0, steps: [{ label: job.name, media: 'sound' as const, provider: 'shipped', model: 'twilight-acoustic-v4', prompt: job.prompt, pictures: [], settings: settingsOf(job), usd: 0 }] } }] : []),
+        ],
         estimateUsd: soundUsd(provider?.model ?? '', job),
         makeable: Boolean(provider),
         ...(provider ? {} : { why: missing(job.kind) }),
@@ -156,8 +170,9 @@ export class SoundMaker {
   }
 
   private async run(): Promise<void> {
+    const shipped = await this.shippedManifest();
     await this.load();
-    const missingJobs = allSounds().filter((job) => !this.made[job.id]);
+    const missingJobs = allSounds().filter((job) => !this.made[job.id] && !shipped[job.id]);
     const kinds = (['effect', 'music'] as const).map((kind) => missingJobs.filter((j) => j.kind === kind));
     await Promise.all(kinds.map((jobs) => this.makeAll(jobs)));
   }
@@ -215,12 +230,19 @@ export class SoundMaker {
     };
   }
 
-  /** Puts an earlier version of a sound back; the one it replaces is kept. */
+  /** Puts an earlier version of a sound back (or `'shipped'` when shipped); the one it replaces is kept unless restoring shipped. */
   async restore(id: string, version: string): Promise<boolean> {
+    const shipped = await this.shippedManifest();
     await this.load();
     const made = this.made[id];
-    const back = made?.earlier?.find((e) => e.at.toString(36) === version);
-    if (!made || !back) return false;
+    if (!made) return false;
+    if (version === 'shipped' && shipped[id]) {
+      delete this.made[id];
+      await this.save();
+      return true;
+    }
+    const back = made.earlier?.find((e) => e.at.toString(36) === version);
+    if (!back) return false;
     const { earlier = [], ...current } = made;
     this.made[id] = { ...back, earlier: [current, ...earlier.filter((e) => e !== back)], redone: Date.now() };
     await this.save();

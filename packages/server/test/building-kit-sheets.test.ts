@@ -106,6 +106,17 @@ describe('building kit texture sheets', () => {
     for (const v of views) expect(v.checks.filter((c) => !c.ok), v.view).toEqual([]);
   }, SLOW);
 
+  it('ships complete passing texture sheets for all six building kit looks', async () => {
+    const sheets = new KitSheets({ shippedDir: SHIPPED, dir: await mkdtemp(join(tmpdir(), 'co-mmo-all-sheets-')), style: FLAT_ISOMETRIC.kitTextures });
+    for (const look of Object.keys(buildingKit.KIT_LOOKS)) {
+      const { report, missing } = await sheets.textures(look);
+      expect(missing, `${look} missing`).toEqual([]);
+      for (const [name, r] of Object.entries(report)) {
+        expect(r.ok, `${look}/${name}: ${JSON.stringify(r.checks)}`).toBe(true);
+      }
+    }
+  }, SLOW);
+
   it('sends exactly the words the stones and window were painted from', async () => {
     const layout = JSON.parse(await readFile(join(COTTAGE, 'sheet-4.layout.json'), 'utf8')) as SheetLayout;
     expect(layout).toEqual({ window: R.window, stone: R.stone });

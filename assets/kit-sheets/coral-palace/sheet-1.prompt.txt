@@ -1,0 +1,23 @@
+This picture is a layout guide for a game texture sheet. Repaint it as the finished sheet: keep the magenta background exactly as it is, and fill every green shape completely, right to its exact edges, with the texture described for it below. Keep every shape exactly where it is and exactly its size and outline; do not move, shrink, enlarge or round any shape. Paint nothing outside the green shapes and leave no green anywhere.
+
+Every texture is flat and seen square-on, like a scan of a flat surface held straight in front of the camera: no perspective, no isometric view, no 3D, no depth, no objects drawn on top. Built from a few flat facets of solid colour with crisp edges and very low contrast, soft and muted, in the colours each texture below names. No lighting at all: no shading, no shadows, no highlights, no gradients, no darker edges or corners, no glow; the same brightness all over each texture. No border, frame or outline round any shape. No writing, letters or symbols.
+
+1. The tall rectangle in the top row, first from the left: one outside wall section of an abyssal sea-court palace, between two piers: sculpted dark indigo-crimson reef coral set with weathered barnacles and one faint cyan bioluminescent vein.
+
+2. The tall rectangle in the top row, second from the left: the same wall seen from inside the coral hall: smoked iridescent mother-of-pearl on the upper two thirds, and deep abyssal teal stone tiles on the lower third.
+
+3. The round-topped arch in the top row, third from the left: a tall arched door of dark nacre mother-of-pearl filling the whole arch, built of broad curved iridescent slate-pearl bands with a tarnished brass-and-pearl ring handle.
+
+4. The square in the top row, fourth from the left: a sea-glass lancet window: four flat panes of even deep bioluminescent teal-cyan, divided by a slim pale bone-coral cross that reaches all four edges; no outer frame.
+
+5. The square in the top row, fifth from the left: plain sculpted dark plum-slate reef coral stone with a few very faint flat facets, nothing else.
+
+6. The square in the bottom row, first from the left: a palace floor of square tiles in deep abyssal teal and smoked mother-of-pearl in a solemn chequer, five rows from top to bottom, with thin dark basalt joints.
+
+7. The wide rectangle in the bottom row, second from the left: overlapping abyssal shell-scales in rows running from left to right: rounded flat scales in deep burgundy-coral and dark slate-pearl, six rows from top to bottom, each row overlapping the one below it, joints offset from row to row.
+
+8. The wide rectangle in the bottom row, third from the left, the upper one: a wall of carved volcanic basalt and dark reef-coral blocks, four rows from top to bottom, five blocks in each row, joints offset from row to row, thin pale shell-lime mortar lines all equally thick.
+
+9. The long thin strip in the bottom row, third from the left, the lower one: one structural rib of pale weathered whalebone-coral (`L >= 135`) with a faint long grain running from left to right along the strip.
+
+Textures 5, 6, 7, 8, 9 are repeated side by side and one above another in the game, so keep every shape the same size all over and the lines between rows and shapes the same thickness all over.

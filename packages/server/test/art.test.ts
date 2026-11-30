@@ -128,10 +128,10 @@ describe('the Art tab', () => {
     const after = await item();
     expect(after).toMatchObject({ source: 'redone', shippedBack: true, versions: [{ id: expect.any(String), url: expect.stringMatching(/^\/wished-art\/history\/sanctum-rock\//) }] });
     // Each version keeps what made it: the prompt, the model and the pictures sent along.
-    expect(after.recipe.steps[0]).toMatchObject({ media: 'picture', model: 'fake-image', pictures: expect.arrayContaining([expect.objectContaining({ name: 'Mossy white stone' })]) });
+    expect(after.recipe.steps[0]).toMatchObject({ media: 'picture', model: 'fake-image', pictures: expect.arrayContaining([expect.objectContaining({ name: 'Mossy sanctuary stone' })]) });
     expect(after.versions[0].recipe.steps[0]).toMatchObject({ media: 'picture', prompt: after.recipe.steps[0].prompt });
     expect((await fetch(`${base}${after.recipe.steps[0].pictures[0].url}`)).status).toBe(200);
-    expect(after.shipped).toMatchObject({ url: '/art/sanctum-rock.png', recipe: { steps: [{ model: 'gemini-2.5-flash-image' }] } });
+    expect(after.shipped).toMatchObject({ url: '/art/sanctum-rock.png', recipe: { steps: [{ model: 'image-generator-v4' }] } });
     expect((await fetch(`${base}${after.versions[0].url}`)).status).toBe(200);
 
     // Putting the first back keeps the second as an earlier version too.
@@ -157,8 +157,8 @@ describe('the Art tab', () => {
 
     // The review shows the usual words and the picture sent along; the Owner's own words replace them.
     const usual = await api(base, '/api/admin/art/review', owner.token, 'POST', { what: 'normal', asset: 'sanctum-rock' });
-    expect(usual.body.title).toBe('Paint a normal map for Mossy white stone');
-    expect(usual.body.parts[0].recipe.steps[0]).toMatchObject({ prompt: expect.stringContaining('normal map'), pictures: [{ name: 'Mossy white stone' }] });
+    expect(usual.body.title).toBe('Paint a normal map for Mossy sanctuary stone');
+    expect(usual.body.parts[0].recipe.steps[0]).toMatchObject({ prompt: expect.stringContaining('normal map'), pictures: [{ name: 'Mossy sanctuary stone' }] });
     const own = await api(base, '/api/admin/art/review', owner.token, 'POST', { what: 'normal', asset: 'sanctum-rock', prompt: 'A normal map of this stone, very bumpy.' });
     expect(own.body.parts[0].recipe.steps[0].prompt).toBe('A normal map of this stone, very bumpy.');
 

@@ -1051,6 +1051,12 @@
     "width": 136,
     "height": 192
   },
+  "ref-isometric-standing": {
+    "file": "art/ref-isometric-standing.png",
+    "kind": "prop",
+    "width": 1376,
+    "height": 768
+  },
   "sanctum-bell-keeper": {
     "file": "art/sanctum-bell-keeper.png",
     "kind": "npc",
@@ -2766,11 +2772,5 @@
     "height": 187,
     "frames": 12,
     "cycleSeconds": 0.9
-  },
-  "ref-isometric-standing": {
-    "file": "art/ref-isometric-standing.png",
-    "kind": "prop",
-    "width": 1376,
-    "height": 768
   }
 }

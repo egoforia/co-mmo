@@ -80,7 +80,7 @@ const REFERENCES: Record<PicturedWish['kind'], string[]> = {
   ability: ['item-scroll', 'item-tonic'],
   creature: ['woods-mushroom', 'shore-crab-knight'],
   npc: ['sanctum-pilgrim', 'woods-herbalist'],
-  player: ['player-mara', 'player-ilya'],
+  player: ['zephyr-falcon', 'bramble-ursine'],
 };
 
 /**
@@ -92,6 +92,8 @@ const BIOME_REFERENCES: Partial<Record<BiomeId, { creature?: string; npc: string
   'whispering-woods': { creature: 'woods-mushroom', npc: 'woods-herbalist' },
   'sunlit-shore': { creature: 'shore-crab-knight', npc: 'shore-trader' },
   'mirage-desert': { creature: 'desert-scarab', npc: 'desert-cactus-folk' },
+  frostpeak: { npc: 'zephyr-falcon' },
+  'mushroom-hollow': { npc: 'sylvan-cervid' },
 };
 
 /**

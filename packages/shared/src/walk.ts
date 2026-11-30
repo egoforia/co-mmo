@@ -76,8 +76,8 @@ export function facingSide(facing: Facing): 'left' | 'right' {
 /** The way a walker faces after turning to the other side: an isometric way's mirror image. */
 export const TURNED: Record<Facing, Facing> = { 'front-left': 'front-right', 'front-right': 'front-left', 'back-left': 'back-right', 'back-right': 'back-left' };
 
-/** The approved player looks that have walks. */
-export const WALKING_LOOKS = ['player-mara', 'player-ilya'] as const;
+/** The approved beastfolk player looks that ship with full four-way walks. */
+export const WALKING_LOOKS = ['bramble-ursine', 'tide-lutran', 'zephyr-falcon', 'dune-scorpid', 'sylvan-cervid'] as const;
 
 /** Art id of a look's walk strip for one way, once its walk is made. */
 export function walkArt(look: string, direction: Facing): string {

@@ -215,7 +215,7 @@ export function makeAvatar(
   texture: string,
   name: string,
   self: boolean,
-  fallback = 'player-mara',
+  fallback = 'zephyr-falcon',
 ): Avatar {
   const key = scene.textures.exists(texture) ? texture : fallback;
   const shadow = scene.add.ellipse(0, 0, T * 0.6, T * 0.22, 0x0c0e1a, 0.38);

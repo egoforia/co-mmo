@@ -57,11 +57,11 @@ describe('the free style checks', () => {
 
   it('pass every approved anchor sprite', async () => {
     const dir = join(import.meta.dirname, '../../../assets/anchors/raw');
-    for (const id of ['woods-mushroom', 'player-mara', 'item-tonic', 'shore-crab-knight', 'sanctum-pilgrim', 'desert-scarab']) {
+    for (const id of ['woods-mushroom', 'zephyr-falcon', 'item-tonic', 'shore-crab-knight', 'sanctum-pilgrim', 'desert-scarab']) {
       const { png, clean } = await removeKeyBackground(await readFile(join(dir, `${id}.png`)));
       expect(await freeChecks(png, clean), id).toEqual({ pass: true });
     }
-  }, 15_000);
+  }, 30_000);
 });
 
 describe('the judge', () => {

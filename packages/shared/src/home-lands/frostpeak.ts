@@ -612,31 +612,31 @@ export const FROSTPEAK: HomeLand = {
   people: {
     ysolde: {
       name: 'Ysolde',
-      greeting: 'You climbed all this way? Then you have the legs of a Falcon, whatever your feathers. Sit by the fire, and mind the edge.',
+      greeting: 'You climbed the storm-road to my fire? Then you carry a Falcon\'s grit, whatever your pelt or plumes. Warm your talons before the rime takes them.',
       shop: { sells: [{ item: 'tonic', price: 55 }, ...toolOffers('leatherwork')], teaches: [], buys: true, masters: ['leatherwork'] },
     },
     kaen: {
       name: 'Talon-Mason Kaen',
-      greeting: 'Mind the marble dust, traveler. On Mount Zephyr we do not build with clay; we release what the stone was already dreaming.',
+      greeting: 'Mind the slate-marble dust, traveller. On Mount Zephyr we chisel names deep into living stone so the Hush cannot rub them smooth.',
       shop: { sells: [{ item: 'tonic', price: 55 }, ...toolOffers('smithing')], teaches: [], buys: true },
     },
     kip: {
       name: 'Kip the Spelunker',
-      greeting: 'Keep your footing! The wind pulls up from the depths like a living breath. Four floors down, there is a whole forgotten world waiting.',
+      greeting: 'Check your spikes! A cold draught exhales out of the Sunken Drafts like a sleeping lung—four floors below us, the First Watch\'s dead vaults still stir.',
       shop: { sells: [{ item: 'tonic', price: 55 }, ...toolOffers('smithing')], teaches: [], buys: true },
     },
     sula: {
       name: 'Sula the Feather-Weaver',
-      greeting: 'Welcome to the Loom-Terraces. The high wind sings through the warp, and mountain wool remembers the snow.',
+      greeting: 'Step out of the gale onto the Loom-Terraces. Every silver thread I shuttle binds another Falcon oath back into wool and plume.',
       shop: { sells: [{ item: 'tonic', price: 55 }, ...toolOffers('tailoring'), ...toolOffers('fletching')], teaches: [], buys: true },
     },
     aurius: {
       name: 'Elder Aurius the Keen',
-      greeting: 'From this eyrie, the First Watch surveyed every road in the age of the Listener. We watch still, though the roads are slow to remember.',
+      greeting: 'From this storm-lit eyrie the First Watch charted every beacon in the Listener\'s age. Most went dark in the Hush, yet my astrolabe still turns.',
     },
     vail: {
       name: 'Watcher Vail',
-      greeting: 'The Crown of the Wind is cold, but my eyes do not close. The Roc will return when the world learns to wish again.',
+      greeting: 'Rime crusts my pinions on the Crown of the Wind, yet I will not blink. When the world remembers how to wish truly, the Roc will know us again.',
     },
   },
   quests: QUESTS,

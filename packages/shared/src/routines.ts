@@ -29,39 +29,54 @@ export const DEFAULT_ROUTINE: Routine = {
 /** The land's own people and the hours they keep. */
 export const NPC_ROUTINES: Record<string, Partial<Routine>> = {
   'sister-amala': {
-    dusk: { place: 'work', words: 'Sister Amala is lighting the lamps around the shrine.' },
-    night: { place: 'work', words: 'Sister Amala looks up from her night vigil.' },
+    dawn: { place: 'work', words: 'Sister Amala preens the frost from her owl-cowl beside the waking shrine.' },
+    dusk: { place: 'work', words: 'Sister Amala kindles the brass votive lamps one by one against the encroaching Hush.' },
+    night: { place: 'work', words: 'Sister Amala turns her silent barn-owl gaze from the shrine\'s cyan glow toward you.' },
   },
   'old-bramble': {
-    day: { place: 'square', words: 'Old Bramble is out gathering herbs.' },
-    dusk: { place: 'work' },
+    dawn: { place: 'work', words: 'Old Bramble shakes damp pine-needles from her quills over a simmering iron pot.' },
+    day: { place: 'square', words: 'Old Bramble is out probing the dark moss for roots that still remember their names.' },
+    dusk: { place: 'work', words: 'Old Bramble hangs ward-bundles above her hollow-tree threshold.' },
+  },
+  marina: {
+    dawn: { place: 'work', words: 'Marina sorts black-sand salvage with nimble webbed paws while the tide ebbs.' },
+    dusk: { place: 'square', words: 'Marina clicks two pearls together by the lantern-post, trading wreck-tales with travellers.' },
   },
   'cactus-elder': {
-    night: { place: 'work', words: 'The Cactus Elder is watching the stars.' },
+    dawn: { place: 'work', words: 'The Cactus Elder drinks the cold desert dew before it vanishes into the sand.' },
+    night: { place: 'work', words: 'The Cactus Elder stands motionless beneath the stars, counting constellations older than the Sun King.' },
+  },
+  'brother-tolle': {
+    dawn: { place: 'work', words: 'Brother Tolle brushes verdigris from the memory-bells with a heavy badger paw.' },
+    dusk: { place: 'square', words: 'Brother Tolle rings the vesper chime across the dark flagstones so no pilgrim loses the road.' },
+  },
+  'sir-alder': {
+    dawn: { place: 'work', words: 'Sir Alder oils the joints of his dented hound-plate beside the broken gate.' },
+    night: { place: 'work', words: 'Sir Alder\'s ears twitch toward the dark trees, keeping solitary watch over fallen Mossgate.' },
   },
   'high-priest-cassian': {
-    dawn: { place: 'work', words: 'High Priest Cassian is offering the morning prayers for the city.' },
-    day: { place: 'work', words: 'High Priest Cassian traces a blessing over you: "May the divine bell shield you from harm."' },
-    dusk: { place: 'square', words: 'High Priest Cassian walks the plaza, sprinkling holy water upon travelers.' },
-    night: { place: 'work', words: 'High Priest Cassian stands before the crypt gate in anxious vigil.' },
+    dawn: { place: 'work', words: 'High Priest Cassian chants the Dawn Binding over the cold cathedral flagstones.' },
+    day: { place: 'work', words: 'High Priest Cassian traces a warding sigil in tarnished censer-smoke: "May the Great Bell steady your spirit."' },
+    dusk: { place: 'square', words: 'High Priest Cassian walks the gloaming plaza, blessing lanterns before the deep watch.' },
+    night: { place: 'work', words: 'High Priest Cassian stands before the chained crypt gate, listening to the iron seals groan below.' },
   },
   'brother-paul': {
-    dawn: { place: 'work', words: 'Brother Paul is grinding fresh ink for the holy scrolls.' },
-    day: { place: 'work', words: 'Brother Paul looks up from his parchment: "Knowledge of the heavens is our greatest fortress."' },
-    dusk: { place: 'square', words: 'Brother Paul stretches his arms and takes in the evening air in the square.' },
-    night: { place: 'work', sleep: true, words: 'Brother Paul nods off over an illuminated manuscript.' },
+    dawn: { place: 'work', words: 'Brother Paul grinds soot-and-gall ink to preserve fading names before the Hush takes them.' },
+    day: { place: 'work', words: 'Brother Paul peers over his smoked vellum folio: "Only what is written and spoken endures the silence."' },
+    dusk: { place: 'square', words: 'Brother Paul steps into the lantern-lit square, flexing ink-stained claws.' },
+    night: { place: 'work', sleep: true, words: 'Brother Paul dozes over an illuminated chronicle beside a guttering tallow candle.' },
   },
   'mother-elena': {
-    dawn: { place: 'work', words: 'Mother Elena is baking warm loaves and stoking the tavern hearth.' },
-    day: { place: 'work', words: 'Mother Elena welcomes you warmly: "Rest your feet, traveller! A bowl of stew will do you good."' },
-    dusk: { place: 'work', words: 'Mother Elena pours foaming mugs for the weary pilgrims.' },
-    night: { place: 'work', words: 'Mother Elena whispers nervously: "Did you hear that low groan? It sounded like it came from beneath the cellar stones..."' },
+    dawn: { place: 'work', words: 'Mother Elena rakes red embers in the tavern hearth and kneads dark pilgrim rye.' },
+    day: { place: 'work', words: 'Mother Elena ladles steaming bone-and-herb broth: "Warm your paws, traveller—the road outside is cold."' },
+    dusk: { place: 'work', words: 'Mother Elena sets spiced mugs down for road-worn Wishbearers gathering out of the mist.' },
+    night: { place: 'work', words: 'Mother Elena lowers her voice by the hearth: "Hear that tremor under the cellar stones? The Cathedral chains are straining again..."' },
   },
   'gravedigger-joshua': {
-    dawn: { place: 'work', words: 'Joshua leans on his spade, examining the morning mist over the headstones.' },
-    day: { place: 'work', words: 'Joshua shakes his head: "The ground feels uneasy these days... the roots are turning black."' },
-    dusk: { place: 'square', words: 'Joshua joins the gathering in the square, eager for company away from the graveyard.' },
-    night: { place: 'work', words: 'Joshua clutches a lantern with trembling hands, watching the sealed mausoleum door.' },
+    dawn: { place: 'work', words: 'Joshua leans on his iron spade, watching pale mist cling to the sunken ossuary stones.' },
+    day: { place: 'work', words: 'Joshua mutters low: "The roots down here have turned black as pitch, and the earth refuses to stay packed."' },
+    dusk: { place: 'square', words: 'Joshua lingers near the square\'s braziers, reluctant to return to the cemetery dark alone.' },
+    night: { place: 'work', words: 'Joshua grips a brass lantern with trembling claws, eyes fixed on the barred mausoleum arch.' },
   },
 };
 

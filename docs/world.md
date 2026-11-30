@@ -178,22 +178,18 @@ screen agree without telling each other.
 - NPCs keep game hours, so a longer day makes their shifts longer in real
   time; the night share is the knob for that.
 
-## Tone
+## Tone & Zero-Human Beastfolk World
 
-- Cosy, mythic fantasy with real danger and real sadness under it. The Hush
-  is melancholy, not grimdark. The game is for adults (18+) and may be
-  mature, but it is never cruel for its own sake.
-- Wonder first: odd creatures are strange and a little funny before they
-  are frightening.
-- The past is told through people and places (a knight, a tomb, a bell),
-  never through long lore dumps.
-- The young God speaks warmly, briefly and in the first person (see
-  `co-mmo-player-words`).
+- **Luminous dark fantasy ("Twilight Mythic")**: solemn, folkloric, elegiac fantasy with real danger, ancient oaths and genuine warmth inside lantern-lit sanctuaries. The Hush is uncanny forgetting and melancholy—never nihilistic grimdark or modern cynicism. The game is for adults (18+) and may be mature, but it is never cruel for its own sake.
+- **Zero humans**: Wishmere has no humans. Every Wishbearer belongs to one of the five playable beastfolk peoples ([races.md](races.md)), and every NPC or humanoid undead belongs either to those five peoples or to wider beastfolk lineages across the lands (Nocturne Strigid owlfolk, Stone-Badger monks, Moss-Quill hedgehog elders, Iron-Hound knights, Oasis Caracal rulers, Abyssal Coral Leviathan-folk, jackal tomb-sentinels, and brine-soaked angler corsairs).
+- **Embodied speech**: the past is told through beastfolk survivors and places (a grey-muzzled hound knight at a fallen gate, a badger monk tending cracked memory-bells, an owl cleric keeping shrine vigil), never through dry lore dumps.
+- The young God speaks warmly, briefly and in the first person (see `co-mmo-player-words`).
 
 ### Rules for wished content
 
 When the God shapes a wish, it keeps to the story:
 
+- Every wished person (NPC) is anthropomorphic beastfolk—never human; if a prayer asks for a human figure, the God recasts them as fitting beastfolk.
 - New creatures come from the Hush (things that forgot their purpose), from
   wishstuff (odd beings made of old wishes), or from their biome's nature.
 - New people know the young God is new. Old people remember the Listener.

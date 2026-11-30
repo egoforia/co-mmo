@@ -85,11 +85,11 @@ describe('wished art requests', () => {
     expect(referencesFor('item', 'mirage-desert')).toEqual(['item-tonic', 'item-goat-horn']);
   });
 
-  it("sends a player's people's body first, and nothing new for a look without a people", () => {
-    expect(referencesFor('player', 'sanctum', 'ursine')).toEqual(['bramble-ursine', 'player-mara']);
-    expect(referencesFor('player', 'sanctum')).toEqual(['player-mara', 'player-ilya']);
+  it("sends a player's people's body first, and beastfolk anchors for a look without a people", () => {
+    expect(referencesFor('player', 'sanctum', 'ursine')).toEqual(['bramble-ursine', 'zephyr-falcon']);
+    expect(referencesFor('player', 'sanctum')).toEqual(['zephyr-falcon', 'bramble-ursine']);
     const lutran = artRequest({ kind: 'player', name: 'Pip', description: 'A sailor in a striped shirt.', race: 'lutran', look }, 'sunlit-shore');
-    expect(lutran.references).toEqual(['tide-lutran', 'player-mara']);
+    expect(lutran.references).toEqual(['tide-lutran', 'zephyr-falcon']);
     expect(lutran.prompt).toContain('one of the Lutran, otterfolk');
   });
 

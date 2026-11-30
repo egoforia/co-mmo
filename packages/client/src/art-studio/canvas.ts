@@ -23,8 +23,8 @@ import { LIGHT_GROUPS, draftGlow, glowHome } from './light-tool.ts';
 export const CANVAS_GROUPS = ['pieces', 'spots', 'stairs', 'scenery', 'characters', 'monsters'];
 /** Zoom steps, in percent. */
 export const ZOOMS = [50, 75, 100, 150, 200, 300, 400];
-/** The player standing beside the asset for size. */
-const FIGURE = 'player-mara';
+/** The beastfolk figure standing beside the asset for size. */
+const FIGURE = 'zephyr-falcon';
 /** Tiles of ground around the asset's own. */
 const MARGIN = 2;
 

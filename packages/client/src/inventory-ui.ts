@@ -24,7 +24,7 @@ export class InventoryWindow {
    * `askHistory` asks the server who owned pieces of gear before; `figure`
    * gives the URL of the player's standing picture for the doll.
    */
-  constructor(private readonly askHistory?: (items: string[]) => void, private readonly figure: (race?: RaceId) => string = () => 'art/player-mara.png') {}
+  constructor(private readonly askHistory?: (items: string[]) => void, private readonly figure: (race?: RaceId) => string = () => 'art/zephyr-falcon.png') {}
 
   /** Keeps owner histories the server sent; the caller redraws. */
   setHistories(histories: Record<string, OwnerEntry[]>): void {

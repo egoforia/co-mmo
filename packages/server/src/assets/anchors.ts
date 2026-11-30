@@ -32,41 +32,43 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   {
     id: 'sanctum-pilgrim', name: 'Sister Amala', kind: 'npc', biome: 'sanctum',
-    silhouetteHook: 'very tall pointed white hood with a gold ribbon',
-    body: 'small, 3 heads tall, kind round face, hands folded', materials: ['linen', 'gold thread'],
-    colors: { main: 'cream', secondary: 'pale gold', accent: 'rose' }, details: ['prayer beads', 'a small lantern'],
-    mood: 'serene, kind', extra: { role: 'shrine keeper' },
+    silhouetteHook: 'tall pointed dark-slate monastic hood framing a pale heart-shaped barn-owl facial disc and amber beak',
+    body: 'Nocturne Strigid barn-owl beastfolk cleric, 3.5 heads tall, feathered hands folded over brass prayer beads, clawed talons below hem',
+    materials: ['smoked slate cloth', 'weathered bone-linen', 'tarnished brass'],
+    colors: { main: 'dark obsidian-slate (#323946)', secondary: 'weathered bone-ivory (#d8ceb8)', accent: 'tarnished brass trim and warm amber votive lantern (#ffb35c)' },
+    details: ['brass prayer beads', 'small amber lantern hanging from her sash'],
+    mood: 'solemn, watchful, sanctuary-warm', extra: { role: 'shrine keeper' },
   },
   {
-    id: 'bramble-ursine', name: 'Bramble Ursine', kind: 'npc', biome: 'sanctum',
-    silhouetteHook: 'broad heavy-set torso, rounded furry bear ears atop a human crown, faceted bark pauldrons',
+    id: 'bramble-ursine', name: 'Bramble Ursine', kind: 'player', biome: 'sanctum',
+    silhouetteHook: 'broad heavy-set torso, rounded furry bear ears atop a broad ursine skull, faceted bark pauldrons',
     body: 'sturdy beastfolk warrior, digitigrade paws, clawed hands', materials: ['petrified bark', 'fur', 'leather'],
     colors: { main: 'bark brown', secondary: 'peat', accent: 'burnt umber' }, details: ['thick shaggy pelt', 'living bark spine plates'],
     mood: 'steadfast, grounded', extra: { role: 'earth guardian' },
   },
   {
-    id: 'tide-lutran', name: 'Tide Lutran', kind: 'npc', biome: 'sanctum',
+    id: 'tide-lutran', name: 'Tide Lutran', kind: 'player', biome: 'sanctum',
     silhouetteHook: 'small rounded otter ears, stiff whisker planes, faceted mother-of-pearl scaled vest, rudder-tail',
     body: 'sleek agile beastfolk scout, webbed clawed hands', materials: ['sea-mink pelt', 'mother-of-pearl scales'],
     colors: { main: 'sea-mink brown', secondary: 'kelp green', accent: 'coral salmon' }, details: ['whiskers', 'scaled vest', 'thick tail'],
     mood: 'curious, buoyant', extra: { role: 'coastal scout' },
   },
   {
-    id: 'zephyr-falcon', name: 'Zephyr Falcon', kind: 'npc', biome: 'sanctum',
+    id: 'zephyr-falcon', name: 'Zephyr Falcon', kind: 'player', biome: 'sanctum',
     silhouetteHook: 'backward-swept feather crest, sharp aquiline beak-lip, layered flight pinions along forearms',
     body: 'lean raptor beastfolk ranger, digitigrade legs with scuted scales and talons', materials: ['feather pinions', 'scuted scales', 'silk'],
     colors: { main: 'slate blue-gray', secondary: 'desert ochre', accent: 'falcon yellow' }, details: ['feather crest', 'cream-barred chest', 'four-toed talons'],
     mood: 'vigilant, keen', extra: { role: 'wind ranger' },
   },
   {
-    id: 'dune-scorpid', name: 'Dune Scorpid', kind: 'npc', biome: 'sanctum',
+    id: 'dune-scorpid', name: 'Dune Scorpid', kind: 'player', biome: 'sanctum',
     silhouetteHook: 'segmented brass-and-charcoal chitin pectoral plates, three-pronged pincer-hands, arched stinger tail',
     body: 'faceted arachnid beastfolk stalker, chitin-plated digitigrade legs', materials: ['basalt chitin', 'amber venom', 'desert cloth'],
     colors: { main: 'charcoal basalt', secondary: 'pale brass', accent: 'amber' }, details: ['arched stinger bulb', 'desert sash', 'pincer thumbs'],
     mood: 'patient, alert', extra: { role: 'sand stalker' },
   },
   {
-    id: 'sylvan-cervid', name: 'Sylvan Cervid', kind: 'npc', biome: 'sanctum',
+    id: 'sylvan-cervid', name: 'Sylvan Cervid', kind: 'player', biome: 'sanctum',
     silhouetteHook: 'horizontal velvet deer ears, wide branching velvet bone antlers with sage-lichen facet patches',
     body: 'slender deer beastfolk shaman, digitigrade legs with cloven hooves', materials: ['velvet horn', 'willow bark', 'lichen'],
     colors: { main: 'autumn fawn', secondary: 'sage green', accent: 'pale jade' }, details: ['dappled fawn chest', 'lichen patches on antlers', 'cloven hooves'],
@@ -94,9 +96,11 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   {
     id: 'woods-herbalist', name: 'Old Bramble', kind: 'npc', biome: 'whispering-woods',
-    silhouetteHook: 'huge round backpack overflowing with herbs', body: 'stooped elder, long white beard tucked into a belt, round spectacles',
-    materials: ['patched linen', 'wicker', 'leather'], colors: { main: 'bark brown', secondary: 'teal-green', accent: 'firefly yellow lantern' },
-    details: ['lantern hanging from the pack', 'walking stick'], mood: 'kindly, absent-minded', extra: { role: 'herbalist' },
+    silhouetteHook: 'stooped hedgehog-folk elder with a moss-dusted mantle of dark bronze quills and an overflowing wicker herb pack',
+    body: 'Moss-Quill Erinaceid beastfolk elder, 3.5 heads tall, pointed whiskered snout with round brass spectacles, clawed paws',
+    materials: ['patched pine-teal cloth', 'wicker', 'hedgehog quills', 'brass'],
+    colors: { main: 'deep pine-teal (#23423b)', secondary: 'charcoal-umber quills (#382a22)', accent: 'warm amber lantern (#ffb35c)' },
+    details: ['amber lantern hanging from the wicker pack', 'gnarled root walking stick'], mood: 'wry, watchful, seasoned', extra: { role: 'herbalist' },
   },
   // Sunlit Shore
   {
@@ -120,9 +124,11 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   {
     id: 'shore-trader', name: 'Marina the Trader', kind: 'npc', biome: 'sunlit-shore',
-    silhouetteHook: 'wide straw sun hat decorated with shells', body: 'small, 3 heads tall, sun-tanned, cheerful wave',
-    materials: ['straw', 'linen', 'shells'], colors: { main: 'turquoise', secondary: 'sand cream', accent: 'coral pink' },
-    details: ['basket of fish', 'shell necklace'], mood: 'friendly, chatty', extra: { role: 'merchant' },
+    silhouetteHook: 'sleek sea-otter salvager in a shell-trimmed dark coastal hat and mother-of-pearl scaled coat',
+    body: 'Tide Lutran beastfolk merchant, 3.5 heads tall, whiskered otter snout, webbed clawed paws, thick rudder tail',
+    materials: ['sea-mink fur', 'mother-of-pearl scales', 'weathered leather', 'wicker'],
+    colors: { main: 'deep kelp-teal (#224442)', secondary: 'sea-mink brown (#523f35)', accent: 'pearlescent nacre and cyan sea-glass (#5ef2e4)' },
+    details: ['woven creel of pearls and sea glass', 'shell-studded tricorn hat'], mood: 'canny, salt-weathered, warm', extra: { role: 'merchant' },
   },
   // Mirage Desert
   {
@@ -153,22 +159,7 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   // A plain picture of each weapon and off-hand family, for held items.
   ...HELD_ANCHORS,
-  // Players and items
-  {
-    id: 'player-mara', name: 'Mara', kind: 'player', biome: 'any',
-    silhouetteHook: 'oversized floppy wizard hat with a drooping tip',
-    body: 'small, 3 heads tall, round face, cheerful stance, facing the viewer',
-    materials: ['cloth'], colors: { main: 'moss green', secondary: 'cream', accent: 'rose hat band' },
-    // Empty hands: what a player wears and wields is shown in their hand by the game (held items).
-    details: ['short russet bob', 'empty hands, carrying nothing', 'brown boots'], mood: 'curious, warm',
-  },
-  {
-    id: 'player-ilya', name: 'Ilya', kind: 'player', biome: 'any',
-    silhouetteHook: 'long red scarf trailing behind',
-    body: 'small, 3 heads tall, sturdy build, confident stance, facing the viewer',
-    materials: ['leather', 'cloth'], colors: { main: 'slate blue', secondary: 'brown leather', accent: 'red scarf' },
-    details: ['messy dark hair', 'empty hands and no weapon, shield or pack', 'leather belt with a small pouch'], mood: 'brave, playful',
-  },
+  // Core items and relics
   {
     id: 'item-bible', name: 'The Bible', kind: 'item', biome: 'any',
     silhouetteHook: 'thick tome with a glowing gold sigil of the shrine\'s orb on the cover',

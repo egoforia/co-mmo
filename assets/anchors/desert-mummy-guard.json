@@ -1,6 +1,7 @@
 {
   "id": "desert-mummy-guard",
   "description": {
+    "holes": true,
     "id": "desert-mummy-guard",
     "name": "Mummy Guard",
     "kind": "monster",
@@ -8,36 +9,36 @@
     "references": [
       "desert-scarab"
     ],
-    "silhouetteHook": "a tall mummy wrapped in old linen wearing a golden mask and holding a curved spear",
-    "body": "tall stiff figure, loose bandage ends trailing",
+    "silhouetteHook": "a tall mummified jackal-folk sentinel wearing a tarnished-gold and black-obsidian jackal war-mask and holding a curved bronze spear",
+    "body": "digitigrade jackal beastfolk tomb guardian, 4 heads tall, tall pointed jackal ears, wrapped in spiced umber linen bandages",
     "materials": [
-      "linen",
-      "gold",
+      "spiced ancient linen",
+      "tarnished gold",
+      "black obsidian",
       "bronze"
     ],
     "colors": {
-      "main": "dusty cream linen",
-      "secondary": "gold mask and a deep blue sash",
-      "accent": "turquoise eyes"
+      "main": "spiced umber linen (#7a5638)",
+      "secondary": "tarnished gold and black obsidian mask (#b88b3c)",
+      "accent": "glowing turquoise soul-stone eyes (#4de8d2) and lapis sash"
     },
     "details": [
-      "a scarab brooch on the chest",
+      "digitigrade clawed jackal feet",
       "no pink or purple anywhere"
     ],
-    "mood": "grim, dutiful",
+    "mood": "oath-bound, grim, relentless",
     "extra": {
       "threat": "normal",
       "movement": "stiff march"
     }
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA single game sprite in three-quarter top-down view, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nPaint the character in the reference picture again, exactly the same: face, hair, clothes, colours, proportions, pose, size and framing.\nChange only this: the sash and loincloth are deep blue cloth; nothing on the mummy is pink or magenta.",
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Mirage Desert. Palette leans on its key colours; light tint and mood of Mirage Desert.\nSubject: Mummy Guard (monster). Most recognisable feature: a tall mummified jackal-folk sentinel wearing a tarnished-gold and black-obsidian jackal war-mask and holding a curved bronze spear. Body and shape: digitigrade jackal beastfolk tomb guardian, 4 heads tall, tall pointed jackal ears, wrapped in spiced umber linen bandages. Materials: spiced ancient linen, tarnished gold, black obsidian, bronze. Colours: main spiced umber linen (#7a5638), secondary tarnished gold and black obsidian mask (#b88b3c), small accent of glowing turquoise soul-stone eyes (#4de8d2) and lapis sash. Details: digitigrade clawed jackal feet; no pink or purple anywhere. threat: normal. movement: stiff march. Mood: oath-bound, grim, relentless.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
   "references": [
-    "desert-mummy-guard (before)"
+    "desert-scarab"
   ],
-  "edit": "the sash and loincloth are deep blue cloth; nothing on the mummy is pink or magenta",
-  "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
+  "provider": "ide",
+  "model": "image-generator-v4",
   "styleVersion": 2,
   "mimeType": "image/png",
-  "createdAt": "2026-10-17T09:27:20.990Z"
+  "createdAt": "2026-11-29T06:39:44.609Z"
 }

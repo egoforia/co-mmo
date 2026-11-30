@@ -27,9 +27,9 @@
   "references": [
     "item-goat-horn"
   ],
-  "provider": "local-lowpoly-v4",
-  "model": "svg-lowpoly-v4",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
   "styleVersion": 4,
   "mimeType": "image/png",
-  "createdAt": "2026-11-30T20:58:00.515Z"
+  "createdAt": "2026-11-30T21:34:09.137Z"
 }

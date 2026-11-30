@@ -23,9 +23,9 @@
     "fx-slash",
     "item-firebolt"
   ],
-  "provider": "local-lowpoly-v4",
-  "model": "svg-lowpoly-v4",
-  "styleVersion": 4,
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
   "mimeType": "image/png",
-  "createdAt": "2026-11-30T20:33:52.795Z"
+  "createdAt": "2026-11-30T21:54:19.751Z"
 }

@@ -1,0 +1,38 @@
+{
+  "id": "mushroom-hollow-tree-a",
+  "description": {
+    "id": "mushroom-hollow-tree-a",
+    "kind": "prop",
+    "biome": "mushroom-hollow",
+    "references": [
+      "woods-tree-a",
+      "sanctum-blossom-tree-a"
+    ],
+    "name": "Giant capped mushroom",
+    "silhouetteHook": "a towering dark velvet-plum mushroom cap with glowing cyan and cerise gill-veins on a smoked-ivory stalk",
+    "body": "tall sculpted stalk, broad faceted cap",
+    "materials": [
+      "fungal cap",
+      "glowing gills"
+    ],
+    "colors": {
+      "main": "deep plum-indigo (#3b244f)",
+      "secondary": "smoked bone stalk (#b8b0a4)",
+      "accent": "luminous cyan (#5cf2e8) and cerise (#d94c8f) gill-veins"
+    },
+    "details": [
+      "glowing under-gills"
+    ],
+    "mood": "uncanny, wondrous"
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Mushroom Hollow. Palette leans on its key colours; light tint and mood of Mushroom Hollow.\nSubject: Giant capped mushroom (prop). Most recognisable feature: a towering dark velvet-plum mushroom cap with glowing cyan and cerise gill-veins on a smoked-ivory stalk. Body and shape: tall sculpted stalk, broad faceted cap. Materials: fungal cap, glowing gills. Colours: main deep plum-indigo (#3b244f), secondary smoked bone stalk (#b8b0a4), small accent of luminous cyan (#5cf2e8) and cerise (#d94c8f) gill-veins. Details: glowing under-gills. Mood: uncanny, wondrous.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
+  "references": [
+    "woods-tree-a",
+    "sanctum-blossom-tree-a"
+  ],
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-11-30T21:50:32.933Z"
+}

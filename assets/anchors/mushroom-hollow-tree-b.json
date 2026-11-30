@@ -1,0 +1,37 @@
+{
+  "id": "mushroom-hollow-tree-b",
+  "description": {
+    "id": "mushroom-hollow-tree-b",
+    "kind": "prop",
+    "biome": "mushroom-hollow",
+    "references": [
+      "woods-tree-a",
+      "sanctum-blossom-tree-a"
+    ],
+    "name": "Mushroom cluster",
+    "silhouetteHook": "three tiered dark-indigo spiral mushrooms with glowing cyan rims",
+    "body": "low wide faceted cluster",
+    "materials": [
+      "fungal flesh"
+    ],
+    "colors": {
+      "main": "deep violet-slate (#2f2245)",
+      "secondary": "dark burgundy",
+      "accent": "bioluminescent cyan rim (#5cf2e8)"
+    },
+    "details": [
+      "faceted spiral caps"
+    ],
+    "mood": "enchanted, strange"
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Mushroom Hollow. Palette leans on its key colours; light tint and mood of Mushroom Hollow.\nSubject: Mushroom cluster (prop). Most recognisable feature: three tiered dark-indigo spiral mushrooms with glowing cyan rims. Body and shape: low wide faceted cluster. Materials: fungal flesh. Colours: main deep violet-slate (#2f2245), secondary dark burgundy, small accent of bioluminescent cyan rim (#5cf2e8). Details: faceted spiral caps. Mood: enchanted, strange.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
+  "references": [
+    "woods-tree-a",
+    "sanctum-blossom-tree-a"
+  ],
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-11-30T21:50:32.944Z"
+}

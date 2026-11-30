@@ -52,9 +52,9 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'sanctum-lantern-moth', name: 'Lantern Moth', kind: 'monster', biome: 'sanctum', references: ['sanctum-pilgrim'],
-    silhouetteHook: 'a fluffy moth as big as a cat whose round belly glows like a paper lantern',
-    body: 'round fuzzy body, four wide soft wings, feathery antennae, big dark gentle eyes', materials: ['fuzz', 'wing dust'],
-    colors: { main: 'cream white', secondary: 'pale lilac wings', accent: 'warm golden belly glow' }, details: ['sparkling dust falling from the wings'], mood: 'gentle, shy', extra: { threat: 'harmless', movement: 'flutter' },
+    silhouetteHook: 'a dusk-winged sanctuary moth as large as a lynx whose faceted abdomen glows like a warm amber-and-cyan reliquary lantern',
+    body: 'velvet-slate thorax, four wide scalloped moth wings with lunar eyespots, feathery antennae, dark compound eyes', materials: ['velvet wing-scales', 'wishstuff dust'],
+    colors: { main: 'smoked bone-ash (#b8b0a4)', secondary: 'twilight indigo-plum wings (#3d3454)', accent: 'warm amber-gold lantern belly glow (#ffb35c)' }, details: ['faint luminous dust drifting from the wing-tips'], mood: 'hushed, uncanny, gentle', extra: { threat: 'harmless', movement: 'flutter' },
   },
   {
     id: 'sanctum-bell-keeper', name: 'Brother Tolle', kind: 'npc', biome: 'sanctum', references: ['sanctum-pilgrim'],
@@ -86,15 +86,15 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'woods-thorn-wolf', name: 'Thorn Wolf', kind: 'monster', biome: 'whispering-woods', references: ['woods-mushroom'],
-    silhouetteHook: 'a lean grey wolf with a mane of curling bramble thorns down its back',
-    body: 'four legs, long snout, glowing amber eyes, bushy tail', materials: ['fur', 'thorny vines'],
-    colors: { main: 'slate grey', secondary: 'dark bramble green', accent: 'amber eyes' }, details: ['tiny red berries in the thorns'], mood: 'fierce, wild', extra: { threat: 'dangerous in packs', movement: 'lope' },
+    silhouetteHook: 'a gaunt charcoal-slate forest wolf with a jagged spine-mane of blackthorn briars and glowing amber eyes',
+    body: 'four sinewy legs, long snarling muzzle, luminous amber eyes, briar-wrapped tail', materials: ['coarse slate fur', 'blackthorn vines'],
+    colors: { main: 'charcoal storm-slate (#363e4a)', secondary: 'deep pine-briar (#1e382e)', accent: 'piercing amber eyes (#ffb35c) and oxblood berries' }, details: ['blood-red nightshade berries tangled in the thorns'], mood: 'predatory, uncanny, wild', extra: { threat: 'dangerous in packs', movement: 'lope' },
   },
   {
     id: 'woods-bark-golem', name: 'Bark Golem', kind: 'monster', biome: 'whispering-woods', references: ['woods-mushroom'],
-    silhouetteHook: 'a hulking figure made of living bark and roots with a glowing amber knot in its chest',
-    body: 'broad heavy body, long arms down to the ground, short legs, small glowing eyes', materials: ['bark', 'moss', 'stone'],
-    colors: { main: 'dark bark brown', secondary: 'teal moss', accent: 'amber heart glow' }, details: ['a little bird nest on one shoulder'], mood: 'slow, mighty', extra: { threat: 'tough guardian', movement: 'heavy stomp' },
+    silhouetteHook: 'a towering warden of charred ironwood bark and knotted roots with a burning amber sap-heart in its ribcage',
+    body: 'broad hulking torso, long stone-knuckled root arms, heavy pillar legs, glowing amber eye-slits', materials: ['charcoal bark', 'pine-teal moss', 'obsidian slate'],
+    colors: { main: 'charred walnut-umber bark (#332620)', secondary: 'deep pine-teal moss (#1e423a)', accent: 'burning amber heartwood core (#ffb35c)' }, details: ['carved ward-runes in the shoulder bark'], mood: 'ancient, solemn, mighty', extra: { threat: 'tough guardian', movement: 'heavy stomp' },
   },
   {
     id: 'woods-old-knight', name: 'Sir Alder', kind: 'npc', biome: 'whispering-woods', references: ['woods-herbalist'],
@@ -126,15 +126,15 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'shore-gull-raider', name: 'Gull Raider', kind: 'monster', biome: 'sunlit-shore', references: ['shore-crab-knight'],
-    silhouetteHook: 'a big grey and white seagull wearing a red pirate bandana and an eye patch',
-    body: 'stout bird standing on webbed feet, wings half open, mean beak', materials: ['feathers', 'cloth'],
-    colors: { main: 'grey', secondary: 'white', accent: 'red bandana' }, details: ['a stolen gold coin in its beak'], mood: 'cheeky, greedy', extra: { threat: 'normal, in flocks', movement: 'hop and flap' },
+    silhouetteHook: 'a scarred storm-petrel sea-raider wearing a tattered oxblood bandana and iron eye-patch',
+    body: 'sinewy coastal seabird on webbed talons, ragged slate wings half spread, hooked bone beak', materials: ['storm feathers', 'salt-stained cloth', 'tarnished brass'],
+    colors: { main: 'dark storm-slate (#3b4454)', secondary: 'weathered bone-ash plumage (#b5aea2)', accent: 'oxblood crimson bandana (#82222c) and tarnished gold coin' }, details: ['a stolen tarnished gold coin clamped in its beak'], mood: 'voracious, salt-bitten, bold', extra: { threat: 'normal, in flocks', movement: 'hop and flap' },
   },
   {
     id: 'shore-hermit-crab', name: 'Hermit Crab', kind: 'monster', biome: 'sunlit-shore', references: ['shore-crab-knight'],
-    silhouetteHook: 'a tiny shy crab peeking out of a spiral shell far too big for it',
-    body: 'small orange crab, big shell on its back, nervous eyes on stalks', materials: ['shell'],
-    colors: { main: 'pale turquoise shell', secondary: 'orange crab', accent: 'pink spots' }, details: ['a little seaweed on the shell'], mood: 'shy, cute', extra: { threat: 'harmless', movement: 'scuttle sideways' },
+    silhouetteHook: 'a cautious reef crab peering from an oversized barnacled abyssal-nacre spiral shell',
+    body: 'compact rust-crimson crab, heavy faceted spiral shell on its back, luminous cyan eye-stalks', materials: ['abyssal shell', 'chitin', 'kelp'],
+    colors: { main: 'deep sea-slate shell (#2a4852)', secondary: 'burnt rust-coral chitin (#8f3b2e)', accent: 'bioluminescent cyan eye-stalks (#5ef2e4)' }, details: ['wet dark kelp draped over the whorls'], mood: 'watchful, uncanny, scuttling', extra: { threat: 'harmless', movement: 'scuttle sideways' },
   },
   {
     id: 'shore-drowned-deckhand', name: 'Drowned Deckhand', kind: 'monster', biome: 'sunlit-shore', references: ['shore-crab-knight'],
@@ -174,9 +174,9 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'desert-dune-jackal', name: 'Dune Jackal', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],
-    silhouetteHook: 'a lean sand-coloured jackal with huge pointed ears and a turquoise beaded collar',
-    body: 'four long legs, slim body, long snout, sly eyes', materials: ['fur', 'beads'],
-    colors: { main: 'sand gold', secondary: 'dark brown back stripe', accent: 'turquoise collar' }, details: ['a gold ring in one ear'], mood: 'sly, hungry', extra: { threat: 'dangerous in packs', movement: 'lope' },
+    silhouetteHook: 'a gaunt twilight-ochre tomb jackal with tall black-tipped ears and a turquoise soul-stone collar',
+    body: 'four long sinewy legs, lean ribcage, narrow snarling muzzle, glowing amber eyes', materials: ['scorched fur', 'obsidian & turquoise beads', 'tarnished gold'],
+    colors: { main: 'burnt ochre-umber (#825432)', secondary: 'charcoal-black spine mane (#262228)', accent: 'luminous turquoise collar (#4de8d2) and amber eyes' }, details: ['tarnished gold tomb-ring in one ear'], mood: 'prowling, haunted, hungry', extra: { threat: 'dangerous in packs', movement: 'lope' },
   },
   {
     id: 'desert-mummy-guard', name: 'Mummy Guard', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],
@@ -188,9 +188,9 @@ export const LAND_ANCHORS: KitAsset[] = ([
   },
   {
     id: 'desert-sand-wyrm', name: 'Sand Wyrm', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],
-    silhouetteHook: 'a huge armoured sand worm rearing up out of the sand with a round mouth of teeth',
-    body: 'thick segmented body, big plated head, the rest of it under the sand', materials: ['bronze-like scales', 'sand'],
-    colors: { main: 'bronze', secondary: 'sand gold', accent: 'glowing orange mouth' }, details: ['sand spraying around it'], mood: 'terrifying, mighty', extra: { threat: 'very dangerous', movement: 'burrow and lunge' },
+    silhouetteHook: 'a colossal armoured bronze-and-obsidian dune wyrm erupting from twilight sand with a furnace-lit ring of fangs',
+    body: 'thick faceted chitin segments, heavy horned head-plate, lower coils churning dark umber sand', materials: ['tarnished bronze chitin', 'black obsidian', 'furnace fire'],
+    colors: { main: 'tarnished dark bronze (#7d582d)', secondary: 'faceted black obsidian plates (#26222c)', accent: 'molten amber-orange maw glow (#ff9d3b)' }, details: ['scorched sand spraying around its coils'], mood: 'terrifying, ancient, colossal', extra: { threat: 'very dangerous', movement: 'burrow and lunge' },
   },
   {
     id: 'desert-sultana', name: 'Sultana Zahra', kind: 'npc', biome: 'mirage-desert', references: ['desert-cactus-folk'],

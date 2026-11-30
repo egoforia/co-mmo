@@ -90,9 +90,9 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   {
     id: 'woods-mushroom', name: 'Walking Mushroom', kind: 'monster', biome: 'whispering-woods',
-    silhouetteHook: 'big floppy red-brown cap that bounces as it walks', body: 'small round stem body with stubby legs and sleepy eyes',
-    materials: ['mushroom flesh'], colors: { main: 'russet', secondary: 'cream', accent: 'firefly yellow spots' },
-    details: ['tiny root toes', 'spores puffing from the cap'], mood: 'grumpy, cute', extra: { threat: 'normal', movement: 'waddle' },
+    silhouetteHook: 'big floppy red-brown cap crusted with glowing amber-and-teal forest spores that bounces as it stalks', body: 'compact faceted stalk body with gnarled root-legs and uncanny amber slit-eyes under the cap shadow',
+    materials: ['weathered fungal cap', 'dark root-flesh', 'bioluminescent spores'], colors: { main: 'oxblood-russet (#7d2d28)', secondary: 'smoked bone-cream stalk (#b8ad98)', accent: 'warm amber-gold spore spots (#ffb35c)' },
+    details: ['gnarled root toes', 'faint glowing spores drifting from the gills'], mood: 'uncanny, territorial, folkloric', extra: { threat: 'normal', movement: 'waddle' },
   },
   {
     id: 'woods-herbalist', name: 'Old Bramble', kind: 'npc', biome: 'whispering-woods',
@@ -118,9 +118,9 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   {
     id: 'shore-crab-knight', name: 'Crab Knight', kind: 'monster', biome: 'sunlit-shore',
-    silhouetteHook: 'one giant claw held up like a shield', body: 'round crab body standing on back legs, tiny helmet',
-    materials: ['shell', 'tin'], colors: { main: 'coral pink', secondary: 'sand cream', accent: 'turquoise plume' },
-    details: ['a plume on the helmet', 'a toothpick lance'], mood: 'proud, comical', extra: { threat: 'normal', movement: 'sideways scuttle' },
+    silhouetteHook: 'one massive barnacle-crusted crimson-basalt shield-claw raised beside a rusted conquistador morion helm', body: 'armoured faceted reef-crab standing upright on rear chitin legs, wielding a sharpened whalebone lance',
+    materials: ['abyssal carapace', 'rusted sea-iron', 'whalebone'], colors: { main: 'deep crimson-coral carapace (#8c2d38)', secondary: 'wet charcoal basalt (#2a3240)', accent: 'bioluminescent cyan crest-plume (#5ef2e4)' },
+    details: ['pale barnacles on the shield-claw', 'notched whalebone lance'], mood: 'oath-bound, fierce, uncanny', extra: { threat: 'normal', movement: 'sideways scuttle' },
   },
   {
     id: 'shore-trader', name: 'Marina the Trader', kind: 'npc', biome: 'sunlit-shore',
@@ -146,16 +146,16 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   },
   {
     id: 'desert-scarab', name: 'Sun Scarab', kind: 'monster', biome: 'mirage-desert',
-    silhouetteHook: 'a round shiny shell with a glowing sun disc on its back', body: 'chunky beetle with stubby legs',
-    materials: ['chitin'], colors: { main: 'ochre', secondary: 'deep brown', accent: 'turquoise sheen' },
-    details: ['little horn', 'sand trailing behind'], mood: 'stubborn, curious', extra: { threat: 'normal', movement: 'scuttle and roll' },
+    silhouetteHook: 'a faceted tarnished-bronze and black-obsidian carapace inlaid with a glowing turquoise-and-gold sun sigil', body: 'armoured tomb-beetle with serrated chitin legs and a curved obsidian horn',
+    materials: ['obsidian chitin', 'tarnished bronze', 'turquoise soul-stone'], colors: { main: 'tarnished antique bronze (#9e7332)', secondary: 'faceted black obsidian (#26222e)', accent: 'luminous turquoise sun-inlay (#4de8d2)' },
+    details: ['curved obsidian horn', 'engraved tomb-glyphs on the wing-cases'], mood: 'ancient, ward-bound, relentless', extra: { threat: 'normal', movement: 'scuttle and roll' },
   },
   {
     id: 'desert-cactus-folk', name: 'Cactus Elder', kind: 'npc', biome: 'mirage-desert',
-    silhouetteHook: 'a round cactus body with a single pink flower on top like a hat',
-    body: 'small, 3 heads tall, round cactus person with stubby arms and a sleepy smile', materials: ['cactus', 'woven cloth'],
-    colors: { main: 'sage green', secondary: 'apricot', accent: 'pink flower' }, details: ['woven poncho', 'tiny walking stick'],
-    mood: 'wise, slow', extra: { role: 'elder' },
+    silhouetteHook: 'a gnarled ribbed night-saguaro elder wrapped in an oxblood-and-ochre desert mantle, crowned with a luminous turquoise night-blossom',
+    body: 'ancient non-human botanical Cactid elder, 3 heads tall, faceted dark-olive ribbed body, bone-spine brows, amber eyes', materials: ['ribbed night-cactus', 'woven desert wool', 'bone spines'],
+    colors: { main: 'deep olive-slate green (#2b4538)', secondary: 'oxblood and burnt-ochre poncho (#6e3228)', accent: 'luminous turquoise-and-gold night flower (#4de8d2)' }, details: ['woven geometric desert mantle', 'carved ironwood staff'],
+    mood: 'ancient, solemn, sanctuary-wise', extra: { role: 'elder' },
   },
   // A plain picture of each weapon and off-hand family, for held items.
   ...HELD_ANCHORS,

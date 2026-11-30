@@ -1,0 +1,43 @@
+{
+  "id": "frostpeak-snow-hare",
+  "description": {
+    "id": "frostpeak-snow-hare",
+    "name": "Snow Hare",
+    "kind": "monster",
+    "biome": "frostpeak",
+    "tier": "small",
+    "references": [
+      "woods-mushroom",
+      "zephyr-falcon"
+    ],
+    "silhouetteHook": "a compact rime-silver mountain hare with long frost-tipped ears as tall as its body, mid-hop",
+    "body": "faceted compact body, broad snowshoe hind paws, short puff tail, dark obsidian eyes",
+    "materials": [
+      "rime-silver winter fur",
+      "frost"
+    ],
+    "colors": {
+      "main": "weathered rime-silver (#c8d4e3)",
+      "secondary": "storm-slate shadow facets (#4a586e)",
+      "accent": "faint aurora-cyan ear tips (#6ef0d6)"
+    },
+    "details": [
+      "rime frost along its spine"
+    ],
+    "mood": "wary, swift, alpine",
+    "extra": {
+      "threat": "harmless",
+      "movement": "hop"
+    }
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Frostpeak. Palette leans on its key colours; light tint and mood of Frostpeak.\nSubject: Snow Hare (monster). Most recognisable feature: a compact rime-silver mountain hare with long frost-tipped ears as tall as its body, mid-hop. Body and shape: faceted compact body, broad snowshoe hind paws, short puff tail, dark obsidian eyes. Materials: rime-silver winter fur, frost. Colours: main weathered rime-silver (#c8d4e3), secondary storm-slate shadow facets (#4a586e), small accent of faint aurora-cyan ear tips (#6ef0d6). Details: rime frost along its spine. threat: harmless. movement: hop. Mood: wary, swift, alpine.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
+  "references": [
+    "woods-mushroom",
+    "zephyr-falcon"
+  ],
+  "provider": "local-lowpoly-v4",
+  "model": "svg-beastfolk-compositor-v4",
+  "styleVersion": 4,
+  "mimeType": "image/png",
+  "createdAt": "2026-11-30T15:54:43.570Z"
+}

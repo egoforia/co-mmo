@@ -22,21 +22,21 @@ export interface Sun {
 }
 
 /** The light everything gets from the sky whatever way it faces, as a share of the sky's colour. */
-export const SKY_FILL = 0.55;
-/** The faint light on a character's outline, so they stand out at any hour. */
-export const RIM_LIGHT: [number, number, number] = [0.32, 0.34, 0.4];
+export const SKY_FILL = 0.36;
+/** The faint witchlight rim on a character's outline, so they stand out against dark stone at any hour. */
+export const RIM_LIGHT: [number, number, number] = [0.28, 0.34, 0.46];
 
-/** The sun or moon at set hours of the game day, eased between. */
+/** The sun or moon at set hours of the game day, eased between (Perpetual Gloaming). */
 const KEYS: { hour: number; dir: [number, number, number]; color: [number, number, number] }[] = [
-  { hour: 0, dir: [0, 0.25, 1], color: [0.3, 0.36, 0.55] }, // the moon, overhead, dim and cool
-  { hour: 4.5, dir: [0, 0.25, 1], color: [0.3, 0.36, 0.55] },
-  { hour: 6, dir: [-0.85, 0.2, 0.5], color: [0.62, 0.42, 0.26] }, // dawn, low on the left, warm
-  { hour: 9, dir: [-0.5, 0.25, 0.85], color: [0.5, 0.46, 0.4] },
-  { hour: 12.5, dir: [0, 0.25, 1], color: [0.45, 0.45, 0.45] }, // midday, overhead, neutral
-  { hour: 16, dir: [0.5, 0.25, 0.85], color: [0.5, 0.45, 0.38] },
-  { hour: 19, dir: [0.85, 0.2, 0.5], color: [0.66, 0.36, 0.18] }, // dusk, low on the right, orange
-  { hour: 20.5, dir: [0, 0.25, 1], color: [0.3, 0.36, 0.55] },
-  { hour: 24, dir: [0, 0.25, 1], color: [0.3, 0.36, 0.55] },
+  { hour: 0, dir: [0, 0.25, 1], color: [0.28, 0.36, 0.58] }, // the moon, overhead, dim and cool
+  { hour: 4.5, dir: [0, 0.25, 1], color: [0.28, 0.36, 0.58] },
+  { hour: 6, dir: [-0.85, 0.2, 0.5], color: [0.76, 0.48, 0.28] }, // dawn, low on the left, copper-amber
+  { hour: 9, dir: [-0.5, 0.25, 0.85], color: [0.64, 0.55, 0.52] },
+  { hour: 12.5, dir: [0, 0.25, 1], color: [0.62, 0.58, 0.62] }, // midday gloaming, steep planar contrast
+  { hour: 16, dir: [0.5, 0.25, 0.85], color: [0.66, 0.52, 0.48] },
+  { hour: 19, dir: [0.85, 0.2, 0.5], color: [0.8, 0.42, 0.22] }, // dusk, low on the right, burnt ember
+  { hour: 20.5, dir: [0, 0.25, 1], color: [0.28, 0.36, 0.58] },
+  { hour: 24, dir: [0, 0.25, 1], color: [0.28, 0.36, 0.58] },
 ];
 
 /** How much of the sun gets through each weather; the rest is spread into the sky's light. */
@@ -112,6 +112,8 @@ export function glowFor(asset: string): { light: Light; at: [number, number] } |
 export function glowWith(kind: Light | undefined, own: FitLight | undefined): { light: Light; at: [number, number] } | undefined {
   if (!own) return kind ? { light: kind, at: [0, 0] } : undefined;
   if (own.strength === 0) return undefined;
+  const hasPointChoice = Boolean(own.at || own.color || own.strength !== undefined || own.radius !== undefined || own.flicker !== undefined);
+  if (!kind && !hasPointChoice) return undefined;
   const light: Light = {
     ...(kind ?? LAMP_LIGHT),
     ...(own.color ? { color: own.color } : {}),

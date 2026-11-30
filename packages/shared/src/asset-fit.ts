@@ -9,8 +9,15 @@
 
 /** The most a picture moves, in its own pixels, either way. */
 export const FIT_OFFSET_MOST = 256;
-/** How far a picture's size may be trimmed: pieces, spots and stairs only, so similar things stay similar sizes. */
-export const FIT_SCALE = { least: 0.85, most: 1.15 } as const;
+/**
+ * How far a picture's size may be changed by hand: pieces, spots and stairs
+ * only. Down to a quarter, so a picture painted far too big for its tiles can
+ * be brought back to the size of its kind; the Owner keeps similar things
+ * similar sizes.
+ */
+export const FIT_SCALE = { least: 0.25, most: 1.15 } as const;
+/** The gentler trim Auto-centre may choose on its own, so no picture is shrunk far without someone looking. */
+export const FIT_AUTO_SCALE = { least: 0.85, most: 1.15 } as const;
 /** Ids of pictures a fit may be for: the game's own, or a wish's (`<wish>:<id>`). */
 const ASSET_ID = /^[\w-]+(?::[\w-]+)?$/;
 
@@ -42,10 +49,12 @@ export interface FitLight {
   radius?: number;
   /** True to flicker like a flame, false to shine steadily; its kind's way when left out. */
   flicker?: boolean;
+  /** How strongly its painted bright cores shine on their own in the dark (uNormSampler.a), 0 (matte) to FIT_LIGHT.emissive.most; 1 when left out. */
+  emissive?: number;
 }
 
 /** How far a light may move and how bright it may burn. Reach keeps light.ts's limits, so no light floods a land. */
-export const FIT_LIGHT = { most: 256, strength: { least: 0, most: 2 }, radius: { least: 1, most: 4 } } as const;
+export const FIT_LIGHT = { most: 256, strength: { least: 0, most: 2 }, radius: { least: 1, most: 4 }, emissive: { least: 0, most: 2 } } as const;
 
 /** The Art Studio choosing how a picture sits on its tiles. */
 export interface FitWish {
@@ -66,7 +75,7 @@ export function validateFit(raw: unknown): FitWish | string {
   }
   const scale = d.scale === undefined || d.scale === 1 ? undefined : Number(d.scale);
   if (scale !== undefined && !(scale >= FIT_SCALE.least && scale <= FIT_SCALE.most)) {
-    return `Its size can be trimmed between ${FIT_SCALE.least * 100} % and ${FIT_SCALE.most * 100} %.`;
+    return `Its size can be set between ${Math.round(FIT_SCALE.least * 100)} % and ${Math.round(FIT_SCALE.most * 100)} %.`;
   }
   const blocks = d.blocks === undefined ? undefined : blocksOf(d.blocks);
   if (typeof blocks === 'string') return blocks;
@@ -126,25 +135,30 @@ function lightOf(raw: unknown): FitLight | undefined | string {
     return `Move its light by whole pixels, at most ${FIT_LIGHT.most} either way.`;
   }
   if (l.color !== undefined && (typeof l.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(l.color))) return 'Choose its light\'s colour again.';
-  const { strength: S, radius: R } = FIT_LIGHT;
+  const { strength: S, radius: R, emissive: E } = FIT_LIGHT;
   const strength = l.strength === undefined ? 1 : Number(l.strength);
   if (!(strength >= S.least && strength <= S.most)) return `Its light can be from ${S.least * 100} % to ${S.most * 100} % bright.`;
   const radius = l.radius === undefined ? undefined : Number(l.radius);
   if (radius !== undefined && !(radius >= R.least && radius <= R.most)) return `Its light can reach from ${R.least} to ${R.most} tiles.`;
   if (l.flicker !== undefined && typeof l.flicker !== 'boolean') return 'Choose whether its light flickers again.';
+  const emissive = l.emissive === undefined ? 1 : Number(l.emissive);
+  if (!(emissive >= E.least && emissive <= E.most)) return `Its self-glow can be from ${E.least * 100} % to ${E.most * 100} %.`;
   const light: FitLight = {
     ...(at[0] || at[1] ? { at: [at[0] as number, at[1] as number] } : {}),
     ...(l.color ? { color: (l.color as string).toLowerCase() } : {}),
     ...(strength !== 1 ? { strength: Math.round(strength * 100) / 100 } : {}),
     ...(radius !== undefined ? { radius: Math.round(radius * 2) / 2 } : {}),
     ...(typeof l.flicker === 'boolean' ? { flicker: l.flicker } : {}),
+    ...(emissive !== 1 ? { emissive: Math.round(emissive * 100) / 100 } : {}),
   };
   return Object.keys(light).length ? light : undefined;
 }
 
 /** A light's changes in words: "its light 4 px up, #ff8800, at 150 %, reaching 3 tiles", or "no light". */
 export function lightWords(light: FitLight): string {
-  if (light.strength === 0) return 'no light';
+  if (light.strength === 0) {
+    return light.emissive !== undefined && light.emissive !== 1 ? `no light, self-glow ${Math.round(light.emissive * 100)} %` : 'no light';
+  }
   const [x, y] = light.at ?? [0, 0];
   const parts = [
     ...(x ? [`${Math.abs(x)} px ${x < 0 ? 'left' : 'right'}`] : []),
@@ -153,6 +167,7 @@ export function lightWords(light: FitLight): string {
     ...(light.strength !== undefined && light.strength !== 1 ? [`at ${Math.round(light.strength * 100)} %`] : []),
     ...(light.radius !== undefined ? [`reaching ${light.radius} ${light.radius === 1 ? 'tile' : 'tiles'}`] : []),
     ...(light.flicker !== undefined ? [light.flicker ? 'flickering' : 'steady'] : []),
+    ...(light.emissive !== undefined && light.emissive !== 1 ? [`self-glow ${Math.round(light.emissive * 100)} %`] : []),
   ];
   return parts.length ? `its light ${parts.join(', ')}` : 'its own light';
 }

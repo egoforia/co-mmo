@@ -177,24 +177,25 @@ export function nextWeather(regionId: string, biome: BiomeId, ms: number, sky: S
   return { weather: sky.weather ? weatherOfSpell(regionId, biome, Math.floor(spellCount(ms, sky)) + 1, sky) : 'clear', at };
 }
 
-/** How each weather greys or warms the light, multiplied over the scene. */
+/** How each weather greys or warms Perpetual Gloaming's light, multiplied over the scene. */
 const WEATHER_TINT: Record<Weather, number> = {
   clear: 0xffffff,
-  cloudy: 0xdcdde6,
-  rain: 0xb9c3d2,
-  storm: 0x8f99ae,
-  fog: 0xd4d9de,
-  snow: 0xe2e9f5,
-  sandstorm: 0xe6c690,
+  cloudy: 0xc2c5d8,
+  rain: 0x8d9bb5,
+  storm: 0x58637a,
+  fog: 0x8c97ab,
+  snow: 0xc4d0e6,
+  sandstorm: 0xc49562,
 };
 
-/** Deep night's blue, and dawn and dusk's warm glow. */
-const NIGHT_TINT = 0x5866a8;
-const GLOW_TINT = 0xffbf96;
+/** Visual-only Perpetual Gloaming: bruised-plum/copper day, ember dawn/dusk, and abyssal witchlight night. */
+const DAY_TINT = 0xc8b4c0;
+const NIGHT_TINT = 0x182036;
+const GLOW_TINT = 0xe8966b;
 
 /** The sky's colour over a land: its biome light, the hour and the weather, multiplied together. */
 export function skyTint(biomeTint: number, phase: number, weather: Weather): number {
-  const hour = mix(mix(0xffffff, GLOW_TINT, glow(phase) * 0.6), NIGHT_TINT, darkness(phase));
+  const hour = mix(mix(DAY_TINT, GLOW_TINT, glow(phase) * 0.65), NIGHT_TINT, darkness(phase));
   return multiply(multiply(biomeTint, hour), WEATHER_TINT[weather]);
 }
 

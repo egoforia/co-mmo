@@ -21,6 +21,8 @@ describe('asset fits', () => {
     expect(typeof validateFit({ asset: 'a', offset: [0.5, 0] })).toBe('string');
     expect(typeof validateFit({ asset: 'a', offset: [FIT_OFFSET_MOST + 1, 0] })).toBe('string');
     expect(typeof validateFit({ asset: 'a', offset: [0, 0], scale: 1.5 })).toBe('string');
+    expect(validateFit({ asset: 'a', offset: [0, 0], scale: 0.3 })).toMatchObject({ fit: { scale: 0.3 } });
+    expect(validateFit({ asset: 'a', offset: [0, 0], scale: 0.2 })).toBe('Its size can be set between 25 % and 115 %.');
     expect(validateFit({ asset: 'a', offset: [0, 0], scale: 1 })).toMatchObject({ fit: { asset: 'a', offset: [0, 0] }, description: 'a back where it was painted.' });
   });
 
@@ -88,5 +90,21 @@ describe('asset fits', () => {
     applyFit('wide', { at: 1, fit: { asset: 'basin', offset: [0, 0], blocks: [[-1, -1], [0, 0], [1, 0], [2, 0], [-3, 0]] } });
     // A fountain on 2 by 1 tiles blocks the basin around it; a tile 3 out is too far.
     expect(blockedTiles({ left: 10, top: 4, width: 2, height: 1 }, 'basin')).toEqual([[9, 3], [10, 4], [11, 4], [12, 4]]);
+  });
+
+  it('validates per-asset self-glow (emissive) overrides within bounds', () => {
+    expect(validateFit({ asset: 'sanctum-shrine', offset: [0, 0], light: { emissive: 1.4 } })).toMatchObject({
+      fit: { asset: 'sanctum-shrine', offset: [0, 0], light: { emissive: 1.4 } },
+      description: 'sanctum-shrine fitted on its tiles: its light self-glow 140 %.',
+    });
+    expect(validateFit({ asset: 'sanctum-shrine', offset: [0, 0], light: { emissive: 0 } })).toMatchObject({
+      fit: { light: { emissive: 0 } },
+    });
+    expect(validateFit({ asset: 'sanctum-shrine', offset: [0, 0], light: { emissive: 1 } })).toMatchObject({
+      fit: { asset: 'sanctum-shrine', offset: [0, 0] },
+      description: 'sanctum-shrine back where it was painted.',
+    });
+    expect(typeof validateFit({ asset: 'sanctum-shrine', offset: [0, 0], light: { emissive: 2.5 } })).toBe('string');
+    expect(typeof validateFit({ asset: 'sanctum-shrine', offset: [0, 0], light: { emissive: -0.1 } })).toBe('string');
   });
 });

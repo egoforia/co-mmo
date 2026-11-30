@@ -5,7 +5,9 @@
 // docs/screenshots.md explains the process; `/shots` runs it.
 
 import type { Page } from 'playwright';
-import { EDIT_KINDS, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
+import { EDIT_KINDS, type Footprint, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
+import { GUIDE_LABEL, footprintGuide } from '../src/assets/footprint-guide.ts';
+import { footprintWords } from '../src/assets/style.ts';
 
 /** Where the camera stands: a tile on a floor. */
 export interface Spot {
@@ -470,6 +472,35 @@ export const SHOTS: Shot[] = [
     mustSee: ['the shrine row is marked in the list', 'the Inspector shows its picture and a property table with a 2 × 1 footprint'],
   },
   {
+    name: 'art-studio-review-tiles',
+    about: "The paint review for the Bramble cottage's herb rack, with 3 × 1 tiles picked for its footprint guide in place of its own 2 × 1.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await page.click('.asset-chips [data-group="pieces"]');
+      await page.fill('.dock-left input[name=search]', 'herb rack');
+      await page.click('.asset-list button[data-asset="bramble-cottage-furniture-herb-rack"]');
+      // The shot server has no image model, so the review is answered as the server shapes it, with the real guide and words for the tiles asked.
+      await page.route('**/api/admin/art/review', async (route) => {
+        const asked = route.request().postDataJSON() as { tiles?: Footprint };
+        const shown = asked.tiles ?? { width: 2, height: 1 };
+        const guide = `data:image/png;base64,${(await footprintGuide(shown)).toString('base64')}`;
+        const prompt = ['Subject: the herb rack inside Bramble Cottage: a wooden drying rack hung with bundles of herbs and flowers.', footprintWords(shown)].join('\n');
+        await route.fulfill({ json: {
+          title: 'Paint herb rack again', estimateUsd: 0.039, fingerprint: `shot-${shown.width}x${shown.height}`,
+          parts: [{ name: 'herb rack', recipe: { at: 0, steps: [{ label: 'herb rack', media: 'picture', provider: 'gemini', model: 'gemini-3.1-flash-image', prompt, pictures: [{ name: GUIDE_LABEL, url: guide }], settings: ['1:1', '1K'], usd: 0.039 }] } }],
+          tiles: { shown, footprint: { width: 2, height: 1 } },
+        } });
+      });
+      await page.click('.dock-right [data-art-review]');
+      await page.waitForSelector('form.review-tiles');
+      await page.fill('form.review-tiles input[name=width]', '3');
+      await page.click('form.review-tiles button[type=submit]');
+      await page.waitForFunction(() => document.querySelector('form.review-tiles')?.textContent?.includes('3 × 1 tiles, not its own'));
+    },
+    mustSee: ['the review dialog for the herb rack', 'a tile picker saying the guide shows 3 × 1 tiles, not its own 2 × 1, with a button back to its own footprint', 'the prompt names 3 tiles and the last picture sent is the footprint guide'],
+  },
+  {
     name: 'art-studio-paint-pick',
     about: "The Paint workspace's Items page with a picture's card clicked: it is outlined and the Inspector shows it.",
     page: '/art-studio.html#art/items',
@@ -621,6 +652,24 @@ export const SHOTS: Shot[] = [
     ready: 'nav [data-tab]',
     open: openApiLog,
     mustSee: ["God's View's tabs on the left, with no API Log tab", 'the API log panel on the right, scrolled to its middle rows', 'the API log button in the header marked as open'],
+  },
+  {
+    name: 'art-studio-centre-measured',
+    about: 'The Centre page after measuring two shrines: each with its auto-centre and its base check, those painted at the wrong angle or turned the wrong way counted at the top.',
+    page: '/art-studio.html#art/centre',
+    ready: '.asset-list button',
+    open: async (page) => {
+      // The shot server paints nothing, so the measures are answered as the server gives them for two painted pieces (assets/feet.ts).
+      await page.route('**/api/admin/art/measure', (route) => route.fulfill({ json: { measures: {
+        'sanctum-shrine': { width: 240, height: 247, base: { x: 120, y: 240, width: 236 }, bottom: 247, sure: 'high', verdict: { ok: false, words: 'Painted at the wrong angle: its left edge at 19°, where the tiles slope at 27°. Paint it again.' } },
+        'shore-tide-shrine': { width: 240, height: 230, base: { x: 120, y: 224, width: 230 }, bottom: 230, sure: 'high', verdict: { ok: true, words: "Its base runs at the tiles' angle (left 27°, right 28°)." } },
+      } } }));
+      await page.click('.asset-chips [data-group="pieces"]');
+      await page.fill('.dock-left input[name=search]', 'shrine');
+      await page.click('[data-centre-measure]');
+      await page.waitForSelector('.centre-table');
+    },
+    mustSee: ['a table of the two shrines with Asset, Now, Auto-centre and Base columns', "Base says for each whether it runs at the tiles' angle, wrong ones in the warning colour", 'a line above the table counting the pieces painted at the wrong angle'],
   },
   {
     name: 'art-studio-phone',

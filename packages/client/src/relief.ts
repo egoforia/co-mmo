@@ -35,12 +35,34 @@ function boxBlur(v: Float32Array, w: number, h: number, r: number, wrap: boolean
 }
 
 /**
+ * Self-illumination weight (0 matte to 1 full glow) for one pixel, packed
+ * inverted into the normal map's alpha (`255` = matte, `0` = full self-glow)
+ * so existing opaque `<key>-normal` PNGs stay matte with zero overhead.
+ * Only high-chroma, high-luminance cores (flames, Wishstuff orbs, runes,
+ * potions, bioluminescent spore-veins) self-glow; neutral white fur, bone
+ * trim and pale stone stay matte (`chroma < 0.28`).
+ */
+export function emissiveOf(r: number, g: number, b: number, a: number, scale = 1): number {
+  if (scale <= 0 || a <= 32) return 0;
+  const rf = r / 255;
+  const gf = g / 255;
+  const bf = b / 255;
+  const lum = rf * 0.299 + gf * 0.587 + bf * 0.114;
+  const chroma = Math.max(rf, gf, bf) - Math.min(rf, gf, bf);
+  if (lum <= 0.48 || chroma <= 0.28) return 0;
+  const lumW = Math.min(1, (lum - 0.48) / 0.34);
+  const chromaW = Math.min(1, (chroma - 0.28) / 0.27);
+  return Math.min(1, Math.max(0, lumW * chromaW * (a / 255) * scale));
+}
+
+/**
  * A normal map for an RGBA picture `w` by `h`, as RGBA: red is how much a
  * pixel faces right, green how much it faces up the picture, blue how much
- * it faces us. Fully opaque pictures (ground tiles) wrap at their edges so
- * their maps stay seamless too.
+ * it faces us, and alpha (`255 - emissive * 255`) carries crisp self-lit core
+ * weight for `LitPipeline`. Fully opaque pictures (ground and wall tiles) wrap
+ * at their edges so their maps stay seamless and default to matte (`alpha = 255`).
  */
-export function normalMapOf(rgba: Uint8ClampedArray, w: number, h: number): Uint8ClampedArray<ArrayBuffer> {
+export function normalMapOf(rgba: Uint8ClampedArray, w: number, h: number, emissiveScale = 1): Uint8ClampedArray<ArrayBuffer> {
   const n = w * h;
   const shape = new Float32Array(n);
   const paint = new Float32Array(n);
@@ -51,6 +73,8 @@ export function normalMapOf(rgba: Uint8ClampedArray, w: number, h: number): Uint
     shape[i] = a;
     paint[i] = ((rgba[o]! * 0.3 + rgba[o + 1]! * 0.59 + rgba[o + 2]! * 0.11) / 255) * a;
   }
+  // Full-bleed ground and wall tiles stay matte unless explicitly boosted (> 1).
+  const glowScale = opaque && emissiveScale <= 1 ? 0 : emissiveScale;
   // Twice over makes the rounding smooth, like a pillow rather than a bevel.
   boxBlur(shape, w, h, ROUND, opaque);
   boxBlur(shape, w, h, ROUND, opaque);
@@ -67,10 +91,11 @@ export function normalMapOf(rgba: Uint8ClampedArray, w: number, h: number): Uint
       // Rising to the right faces left; rising down the picture faces up it.
       const len = Math.sqrt(dx * dx + dy * dy + 1);
       const o = (y * w + x) * 4;
+      const em = glowScale > 0 ? emissiveOf(rgba[o]!, rgba[o + 1]!, rgba[o + 2]!, rgba[o + 3]!, glowScale) : 0;
       out[o] = (-dx / len) * 127.5 + 127.5;
       out[o + 1] = (dy / len) * 127.5 + 127.5;
       out[o + 2] = (1 / len) * 127.5 + 127.5;
-      out[o + 3] = 255;
+      out[o + 3] = Math.round(255 * (1 - em));
     }
   }
   return out;

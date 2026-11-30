@@ -42,6 +42,9 @@ describe('the Light tool', () => {
     expect(lightFromFields(el, plain, FLAME_LIGHT).light).toEqual({ at: [4, -8], color: '#88ccff', strength: 1.5, radius: 3.5, flicker: false });
     // Nothing changed: its usual light, so no light is kept.
     expect(lightFromFields(panel(html, {}), plain, FLAME_LIGHT).light).toBeUndefined();
+    // Self-glow override is read and clamped cleanly.
+    expect(lightFromFields(panel(html, { 'light-emissive': '160' }), plain, FLAME_LIGHT).light).toEqual({ emissive: 1.6 });
+    expect(lightFromFields(panel(html, { 'light-emissive': '0' }), plain, FLAME_LIGHT).light).toEqual({ emissive: 0 });
   });
 
   it('gives a piece without a light a lantern, turns it off and back to usual', () => {

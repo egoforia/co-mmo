@@ -45,7 +45,12 @@ export function litPixels(picture: ImageData, normals: ImageData, hour: number, 
         const add = lampOn(n, -0.1 * w - x, y - h * 0.8, w * 1.4, lamp, lightGlow(1));
         for (let c = 0; c < 3; c++) light[c] += add[c]!;
       }
-      for (let c = 0; c < 3; c++) lit.data[o + c] = picture.data[o + c]! * light[c]!;
+      const emissive = 1 - normals.data[o + 3]! / 255;
+      for (let c = 0; c < 3; c++) {
+        const base = picture.data[o + c]!;
+        const litVal = base * light[c]!;
+        lit.data[o + c] = litVal + (Math.max(litVal, base) - litVal) * emissive;
+      }
       lit.data[o + 3] = picture.data[o + 3]!;
     }
   }

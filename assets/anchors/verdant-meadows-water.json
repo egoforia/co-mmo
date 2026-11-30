@@ -1,0 +1,28 @@
+{
+  "id": "verdant-meadows-water",
+  "description": {
+    "id": "verdant-meadows-water",
+    "kind": "tile",
+    "biome": "verdant-meadows",
+    "body": "flat open surface seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; small marks scattered evenly",
+    "centerCrop": 0.5,
+    "name": "Barrow pond water",
+    "silhouetteHook": "deep twilight slate-blue water with subtle faceted ripples",
+    "colors": {
+      "main": "deep slate-blue (#203345)",
+      "secondary": "abyssal teal (#192a38)",
+      "accent": "pale silver glints"
+    },
+    "details": [
+      "even low-contrast ripple planes"
+    ],
+    "mood": "hushed, still"
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Verdant Meadows. Palette leans on its key colours; light tint and mood of Verdant Meadows.\nSubject: Barrow pond water (tile). Most recognisable feature: deep twilight slate-blue water with subtle faceted ripples. Body and shape: flat open surface seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; small marks scattered evenly. Colours: main deep slate-blue (#203345), secondary abyssal teal (#192a38), small accent of pale silver glints. Details: even low-contrast ripple planes. Mood: hushed, still.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.",
+  "references": [],
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-11-30T22:37:09.296Z"
+}

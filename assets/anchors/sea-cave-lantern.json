@@ -1,0 +1,39 @@
+{
+  "id": "sea-cave-lantern",
+  "description": {
+    "id": "sea-cave-lantern",
+    "name": "Ship lantern post",
+    "kind": "prop",
+    "biome": "sunlit-shore",
+    "references": [
+      "shore-rock",
+      "shore-shipwreck"
+    ],
+    "silhouetteHook": "a brass ship lantern hanging from a driftwood post, a warm orange flame inside",
+    "body": "slim post, taller than wide, the lantern near the top",
+    "materials": [
+      "driftwood",
+      "brass",
+      "glass"
+    ],
+    "colors": {
+      "main": "driftwood brown",
+      "secondary": "brass gold",
+      "accent": "warm orange flame"
+    },
+    "details": [
+      "a coil of rope round the post"
+    ],
+    "mood": "warm, watchful"
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Sunlit Shore. Palette leans on its key colours; light tint and mood of Sunlit Shore.\nSubject: Ship lantern post (prop). Most recognisable feature: a brass ship lantern hanging from a driftwood post, a warm orange flame inside. Body and shape: slim post, taller than wide, the lantern near the top. Materials: driftwood, brass, glass. Colours: main driftwood brown, secondary brass gold, small accent of warm orange flame. Details: a coil of rope round the post. Mood: warm, watchful.\nFootprint: it stands on a diamond-shaped patch of ground one tile along each side. Its base fills that patch exactly, from the patch's left corner to its right corner, and nothing on the ground reaches past it. The patch itself is NOT drawn: no floor, tile, deck, planks, paving, rug, mat, plinth or base plate under it; the game paints the ground. Only the thing itself, its own feet, wheels or base touching the magenta.\nThe last image is a footprint guide: on magenta, thin white lines outline that patch at the game's exact camera angle, dashed lines split it into its tiles, and a dot marks each of its four corners. Seen from that same angle, stand the thing on the patch: its base's front edges run along the two lower white lines, sloping one step down for every two across, and its feet or base corners sit on the left, front and right dots. The guide only shows where it stands: do not paint the lines, the dots or the patch.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.\nAlso: Style Bible v4 (\"Twilight Mythic\"): chiseled dark low-poly 3D diorama facets, deep twilight-slate and obsidian-indigo shadows, weathered salt-darkened timber and tarnished bronze/iron, subtle bioluminescent cyan or warm amber flame accents, zero bright cartoon saturation.",
+  "references": [
+    "shore-rock",
+    "shore-shipwreck"
+  ],
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-11-30T22:35:34.516Z"
+}

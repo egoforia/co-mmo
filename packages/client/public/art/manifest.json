@@ -517,6 +517,24 @@
     "width": 128,
     "height": 128
   },
+  "ember-wastes-rock": {
+    "file": "art/ember-wastes-rock.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "ember-wastes-tree-a": {
+    "file": "art/ember-wastes-tree-a.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
+  "ember-wastes-tree-b": {
+    "file": "art/ember-wastes-tree-b.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
   "ember-wastes-water": {
     "file": "art/ember-wastes-water.png",
     "kind": "tile",
@@ -1071,6 +1089,66 @@
     "width": 128,
     "height": 128
   },
+  "galleon-barrel": {
+    "file": "art/galleon-barrel.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 220,
+    "view": "isometric"
+  },
+  "galleon-cannon": {
+    "file": "art/galleon-cannon.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 178,
+    "view": "isometric"
+  },
+  "galleon-chest": {
+    "file": "art/galleon-chest.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 229,
+    "view": "isometric"
+  },
+  "galleon-deck": {
+    "file": "art/galleon-deck.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "galleon-hull": {
+    "file": "art/galleon-hull.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "galleon-hull-face": {
+    "file": "art/galleon-hull-face.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "galleon-lantern": {
+    "file": "art/galleon-lantern.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 162,
+    "view": "isometric"
+  },
+  "galleon-mast": {
+    "file": "art/galleon-mast.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 260,
+    "view": "isometric"
+  },
+  "galleon-wheel": {
+    "file": "art/galleon-wheel.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 213,
+    "view": "isometric"
+  },
   "held-axe": {
     "file": "art/held-axe.png",
     "kind": "item",
@@ -1233,6 +1311,24 @@
     "width": 128,
     "height": 112
   },
+  "item-acacia-wood": {
+    "file": "art/item-acacia-wood.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-amber": {
+    "file": "art/item-amber.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-amber-pilgrim-mantle": {
+    "file": "art/item-amber-pilgrim-mantle.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-ancient-bone": {
     "file": "art/item-ancient-bone.png",
     "kind": "item",
@@ -1245,8 +1341,44 @@
     "width": 128,
     "height": 128
   },
+  "item-barkwarden-boots": {
+    "file": "art/item-barkwarden-boots.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-barkwarden-coat": {
+    "file": "art/item-barkwarden-coat.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-barkwarden-helm": {
+    "file": "art/item-barkwarden-helm.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-barkwarden-mantle": {
+    "file": "art/item-barkwarden-mantle.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-bible": {
     "file": "art/item-bible.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-cave-truffle": {
+    "file": "art/item-cave-truffle.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-copper-ore": {
+    "file": "art/item-copper-ore.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1269,8 +1401,26 @@
     "width": 128,
     "height": 128
   },
+  "item-demon-horn": {
+    "file": "art/item-demon-horn.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-demonhorn-bow": {
     "file": "art/item-demonhorn-bow.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-desert-cotton": {
+    "file": "art/item-desert-cotton.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-driftwood": {
+    "file": "art/item-driftwood.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1281,8 +1431,50 @@
     "width": 128,
     "height": 128
   },
+  "item-flax": {
+    "file": "art/item-flax.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-frost-pine": {
+    "file": "art/item-frost-pine.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-frostglass-veil": {
+    "file": "art/item-frostglass-veil.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-glowcap-chitin": {
+    "file": "art/item-glowcap-chitin.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-glowpearl-vest": {
+    "file": "art/item-glowpearl-vest.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-goat-horn": {
     "file": "art/item-goat-horn.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-gold": {
+    "file": "art/item-gold.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-gold-ore": {
+    "file": "art/item-gold-ore.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1299,8 +1491,32 @@
     "width": 128,
     "height": 128
   },
+  "item-gullwing-hood": {
+    "file": "art/item-gullwing-hood.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-heartwood": {
     "file": "art/item-heartwood.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-hollow-amethyst": {
+    "file": "art/item-hollow-amethyst.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-ice-crystal": {
+    "file": "art/item-ice-crystal.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-iron-ore": {
+    "file": "art/item-iron-ore.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1311,8 +1527,20 @@
     "width": 128,
     "height": 128
   },
+  "item-kings-mycelium": {
+    "file": "art/item-kings-mycelium.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-moth-dust": {
     "file": "art/item-moth-dust.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-mountain-wool": {
+    "file": "art/item-mountain-wool.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1323,8 +1551,20 @@
     "width": 128,
     "height": 128
   },
+  "item-mushroom-fibre": {
+    "file": "art/item-mushroom-fibre.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-mushroom-hat": {
     "file": "art/item-mushroom-hat.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-oak-branch": {
+    "file": "art/item-oak-branch.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1335,8 +1575,80 @@
     "width": 128,
     "height": 128
   },
+  "item-pearl-circlet": {
+    "file": "art/item-pearl-circlet.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-pearlcoat-cape": {
+    "file": "art/item-pearlcoat-cape.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-pearlcoat-vest": {
+    "file": "art/item-pearlcoat-vest.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-pelt-cloak": {
     "file": "art/item-pelt-cloak.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-pilgrim-hood": {
+    "file": "art/item-pilgrim-hood.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-pilgrim-mantle": {
+    "file": "art/item-pilgrim-mantle.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-pilgrim-robe": {
+    "file": "art/item-pilgrim-robe.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-pilgrim-sandals": {
+    "file": "art/item-pilgrim-sandals.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-relic-blade": {
+    "file": "art/item-relic-blade.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-roc-plume": {
+    "file": "art/item-roc-plume.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-roc-plume-mantle": {
+    "file": "art/item-roc-plume-mantle.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-rootless-crown": {
+    "file": "art/item-rootless-crown.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-rootstep-boots": {
+    "file": "art/item-rootstep-boots.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1359,8 +1671,86 @@
     "width": 128,
     "height": 128
   },
+  "item-sea-cotton": {
+    "file": "art/item-sea-cotton.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-sea-lined-cloak": {
+    "file": "art/item-sea-lined-cloak.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-shelf-fungus": {
+    "file": "art/item-shelf-fungus.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-shell-mail": {
     "file": "art/item-shell-mail.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-shellstep-sandals": {
+    "file": "art/item-shellstep-sandals.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-silver-ore": {
+    "file": "art/item-silver-ore.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-snow-hare-fur": {
+    "file": "art/item-snow-hare-fur.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-snowbell": {
+    "file": "art/item-snowbell.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-snowmoss-slippers": {
+    "file": "art/item-snowmoss-slippers.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-spore-dust": {
+    "file": "art/item-spore-dust.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-sporeweave-cap": {
+    "file": "art/item-sporeweave-cap.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-sporeweave-mantle": {
+    "file": "art/item-sporeweave-mantle.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-sporeweave-robe": {
+    "file": "art/item-sporeweave-robe.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-sporeweave-slippers": {
+    "file": "art/item-sporeweave-slippers.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1371,8 +1761,38 @@
     "width": 128,
     "height": 128
   },
+  "item-sunwrap-robes": {
+    "file": "art/item-sunwrap-robes.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-sunwrap-shawl": {
+    "file": "art/item-sunwrap-shawl.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-sunwrap-veil": {
+    "file": "art/item-sunwrap-veil.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-sunwrap-wraps": {
+    "file": "art/item-sunwrap-wraps.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-temple-lantern": {
     "file": "art/item-temple-lantern.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-temple-sage": {
+    "file": "art/item-temple-sage.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1431,6 +1851,30 @@
     "width": 128,
     "height": 128
   },
+  "item-windfelt-boots": {
+    "file": "art/item-windfelt-boots.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-windfelt-cloak": {
+    "file": "art/item-windfelt-cloak.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-windfelt-hood": {
+    "file": "art/item-windfelt-hood.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-windfelt-tunic": {
+    "file": "art/item-windfelt-tunic.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-wolf-pelt": {
     "file": "art/item-wolf-pelt.png",
     "kind": "item",
@@ -1443,8 +1887,26 @@
     "width": 128,
     "height": 128
   },
+  "item-woods-moss": {
+    "file": "art/item-woods-moss.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-wyrm-scale": {
     "file": "art/item-wyrm-scale.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-wyrmplate-coat": {
+    "file": "art/item-wyrmplate-coat.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-wyrmscale-hauberk": {
+    "file": "art/item-wyrmscale-hauberk.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1466,6 +1928,24 @@
     "kind": "tile",
     "width": 128,
     "height": 128
+  },
+  "murkmire-swamp-rock": {
+    "file": "art/murkmire-swamp-rock.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "murkmire-swamp-tree-a": {
+    "file": "art/murkmire-swamp-tree-a.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
+  "murkmire-swamp-tree-b": {
+    "file": "art/murkmire-swamp-tree-b.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
   },
   "murkmire-swamp-water": {
     "file": "art/murkmire-swamp-water.png",
@@ -1502,6 +1982,90 @@
     "kind": "tile",
     "width": 128,
     "height": 128
+  },
+  "ramp-earth-2-away": {
+    "file": "art/ramp-earth-2-away.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 188,
+    "view": "isometric"
+  },
+  "ramp-earth-2-toward": {
+    "file": "art/ramp-earth-2-toward.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 181,
+    "view": "isometric"
+  },
+  "ramp-earth-3-away": {
+    "file": "art/ramp-earth-3-away.png",
+    "kind": "prop",
+    "width": 320,
+    "height": 245,
+    "view": "isometric"
+  },
+  "ramp-earth-3-toward": {
+    "file": "art/ramp-earth-3-toward.png",
+    "kind": "prop",
+    "width": 320,
+    "height": 264,
+    "view": "isometric"
+  },
+  "ramp-stone-2-away": {
+    "file": "art/ramp-stone-2-away.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 194,
+    "view": "isometric"
+  },
+  "ramp-stone-2-toward": {
+    "file": "art/ramp-stone-2-toward.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 181,
+    "view": "isometric"
+  },
+  "ramp-stone-3-away": {
+    "file": "art/ramp-stone-3-away.png",
+    "kind": "prop",
+    "width": 320,
+    "height": 240,
+    "view": "isometric"
+  },
+  "ramp-stone-3-toward": {
+    "file": "art/ramp-stone-3-toward.png",
+    "kind": "prop",
+    "width": 320,
+    "height": 281,
+    "view": "isometric"
+  },
+  "ramp-wood-2-away": {
+    "file": "art/ramp-wood-2-away.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 200,
+    "view": "isometric"
+  },
+  "ramp-wood-2-toward": {
+    "file": "art/ramp-wood-2-toward.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 210,
+    "view": "isometric"
+  },
+  "ramp-wood-3-away": {
+    "file": "art/ramp-wood-3-away.png",
+    "kind": "prop",
+    "width": 320,
+    "height": 256,
+    "view": "isometric"
+  },
+  "ramp-wood-3-toward": {
+    "file": "art/ramp-wood-3-toward.png",
+    "kind": "prop",
+    "width": 320,
+    "height": 276,
+    "view": "isometric"
   },
   "ref-isometric-standing": {
     "file": "art/ref-isometric-standing.png",
@@ -1552,21 +2116,21 @@
     "file": "art/sanctum-arcanum-furniture-scrying-basin.png",
     "kind": "furniture",
     "width": 160,
-    "height": 192,
+    "height": 248,
     "view": "isometric"
   },
   "sanctum-arcanum-furniture-shelf": {
     "file": "art/sanctum-arcanum-furniture-shelf.png",
     "kind": "furniture",
     "width": 240,
-    "height": 400,
+    "height": 368,
     "view": "isometric"
   },
   "sanctum-arcanum-furniture-stool": {
     "file": "art/sanctum-arcanum-furniture-stool.png",
     "kind": "furniture",
     "width": 160,
-    "height": 184,
+    "height": 200,
     "view": "isometric"
   },
   "sanctum-arcanum-wall": {
@@ -1911,6 +2475,79 @@
     "width": 134,
     "height": 168
   },
+  "sea-cave-boulder": {
+    "file": "art/sea-cave-boulder.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 168,
+    "view": "isometric"
+  },
+  "sea-cave-crates": {
+    "file": "art/sea-cave-crates.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 312,
+    "view": "isometric"
+  },
+  "sea-cave-floor": {
+    "file": "art/sea-cave-floor.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "sea-cave-glow-barnacles": {
+    "file": "art/sea-cave-glow-barnacles.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 122,
+    "view": "isometric"
+  },
+  "sea-cave-lantern": {
+    "file": "art/sea-cave-lantern.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 240,
+    "view": "isometric"
+  },
+  "sea-cave-planks": {
+    "file": "art/sea-cave-planks.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "sea-cave-rock-face": {
+    "file": "art/sea-cave-rock-face.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "sea-cave-rope-nets": {
+    "file": "art/sea-cave-rope-nets.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 127,
+    "view": "isometric"
+  },
+  "sea-cave-stalagmite": {
+    "file": "art/sea-cave-stalagmite.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 225,
+    "view": "isometric"
+  },
+  "sea-cave-tide-pool": {
+    "file": "art/sea-cave-tide-pool.png",
+    "kind": "prop",
+    "width": 240,
+    "height": 183,
+    "view": "isometric"
+  },
+  "sea-cave-wall": {
+    "file": "art/sea-cave-wall.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
   "shore-coral-palace-door": {
     "file": "art/shore-coral-palace-door.png",
     "kind": "tile",
@@ -2175,6 +2812,24 @@
     "width": 128,
     "height": 128
   },
+  "sky-ruins-rock": {
+    "file": "art/sky-ruins-rock.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "sky-ruins-tree-a": {
+    "file": "art/sky-ruins-tree-a.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
+  "sky-ruins-tree-b": {
+    "file": "art/sky-ruins-tree-b.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
   "sky-ruins-water": {
     "file": "art/sky-ruins-water.png",
     "kind": "tile",
@@ -2186,6 +2841,438 @@
     "kind": "monster",
     "width": 194,
     "height": 112
+  },
+  "spot-desert-acacia": {
+    "file": "art/spot-desert-acacia.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-acacia-growing": {
+    "file": "art/spot-desert-acacia-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-acacia-picked": {
+    "file": "art/spot-desert-acacia-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-amber": {
+    "file": "art/spot-desert-amber.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-amber-growing": {
+    "file": "art/spot-desert-amber-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-amber-picked": {
+    "file": "art/spot-desert-amber-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-cotton": {
+    "file": "art/spot-desert-cotton.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-cotton-growing": {
+    "file": "art/spot-desert-cotton-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-cotton-picked": {
+    "file": "art/spot-desert-cotton-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-gold": {
+    "file": "art/spot-desert-gold.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-gold-growing": {
+    "file": "art/spot-desert-gold-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-desert-gold-picked": {
+    "file": "art/spot-desert-gold-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-ice": {
+    "file": "art/spot-frostpeak-ice.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-ice-growing": {
+    "file": "art/spot-frostpeak-ice-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-ice-picked": {
+    "file": "art/spot-frostpeak-ice-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-pine": {
+    "file": "art/spot-frostpeak-pine.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-pine-growing": {
+    "file": "art/spot-frostpeak-pine-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-pine-picked": {
+    "file": "art/spot-frostpeak-pine-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-silver": {
+    "file": "art/spot-frostpeak-silver.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-silver-growing": {
+    "file": "art/spot-frostpeak-silver-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-silver-picked": {
+    "file": "art/spot-frostpeak-silver-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-snowbell": {
+    "file": "art/spot-frostpeak-snowbell.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-snowbell-growing": {
+    "file": "art/spot-frostpeak-snowbell-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-frostpeak-snowbell-picked": {
+    "file": "art/spot-frostpeak-snowbell-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-amethyst": {
+    "file": "art/spot-hollow-amethyst.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-amethyst-growing": {
+    "file": "art/spot-hollow-amethyst-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-amethyst-picked": {
+    "file": "art/spot-hollow-amethyst-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-mycelium": {
+    "file": "art/spot-hollow-mycelium.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-mycelium-growing": {
+    "file": "art/spot-hollow-mycelium-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-mycelium-picked": {
+    "file": "art/spot-hollow-mycelium-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-shelf": {
+    "file": "art/spot-hollow-shelf.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-shelf-growing": {
+    "file": "art/spot-hollow-shelf-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-shelf-picked": {
+    "file": "art/spot-hollow-shelf-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-truffle": {
+    "file": "art/spot-hollow-truffle.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-truffle-growing": {
+    "file": "art/spot-hollow-truffle-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-hollow-truffle-picked": {
+    "file": "art/spot-hollow-truffle-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-branch": {
+    "file": "art/spot-sanctum-branch.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-branch-growing": {
+    "file": "art/spot-sanctum-branch-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-branch-picked": {
+    "file": "art/spot-sanctum-branch-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-copper": {
+    "file": "art/spot-sanctum-copper.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-copper-growing": {
+    "file": "art/spot-sanctum-copper-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-copper-picked": {
+    "file": "art/spot-sanctum-copper-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-flax": {
+    "file": "art/spot-sanctum-flax.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-flax-growing": {
+    "file": "art/spot-sanctum-flax-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-flax-picked": {
+    "file": "art/spot-sanctum-flax-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-sage": {
+    "file": "art/spot-sanctum-sage.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-sage-growing": {
+    "file": "art/spot-sanctum-sage-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-sanctum-sage-picked": {
+    "file": "art/spot-sanctum-sage-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-cotton": {
+    "file": "art/spot-shore-cotton.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-cotton-growing": {
+    "file": "art/spot-shore-cotton-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-cotton-picked": {
+    "file": "art/spot-shore-cotton-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-driftwood": {
+    "file": "art/spot-shore-driftwood.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-driftwood-growing": {
+    "file": "art/spot-shore-driftwood-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-driftwood-picked": {
+    "file": "art/spot-shore-driftwood-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-shells": {
+    "file": "art/spot-shore-shells.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-shells-growing": {
+    "file": "art/spot-shore-shells-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-shells-picked": {
+    "file": "art/spot-shore-shells-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-tide-pool": {
+    "file": "art/spot-shore-tide-pool.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-tide-pool-growing": {
+    "file": "art/spot-shore-tide-pool-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-shore-tide-pool-picked": {
+    "file": "art/spot-shore-tide-pool-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-iron": {
+    "file": "art/spot-woods-iron.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-iron-growing": {
+    "file": "art/spot-woods-iron-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-iron-picked": {
+    "file": "art/spot-woods-iron-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-moss": {
+    "file": "art/spot-woods-moss.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-moss-growing": {
+    "file": "art/spot-woods-moss-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-moss-picked": {
+    "file": "art/spot-woods-moss-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-mushrooms": {
+    "file": "art/spot-woods-mushrooms.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-mushrooms-growing": {
+    "file": "art/spot-woods-mushrooms-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-mushrooms-picked": {
+    "file": "art/spot-woods-mushrooms-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-stump": {
+    "file": "art/spot-woods-stump.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-stump-growing": {
+    "file": "art/spot-woods-stump-growing.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "spot-woods-stump-picked": {
+    "file": "art/spot-woods-stump-picked.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
   },
   "stairs-down": {
     "file": "art/stairs-down.png",
@@ -3176,6 +4263,24 @@
     "kind": "tile",
     "width": 128,
     "height": 128
+  },
+  "verdant-meadows-rock": {
+    "file": "art/verdant-meadows-rock.png",
+    "kind": "prop",
+    "width": 128,
+    "height": 128
+  },
+  "verdant-meadows-tree-a": {
+    "file": "art/verdant-meadows-tree-a.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
+  },
+  "verdant-meadows-tree-b": {
+    "file": "art/verdant-meadows-tree-b.png",
+    "kind": "prop",
+    "width": 192,
+    "height": 256
   },
   "verdant-meadows-water": {
     "file": "art/verdant-meadows-water.png",

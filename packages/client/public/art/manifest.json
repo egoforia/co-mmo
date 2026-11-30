@@ -193,6 +193,30 @@
     "width": 142,
     "height": 192
   },
+  "desert-cactus-folk-stand-back-left": {
+    "file": "art/desert-cactus-folk-stand-back-left.png",
+    "kind": "stand",
+    "width": 142,
+    "height": 192
+  },
+  "desert-cactus-folk-stand-back-right": {
+    "file": "art/desert-cactus-folk-stand-back-right.png",
+    "kind": "stand",
+    "width": 142,
+    "height": 192
+  },
+  "desert-cactus-folk-stand-front-left": {
+    "file": "art/desert-cactus-folk-stand-front-left.png",
+    "kind": "stand",
+    "width": 142,
+    "height": 192
+  },
+  "desert-cactus-folk-stand-front-right": {
+    "file": "art/desert-cactus-folk-stand-front-right.png",
+    "kind": "stand",
+    "width": 142,
+    "height": 192
+  },
   "desert-dune-jackal": {
     "file": "art/desert-dune-jackal.png",
     "kind": "monster",
@@ -310,6 +334,30 @@
   "desert-sultana": {
     "file": "art/desert-sultana.png",
     "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "desert-sultana-stand-back-left": {
+    "file": "art/desert-sultana-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "desert-sultana-stand-back-right": {
+    "file": "art/desert-sultana-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "desert-sultana-stand-front-left": {
+    "file": "art/desert-sultana-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "desert-sultana-stand-front-right": {
+    "file": "art/desert-sultana-stand-front-right.png",
+    "kind": "stand",
     "width": 128,
     "height": 192
   },
@@ -469,6 +517,30 @@
     "width": 130,
     "height": 192
   },
+  "frostpeak-aurius-stand-back-left": {
+    "file": "art/frostpeak-aurius-stand-back-left.png",
+    "kind": "stand",
+    "width": 130,
+    "height": 192
+  },
+  "frostpeak-aurius-stand-back-right": {
+    "file": "art/frostpeak-aurius-stand-back-right.png",
+    "kind": "stand",
+    "width": 130,
+    "height": 192
+  },
+  "frostpeak-aurius-stand-front-left": {
+    "file": "art/frostpeak-aurius-stand-front-left.png",
+    "kind": "stand",
+    "width": 130,
+    "height": 192
+  },
+  "frostpeak-aurius-stand-front-right": {
+    "file": "art/frostpeak-aurius-stand-front-right.png",
+    "kind": "stand",
+    "width": 130,
+    "height": 192
+  },
   "frostpeak-crag-ram": {
     "file": "art/frostpeak-crag-ram.png",
     "kind": "monster",
@@ -611,9 +683,57 @@
     "width": 150,
     "height": 192
   },
+  "frostpeak-kaen-stand-back-left": {
+    "file": "art/frostpeak-kaen-stand-back-left.png",
+    "kind": "stand",
+    "width": 150,
+    "height": 192
+  },
+  "frostpeak-kaen-stand-back-right": {
+    "file": "art/frostpeak-kaen-stand-back-right.png",
+    "kind": "stand",
+    "width": 150,
+    "height": 192
+  },
+  "frostpeak-kaen-stand-front-left": {
+    "file": "art/frostpeak-kaen-stand-front-left.png",
+    "kind": "stand",
+    "width": 150,
+    "height": 192
+  },
+  "frostpeak-kaen-stand-front-right": {
+    "file": "art/frostpeak-kaen-stand-front-right.png",
+    "kind": "stand",
+    "width": 150,
+    "height": 192
+  },
   "frostpeak-kip": {
     "file": "art/frostpeak-kip.png",
     "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-kip-stand-back-left": {
+    "file": "art/frostpeak-kip-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-kip-stand-back-right": {
+    "file": "art/frostpeak-kip-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-kip-stand-front-left": {
+    "file": "art/frostpeak-kip-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-kip-stand-front-right": {
+    "file": "art/frostpeak-kip-stand-front-right.png",
+    "kind": "stand",
     "width": 128,
     "height": 192
   },
@@ -638,6 +758,30 @@
   "frostpeak-sula": {
     "file": "art/frostpeak-sula.png",
     "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-sula-stand-back-left": {
+    "file": "art/frostpeak-sula-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-sula-stand-back-right": {
+    "file": "art/frostpeak-sula-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-sula-stand-front-left": {
+    "file": "art/frostpeak-sula-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-sula-stand-front-right": {
+    "file": "art/frostpeak-sula-stand-front-right.png",
+    "kind": "stand",
     "width": 128,
     "height": 192
   },
@@ -732,6 +876,30 @@
     "width": 140,
     "height": 192
   },
+  "frostpeak-vail-stand-back-left": {
+    "file": "art/frostpeak-vail-stand-back-left.png",
+    "kind": "stand",
+    "width": 140,
+    "height": 192
+  },
+  "frostpeak-vail-stand-back-right": {
+    "file": "art/frostpeak-vail-stand-back-right.png",
+    "kind": "stand",
+    "width": 140,
+    "height": 192
+  },
+  "frostpeak-vail-stand-front-left": {
+    "file": "art/frostpeak-vail-stand-front-left.png",
+    "kind": "stand",
+    "width": 140,
+    "height": 192
+  },
+  "frostpeak-vail-stand-front-right": {
+    "file": "art/frostpeak-vail-stand-front-right.png",
+    "kind": "stand",
+    "width": 140,
+    "height": 192
+  },
   "frostpeak-water": {
     "file": "art/frostpeak-water.png",
     "kind": "tile",
@@ -804,6 +972,30 @@
   "frostpeak-ysolde": {
     "file": "art/frostpeak-ysolde.png",
     "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-ysolde-stand-back-left": {
+    "file": "art/frostpeak-ysolde-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-ysolde-stand-back-right": {
+    "file": "art/frostpeak-ysolde-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-ysolde-stand-front-left": {
+    "file": "art/frostpeak-ysolde-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "frostpeak-ysolde-stand-front-right": {
+    "file": "art/frostpeak-ysolde-stand-front-right.png",
+    "kind": "stand",
     "width": 128,
     "height": 192
   },
@@ -978,6 +1170,30 @@
   "hollow-mother-morel": {
     "file": "art/hollow-mother-morel.png",
     "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "hollow-mother-morel-stand-back-left": {
+    "file": "art/hollow-mother-morel-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "hollow-mother-morel-stand-back-right": {
+    "file": "art/hollow-mother-morel-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "hollow-mother-morel-stand-front-left": {
+    "file": "art/hollow-mother-morel-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "hollow-mother-morel-stand-front-right": {
+    "file": "art/hollow-mother-morel-stand-front-right.png",
+    "kind": "stand",
     "width": 128,
     "height": 192
   },
@@ -1215,6 +1431,30 @@
     "width": 128,
     "height": 192
   },
+  "sanctum-bell-keeper-stand-back-left": {
+    "file": "art/sanctum-bell-keeper-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "sanctum-bell-keeper-stand-back-right": {
+    "file": "art/sanctum-bell-keeper-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "sanctum-bell-keeper-stand-front-left": {
+    "file": "art/sanctum-bell-keeper-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "sanctum-bell-keeper-stand-front-right": {
+    "file": "art/sanctum-bell-keeper-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
   "sanctum-bell-tower": {
     "file": "art/sanctum-bell-tower.png",
     "kind": "set-piece",
@@ -1356,6 +1596,30 @@
   "sanctum-pilgrim": {
     "file": "art/sanctum-pilgrim.png",
     "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "sanctum-pilgrim-stand-back-left": {
+    "file": "art/sanctum-pilgrim-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "sanctum-pilgrim-stand-back-right": {
+    "file": "art/sanctum-pilgrim-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "sanctum-pilgrim-stand-front-left": {
+    "file": "art/sanctum-pilgrim-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "sanctum-pilgrim-stand-front-right": {
+    "file": "art/sanctum-pilgrim-stand-front-right.png",
+    "kind": "stand",
     "width": 128,
     "height": 192
   },
@@ -1641,6 +1905,30 @@
     "width": 128,
     "height": 192
   },
+  "shore-sea-queen-stand-back-left": {
+    "file": "art/shore-sea-queen-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "shore-sea-queen-stand-back-right": {
+    "file": "art/shore-sea-queen-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "shore-sea-queen-stand-front-left": {
+    "file": "art/shore-sea-queen-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "shore-sea-queen-stand-front-right": {
+    "file": "art/shore-sea-queen-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
   "shore-shipwreck": {
     "file": "art/shore-shipwreck.png",
     "kind": "set-piece",
@@ -1656,6 +1944,30 @@
   "shore-trader": {
     "file": "art/shore-trader.png",
     "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "shore-trader-stand-back-left": {
+    "file": "art/shore-trader-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "shore-trader-stand-back-right": {
+    "file": "art/shore-trader-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "shore-trader-stand-front-left": {
+    "file": "art/shore-trader-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "shore-trader-stand-front-right": {
+    "file": "art/shore-trader-stand-front-right.png",
+    "kind": "stand",
     "width": 128,
     "height": 192
   },
@@ -2769,6 +3081,30 @@
     "width": 148,
     "height": 192
   },
+  "woods-herbalist-stand-back-left": {
+    "file": "art/woods-herbalist-stand-back-left.png",
+    "kind": "stand",
+    "width": 148,
+    "height": 192
+  },
+  "woods-herbalist-stand-back-right": {
+    "file": "art/woods-herbalist-stand-back-right.png",
+    "kind": "stand",
+    "width": 148,
+    "height": 192
+  },
+  "woods-herbalist-stand-front-left": {
+    "file": "art/woods-herbalist-stand-front-left.png",
+    "kind": "stand",
+    "width": 148,
+    "height": 192
+  },
+  "woods-herbalist-stand-front-right": {
+    "file": "art/woods-herbalist-stand-front-right.png",
+    "kind": "stand",
+    "width": 148,
+    "height": 192
+  },
   "woods-moss": {
     "file": "art/woods-moss.png",
     "kind": "tile",
@@ -2784,6 +3120,30 @@
   "woods-old-knight": {
     "file": "art/woods-old-knight.png",
     "kind": "npc",
+    "width": 128,
+    "height": 192
+  },
+  "woods-old-knight-stand-back-left": {
+    "file": "art/woods-old-knight-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "woods-old-knight-stand-back-right": {
+    "file": "art/woods-old-knight-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "woods-old-knight-stand-front-left": {
+    "file": "art/woods-old-knight-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 192
+  },
+  "woods-old-knight-stand-front-right": {
+    "file": "art/woods-old-knight-stand-front-right.png",
+    "kind": "stand",
     "width": 128,
     "height": 192
   },

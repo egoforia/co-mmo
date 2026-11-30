@@ -1093,21 +1093,21 @@
     "file": "art/galleon-barrel.png",
     "kind": "prop",
     "width": 160,
-    "height": 220,
+    "height": 222,
     "view": "isometric"
   },
   "galleon-cannon": {
     "file": "art/galleon-cannon.png",
     "kind": "prop",
     "width": 240,
-    "height": 178,
+    "height": 170,
     "view": "isometric"
   },
   "galleon-chest": {
     "file": "art/galleon-chest.png",
     "kind": "prop",
     "width": 240,
-    "height": 229,
+    "height": 261,
     "view": "isometric"
   },
   "galleon-deck": {
@@ -1132,7 +1132,7 @@
     "file": "art/galleon-lantern.png",
     "kind": "prop",
     "width": 160,
-    "height": 162,
+    "height": 266,
     "view": "isometric"
   },
   "galleon-mast": {
@@ -1146,7 +1146,7 @@
     "file": "art/galleon-wheel.png",
     "kind": "prop",
     "width": 160,
-    "height": 213,
+    "height": 235,
     "view": "isometric"
   },
   "held-axe": {
@@ -2015,7 +2015,7 @@
     "file": "art/ramp-stone-2-away.png",
     "kind": "prop",
     "width": 240,
-    "height": 194,
+    "height": 189,
     "view": "isometric"
   },
   "ramp-stone-2-toward": {
@@ -2043,14 +2043,14 @@
     "file": "art/ramp-wood-2-away.png",
     "kind": "prop",
     "width": 240,
-    "height": 200,
+    "height": 223,
     "view": "isometric"
   },
   "ramp-wood-2-toward": {
     "file": "art/ramp-wood-2-toward.png",
     "kind": "prop",
     "width": 240,
-    "height": 210,
+    "height": 198,
     "view": "isometric"
   },
   "ramp-wood-3-away": {
@@ -2116,21 +2116,21 @@
     "file": "art/sanctum-arcanum-furniture-scrying-basin.png",
     "kind": "furniture",
     "width": 160,
-    "height": 248,
+    "height": 188,
     "view": "isometric"
   },
   "sanctum-arcanum-furniture-shelf": {
     "file": "art/sanctum-arcanum-furniture-shelf.png",
     "kind": "furniture",
     "width": 240,
-    "height": 368,
+    "height": 392,
     "view": "isometric"
   },
   "sanctum-arcanum-furniture-stool": {
     "file": "art/sanctum-arcanum-furniture-stool.png",
     "kind": "furniture",
     "width": 160,
-    "height": 200,
+    "height": 168,
     "view": "isometric"
   },
   "sanctum-arcanum-wall": {
@@ -2486,7 +2486,7 @@
     "file": "art/sea-cave-crates.png",
     "kind": "prop",
     "width": 240,
-    "height": 312,
+    "height": 230,
     "view": "isometric"
   },
   "sea-cave-floor": {
@@ -2499,14 +2499,14 @@
     "file": "art/sea-cave-glow-barnacles.png",
     "kind": "prop",
     "width": 160,
-    "height": 122,
+    "height": 147,
     "view": "isometric"
   },
   "sea-cave-lantern": {
     "file": "art/sea-cave-lantern.png",
     "kind": "prop",
     "width": 160,
-    "height": 240,
+    "height": 243,
     "view": "isometric"
   },
   "sea-cave-planks": {
@@ -2525,21 +2525,21 @@
     "file": "art/sea-cave-rope-nets.png",
     "kind": "prop",
     "width": 160,
-    "height": 127,
+    "height": 102,
     "view": "isometric"
   },
   "sea-cave-stalagmite": {
     "file": "art/sea-cave-stalagmite.png",
     "kind": "prop",
     "width": 160,
-    "height": 225,
+    "height": 240,
     "view": "isometric"
   },
   "sea-cave-tide-pool": {
     "file": "art/sea-cave-tide-pool.png",
     "kind": "prop",
     "width": 240,
-    "height": 183,
+    "height": 159,
     "view": "isometric"
   },
   "sea-cave-wall": {

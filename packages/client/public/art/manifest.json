@@ -747,25 +747,25 @@
     "file": "art/frostpeak-kip-stand-back-left.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-kip-stand-back-right": {
     "file": "art/frostpeak-kip-stand-back-right.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-kip-stand-front-left": {
     "file": "art/frostpeak-kip-stand-front-left.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-kip-stand-front-right": {
     "file": "art/frostpeak-kip-stand-front-right.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-rime-stalker": {
     "file": "art/frostpeak-rime-stalker.png",
@@ -795,25 +795,25 @@
     "file": "art/frostpeak-sula-stand-back-left.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-sula-stand-back-right": {
     "file": "art/frostpeak-sula-stand-back-right.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-sula-stand-front-left": {
     "file": "art/frostpeak-sula-stand-front-left.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-sula-stand-front-right": {
     "file": "art/frostpeak-sula-stand-front-right.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-sunken-drafts-door": {
     "file": "art/frostpeak-sunken-drafts-door.png",
@@ -910,25 +910,25 @@
     "file": "art/frostpeak-vail-stand-back-left.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-vail-stand-back-right": {
     "file": "art/frostpeak-vail-stand-back-right.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-vail-stand-front-left": {
     "file": "art/frostpeak-vail-stand-front-left.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-vail-stand-front-right": {
     "file": "art/frostpeak-vail-stand-front-right.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-water": {
     "file": "art/frostpeak-water.png",
@@ -1009,25 +1009,25 @@
     "file": "art/frostpeak-ysolde-stand-back-left.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-ysolde-stand-back-right": {
     "file": "art/frostpeak-ysolde-stand-back-right.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-ysolde-stand-front-left": {
     "file": "art/frostpeak-ysolde-stand-front-left.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "frostpeak-ysolde-stand-front-right": {
     "file": "art/frostpeak-ysolde-stand-front-right.png",
     "kind": "stand",
     "width": 128,
-    "height": 168
+    "height": 192
   },
   "fx-bell": {
     "file": "art/fx-bell.png",

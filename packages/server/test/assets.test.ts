@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { CREATURE_HEIGHTS, ECHO_ART, EFFECT_ARTS, HALLOWED_ART, HAWK_SKILL, ISO_WAYS, RACES, RACE_IDS, SAND_DOUBLE_ART, SPIRIT_HAWK_ART, STATUSES, TILE_MARKER_ART, TRAP_ART, statusArt, walkArt, type StatusId } from '@co-mmo/shared';
+import { CREATURE_HEIGHTS, ECHO_ART, EFFECT_ARTS, HALLOWED_ART, HAWK_SKILL, ISO_WAYS, RACES, RACE_IDS, SAND_DOUBLE_ART, SPIRIT_HAWK_ART, STATUSES, TILE_MARKER_ART, TRAP_ART, statusArt, walkArt, walkStandArt, type ArtManifest, type StatusId } from '@co-mmo/shared';
 import { ANCHORS } from '../src/assets/anchors.ts';
 import { GeminiImageProvider } from '../src/assets/gemini.ts';
 import { ProviderError } from '../src/assets/provider.ts';
@@ -100,6 +100,19 @@ describe('wished art requests', () => {
       expect(ANCHORS.find((a) => a.id === body), body).toBeTruthy();
       expect(shipped[body], body).toBeTruthy();
       for (const way of ISO_WAYS) expect(shipped[walkArt(body, way)], `${body} ${way}`).toBeTruthy();
+    }
+  });
+
+  it('ships four-way isometric standing turnarounds for every Beastfolk and non-human NPC', async () => {
+    const shipped = JSON.parse(await readFile(new URL('../../client/public/art/manifest.json', import.meta.url), 'utf8')) as ArtManifest;
+    const npcs = ANCHORS.filter((a) => a.kind === 'npc');
+    expect(npcs.length).toBeGreaterThanOrEqual(15);
+    for (const npc of npcs) {
+      expect(shipped[npc.id], `${npc.id} base`).toBeDefined();
+      for (const way of ISO_WAYS) {
+        const entry = shipped[walkStandArt(npc.id, way)];
+        expect(entry, `${npc.id} ${way}`).toMatchObject({ kind: 'stand', height: 192 });
+      }
     }
   });
 

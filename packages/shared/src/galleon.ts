@@ -80,7 +80,7 @@ export const GALLEON_FLOORS: CaveFloor[] = [
       '####CC..CC..CC..CC..######',
       '##########################',
     ],
-    den: { creature: 'drowned-deckhand', name: 'Drowned Deckhand', asset: 'shore-drowned-deckhand', count: 3 },
+    den: { creature: 'drowned-deckhand', name: 'Brine-Corsair', asset: 'shore-drowned-deckhand', count: 3 },
   },
   {
     floor: -2, name: 'the Orlop Deck',
@@ -116,7 +116,7 @@ export const GALLEON_FLOORS: CaveFloor[] = [
       '##########################',
       '##########################',
     ],
-    den: { creature: 'drowned-deckhand', name: 'Drowned Deckhand', asset: 'shore-drowned-deckhand', count: 3 },
+    den: { creature: 'drowned-deckhand', name: 'Brine-Corsair', asset: 'shore-drowned-deckhand', count: 3 },
   },
 ];
 

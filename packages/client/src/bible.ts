@@ -63,7 +63,7 @@ export const CHAPTERS: Chapter[] = [
       <ul>
         <li><b>Space</b> to strike the nearest creature. Walking Mushrooms only fight back, and scurry off when badly hurt; Crab Knights walk their rounds on the sand; Sun Scarabs hunt in packs, so when one comes for you the others near it follow.</li>
         <li>Creatures keep hours. Sun Scarabs sleep at night, and some wished creatures only come out after dark. A sleeping creature wakes if you strike it.</li>
-        <li>The great places have creatures of their own: Thorn Wolves and Dune Jackals hunt in packs at night, Bark Golems and the Sand Wyrm guard their ground, Mummy Guards and Drowned Deckhands walk their rounds after dark, and Lantern Moths and Hermit Crabs only run away.</li>
+        <li>The great places have creatures of their own: Thorn Wolves and Dune Jackals hunt in packs at night, Bark Golems and the Sand Wyrm guard their ground, Jackal Sentinels and Brine-Corsairs walk their rounds after dark, and Lantern Moths and Hermit Crabs only run away.</li>
         <li>In the dark, in fog and in sandstorms, most creatures only notice you up close. Carry a torch or anything else that glows and they see you coming.</li>
         <li>Health returns slowly once you are out of the fight. A <b>Tonic</b> restores it at once.</li>
         <li>If you fall and wake at the Sanctum shrine, you are Weakened for a short while, and a fall has a price: see Your things below.</li>

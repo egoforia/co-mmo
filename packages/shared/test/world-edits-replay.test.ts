@@ -56,11 +56,13 @@ const LANDS: RegionDef[] = [...WORLD_REGIONS, ARCH_TESTBED_REGION];
 
 // Fingerprints updated: open outdoor terraces in Sanctum, Frostpeak and Arch-Testbed now use
 // 100% walkable Tile.Floor and native cutaway edge walls along their perimeter.
+// Updated again: the undead were renamed (Brine-Corsair, Jackal Sentinel, Ossuary Antler-Warden), which the
+// creatures' names and pictures carry; no tile moved.
 const EXPECTED: Record<string, number> = {
-  sanctum: 2692192402,
+  sanctum: 1135126894,
   woods: 868971857,
-  shore: 2340170047,
-  desert: 1955278895,
+  shore: 4214622821,
+  desert: 2528895183,
   frostpeak: 627671598,
   'mushroom-hollow': 3079168074,
   'arch-testbed': 2836699154,

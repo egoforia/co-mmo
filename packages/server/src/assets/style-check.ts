@@ -74,10 +74,31 @@ export async function freeChecks(cutOut: Buffer, plainBackground: boolean): Prom
   if (s.subject > 0.9) return { pass: false, why: 'the subject fills the whole frame with no background around it' };
   if (s.edge > 0.05) return { pass: false, why: 'the subject is cut off by the edge of the picture' };
   if (s.magenta > 0.02) return { pass: false, why: 'magenta from the background is left inside the subject' };
-  if (s.black > 0.3) return { pass: false, why: 'large areas are pure black, which the Style Bible rules out' };
+  // Style Bible v4: the darkest facets stay at L >= 24, and only small Wishstuff cores may be vivid.
+  if (s.black > 0.15) return { pass: false, why: 'large areas are pure black, which the Style Bible rules out' };
   if (s.white > 0.3) return { pass: false, why: 'large areas are pure white, which the Style Bible rules out' };
-  if (s.neon > 0.25) return { pass: false, why: 'the colours are neon bright, which the Style Bible rules out' };
+  if (s.neon > 0.2) return { pass: false, why: 'the colours are neon bright, which the Style Bible rules out' };
   if ((await removeGuideMarks(cutOut)).removed > 0) return { pass: false, why: 'the white placement guide was painted into the picture' };
+  return { pass: true };
+}
+
+/**
+ * The brightest a ground, floor or wall texture may be on average (lightness
+ * 0 to 255): Style Bible v4 keeps terrain dark (about 45 to 95) so lamps,
+ * people and Wishstuff stand out, and this stops pale tiles slipping back in.
+ */
+export const TILE_MAX_LIGHTNESS = 115;
+
+/** Average lightness of a texture, 0 to 255. */
+export async function meanLightness(png: Buffer): Promise<number> {
+  const { channels } = await sharp(png).removeAlpha().stats();
+  return 0.299 * channels[0]!.mean + 0.587 * channels[1]!.mean + 0.114 * channels[2]!.mean;
+}
+
+/** The free check for a ground, floor or wall texture: dark enough for the Style Bible. */
+export async function tileChecks(png: Buffer): Promise<{ pass: boolean; why?: string }> {
+  const lightness = await meanLightness(png);
+  if (lightness > TILE_MAX_LIGHTNESS) return { pass: false, why: 'the texture is too pale: ground, floors and walls stay dark so lamps and people stand out' };
   return { pass: true };
 }
 

@@ -701,10 +701,10 @@ const sanctumLayout: Layout = (map, c) => {
     climbs: 'north',
   });
 
-  // Skeletons roaming the Catacombs (Floor -1).
-  map.creatures.push({ kind: 'crypt-skeleton', name: 'Crypt Skeleton', asset: 'desert-mummy-guard', x: c - 12.5, y: c - 28.5, floor: -1 });
-  map.creatures.push({ kind: 'crypt-skeleton', name: 'Crypt Skeleton', asset: 'desert-mummy-guard', x: c - 4.5, y: c - 25.5, floor: -1 });
-  map.creatures.push({ kind: 'crypt-skeleton', name: 'Crypt Skeleton', asset: 'desert-mummy-guard', x: c + 3.5, y: c - 28.5, floor: -1 });
+  // Ossuary Antler-Wardens roaming the Catacombs (Floor -1).
+  map.creatures.push({ kind: 'crypt-skeleton', name: 'Ossuary Antler-Warden', asset: 'sanctum-antler-warden', x: c - 12.5, y: c - 28.5, floor: -1 });
+  map.creatures.push({ kind: 'crypt-skeleton', name: 'Ossuary Antler-Warden', asset: 'sanctum-antler-warden', x: c - 4.5, y: c - 25.5, floor: -1 });
+  map.creatures.push({ kind: 'crypt-skeleton', name: 'Ossuary Antler-Warden', asset: 'sanctum-antler-warden', x: c + 3.5, y: c - 28.5, floor: -1 });
 
   // The Imprisoned Demon in the deep Vault (Floor -2).
   map.creatures.push({ kind: 'chained-demon', name: 'Chained Demon', asset: 'desert-sand-wyrm', x: cathLeft + 8.0, y: cathTop + 9.0, floor: -2 });

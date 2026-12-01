@@ -4,6 +4,7 @@ import { existsSync } from 'node:fs';
 import { connectPostgres } from '../db.ts';
 import { IMAGE_PROVIDERS, imageProviderFor } from '../ai/services.ts';
 import type { ImageProvider } from '../assets/provider.ts';
+import { metered, toolMeter } from './tool-meter.ts';
 
 type SavedSettings = { ai?: { image?: { provider?: string; model?: string } } };
 
@@ -47,7 +48,9 @@ export async function toolImageProvider(repoRoot: string, flags: { provider?: st
     console.error(`No key is set for ${provider}. Put it in .env (GEMINI_API_KEY=... for Gemini, REPLICATE_API_TOKEN=... for Replicate) and run this again.`);
     process.exit(1);
   }
-  return made;
+  // Painted outside the game, but counted on the game's books: budget, daily cap and API Log.
+  const meter = await toolMeter(process.env);
+  return meter ? metered(made, meter) : made;
 }
 
 async function savedSettings(repoRoot: string): Promise<SavedSettings | undefined> {

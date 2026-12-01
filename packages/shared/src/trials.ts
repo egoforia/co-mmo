@@ -26,7 +26,7 @@ export const TRIAL_QUEST_DEFS: Record<string, QuestDef> = {
   [TRIAL_QUESTS.duelist]: trial('duelist', {
     title: 'Sun and Sand',
     offer: 'Your feet have learned the rhythm. Sultana Zahra keeps the Duelists\' old dancing-floor in the Mirage Palace. The Sun King\'s guards still walk his sands at night: lay four of them to rest, then go and dance for her.',
-    waiting: 'The mummy guards walk by night, by the tomb and the great pyramid in the Mirage Desert. Four of them, then go to Sultana Zahra.',
+    waiting: 'The jackal sentinels walk by night, by the tomb and the great pyramid in the Mirage Desert. Four of them, then go to Sultana Zahra.',
     thanks: 'Four of the King\'s guards at rest, and you still standing. That is timing, and the Sun King never had any. Now tell me: will you be the noon sun, or the storm no one can catch?',
     goal: { kind: 'defeat', creature: 'mummy-guard', count: 4 },
     reward: { xp: 150, gold: 30 },

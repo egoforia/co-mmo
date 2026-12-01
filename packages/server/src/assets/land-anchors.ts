@@ -57,6 +57,14 @@ export const LAND_ANCHORS: KitAsset[] = ([
     colors: { main: 'smoked bone-ash (#b8b0a4)', secondary: 'twilight indigo-plum wings (#3d3454)', accent: 'warm amber-gold lantern belly glow (#ffb35c)' }, details: ['faint luminous dust drifting from the wing-tips'], mood: 'hushed, uncanny, gentle', extra: { threat: 'harmless', movement: 'flutter' },
   },
   {
+    id: 'sanctum-antler-warden', name: 'Ossuary Antler-Warden', kind: 'monster', biome: 'sanctum', references: ['desert-mummy-guard'],
+    silhouetteHook: 'an undead antlered stag-folk bone warden with a tall branching antler crown, a tattered cathedral tabard and a cracked silver lantern-mace',
+    body: 'skeletal deer beastfolk crypt guardian, 4 heads tall, long stag skull, bones wired together with tarnished silver, digitigrade hooved legs',
+    materials: ['weathered bone', 'tarnished silver wire', 'moth-eaten oxblood tabard', 'forged iron'],
+    colors: { main: 'weathered bone-ivory (#cbbfa8)', secondary: 'oxblood tabard and tarnished silver (#6e2a2e)', accent: 'cold cyan Hush-light in the eye sockets (#64f0df)' },
+    details: ['a small cracked bell hanging from one antler', 'cloven bone hooves'], mood: 'silent, watchful, relentless', extra: { threat: 'normal', movement: 'stiff patrol' },
+  },
+  {
     id: 'sanctum-bell-keeper', name: 'Brother Tolle', kind: 'npc', biome: 'sanctum', references: ['sanctum-pilgrim'],
     silhouetteHook: 'a stout Stone-Badger monk with bold black-and-bone head stripes cradling a patinated verdigris-bronze temple bell',
     body: 'Meles badger-folk monk, 3.5 heads tall, broad striped badger snout, rounded badger ears, heavy clawed paws',
@@ -137,7 +145,7 @@ export const LAND_ANCHORS: KitAsset[] = ([
     colors: { main: 'deep sea-slate shell (#2a4852)', secondary: 'burnt rust-coral chitin (#8f3b2e)', accent: 'bioluminescent cyan eye-stalks (#5ef2e4)' }, details: ['wet dark kelp draped over the whorls'], mood: 'watchful, uncanny, scuttling', extra: { threat: 'harmless', movement: 'scuttle sideways' },
   },
   {
-    id: 'shore-drowned-deckhand', name: 'Drowned Deckhand', kind: 'monster', biome: 'sunlit-shore', references: ['shore-crab-knight'],
+    id: 'shore-drowned-deckhand', name: 'Brine-Corsair', kind: 'monster', biome: 'sunlit-shore', references: ['shore-crab-knight'],
     silhouetteHook: 'an undead abyssal anglerfish corsair with a glowing cyan brow-lure, barnacled tricorn hat, and rusted iron boat hook',
     body: 'hunched deep-sea fishfolk undead sailor, 3.5 heads tall, jagged maw, webbed clawed feet, rotting kelp-and-rope coat',
     materials: ['abyssal scales', 'rotting kelp', 'tarred rope', 'rusted iron'],
@@ -179,7 +187,7 @@ export const LAND_ANCHORS: KitAsset[] = ([
     colors: { main: 'burnt ochre-umber (#825432)', secondary: 'charcoal-black spine mane (#262228)', accent: 'luminous turquoise collar (#4de8d2) and amber eyes' }, details: ['tarnished gold tomb-ring in one ear'], mood: 'prowling, haunted, hungry', extra: { threat: 'dangerous in packs', movement: 'lope' },
   },
   {
-    id: 'desert-mummy-guard', name: 'Mummy Guard', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],
+    id: 'desert-mummy-guard', name: 'Jackal Sentinel', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],
     silhouetteHook: 'a tall mummified jackal-folk sentinel wearing a tarnished-gold and black-obsidian jackal war-mask and holding a curved bronze spear',
     body: 'digitigrade jackal beastfolk tomb guardian, 4 heads tall, tall pointed jackal ears, wrapped in spiced umber linen bandages',
     materials: ['spiced ancient linen', 'tarnished gold', 'black obsidian', 'bronze'],

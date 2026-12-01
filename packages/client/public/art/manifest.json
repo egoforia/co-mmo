@@ -2073,6 +2073,12 @@
     "width": 1376,
     "height": 768
   },
+  "sanctum-antler-warden": {
+    "file": "art/sanctum-antler-warden.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 128
+  },
   "sanctum-arcanum-door": {
     "file": "art/sanctum-arcanum-door.png",
     "kind": "tile",
@@ -2472,7 +2478,7 @@
   "sandstorm-double": {
     "file": "art/sandstorm-double.png",
     "kind": "monster",
-    "width": 134,
+    "width": 128,
     "height": 168
   },
   "sea-cave-boulder": {

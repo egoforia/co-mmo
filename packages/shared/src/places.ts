@@ -54,10 +54,10 @@ const MOTHS: Den = { creature: 'lantern-moth', name: 'Lantern Moth', asset: 'san
 const WOLVES: Den = { creature: 'thorn-wolf', name: 'Thorn Wolf', asset: 'woods-thorn-wolf', count: 5 };
 const GOLEMS: Den = { creature: 'bark-golem', name: 'Bark Golem', asset: 'woods-bark-golem', count: 4 };
 const GULLS: Den = { creature: 'gull-raider', name: 'Gull Raider', asset: 'shore-gull-raider', count: 5 };
-const DECKHANDS: Den = { creature: 'drowned-deckhand', name: 'Drowned Deckhand', asset: 'shore-drowned-deckhand', count: 4 };
+const DECKHANDS: Den = { creature: 'drowned-deckhand', name: 'Brine-Corsair', asset: 'shore-drowned-deckhand', count: 4 };
 const HERMITS: Den = { creature: 'hermit-crab', name: 'Hermit Crab', asset: 'shore-hermit-crab', count: 5 };
 const JACKALS: Den = { creature: 'dune-jackal', name: 'Dune Jackal', asset: 'desert-dune-jackal', count: 5 };
-const MUMMIES: Den = { creature: 'mummy-guard', name: 'Mummy Guard', asset: 'desert-mummy-guard', count: 5 };
+const MUMMIES: Den = { creature: 'mummy-guard', name: 'Jackal Sentinel', asset: 'desert-mummy-guard', count: 5 };
 const WYRMS: Den = { creature: 'sand-wyrm', name: 'Sand Wyrm', asset: 'desert-sand-wyrm', count: 2 };
 
 /** Each launch land's great places. */

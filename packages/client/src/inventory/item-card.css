@@ -11,16 +11,16 @@
   font-size: 12px; line-height: 1.4;
   box-shadow: inset 0 0 0 1px rgba(242, 207, 126, 0.14), 0 8px 26px rgba(4, 5, 12, 0.78);
 }
-#item-card p { margin: 6px 0 0; }
-#item-card .card-head { display: flex; gap: 8px; align-items: center; }
-#item-card .card-head img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)); }
-#item-card .card-head b { display: block; font: 600 13.5px/1.25 var(--font-display); letter-spacing: 0.03em; }
-#item-card .kind { color: var(--muted); }
-#item-card .bonus { color: var(--accent-bright); }
-#item-card .compare { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--edge-dim); }
-#item-card .compare .label { flex-basis: 100%; color: var(--muted); }
-#item-card .gain { color: #6fd08c; }
-#item-card .loss { color: var(--error); }
-#item-card .more { color: var(--muted); }
-#item-card .risk { color: var(--error); }
-#item-card .hint { color: var(--accent); }
+:is(#item-card, .item-card-inline) p { margin: 6px 0 0; }
+:is(#item-card, .item-card-inline) .card-head { display: flex; gap: 8px; align-items: center; }
+:is(#item-card, .item-card-inline) .card-head img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.55)); }
+:is(#item-card, .item-card-inline) .card-head b { display: block; font: 600 13.5px/1.25 var(--font-display); letter-spacing: 0.03em; }
+:is(#item-card, .item-card-inline) .kind { color: var(--muted); }
+:is(#item-card, .item-card-inline) .bonus { color: var(--accent-bright); }
+:is(#item-card, .item-card-inline) .compare { display: flex; flex-wrap: wrap; gap: 2px 10px; margin-top: 8px; padding-top: 6px; border-top: 1px solid var(--edge-dim); }
+:is(#item-card, .item-card-inline) .compare .label { flex-basis: 100%; color: var(--muted); }
+:is(#item-card, .item-card-inline) .gain { color: #6fd08c; }
+:is(#item-card, .item-card-inline) .loss { color: var(--error); }
+:is(#item-card, .item-card-inline) .more { color: var(--muted); }
+:is(#item-card, .item-card-inline) .risk { color: var(--error); }
+:is(#item-card, .item-card-inline) .hint { color: var(--accent); }

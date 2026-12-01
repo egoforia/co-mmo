@@ -10,7 +10,7 @@ export type ToolChoice = CraftId | 'hands';
 
 /** The book's filters; a missing one lets everything through. */
 export interface RecipeFilters {
-  /** Everything, only what you can make now, or what is one thing short (ready ones too). */
+  /** Everything, only what you can make now, or only what is one thing short. */
   show: 'all' | 'ready' | 'almost';
   tool?: ToolChoice;
   gear?: GearKind;
@@ -26,7 +26,7 @@ export const OPEN_FILTERS: RecipeFilters = { show: 'all' };
 const SHOWN: Record<RecipeFilters['show'], readonly RecipeReadiness[]> = {
   all: ['ready', 'almost', 'locked'],
   ready: ['ready'],
-  almost: ['ready', 'almost'],
+  almost: ['almost'],
 };
 
 const ORDER: Record<RecipeReadiness, number> = { ready: 0, almost: 1, locked: 2 };

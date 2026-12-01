@@ -276,6 +276,41 @@ export const SHOTS: Shot[] = [
     mustSee: ['the bag window is whole on screen, its slots and words readable', 'the player stands in the doll with worn slots down both sides and the Bag slot marked', 'all 20 cells drawn, five across, empty ones dashed'],
   },
   {
+    name: 'sanctum-crafting',
+    about: 'The Crafting book (C): craft skills, filters, the recipe list and the picked recipe.',
+    region: 'sanctum',
+    carry: [{ item: 'tool-woodcarving-1', qty: 1 }, { item: 'oak-branch', qty: 3 }, { item: 'wolf-pelt', qty: 3 }, { item: 'iron-ore', qty: 1 }],
+    open: async (page) => {
+      await page.keyboard.press('c');
+      await page.waitForSelector('#crafting:not([hidden]) .recipe');
+    },
+    mustSee: ['the book is whole on screen: crafts on the left, filter chips on top, the list in the middle, the picked recipe on the right', 'every craft shows its level out of its cap, a bar and its tool or a red "No" line', 'the Oak Practice Sword has a green dot and sits first; its Make button is lit', 'tool chips for tools not carried are dashed'],
+  },
+  {
+    name: 'sanctum-crafting-tool',
+    about: 'A recipe whose tool is missing: the book says what stops you and where to get the tool.',
+    region: 'sanctum',
+    open: async (page) => {
+      await page.keyboard.press('c');
+      await page.click('#crafting [data-pick="pelt-cloak"]');
+      await page.waitForSelector('#crafting .sources');
+    },
+    mustSee: ['the Thorn Pelt Cloak is picked in the list', 'What stops you lists the level, the skinning knife and the pelts', 'Where to get a skinning knife names Ysolde in Frostpeak with a price, and the smiths\' recipe'],
+  },
+  {
+    name: 'phone-crafting',
+    about: 'The Crafting book on a phone, with a recipe picked: its details cover the list, with a way back.',
+    region: 'sanctum',
+    screen: 'phone',
+    carry: [{ item: 'tool-woodcarving-1', qty: 1 }, { item: 'oak-branch', qty: 3 }],
+    open: async (page) => {
+      await page.keyboard.press('c');
+      await page.click('#crafting [data-pick="oak-sword"]');
+      await page.waitForSelector('#crafting.picked');
+    },
+    mustSee: ['the book fills the phone screen with no sideways scrolling', 'the crafts are a strip across the top', 'the Oak Practice Sword\'s details show with a "Back to the list" button and a lit Make'],
+  },
+  {
     name: 'sanctum-bag-menu',
     about: 'The item menu, opened with a right-click on a carried thing.',
     region: 'sanctum',

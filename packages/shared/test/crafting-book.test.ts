@@ -78,6 +78,7 @@ describe('crafting book filters', () => {
     expect(filterRecipes(all, { show: 'all', material: 'wolf-pelt' }).map((f) => f.id)).toContain('pelt-cloak');
     expect(filterRecipes(all, { show: 'all', search: 'PELT' }).map((f) => f.id)).toContain('pelt-cloak');
     expect(filterRecipes(all, { show: 'ready' }).every((f) => f.readiness === 'ready')).toBe(true);
+    expect(filterRecipes(all, { show: 'almost' }).every((f) => f.readiness === 'almost')).toBe(true);
     expect(filterRecipes(all, { show: 'all', tool: 'leatherwork', gear: 'cloak' }).length).toBe(countWith(all, { show: 'all', tool: 'leatherwork' }, { gear: 'cloak' }));
   });
 });

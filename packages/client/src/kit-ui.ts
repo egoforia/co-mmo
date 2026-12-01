@@ -18,6 +18,7 @@ import {
   type ShopDef,
   type ShopMessage,
   type Character,
+  type InventorySlot,
   type TradeActionMessage,
   type TradeOffer,
   type TradeRequestMessage,
@@ -45,6 +46,8 @@ export interface KitActions {
   craft(recipe: string, lean?: keyof Stats): void;
   shop(action: ShopMessage['action'], npc: string, id: string, qty?: number, replace?: string): void;
   trade(message: TradeActionMessage): void;
+  /** The shared stash as last seen, for the Crafting book's counts. */
+  stash?(): readonly InventorySlot[];
   /** True while typing in chat, so keys are not shortcuts. */
   typing(): boolean;
   /** A line in the player's log. */

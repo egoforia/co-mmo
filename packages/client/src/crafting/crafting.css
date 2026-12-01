@@ -1,0 +1,101 @@
+/* The Crafting book (crafting/book.ts, C): skills on the left, filters on top, the list and the picked recipe. */
+/* Above the chat and the mini map: the book is wide enough to reach them. */
+#crafting.book { z-index: 8; width: min(980px, calc(100vw - 32px)); height: min(720px, calc(100vh - 32px)); display: flex; flex-direction: column; overflow: hidden; }
+#crafting.book h2 { gap: 12px; }
+#crafting.book h2 input[type='search'] {
+  margin-left: auto; width: min(280px, 45%); padding: 5px 8px; font: inherit; font-size: 13px;
+  background: rgba(10, 9, 16, 0.6); color: var(--ink); border: 1px solid var(--edge); letter-spacing: 0;
+}
+#crafting .filters { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--edge-dim); }
+#crafting .filter-row { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+#crafting .label { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; width: 56px; }
+#crafting button.chip {
+  padding: 3px 9px; border-radius: 12px; font-weight: 400; font-size: 12px;
+  background: transparent; color: var(--ink); border: 1px solid var(--edge);
+}
+#crafting button.chip small { color: var(--muted); font-size: 11px; }
+#crafting button.chip.on { background: var(--accent); color: var(--bg); border-color: var(--accent); font-weight: 700; }
+#crafting button.chip.on small { color: var(--bg); }
+#crafting button.chip.missing:not(.on) { border-style: dashed; color: var(--muted); }
+#crafting button.clear { margin-left: auto; background: transparent; color: var(--accent); border: 0; font-weight: 400; text-decoration: underline; }
+#crafting .material { display: flex; align-items: center; gap: 6px; margin-left: auto; }
+#crafting .material .label { width: auto; }
+#crafting select { font: inherit; font-size: 12px; padding: 3px 6px; background: rgba(10, 9, 16, 0.6); color: var(--ink); border: 1px solid var(--edge); max-width: 200px; }
+
+#crafting .book-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 190px minmax(0, 1fr) 290px; gap: 0; }
+#crafting .book-body > * { overflow: auto; padding: 0 12px 12px; min-height: 0; }
+#crafting .book-body > * + * { border-left: 1px solid var(--edge-dim); }
+#crafting .skills { padding-left: 0; }
+
+#crafting button.skill {
+  display: grid; grid-template-columns: 1fr auto; gap: 3px 6px; width: 100%; text-align: left; margin: 0 0 4px; padding: 6px 8px;
+  background: transparent; color: var(--ink); border: 1px solid transparent; font-weight: 400;
+}
+#crafting button.skill:hover { border-color: var(--edge); }
+#crafting button.skill.on { border-color: var(--accent); background: rgba(242, 207, 126, 0.08); }
+#crafting .skill .name { font-weight: 700; }
+#crafting .skill .star { color: var(--accent-bright); }
+#crafting .skill .lvl { color: var(--ink); font-size: 12px; white-space: nowrap; }
+#crafting .skill .bar { grid-column: 1 / -1; height: 4px; background: var(--edge-dim); border-radius: 2px; overflow: hidden; }
+#crafting .skill .bar span { display: block; height: 100%; background: var(--accent); }
+#crafting .skill .tool { grid-column: 1 / -1; color: var(--muted); font-size: 11.5px; }
+#crafting .skill .tool.missing { color: var(--error); }
+
+#crafting .recipes { list-style: none; margin: 0; padding: 0; }
+#crafting button.recipe {
+  display: grid; grid-template-columns: 10px 28px minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; padding: 4px 6px; text-align: left;
+  background: transparent; color: var(--ink); border: 1px solid transparent; border-bottom-color: var(--edge-dim); font-weight: 400;
+}
+#crafting button.recipe:hover { border-color: var(--edge); }
+#crafting button.recipe.picked { border-color: var(--accent); background: rgba(242, 207, 126, 0.08); }
+#crafting button.recipe img { width: 28px; height: 28px; object-fit: contain; }
+#crafting button.recipe .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+#crafting button.recipe.locked .name { opacity: 0.6; }
+#crafting .recipe .lvl { color: var(--muted); font-size: 11.5px; }
+#crafting .dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--muted); }
+#crafting .ready .dot, #crafting .dot.ready { background: #6fd08c; }
+#crafting .almost .dot, #crafting .dot.almost { background: #e9b44c; }
+#crafting .locked .dot, #crafting .dot.locked { background: #6f6a80; }
+#crafting .key { color: var(--muted); font-size: 11.5px; display: flex; gap: 6px; align-items: center; }
+#crafting .key .dot:not(:first-child) { margin-left: 8px; }
+
+#crafting .detail h4 { margin: 12px 0 4px; font: 600 12px/1.3 var(--font-display); color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
+#crafting .item-card-inline { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--edge-dim); background: rgba(10, 9, 16, 0.45); font-size: 12px; line-height: 1.4; }
+#crafting .item-card-inline p { margin: 6px 0 0; }
+#crafting .made-by { color: var(--muted); font-size: 12px; margin: 6px 0 0; }
+#crafting .materials, #crafting .stops, #crafting .sources { list-style: none; margin: 0; padding: 0; }
+#crafting .materials li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; padding: 3px 0; }
+#crafting .materials img { width: 24px; height: 24px; object-fit: contain; }
+#crafting .materials .count { margin-left: auto; font-weight: 700; }
+#crafting .materials .have .count { color: #6fd08c; }
+#crafting .materials .need .count { color: #f6757a; }
+#crafting .materials .stash { flex-basis: 100%; padding-left: 32px; color: #e9b44c; font-size: 11.5px; }
+#crafting .stops li, #crafting .sources li { padding: 2px 0; font-size: 12px; }
+#crafting .stops li { color: #f6757a; }
+#crafting button.link { padding: 0; background: none; color: var(--accent); border: 0; font-weight: 400; text-decoration: underline; }
+#crafting .lean { margin-top: 12px; }
+#crafting .lean button.on { background: var(--accent); color: var(--bg); font-weight: 700; }
+#crafting .make { display: flex; justify-content: flex-end; margin-top: 12px; }
+#crafting .make button { min-width: 96px; }
+#crafting button.back, #crafting button.show-filters { display: none; }
+
+/* A narrow screen: the crafts become a strip, and the picked recipe slides over the list. */
+@media (max-width: 700px) {
+  #crafting.book { height: calc(100vh - 32px); }
+  #crafting.book h2 { flex-wrap: wrap; }
+  #crafting.book h2 input[type='search'] { order: 3; width: 100%; margin: 6px 0 0; }
+  #crafting button.show-filters { display: inline-block; margin-left: auto; padding: 3px 9px; font-size: 12px; }
+  #crafting .filters { display: none; }
+  #crafting.filters-open .filters { display: grid; max-height: 45vh; overflow: auto; }
+  #crafting .label { width: 100%; }
+  #crafting .material { margin-left: 0; }
+  #crafting .book-body { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+  #crafting .book-body > * + * { border-left: 0; }
+  #crafting .skills { display: flex; gap: 4px; overflow-x: auto; padding: 8px 0; }
+  #crafting .skills h3 { display: none; }
+  #crafting button.skill { min-width: 150px; margin: 0; }
+  #crafting .detail { display: none; }
+  #crafting.picked .list { display: none; }
+  #crafting.picked .detail { display: block; }
+  #crafting button.back { display: inline-block; margin-top: 8px; }
+}

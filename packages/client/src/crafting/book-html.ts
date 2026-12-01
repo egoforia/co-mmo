@@ -20,6 +20,10 @@ import {
   filterRecipes,
   isMastered,
   liftedStats,
+  makesCopies,
+  materialSourceWords,
+  practiceIsLow,
+  qualityRange,
   makingWords,
   recipeName,
   recipeCraft,
@@ -40,6 +44,7 @@ import { escapeHtml } from '../ui.ts';
 import { itemIcon } from '../wished.ts';
 import { itemLabel } from '../item-label.ts';
 import { itemCardHtml } from '../inventory/item-card.ts';
+import { trackedRecipes } from './tracked.ts';
 
 /** Gear choices in the filter bar: the doll's slots, then tonics and tools. */
 const GEAR_CHOICES: { id: GearKind; name: string }[] = [
@@ -77,9 +82,15 @@ export function filtersHtml(c: Character, all: readonly RecipeFacts[], f: Recipe
   const gear = GEAR_CHOICES.filter((g) => all.some((r) => r.gear === g.id))
     .map((g) => chip('gear', g.id, g.name, f.gear === g.id, countWith(all, f, { gear: g.id }))).join('');
   return `
-    <div class="filter-row"><span class="label">Show</span>${show}${f.tool || f.gear || f.material || f.show !== 'all' ? '<button type="button" class="clear" data-clear>Clear</button>' : ''}</div>
+    <div class="filter-row"><span class="label">Show</span>${show}${sortHtml(f)}${f.tool || f.gear || f.material || f.show !== 'all' ? '<button type="button" class="clear" data-clear>Clear</button>' : ''}</div>
     <div class="filter-row"><span class="label">Tool</span>${tools}</div>
     <div class="filter-row"><span class="label">Gear</span>${gear}<label class="material"><span class="label">Material</span>${materialSelect(c, all, f)}</label></div>`;
+}
+
+/** The sort choice: ready first, or the most practice first. */
+function sortHtml(f: RecipeFilters): string {
+  const practice = f.sort === 'practice';
+  return `<button type="button" class="chip${practice ? ' on' : ''}" data-sort="${practice ? 'ready' : 'practice'}" aria-pressed="${practice}" title="Among what you can make, the recipes that teach your craft most come first.">Best for practice</button>`;
 }
 
 /** The material picker: what is in your bag first, then every material by family. */
@@ -123,7 +134,7 @@ export function skillsHtml(c: Character, f: RecipeFilters): string {
 }
 
 /** The recipe list: short rows, ready first. */
-export function listHtml(shown: readonly RecipeFacts[], total: number, picked: string | undefined): string {
+export function listHtml(shown: readonly RecipeFacts[], total: number, picked: string | undefined, sortedBy = 'ready first'): string {
   if (!shown.length) return `<h3>No recipes</h3><p class="note">Nothing matches these filters.</p><button type="button" class="quiet" data-clear>Clear the filters</button>`;
   const rows = shown.map((r) => {
     const def = ITEMS[r.recipe.result.item]!;
@@ -132,7 +143,7 @@ export function listHtml(shown: readonly RecipeFacts[], total: number, picked: s
       <span class="name rarity-${def.rarity ?? 'common'}">${escapeHtml(r.name)}${r.recipe.result.qty > 1 ? ` × ${r.recipe.result.qty}` : ''}</span>
       <span class="lvl">${r.craft && r.recipe.level > 1 ? `level ${r.recipe.level}` : ''}</span></button></li>`;
   }).join('');
-  return `<h3>${shown.length === total ? `${total} recipes` : `${shown.length} of ${total} recipes`}, ready first</h3><ul class="recipes">${rows}</ul>
+  return `<h3>${shown.length === total ? `${total} recipes` : `${shown.length} of ${total} recipes`}, ${sortedBy}</h3><ul class="recipes">${rows}</ul>
     <p class="key"><span class="dot ready"></span>make now <span class="dot almost"></span>almost <span class="dot locked"></span>not yet</p>`;
 }
 
@@ -177,18 +188,32 @@ export function detailHtml(c: Character, r: RecipeFacts | undefined, lean: keyof
   const made = ITEMS[r.recipe.result.item]!;
   const craftWords = r.craft ? `${CRAFTS[r.craft].name}${r.recipe.level > 1 ? ` level ${r.recipe.level}` : ''}` : 'Anyone can make it';
   const tier = r.tier !== 'common' ? ` · ${recipeTierWords(r.tier)}` : '';
-  const materials = r.materials.map((m) => `<li class="${m.have >= m.qty ? 'have' : 'need'}">${itemLabel(m.item)}
-      <span class="count">${m.have} / ${m.qty}</span>${m.stash ? `<span class="stash">+${m.stash} in your stash</span>` : ''}</li>`).join('');
+  const materials = r.materials.map((m) => {
+    const from = materialSourceWords(m.item);
+    return `<li class="${m.have >= m.qty ? 'have' : 'need'}">${itemLabel(m.item)}
+      <span class="count">${m.have} / ${m.qty}</span>${m.stash ? `<span class="stash">+${m.stash} in your stash</span>` : ''}${from ? `<span class="from">${escapeHtml(from)}</span>` : ''}</li>`;
+  }).join('');
   const stops = r.blockers.length ? `<h4>What stops you</h4><ul class="stops">${r.blockers.map((b) => `<li>${escapeHtml(b.words)}</li>`).join('')}</ul>` : '';
   const toolMissing = r.craft && r.blockers.some((b) => b.kind === 'tool');
   return `<button type="button" class="quiet back" data-back>Back to the list</button>
     <div class="item-card-inline">${itemCardHtml(c, r.recipe.result.item, { qty: r.recipe.result.qty, unmade: true })}</div>
     <p class="made-by">${escapeHtml(craftWords + tier)}${r.name !== made.name ? ` · <i>${escapeHtml(r.name)}</i>` : ''}</p>
+    ${outcomeHtml(c, r)}
+    <button type="button" class="link track" data-track="${escapeHtml(r.id)}">${trackedRecipes().includes(r.id) ? 'Stop tracking it' : 'Track it in the quest list'}</button>
     <h4>Materials</h4><ul class="materials">${materials}</ul>
     ${stops}
     ${toolMissing ? whereToGetHtml(c, r.craft!) : ''}
     ${made.slot ? leanLine(c, lean) : ''}
     ${makeHtml(r, count, making)}`;
+}
+
+/** What one make gives: its likely quality (gear only) and the practice it gives the craft. */
+function outcomeHtml(c: Character, r: RecipeFacts): string {
+  const lines: string[] = [];
+  const range = makesCopies(ITEMS[r.recipe.result.item]) ? qualityRange(c, r.id) : undefined;
+  if (range) lines.push(range[0] === range[1] ? `Quality ${range[0]}` : `Likely quality ${range[0]} to ${range[1]}`);
+  if (r.craft) lines.push(`${r.practice} practice${practiceIsLow(c, r.id) ? ' (a quarter: it is far below your level)' : ''}`);
+  return lines.length ? `<p class="outcome">${escapeHtml(lines.join(' · '))}</p>` : '';
 }
 
 /** Where to get a craft's tool: who sells it and where, the recipe that makes it, and a people's free first one. */

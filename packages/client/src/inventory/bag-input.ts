@@ -1,4 +1,4 @@
-import { GOLD, ITEMS, SLOT_NAMES, type BagMessage, type Character, type EquipSlot } from '@co-mmo/shared';
+import { GOLD, ITEMS, RECIPES, SLOT_NAMES, type BagMessage, type Character, type EquipSlot } from '@co-mmo/shared';
 import { useWord } from './bag-html.ts';
 import { BagDrag, type DragEnd } from './drag.ts';
 import { gridStep, type GridMove } from './grid.ts';
@@ -22,6 +22,8 @@ export interface BagInputActions {
   typing(): boolean;
   /** Moves one to the docked window: sells it to the shop, offers it in the trade or puts the stack in the stash; false when none takes it. */
   toOther?(item: string, index?: number): boolean;
+  /** Opens the Crafting book on the recipes that use this thing. */
+  makeWith?(item: string): void;
 }
 
 /** Arrow keys as grid moves; the bag leaves WASD to walking, and S to splitting. */
@@ -115,6 +117,10 @@ export class BagInput {
     const use = useWord(stack.item);
     if (use) entries.push({ label: use, run: () => this.actions.use(stack.item) });
     if (!ITEMS[stack.item]?.bound) entries.push({ label: stack.qty > 1 ? `Drop all ${stack.qty}` : 'Drop', run: () => this.dropStack(index) });
+    // A thing some recipe uses: the Crafting book can show what it makes.
+    if (this.actions.makeWith && Object.values(RECIPES).some((r) => r.materials.some((m) => m.item === stack.item))) {
+      entries.push({ label: 'What can I make with this?', run: () => this.actions.makeWith!(stack.item) });
+    }
     entries.push({ label: 'Sort the bag', run: () => this.actions.bag({ t: 'bag', action: 'sort' }) });
     const split: MenuSplit | undefined = stack.qty > 1 && stack.item !== GOLD
       ? { qty: stack.qty, run: (qty) => this.actions.bag({ t: 'bag', action: 'split', from: index, qty }) }

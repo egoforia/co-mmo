@@ -11,7 +11,11 @@ import {
   countWith,
   filterRecipes,
   generateRegion,
+  materialSourceWords,
   newCharacter,
+  practiceIsLow,
+  qualityRange,
+  recipePractice,
   recipeFacts,
   toolId,
   toolSources,
@@ -115,5 +119,30 @@ describe('where to get a tool', () => {
     for (const [npc, at] of Object.entries(PEOPLE_LANDS)) expect(stands.get(npc), npc).toEqual(at);
     const toolSellers = Object.entries(SHOPS).filter(([, s]) => s.sells.some((x) => x.item.startsWith('tool-'))).map(([id]) => id);
     for (const npc of toolSellers) expect(whereIs(npc)?.land, npc).toBeTruthy();
+  });
+});
+
+describe('crafting book extras', () => {
+  it('says where a material comes from', () => {
+    expect(materialSourceWords('temple-sage')).toBe('Gathered at the Sage Bush in the Sanctum.');
+    expect(materialSourceWords('wolf-pelt')).toMatch(/^Dropped by Thorn Wolf in /);
+    expect(materialSourceWords('heartwood')).toMatch(/^Gathered at the Old Oak Stump in Whispering Woods; dropped by Bark Golem\.$/);
+  });
+
+  it('gives the practice and quality range the server would', () => {
+    const c = cervid();
+    const tonic = recipeFacts(c, 'sage-tonic')!;
+    expect(tonic.practice).toBe(recipePractice(c, 'sage-tonic'));
+    const [low, high] = qualityRange(c, 'pelt-cloak')!;
+    expect(low).toBeLessThan(high);
+    c.crafts = { ...c.crafts, herbalism: { level: 10, xp: 0 } };
+    expect(practiceIsLow(c, 'sage-tonic')).toBe(true);
+  });
+
+  it('sorts the most practice first among the ready ones', () => {
+    const c = cervid();
+    const shown = filterRecipes(allRecipeFacts(c), { show: 'ready', sort: 'practice' });
+    const xp = shown.map((f) => f.practice);
+    expect(xp).toEqual([...xp].sort((a, b) => b - a));
   });
 });

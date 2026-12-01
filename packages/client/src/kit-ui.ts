@@ -162,6 +162,11 @@ export class KitUi {
     this.book.toggle(open);
   }
 
+  /** Opens the Crafting book on the recipes that use `item` (the bag's "What can I make with this?"). */
+  craftWith(item: string): void {
+    this.book.openWith({ material: item });
+  }
+
   /** The server says what is being made, or that making stopped. */
   making(m: MakingMessage): void {
     this.book.making(m);

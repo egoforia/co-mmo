@@ -18,6 +18,8 @@ export interface RecipeFilters {
   material?: string;
   /** Words to find in the recipe's, result's or materials' names. */
   search?: string;
+  /** Ready first (the default), or the most practice first among what you can make or nearly make. */
+  sort?: 'ready' | 'practice';
 }
 
 /** The filters the book opens with: everything (the Owner chose "All"). */
@@ -50,11 +52,14 @@ export function passes(f: RecipeFacts, filters: RecipeFilters): boolean {
   return true;
 }
 
-/** The recipes that pass, ready first, then by the level they need, then by name. */
+/** The recipes that pass, ready first, then (sorting by practice) the most practice, then by the level they need and name. */
 export function filterRecipes(all: readonly RecipeFacts[], filters: RecipeFilters): RecipeFacts[] {
+  const byPractice = filters.sort === 'practice';
   return all
     .filter((f) => passes(f, filters))
-    .sort((a, b) => ORDER[a.readiness] - ORDER[b.readiness] || a.recipe.level - b.recipe.level || a.name.localeCompare(b.name));
+    .sort((a, b) => ORDER[a.readiness] - ORDER[b.readiness]
+      || (byPractice ? b.practice - a.practice : 0)
+      || a.recipe.level - b.recipe.level || a.name.localeCompare(b.name));
 }
 
 /** How many recipes would show with `filters` changed by `change`, for the count on each choice. */

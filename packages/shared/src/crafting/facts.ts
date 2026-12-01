@@ -3,7 +3,7 @@
 // materials and how many you have, and every reason you can't make it yet.
 // The server still decides with cannotCraft; these facts agree with it.
 import { CRAFTS, bestTool, craftLevel, isMastered, type CraftId } from '../crafts.ts';
-import { RECIPES, cannotCraft, recipeCraft, recipeName, recipeTier, type RecipeDef, type RecipeTier } from '../kit.ts';
+import { RECIPES, cannotCraft, craftPractice, recipeCraft, recipeName, recipeTier, type RecipeDef, type RecipeTier } from '../kit.ts';
 import type { MaterialFamily } from '../materials.ts';
 import { toolPhrase } from './sources.ts';
 import { ITEMS, itemCount, type Character, type EquipSlot, type InventorySlot } from '../rpg.ts';
@@ -42,6 +42,8 @@ export interface RecipeFacts {
   /** Each reason it can't be made now, in plain words, in the order the server checks them. */
   blockers: Blocker[];
   readiness: RecipeReadiness;
+  /** The practice one make gives its craft now (a quarter when far below your level). */
+  practice: number;
 }
 
 /** What kind of thing an item is, for the Gear filter. */
@@ -88,7 +90,7 @@ export function recipeFacts(c: Character, id: string, stash: readonly InventoryS
   // "Almost" is one thing short you can fetch: a tool, a material or bag room; levels and masteries take longer.
   const locked = blockers.length > 1 || blockers.some((b) => b.kind === 'level' || b.kind === 'master');
   const readiness: RecipeReadiness = !blockers.length ? 'ready' : locked ? 'locked' : 'almost';
-  return { id, recipe: r, name: recipeName(id), craft, gear: gearKind(r.result.item), tier: recipeTier(r), materials, families, blockers, readiness };
+  return { id, recipe: r, name: recipeName(id), craft, gear: gearKind(r.result.item), tier: recipeTier(r), materials, families, blockers, readiness, practice: craftPractice(c, r) };
 }
 
 /** The facts of every known recipe for `c`. */

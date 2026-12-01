@@ -6,6 +6,7 @@ import sharp from 'sharp';
 // The cut itself lives in postprocess/key-cut.ts.
 
 export { removeKeyBackground, removeKeySpill, type KeyCut } from './postprocess/key-cut.ts';
+export { removeGuideMarks, removeGuideMarksInFrame, type GuideClean } from './postprocess/guide-marks.ts';
 
 interface Raw {
   data: Buffer;

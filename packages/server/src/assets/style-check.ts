@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { parseJsonObject, type ChatModel } from '../ai/chat.ts';
 import { STYLE } from './style-profile.ts';
+import { removeGuideMarks } from './postprocess/guide-marks.ts';
 
 // The automated style check (design doc, Art style: "5. Automated style
 // check"). Free checks on the pixels run first; then, when a judge model is
@@ -76,6 +77,7 @@ export async function freeChecks(cutOut: Buffer, plainBackground: boolean): Prom
   if (s.black > 0.3) return { pass: false, why: 'large areas are pure black, which the Style Bible rules out' };
   if (s.white > 0.3) return { pass: false, why: 'large areas are pure white, which the Style Bible rules out' };
   if (s.neon > 0.25) return { pass: false, why: 'the colours are neon bright, which the Style Bible rules out' };
+  if ((await removeGuideMarks(cutOut)).removed > 0) return { pass: false, why: 'the white placement guide was painted into the picture' };
   return { pass: true };
 }
 

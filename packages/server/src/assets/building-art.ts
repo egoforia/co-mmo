@@ -12,7 +12,7 @@ import {
   type BuildingStyle,
   type Footprint,
 } from '@co-mmo/shared';
-import { makeSeamless, pixelate, removeKeyBackground, removeKeySpill, trimRows } from './postprocess.ts';
+import { makeSeamless, pixelate, removeGuideMarksInFrame, removeKeyBackground, removeKeySpill, trimRows } from './postprocess.ts';
 import { GUIDE_LABEL, footprintGuide } from './footprint-guide.ts';
 import { pictureName } from './names.ts';
 import type { GeneratedImage, ImageProvider, ImageRequest } from './provider.ts';
@@ -171,7 +171,10 @@ export async function processBuildingArt(job: BuildingArtJob, raw: Buffer, outDi
     out = await shrink(await makeSeamless(crop), TILE_ART_PIXELS, TILE_ART_PIXELS, 16);
   } else if (job.kind === 'furniture') {
     const { png: keyed, key } = await removeKeyBackground(png, undefined, { holes: true });
-    const trimmed = await sharp(await removeKeySpill(keyed, undefined, key)).trim({ threshold: 1 }).png().toBuffer({ resolveWithObject: true });
+    // The footprint guide it was sent sometimes comes back painted on the floor under it:
+    // cleared, but its frame kept, since painted to the guide the piece is sized right by it.
+    const { png: unmarked } = await removeGuideMarksInFrame(await removeKeySpill(keyed, undefined, key));
+    const trimmed = await sharp(unmarked).png().toBuffer({ resolveWithObject: true });
     // Painted standing on its tiles, as wide as their diamond; else as wide as its tile count.
     const w = Math.round(job.footprint ? isoSpan(job.footprint.width, job.footprint.height) / PIXEL_ART_SCALE : (job.width ?? 1) * TILE_ART_PIXELS);
     const h = Math.max(1, Math.round((w * trimmed.info.height) / trimmed.info.width));

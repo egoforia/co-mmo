@@ -5,10 +5,10 @@ import { biomeLook, hasShippedKit, type ArtEntry, type ArtManifest, type BiomeId
 import { GUIDE_LABEL, footprintGuide } from './footprint-guide.ts';
 import type { KitAsset } from './kit.ts';
 import { pictureName } from './names.ts';
-import { makeSeamless, removeKeyBackground } from './postprocess.ts';
+import { makeSeamless, removeGuideMarksInFrame, removeKeyBackground } from './postprocess.ts';
 import type { GeneratedImage, ImageProvider } from './provider.ts';
 import { buildPrompt, paintedFootprint } from './style.ts';
-import { fitToBox, fitToFootprint } from './wish-art.ts';
+import { fitToBox, scaleToFootprint } from './wish-art.ts';
 
 // The biome kit for biomes no launch region uses: the ground, water, trees
 // and rocks a wished region is built from. Each biome's kit is painted once,
@@ -310,7 +310,9 @@ export async function processKitAsset(asset: KitAsset, raw: Buffer, outDir: stri
     // Painted standing on its tiles, it is sized to them, not to its old box.
     const footprint = paintedFootprint(asset.id, asset.kind);
     if (footprint) {
-      out = await fitToFootprint(keyed, footprint);
+      // The footprint guide it was sent sometimes comes back painted on the ground under it:
+      // cleared, but its frame kept, since painted to the guide the piece is sized right by it.
+      out = await scaleToFootprint((await removeGuideMarksInFrame(keyed)).png, footprint);
       const { width = 0, height = 0 } = await sharp(out).metadata();
       size = { width, height };
       view = 'isometric';

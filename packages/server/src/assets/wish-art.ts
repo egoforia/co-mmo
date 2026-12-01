@@ -248,8 +248,13 @@ export async function fitToBox(png: Buffer, box: { width: number; height: number
  * camera, its height following.
  */
 export async function fitToFootprint(png: Buffer, footprint: Footprint): Promise<Buffer> {
-  const trimmed = await sharp(png).trim({ threshold: 1 }).png().toBuffer({ resolveWithObject: true });
+  return scaleToFootprint(await sharp(png).trim({ threshold: 1 }).png().toBuffer(), footprint);
+}
+
+/** Scales an already framed picture to the width of its footprint's diamond, its height following (`fitToFootprint` without the trim). */
+export async function scaleToFootprint(png: Buffer, footprint: Footprint): Promise<Buffer> {
+  const { width: w = 1, height: h = 1 } = await sharp(png).metadata();
   const width = Math.round(isoSpan(footprint.width, footprint.height));
-  const height = Math.max(1, Math.round((width * trimmed.info.height) / trimmed.info.width));
-  return sharp(trimmed.data).resize(width, height, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
+  const height = Math.max(1, Math.round((width * h) / w));
+  return sharp(png).resize(width, height, { fit: 'fill', kernel: 'lanczos3' }).png().toBuffer();
 }

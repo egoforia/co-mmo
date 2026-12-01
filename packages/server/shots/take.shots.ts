@@ -76,7 +76,8 @@ async function launch(): Promise<Browser> {
   // game's canvas wherever the mini map's canvas composites; SwiftShader draws it whole.
   const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
   try {
-    return await chromium.launch({ args });
+    // SHOTS_CHROME: a Chromium of your own, when Playwright's own browser is not installed (a laptop).
+    return await chromium.launch({ args, ...(process.env.SHOTS_CHROME ? { executablePath: process.env.SHOTS_CHROME } : {}) });
   } catch (err) {
     const cloud = '/opt/pw-browsers/chromium';
     if (!existsSync(cloud)) throw err;

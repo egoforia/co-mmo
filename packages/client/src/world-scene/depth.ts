@@ -49,3 +49,21 @@ export function roomFloorDepth(left: number, top: number, floor: number): number
 export function wallCapDepth(left: number, top: number, floor: number, full: boolean): number {
   return flatDepth(left, top, floor, full ? 0.3 : 0.4);
 }
+
+/**
+ * Depth of the foot shadows on the open ground (floor 0): one layer just
+ * above the ground tiles and under everything standing on them. Drawn as one
+ * layer, all of them go in a single batch; a shadow just under each tree or
+ * rock instead sat between lit pictures and cost a shader switch each (some
+ * 40 to 65 draw calls a frame in the woods).
+ */
+export const GROUND_SHADOW_DEPTH = GROUND_DEPTH + 1;
+
+/**
+ * Depth of the foot shadows on a room's or storey's floor whose top corner
+ * is world tile (left, top): just above its floor tiles, under its wall caps
+ * and everything standing inside, so a room's furniture shadows are one layer.
+ */
+export function floorShadowDepth(left: number, top: number, floor: number): number {
+  return flatDepth(left, top, floor, 0.45);
+}

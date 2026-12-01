@@ -48,6 +48,8 @@ import {
   type FloorView,
   GROUND_DEPTH,
   roomFloorDepth,
+  GROUND_SHADOW_DEPTH,
+  floorShadowDepth,
   HOUSE_RETRY_MS,
   HOUSE_TRIES,
   LABEL_DEPTH,
@@ -109,7 +111,7 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       const fit = fittedAt({ x: at.x + jitter, y: at.y, scale: 0.85 + rand2(x, y, 7) * 0.3 }, fitOf(key), flip);
       const baseDepth = PROJECTION.depth(feet.x, feet.y);
       const shadowW = (tile === Tile.Tree ? T * 1.45 : T * 1.05) * fit.scale;
-      const shadow = addContactShadow(scene, fit.x, at.y + 2, shadowW, baseDepth - 1.8).setVisible(currentFloor >= 0);
+      const shadow = addContactShadow(scene, fit.x, at.y + 2, shadowW, GROUND_SHADOW_DEPTH).setVisible(currentFloor >= 0);
       const img = scene.add.image(fit.x, fit.y, key).setOrigin(0.5, 0.97);
       img.setScale(fit.scale).setFlipX(flip);
       img.setDepth(baseDepth - 1);
@@ -302,6 +304,18 @@ const floors: FloorView[] = map.storeys.map((storey) => {
   return { layout, objects, tilemaps, buildings: views, kit, map, ground: data, chunks: new Map(), lamps, floors, stairs, edgeWalls, spots };
 }
 
+/**
+ * The shadow layer a landmark stands in: the floor of the storey it is on,
+ * the room floor of the building it stands in, else the open ground.
+ */
+function landmarkShadowDepth(map: RegionMap, ox: number, oy: number, floors: FloorView[], l: { x: number; y: number }, floor: number): number {
+  const [tx, ty] = [Math.floor(l.x), Math.floor(l.y - 0.01)];
+  const storey = floor ? floorAt(floors, tx, ty, floor)?.storey : undefined;
+  if (storey) return floorShadowDepth(ox + storey.x, oy + storey.y, storey.floor);
+  const b = map.buildings.find((b) => within(b, tx, ty));
+  return b ? floorShadowDepth(ox + b.x, oy + b.y, 0) : GROUND_SHADOW_DEPTH;
+}
+
 /** Landmarks: set pieces out in the land, furniture inside buildings, and furniture on the floors above and below. */
 export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, oy: number, views: BuildingView[], floors: FloorView[], art: ArtManifest): void {
   for (const l of map.landmarks) {
@@ -319,9 +333,8 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
     }
     if (parts.length > 0) {
       const centre = PROJECTION.toScreen((tiles.left + tiles.right) * 0.5, (tiles.top + tiles.bottom) * 0.5);
-      const minDepth = Math.min(...parts.map((p) => p.depth));
       const shadowSpan = Math.min(Math.max(pic.width, pic.height), 4) * T * 1.15;
-      const shadow = addContactShadow(scene, centre.x, centre.y - lift + 2, shadowSpan, minDepth - 0.18);
+      const shadow = addContactShadow(scene, centre.x, centre.y - lift + 2, shadowSpan, landmarkShadowDepth(map, ox, oy, floors, l, floor));
       parts.unshift(shadow);
     }
     const [tx, ty] = [Math.floor(l.x), Math.floor(l.y - 0.01)];

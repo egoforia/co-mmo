@@ -53,7 +53,7 @@ export interface Avatar {
   height?: number;
   /** How fast it walks, as a share of a player's speed, so its feet keep up with the ground. */
   pace?: number;
-  shadow: Phaser.GameObjects.Ellipse;
+  shadow: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;
   /** Its painted status icons (status-icons.ts), and which they are. */
   icons?: { keys: string; images: Phaser.GameObjects.Image[] };
@@ -179,7 +179,7 @@ export interface WorldSceneOptions {
 export const T = TILE_PIXELS;
 /** A Firebolt's flame, smaller than a torch's. */
 export const BOLT_LIGHT: Light = { ...FLAME_LIGHT, radius: 2 };
-export { LABEL_DEPTH, FLOOR_DEPTH, GROUND_DEPTH, floorLift, floorDepthOffset, roomFloorDepth, wallCapDepth } from './depth.ts';
+export { LABEL_DEPTH, FLOOR_DEPTH, GROUND_DEPTH, floorLift, floorDepthOffset, roomFloorDepth, wallCapDepth, GROUND_SHADOW_DEPTH, floorShadowDepth } from './depth.ts';
 /** How high low-cut cutaway walls stand in the isometric camera, as a share of a ground diamond's height (~20px). */
 export const WALL_RISE = 0.25;
 /** Subtle cool-grey directional shade applied to east-facing walls so 90° corners read clearly. */

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { REGION_SIZE, WORLD_REGIONS } from '@co-mmo/shared';
 import { PROJECTION } from '../src/projection.ts';
-import { GROUND_DEPTH, LABEL_DEPTH, floorDepthOffset, roomFloorDepth, wallCapDepth } from '../src/world-scene/depth.ts';
+import { GROUND_DEPTH, GROUND_SHADOW_DEPTH, LABEL_DEPTH, floorDepthOffset, floorShadowDepth, roomFloorDepth, wallCapDepth } from '../src/world-scene/depth.ts';
 
 /** Depth of something standing with its feet at world (x, y) on `floor`, as avatars.ts sorts it. */
 const standing = (x: number, y: number, floor = 0) => floorDepthOffset(floor) + PROJECTION.depth(x, y);
@@ -59,4 +59,22 @@ describe('isometric depth sorting across world coordinates', () => {
       }
     }
   });
+
+  it('draws foot shadows as one layer just above the surface they stand on', () => {
+    for (const s of squares) {
+      for (const [x, y] of [[s.left, s.top], [s.left + REGION_SIZE - 1, s.top + REGION_SIZE - 1]] as const) {
+        // On the open ground: above the ground tiles, under every trunk, rock and figure.
+        expect(GROUND_SHADOW_DEPTH).toBeGreaterThan(GROUND_DEPTH);
+        expect(GROUND_SHADOW_DEPTH).toBeLessThan(standing(x, y) - 1);
+        // On a room or storey floor: above its floor tiles, under its wall caps and all it holds.
+        for (const floor of [0, 1, 2]) {
+          const shadow = floorShadowDepth(x, y, floor);
+          expect(shadow).toBeGreaterThan(roomFloorDepth(x, y, floor));
+          expect(shadow).toBeLessThan(wallCapDepth(x, y, floor, false));
+          expect(shadow).toBeLessThan(standing(x + 0.5, y + 0.5, floor) - 1);
+        }
+      }
+    }
+  });
 });
+

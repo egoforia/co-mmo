@@ -1,6 +1,7 @@
 @import './editor/asset-picker.css';
 @import './inventory/item-card.css';
 @import './inventory/bag.css';
+@import './crafting/crafting.css';
 :root {
   --ink: #efe9dc;
   --muted: #b9b2a4;

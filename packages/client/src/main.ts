@@ -468,6 +468,7 @@ function play(token: string): void {
       say: (text) => chat?.add({ kind: 'system', text }),
       hotbar: (slots) => connection.send({ t: 'hotbar', slots }),
       craft: (recipe, lean) => connection.send({ t: 'craft', recipe, ...(lean ? { lean } : {}) }),
+      stash: () => stash?.lastSeen() ?? [],
       shop: (action, npc, id, qty, replace) => connection.send({ t: 'shop', action, npc, id, ...(qty ? { qty } : {}), ...(replace ? { replace } : {}) }),
       trade: (m) => connection.send(m),
       typing: () => isTyping() || isEditing(),

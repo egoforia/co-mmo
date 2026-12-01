@@ -46,16 +46,17 @@ function kindWords(item: string): string {
 /**
  * The card's HTML for `item`. `worn` marks a piece the character wears now:
  * it shows its drop chance instead of a comparison. `qty` is the stack size,
- * `hint` what a click on it does.
+ * `hint` what a click on it does, `unmade` a recipe's result (no maker yet).
  */
-export function itemCardHtml(c: Pick<Character, 'equipment'>, item: string, opts: { worn?: boolean; qty?: number; hint?: string; history?: HistoryWords } = {}): string {
+export function itemCardHtml(c: Pick<Character, 'equipment'>, item: string, opts: { worn?: boolean; qty?: number; hint?: string; history?: HistoryWords; unmade?: boolean } = {}): string {
   const def = ITEMS[item];
   if (!def) return '';
   const lines = [
     def.material ? materialWords(def) : '',
     def.style ? styleWords(def, regionName) : '',
     def.tool ? toolWords(def) : '',
-    copyWords(def),
+    // A recipe's result is not made yet: no maker to name.
+    opts.unmade ? '' : copyWords(def),
     opts.history?.(item).trim() ?? '',
   ].filter(Boolean);
   const changes = def.slot && !opts.worn ? compareGear(c, item) : [];

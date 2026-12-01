@@ -1,4 +1,4 @@
-import { ITEMS, STASH_CHEST, STASH_REACH, type Landmark, type StashMessage, type StashViewMessage } from '@co-mmo/shared';
+import { ITEMS, STASH_CHEST, STASH_REACH, type InventorySlot, type Landmark, type StashMessage, type StashViewMessage } from '@co-mmo/shared';
 import { escapeHtml } from './ui.ts';
 import { artSrc, itemIcon } from './wished.ts';
 
@@ -16,6 +16,7 @@ export interface StashActions {
 /** The stash window. */
 export class StashUi {
   private view: StashViewMessage | null = null;
+  private seen: readonly InventorySlot[] = [];
 
   constructor(private readonly actions: StashActions) {
     window.addEventListener('keydown', (e) => {
@@ -38,6 +39,11 @@ export class StashUi {
     return this.view !== null;
   }
 
+  /** What the stash held when last seen, kept after it closes (the Crafting book's "+3 in your stash"). */
+  lastSeen(): readonly InventorySlot[] {
+    return this.seen;
+  }
+
   /** Asks the server to open the stash; it answers with what it holds. */
   ask(): void {
     this.actions.send({ t: 'stash', action: 'open' });
@@ -47,6 +53,7 @@ export class StashUi {
   show(view: StashViewMessage): void {
     if (!view.open) return this.close();
     this.view = view;
+    this.seen = view.slots;
     this.render();
     $('stash').hidden = false;
   }

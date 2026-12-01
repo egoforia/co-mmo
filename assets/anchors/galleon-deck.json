@@ -5,7 +5,7 @@
     "name": "Galleon deck planks",
     "kind": "tile",
     "biome": "sunlit-shore",
-    "silhouetteHook": "old salt-bleached ship deck planks running left to right, with drifts of sand in the gaps",
+    "silhouetteHook": "old waterlogged ship deck planks running left to right, with dark wet sand in the gaps",
     "body": "flat wooden deck seen from above, planks spread evenly",
     "materials": [
       "old wood",
@@ -13,8 +13,8 @@
       "iron nails"
     ],
     "colors": {
-      "main": "weathered grey-brown wood",
-      "secondary": "golden sand",
+      "main": "dark salt-stained umber wood (#4a3e34)",
+      "secondary": "wet basalt sand (#2e3238)",
       "accent": "rusty nail heads"
     },
     "details": [
@@ -23,11 +23,11 @@
     ],
     "mood": "abandoned, salty"
   },
-  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Sunlit Shore. Palette leans on its key colours; light tint and mood of Sunlit Shore.\nSubject: Galleon deck planks (tile). Most recognisable feature: old salt-bleached ship deck planks running left to right, with drifts of sand in the gaps. Body and shape: flat wooden deck seen from above, planks spread evenly. Materials: old wood, sand, iron nails. Colours: main weathered grey-brown wood, secondary golden sand, small accent of rusty nail heads. Details: nail heads; sand in the gaps. Mood: abandoned, salty.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.\nAlso: Style Bible v4 (\"Twilight Mythic\"): chiseled dark low-poly 3D diorama facets, deep twilight-slate and obsidian-indigo shadows, weathered salt-darkened timber and tarnished bronze/iron, subtle bioluminescent cyan or warm amber flame accents, zero bright cartoon saturation.",
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Sunlit Shore. Palette leans on its key colours; light tint and mood of Sunlit Shore.\nSubject: Galleon deck planks (tile). Most recognisable feature: old waterlogged ship deck planks running left to right, with dark wet sand in the gaps. Body and shape: flat wooden deck seen from above, planks spread evenly. Materials: old wood, sand, iron nails. Colours: main dark salt-stained umber wood (#4a3e34), secondary wet basalt sand (#2e3238), small accent of rusty nail heads. Details: nail heads; sand in the gaps. Mood: abandoned, salty.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.\nAlso: Style Bible v4 (\"Twilight Mythic\"): chiseled dark low-poly 3D diorama facets, deep twilight-slate and obsidian-indigo shadows, weathered salt-darkened timber and tarnished bronze/iron, subtle bioluminescent cyan or warm amber flame accents, zero bright cartoon saturation.",
   "references": [],
   "provider": "gemini",
   "model": "gemini-2.5-flash-image",
   "styleVersion": 2,
   "mimeType": "image/png",
-  "createdAt": "2026-11-30T22:34:44.733Z"
+  "createdAt": "2026-12-01T13:42:59.668Z"
 }

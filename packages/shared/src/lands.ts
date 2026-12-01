@@ -52,7 +52,7 @@ export const LAND_CREATURES: Record<string, CreatureDef> = {
     behavior: 'timid', level: 1, speed: 2.8, notice: 3, drops: [{ item: 'crab-shell', chance: 0.4 }, { item: 'pearl', chance: 0.15 }],
   }),
   'drowned-deckhand': levelledCreature({
-    name: 'Drowned Deckhand', art: 'shore-drowned-deckhand', size: 'medium', description: 'A brine-soaked anglerfish corsair bound in rotting kelp and tarred rope, still pacing the watch of a galleon swallowed by the abyss.',
+    name: 'Brine-Corsair', art: 'shore-drowned-deckhand', size: 'medium', description: 'A brine-soaked anglerfish corsair bound in rotting kelp and tarred rope, still pacing the watch of a galleon swallowed by the abyss.',
     behavior: 'patrol', active: 'night', level: 4, speed: 2.2, notice: 3.5, undead: true, drops: [{ item: 'pearl', chance: 0.35 }, { item: 'coral-spear', chance: 0.08 }],
   }),
   'dune-jackal': levelledCreature({
@@ -60,7 +60,7 @@ export const LAND_CREATURES: Record<string, CreatureDef> = {
     behavior: 'pack', active: 'night', level: 3, speed: 3.1, notice: 4.5, drops: [{ item: 'jackal-fang', chance: 0.5 }, { item: 'tonic', chance: 0.15 }],
   }),
   'mummy-guard': levelledCreature({
-    name: 'Mummy Guard', art: 'desert-mummy-guard', size: 'high', description: 'A tall mummified jackal-sentinel in spiced linen and a tarnished gold war-mask, bound by an undying oath to a forgotten pharaoh.',
+    name: 'Jackal Sentinel', art: 'desert-mummy-guard', size: 'high', description: 'A tall mummified jackal-sentinel in spiced linen and a tarnished gold war-mask, bound by an undying oath to a forgotten pharaoh.',
     behavior: 'patrol', active: 'night', level: 4, speed: 2, notice: 3.5, tough: 1.3, undead: true, drops: [{ item: 'ancient-linen', chance: 0.6 }, { item: 'sunstone-amulet', chance: 0.05 }],
   }),
   'sand-wyrm': levelledCreature({
@@ -68,7 +68,7 @@ export const LAND_CREATURES: Record<string, CreatureDef> = {
     behavior: 'guard', level: 5, speed: 2.4, notice: 4, tough: 2.5, drops: [{ item: 'wyrm-scale', chance: 0.8 }, { item: 'sunstone-amulet', chance: 0.15 }],
   }),
   'crypt-skeleton': levelledCreature({
-    name: 'Crypt Skeleton', art: 'desert-mummy-guard', size: 'medium', description: 'Horned beastfolk bones wired with tarnished silver, pacing the cold ossuary vaults beneath the High Cathedral.',
+    name: 'Ossuary Antler-Warden', art: 'sanctum-antler-warden', size: 'medium', description: 'The antlered bones of a beastfolk cathedral warden, wired with tarnished silver and still keeping watch over the cold ossuary vaults beneath the High Cathedral.',
     behavior: 'patrol', level: 3, speed: 2.1, notice: 3.5, undead: true, drops: [{ item: 'ancient-bone', chance: 0.6 }, { item: 'holy-water', chance: 0.2 }],
   }),
   'chained-demon': levelledCreature({
@@ -219,7 +219,7 @@ export const LAND_QUESTS: Record<string, QuestDef> = {
     title: 'The Sun King\'s Guards',
     giver: 'sultana-zahra',
     offer: 'When the cold stars crest the dunes, the jackal-masked sentinels march out of the Sun King\'s sunken tomb, enforcing the edicts of a throne turned to dust. No caravan dares cross the basalt waste. Lay four of them to rest.',
-    waiting: 'They march only under the night stars between the sunken tomb and the black-gold pyramid. Four mummy guards.',
+    waiting: 'They march only under the night stars between the sunken tomb and the black-gold pyramid. Four jackal sentinels.',
     thanks: 'The caravan bells ring across the waste once more. The Mirage Palace remembers its debt to you.',
     goal: { kind: 'defeat', creature: 'mummy-guard', count: 4 },
     reward: { xp: 120, gold: 50, items: [{ item: 'tonic', qty: 3 }] },

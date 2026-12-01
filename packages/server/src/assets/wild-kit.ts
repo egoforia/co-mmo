@@ -8,6 +8,7 @@ import { pictureName } from './names.ts';
 import { makeSeamless, removeGuideMarksInFrame, removeKeyBackground } from './postprocess.ts';
 import type { GeneratedImage, ImageProvider } from './provider.ts';
 import { buildPrompt, paintedFootprint } from './style.ts';
+import { retryNote, tileChecks } from './style-check.ts';
 import { fitToBox, scaleToFootprint } from './wish-art.ts';
 
 // The biome kit for biomes no launch region uses: the ground, water, trees
@@ -287,7 +288,12 @@ export async function paintKitAsset(
   }
   const words = buildPrompt(asset, footprint);
   const prompt = extra.prompt?.trim() ? extra.prompt : extra.note?.trim() ? `${words}\nAlso: ${extra.note.trim()}` : words;
-  const image = await provider.generate({ prompt, references, labels });
+  let image = await provider.generate({ prompt, references, labels });
+  // A ground texture painted too pale is painted once more, told why.
+  if (asset.kind === 'tile') {
+    const verdict = await tileChecks(image.data);
+    if (!verdict.pass) image = await provider.generate({ prompt: `${prompt}\n${retryNote(verdict.why!)}`, references, labels });
+  }
   // The untouched picture is kept, so it can be processed again for free.
   await mkdir(resolve(outDir, 'raw'), { recursive: true });
   await writeFile(resolve(outDir, 'raw', `${asset.id}.png`), await sharp(image.data).png().toBuffer());

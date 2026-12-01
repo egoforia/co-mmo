@@ -16,6 +16,7 @@ import { makeSeamless, pixelate, removeGuideMarksInFrame, removeKeyBackground, r
 import { GUIDE_LABEL, footprintGuide } from './footprint-guide.ts';
 import { pictureName } from './names.ts';
 import type { GeneratedImage, ImageProvider, ImageRequest } from './provider.ts';
+import { retryNote, tileChecks } from './style-check.ts';
 import { BASE_PROMPT, KEY_COLOR, NEGATIVE_PROMPT, footprintWords, paintedFootprint } from './style.ts';
 import { STYLE } from './style-profile.ts';
 
@@ -145,7 +146,12 @@ export async function paintBuildingArt(
     references.push({ mimeType: 'image/png', data: await footprintGuide(job.tiles ?? job.footprint) });
     labels.push(GUIDE_LABEL);
   }
-  const image = await provider.generate({ prompt: job.prompt, references, labels, aspectRatio: job.aspectRatio, size: job.size });
+  let image = await provider.generate({ prompt: job.prompt, references, labels, aspectRatio: job.aspectRatio, size: job.size });
+  // A floor or wall texture painted too pale is painted once more, told why.
+  if (job.kind === 'tile') {
+    const verdict = await tileChecks(image.data);
+    if (!verdict.pass) image = await provider.generate({ prompt: `${job.prompt}\n${retryNote(verdict.why!)}`, references, labels, aspectRatio: job.aspectRatio, size: job.size });
+  }
   await mkdir(dirs.rawDir, { recursive: true });
   await writeFile(resolve(dirs.rawDir, `${job.id}.png`), await sharp(image.data).png().toBuffer());
   return { image, entry: await processBuildingArt(job, image.data, dirs.outDir) };

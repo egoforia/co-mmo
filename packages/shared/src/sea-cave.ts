@@ -108,7 +108,7 @@ export const SEA_CAVE_FLOORS: CaveFloor[] = [
       '####..cc..==......####',
       '##########DD##########',
     ],
-    den: { creature: 'drowned-deckhand', name: 'Drowned Deckhand', asset: 'shore-drowned-deckhand', count: 4 },
+    den: { creature: 'drowned-deckhand', name: 'Brine-Corsair', asset: 'shore-drowned-deckhand', count: 4 },
   },
   {
     floor: -1, name: 'the Tide Grotto',
@@ -152,7 +152,7 @@ export const SEA_CAVE_FLOORS: CaveFloor[] = [
       '######################',
       '######################',
     ],
-    den: { creature: 'drowned-deckhand', name: 'Drowned Deckhand', asset: 'shore-drowned-deckhand', count: 2 },
+    den: { creature: 'drowned-deckhand', name: 'Brine-Corsair', asset: 'shore-drowned-deckhand', count: 2 },
   },
 ];
 

@@ -376,6 +376,11 @@ export function toApiCall(raw: RawCall, secrets: string[], id: string): ApiCall 
   };
 }
 
+/** A call without its headers and bodies, as lists show it. */
+export function callSummary(call: ApiCall): ApiCallSummary {
+  return summary(call);
+}
+
 function summary(call: ApiCall): ApiCallSummary {
   const { requestHeaders: _a, responseHeaders: _b, requestBody: _c, responseBody: _d, ...rest } = call;
   return rest;

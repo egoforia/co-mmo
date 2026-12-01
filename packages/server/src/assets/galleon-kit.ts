@@ -43,8 +43,8 @@ const PROP_LOOKS: Record<string, Look> = {
 export const GALLEON_KIT: KitAsset[] = [
   {
     id: 'galleon-deck', name: 'Galleon deck planks', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'old salt-bleached ship deck planks running left to right, with drifts of sand in the gaps', body: 'flat wooden deck seen from above, planks spread evenly',
-    materials: ['old wood', 'sand', 'iron nails'], colors: { main: 'weathered grey-brown wood', secondary: 'golden sand', accent: 'rusty nail heads' },
+    silhouetteHook: 'old waterlogged ship deck planks running left to right, with dark wet sand in the gaps', body: 'flat wooden deck seen from above, planks spread evenly',
+    materials: ['old wood', 'sand', 'iron nails'], colors: { main: 'dark salt-stained umber wood (#4a3e34)', secondary: 'wet basalt sand (#2e3238)', accent: 'rusty nail heads' },
     details: ['nail heads', 'sand in the gaps'], mood: 'abandoned, salty',
   },
   {

@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import type { PicturedWish } from '@co-mmo/shared';
 import { GeminiChat, type ChatModel, type ChatRequest } from '../src/ai/chat.ts';
-import { freeChecks, judgePicture } from '../src/assets/style-check.ts';
+import { freeChecks, judgePicture, meanLightness, tileChecks, TILE_MAX_LIGHTNESS } from '../src/assets/style-check.ts';
 import { removeKeyBackground } from '../src/assets/postprocess.ts';
 import { reuseCandidates } from '../src/assets/reuse.ts';
 import { account, api, app, joined, start, wish } from './helpers.ts';
@@ -177,4 +177,25 @@ describe('painting a wish with the style check', () => {
     expect(saved.status).toBe(200);
     expect(store.settings.ai.styleCheck).toEqual({ judge: { provider: 'offline', model: 'scripted' }, retries: 2, reuse: false });
   });
+});
+
+describe('the free check for ground, floor and wall textures', () => {
+  const plain = (hex: string) => sharp({ create: { width: 64, height: 64, channels: 3, background: hex } }).png().toBuffer();
+
+  it('turns down a pale texture and passes a dark one', async () => {
+    expect((await tileChecks(await plain('#d8d0c0'))).why).toMatch(/too pale/);
+    expect(await tileChecks(await plain('#3a3f4a'))).toEqual({ pass: true });
+  });
+
+  it('passes every shipped ground, floor and wall texture', async () => {
+    const root = join(import.meta.dirname, '../../..');
+    const manifest = JSON.parse(await readFile(join(root, 'packages/client/public/art/manifest.json'), 'utf8')) as Record<string, { file: string; kind: string }>;
+    const pale: string[] = [];
+    for (const [id, entry] of Object.entries(manifest)) {
+      if (entry.kind !== 'tile') continue;
+      const lightness = await meanLightness(await readFile(join(root, 'packages/client/public', entry.file)));
+      if (lightness > TILE_MAX_LIGHTNESS) pale.push(`${id} (${Math.round(lightness)})`);
+    }
+    expect(pale).toEqual([]);
+  }, 30_000);
 });

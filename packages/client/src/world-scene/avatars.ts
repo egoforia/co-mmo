@@ -1,6 +1,7 @@
 // Avatars (players, creatures, NPCs, fallen bodies), walk cycle animations,
 // figure baseline/height metrics cache, and vision-mapped held items.
 
+import { addContactShadow } from './atmosphere.ts';
 import Phaser from 'phaser';
 import {
   CREATURES,
@@ -218,7 +219,9 @@ export function makeAvatar(
   fallback = 'zephyr-falcon',
 ): Avatar {
   const key = scene.textures.exists(texture) ? texture : fallback;
-  const shadow = scene.add.ellipse(0, 0, T * 0.6, T * 0.22, 0x0c0e1a, 0.38);
+  // The painted contact-shadow pad the trees and rocks stand on, not a drawn ellipse. A figure
+  // keeps its own depth, under its body: it walks from the ground onto room floors and storeys.
+  const shadow = addContactShadow(scene, 0, 0, T * 0.6, 0);
   const body = litFigure(scene, scene.add.sprite(0, 0, key).setOrigin(0.5, 0.97));
   const label = scene.add
     .text(0, 0, name, {
@@ -297,7 +300,7 @@ export function destroyAvatar(scene: Phaser.Scene, a: Avatar): void {
   dropLight(scene, a.held?.lit);
   dropLight(scene, a.offHeld?.lit);
   a.body.destroy();
-  a.shadow.destroy();
+  a.shadow?.destroy();
   a.label.destroy();
   a.bar?.bg.destroy();
   a.bar?.fill.destroy();
@@ -360,7 +363,7 @@ export function placeAvatar(
   const py = py0 - floorLift(floor);
   const depth = floorDepthOffset(floor) + PROJECTION.depth(origin.x + x, origin.y + y);
   a.at = { x, y };
-  a.shadow.setPosition(px, py + T / 16);
+  a.shadow?.setPosition(px, py + T / 16);
   a.body.setPosition(px + a.nudge.x, py + T / 10 + a.nudge.y);
   const top = py + T / 10 - a.body.displayHeight * a.body.originY;
   a.label.setPosition(px, top - 4);
@@ -369,7 +372,7 @@ export function placeAvatar(
     keepDepth(a.bar.fill.setPosition(px - T * 0.3, top - T * 0.3), LABEL_DEPTH);
   }
   // Lower on screen draws in front; set only when it changes, so a still crowd sorts nothing.
-  keepDepth(a.shadow, depth - 2);
+  if (a.shadow) keepDepth(a.shadow, depth - 2);
   keepDepth(a.body, depth);
   keepDepth(a.label, LABEL_DEPTH);
   placeStatusIcons(a);

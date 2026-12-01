@@ -245,6 +245,15 @@ in `packages/server/src/assets/skill-anchors.ts`):
 
 Until a picture is painted, nothing shows in its place.
 
+## 9b. Atmosphere
+
+The world's atmosphere (`packages/server/src/assets/atmosphere-art.ts`) is seven painted pictures, never drawn in code: the contact-shadow pad under everything that stands, drifting motes, snowflakes, raindrops, dust wisps, puddle ripples and ground mist. They are painted pale and neutral so the game can tint each one per biome and weather (`packages/client/src/world-scene/atmosphere.ts`).
+
+- **Crisp ones** (mote, snowflake, rain streak, dust wisp, ripple) are ordinary `effect` sprites on magenta, painted beside `fx-ember` and `fx-slash` so their facets match the spell effects, and cut with the usual key cut and `freeChecks`.
+- **Soft ones** (contact shadow, mist) are painted as one white shape on black. `maskToAlpha` turns the brightness into opacity, and `maskChecks` turns down a mask with colour, one that runs off the edge, and one that is nearly empty.
+- `npm run atmosphere-art` paints the missing ones (or `--only <id>`), retries once with the reason, and ships each at its game size with a manifest entry. It runs through the art tools' meter. `--process-only` cuts them again from the kept originals for free.
+- A layer whose picture is missing is not drawn. Foot shadows draw as one layer per surface (the ground, a room's floor, a storey's floor), so they batch instead of costing a shader switch each.
+
 ## 10. Image Models and Providers
 
 Pictures are painted by Google AI Studio (Gemini image models) or by any

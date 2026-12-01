@@ -721,7 +721,7 @@ export class WorldScene extends Phaser.Scene {
           floor,
           group === this.npcs,
         );
-        for (const part of [remote.body, remote.shadow, remote.label]) part.setVisible(seen);
+        for (const part of [remote.body, remote.shadow, remote.label]) part?.setVisible(seen);
         if (remote.bar) {
           remote.bar.bg.setVisible(seen);
           remote.bar.fill.setVisible(seen);

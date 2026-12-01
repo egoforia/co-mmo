@@ -7,11 +7,11 @@ vi.mock('phaser', () => ({ default: { Tilemaps: { TilemapLayer: class {} } } }))
 const { forgetShade, keepDepth, setDepthShade } = await import('../src/world-scene/types.ts');
 
 /** A picture that counts how often it is tinted and made solid. */
-function picture(baseTint?: number) {
+function picture(baseTint?: number, keepLook = false) {
   const calls = { tint: [] as number[], clear: 0, alpha: 0 };
   const o = {
     scene: {},
-    getData: (key: string) => (key === 'baseTint' ? baseTint : undefined),
+    getData: (key: string) => (key === 'baseTint' ? baseTint : key === 'keepLook' ? keepLook : undefined),
     setTint: (t: number) => calls.tint.push(t),
     clearTint: () => calls.clear++,
     setAlpha: () => calls.alpha++,
@@ -62,4 +62,12 @@ describe('depth', () => {
     keepDepth(o as never, 6);
     expect(sets).toBe(2);
   });
+
+  it('leaves a contact shadow its own dark tint and see-through alpha on every floor', () => {
+    const { o, calls } = picture(undefined, true);
+    setDepthShade(o, 0);
+    setDepthShade(o, 2);
+    expect(calls).toEqual({ tint: [], clear: 0, alpha: 0 });
+  });
 });
+

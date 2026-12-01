@@ -229,7 +229,7 @@ export function addContactShadow(
 ): Phaser.GameObjects.Image | undefined {
   if (!scene.textures.exists(CONTACT_SHADOW_KEY)) return undefined;
   const img = scene.add.image(x, y, CONTACT_SHADOW_KEY).setOrigin(0.5, 0.5);
-  img.setData('unlit', true);
+  img.setData('unlit', true).setData('keepLook', true);
   img.setDisplaySize(widthPx, widthPx * 0.5);
   // The pad is painted white, like every atmosphere picture; a shadow is it tinted near black.
   img.setTint(SHOWN.shadow.tint);

@@ -286,6 +286,8 @@ export function forgetShade(o: Phaser.GameObjects.GameObject): void {
 export function setDepthShade(o: Phaser.GameObjects.GameObject, deltaFloors: number, keepAlpha = false): void {
   if (!o.scene) return;
   if (o instanceof Phaser.Tilemaps.TilemapLayer && !o.layer) return;
+  // A contact shadow keeps its own dark tint and see-through alpha on every floor.
+  if (typeof o.getData === 'function' && o.getData('keepLook')) return;
   const alphaObj = o as Partial<Phaser.GameObjects.Components.Alpha>;
   const tintObj = o as Partial<Phaser.GameObjects.Components.Tint>;
   const tint = deltaFloors > 0 ? lowerFloorTint(deltaFloors) : undefined;

@@ -159,6 +159,10 @@ which every craft needs in the bag and which wear out now and then. A recipe
 names its craft and level (`RecipeDef.craft`, `level`); a wished one takes
 its main material's craft (`recipeCraft`). Tool pictures are in
 `server/src/assets/craft-tool-anchors.ts`, painted first from the Art tab.
+Shared `crafting.ts` + `crafting/` feed the Crafting book: `facts.ts` (each
+recipe's craft, gear kind, materials, readiness and blockers, agreeing with
+`cannotCraft`), `filters.ts` (show, tool, gear, material, words) and
+`sources.ts` (`toolSources`: who sells a tool and where, `PEOPLE_LANDS`).
 Shared `gathering.ts` holds the gathering spots: four kinds per shipped
 biome (`SPOTS`), the materials only gathering gives, and `layOutSpots`,
 which `layOut` (world.ts) calls so every land of a biome gets its spots on

@@ -40,6 +40,7 @@ export * from './gathering.ts';
 export * from './spot-states.ts';
 export * from './crafts.ts';
 export * from './recipes.ts';
+export * from './crafting.ts';
 export * from './workshop.ts';
 export * from './walk-rig.ts';
 export * from './walk.ts';

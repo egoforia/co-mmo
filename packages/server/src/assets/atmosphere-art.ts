@@ -56,11 +56,11 @@ const mask = (id: string, name: string, hook: string, width: number, height: num
 
 /** The seven atmosphere pictures, by the id the game loads them under. */
 export const ATMOSPHERE_ANCHORS: AtmosphereAnchor[] = [
-  effect('atmo-mote', 'Drifting mote', 'one tiny crisp faceted spark of light, a little four-pointed gem of light', 'a single small faceted spark seen face-on, crisp edges, no glow around it', 32, 32),
+  effect('atmo-mote', 'Drifting mote', 'one single crisp faceted four-pointed spark of light, alone', 'one four-pointed faceted spark filling the middle of the picture, seen face-on, crisp edges', 32, 32, ['nothing else at all around it: no shards, fragments, swirls, trails or smaller sparks']),
   effect('atmo-snowflake', 'Snowflake', 'one small crisp faceted six-pointed snowflake', 'a single small six-pointed flake of carved ice facets, seen face-on', 32, 32),
   effect('atmo-rain-streak', 'Raindrop streak', 'one thin straight falling raindrop streak, tapering to a point at the top', 'a single long thin vertical streak of water, faceted, much taller than wide', 8, 64, ['upright, perfectly vertical']),
   effect('atmo-dust-wisp', 'Dust wisp', 'one short curl of wind-blown grit and sand', 'a single small horizontal curl of sand grains blowing to the right, flat facets', 48, 24),
-  effect('atmo-ripple', 'Puddle ripple', 'one thin flat ring of a raindrop ripple on a puddle', 'a single thin oval ring lying flat on the ground, seen from the isometric camera so it is twice as wide as tall, empty inside', 64, 32, ['the inside of the ring is empty background']),
+  effect('atmo-ripple', 'Puddle ripple', 'one thin flat ring of a raindrop ripple on a puddle', 'a single thin oval ring lying flat on the ground, seen from the isometric camera so it is twice as wide as tall, empty inside', 64, 32, ['the inside of the ring is empty background', 'nothing else at all around the ring: no shards, splashes, droplets or fragments']),
   mask('atmo-contact-shadow', 'Contact shadow pad', 'one flat soft oval twice as wide as it is tall, solid and brightest in its middle and fading smoothly to black at its rim, like a soft shadow on the ground under a standing thing seen from above at a 2:1 angle', 128, 64),
   mask('atmo-mist', 'Ground mist bank', 'one long low bank of drifting mist, about twice as wide as tall, made of two or three overlapping soft rounded layers of slightly different brightness, with soft wisps at its edges, fading smoothly to black before every edge', 256, 128),
 ];

@@ -1,4 +1,46 @@
 {
+  "atmo-contact-shadow": {
+    "file": "art/atmo-contact-shadow.png",
+    "kind": "effect",
+    "width": 128,
+    "height": 64
+  },
+  "atmo-dust-wisp": {
+    "file": "art/atmo-dust-wisp.png",
+    "kind": "effect",
+    "width": 48,
+    "height": 24
+  },
+  "atmo-mist": {
+    "file": "art/atmo-mist.png",
+    "kind": "effect",
+    "width": 256,
+    "height": 128
+  },
+  "atmo-mote": {
+    "file": "art/atmo-mote.png",
+    "kind": "effect",
+    "width": 32,
+    "height": 32
+  },
+  "atmo-rain-streak": {
+    "file": "art/atmo-rain-streak.png",
+    "kind": "effect",
+    "width": 8,
+    "height": 64
+  },
+  "atmo-ripple": {
+    "file": "art/atmo-ripple.png",
+    "kind": "effect",
+    "width": 64,
+    "height": 32
+  },
+  "atmo-snowflake": {
+    "file": "art/atmo-snowflake.png",
+    "kind": "effect",
+    "width": 32,
+    "height": 32
+  },
   "bramble-cottage-door": {
     "file": "art/bramble-cottage-door.png",
     "kind": "tile",

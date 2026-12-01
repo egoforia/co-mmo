@@ -1,0 +1,22 @@
+{
+  "id": "atmo-mist",
+  "description": {
+    "name": "Ground mist bank",
+    "kind": "effect",
+    "biome": "any",
+    "silhouetteHook": "one long low bank of drifting mist, about twice as wide as tall, made of two or three overlapping soft rounded layers of slightly different brightness, with soft wisps at its edges, fading smoothly to black before every edge",
+    "body": "one long low bank of drifting mist, about twice as wide as tall, made of two or three overlapping soft rounded layers of slightly different brightness, with soft wisps at its edges, fading smoothly to black before every edge",
+    "colors": {
+      "main": "white on black"
+    },
+    "mood": "soft"
+  },
+  "route": "mask",
+  "prompt": "A soft greyscale mask for a game effect.\nOne single soft white shape on a plain pure black (#000000) background that fills the whole square frame.\nPure greyscale: no colour at all, no texture, no noise, no detail, no outline, no other objects, no text.\nThe shape sits in the middle with wide black margins, and fades to pure black well before every edge.\nShape: one long low bank of drifting mist, about twice as wide as tall, made of two or three overlapping soft rounded layers of slightly different brightness, with soft wisps at its edges, fading smoothly to black before every edge.",
+  "references": [],
+  "provider": "replicate",
+  "model": "openai/gpt-image-2",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-12-01T14:53:06.390Z"
+}

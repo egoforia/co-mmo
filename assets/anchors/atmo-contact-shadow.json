@@ -1,0 +1,22 @@
+{
+  "id": "atmo-contact-shadow",
+  "description": {
+    "name": "Contact shadow pad",
+    "kind": "effect",
+    "biome": "any",
+    "silhouetteHook": "one flat soft oval twice as wide as it is tall, solid and brightest in its middle and fading smoothly to black at its rim, like a soft shadow on the ground under a standing thing seen from above at a 2:1 angle",
+    "body": "one flat soft oval twice as wide as it is tall, solid and brightest in its middle and fading smoothly to black at its rim, like a soft shadow on the ground under a standing thing seen from above at a 2:1 angle",
+    "colors": {
+      "main": "white on black"
+    },
+    "mood": "soft"
+  },
+  "route": "mask",
+  "prompt": "A soft greyscale mask for a game effect.\nOne single soft white shape on a plain pure black (#000000) background that fills the whole square frame.\nPure greyscale: no colour at all, no texture, no noise, no detail, no outline, no other objects, no text.\nThe shape sits in the middle with wide black margins, and fades to pure black well before every edge.\nShape: one flat soft oval twice as wide as it is tall, solid and brightest in its middle and fading smoothly to black at its rim, like a soft shadow on the ground under a standing thing seen from above at a 2:1 angle.",
+  "references": [],
+  "provider": "replicate",
+  "model": "openai/gpt-image-2",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-12-01T14:52:44.196Z"
+}

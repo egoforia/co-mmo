@@ -150,6 +150,8 @@ function play(token: string): void {
   let character: Character | null = null;
   /** The tool in hand while gathering at a spot. */
   let gatheringWith: string | undefined;
+  /** The tool in hand while making things (crafting/making.ts). */
+  let makingWith: string | undefined;
   /** Wishes of yours already granted, so only a new one rings. */
   const granted = new Set<string>();
   onContent(() => {
@@ -296,14 +298,20 @@ function play(token: string): void {
         kit?.setCharacter(message.character);
         gauge.setCharacter(message.character);
         prayer?.setFavor(message.character.favor);
-        scene?.setMyHeld(gatheringWith ?? heldItem(message.character), offHandItem(message.character));
+        scene?.setMyHeld(gatheringWith ?? makingWith ?? heldItem(message.character), offHandItem(message.character));
         scene?.setSpotSense(sensesSpots(message.character));
         scene?.setSpotTimers(message.character.regrow);
         break;
       case 'gather':
         // While gathering, the tool shows in the hand.
         gatheringWith = message.tool;
-        if (character) scene?.setMyHeld(gatheringWith ?? heldItem(character), offHandItem(character));
+        if (character) scene?.setMyHeld(gatheringWith ?? makingWith ?? heldItem(character), offHandItem(character));
+        break;
+      case 'making':
+        // While making things, the craft's tool shows in the hand too.
+        makingWith = message.recipe ? message.tool : undefined;
+        kit?.making(message);
+        if (character) scene?.setMyHeld(gatheringWith ?? makingWith ?? heldItem(character), offHandItem(character));
         break;
       case 'god':
         sound.play('god-speaks');
@@ -467,7 +475,8 @@ function play(token: string): void {
       aim: (ability) => scene?.aim(ability),
       say: (text) => chat?.add({ kind: 'system', text }),
       hotbar: (slots) => connection.send({ t: 'hotbar', slots }),
-      craft: (recipe, lean) => connection.send({ t: 'craft', recipe, ...(lean ? { lean } : {}) }),
+      craft: (recipe, lean, count) => connection.send({ t: 'craft', recipe, ...(lean ? { lean } : {}), ...(count && count !== 1 ? { count } : {}) }),
+      stopMaking: () => connection.send({ t: 'craft', stop: true }),
       stash: () => stash?.lastSeen() ?? [],
       shop: (action, npc, id, qty, replace) => connection.send({ t: 'shop', action, npc, id, ...(qty ? { qty } : {}), ...(replace ? { replace } : {}) }),
       trade: (m) => connection.send(m),

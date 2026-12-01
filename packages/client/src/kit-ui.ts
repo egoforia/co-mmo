@@ -18,6 +18,8 @@ import {
   type ShopDef,
   type ShopMessage,
   type Character,
+  type MakeCount,
+  type MakingMessage,
   type InventorySlot,
   type TradeActionMessage,
   type TradeOffer,
@@ -42,8 +44,10 @@ export interface KitActions {
   aim?(id: string | undefined): void;
   /** Arrange keys 1 to 6: an ability id per key, or '' for none. */
   hotbar(slots: string[]): void;
-  /** Make a recipe; `lean` is which of the maker's people's two lifted attributes gets the larger share. */
-  craft(recipe: string, lean?: keyof Stats): void;
+  /** Make a recipe `count` times; `lean` is which of the maker's people's two lifted attributes gets the larger share. */
+  craft(recipe: string, lean?: keyof Stats, count?: MakeCount): void;
+  /** Stop making things. */
+  stopMaking(): void;
   shop(action: ShopMessage['action'], npc: string, id: string, qty?: number, replace?: string): void;
   trade(message: TradeActionMessage): void;
   /** The shared stash as last seen, for the Crafting book's counts. */
@@ -156,6 +160,11 @@ export class KitUi {
 
   toggleCrafting(open?: boolean): void {
     this.book.toggle(open);
+  }
+
+  /** The server says what is being made, or that making stopped. */
+  making(m: MakingMessage): void {
+    this.book.making(m);
   }
 
   tradeRequested(m: TradeRequestMessage): void {

@@ -4,7 +4,7 @@
 // with their own pick and smiths a pair of pliers from it.
 
 import { describe, expect, it } from 'vitest';
-import { itemCount, startCharacter, type GatherSpot, type ServerMessage } from '@co-mmo/shared';
+import { CRAFT_MS, itemCount, startCharacter, type GatherSpot, type ServerMessage } from '@co-mmo/shared';
 import { playWorld } from './harness.ts';
 import type { Bot } from './bot.ts';
 
@@ -46,7 +46,7 @@ describe('robots gather, craft and trade', () => {
     expect.soft(await gather(moss, 'sanctum-sage', 'temple-sage', 2), 'Moss gathers two Temple Sage').toBe(true);
     const tonics = itemCount(moss.character, 'tonic');
     if (itemCount(moss.character, 'temple-sage') >= 2) {
-      await moss.ask({ t: 'craft', recipe: 'sage-tonic' }, (m) => m.t === 'character' && itemCount(m.character, 'tonic') > tonics, 'a Sage Tonic to be made').catch(() => null);
+      await moss.ask({ t: 'craft', recipe: 'sage-tonic' }, (m) => m.t === 'character' && itemCount(m.character, 'tonic') > tonics, 'a Sage Tonic to be made', CRAFT_MS + 5000).catch(() => null);
       expect.soft(itemCount(moss.character, 'tonic'), 'Moss made a tonic').toBeGreaterThan(tonics);
       expect.soft(moss.character.crafts?.herbalism?.xp ?? 0, 'Herbalism grew').toBeGreaterThan(0);
     }
@@ -73,7 +73,7 @@ describe('robots gather, craft and trade', () => {
 
     // Forge smiths pliers from copper and oak.
     if (itemCount(forge.character, 'oak-branch') > 0 && itemCount(forge.character, 'copper-ore') >= 2) {
-      await forge.ask({ t: 'craft', recipe: 'tool-jewellery-1' }, (m) => m.t === 'character' && itemCount(m.character, 'tool-jewellery-1') > 0, 'Pliers to be made').catch(() => null);
+      await forge.ask({ t: 'craft', recipe: 'tool-jewellery-1' }, (m) => m.t === 'character' && itemCount(m.character, 'tool-jewellery-1') > 0, 'Pliers to be made', CRAFT_MS + 5000).catch(() => null);
       expect.soft(itemCount(forge.character, 'tool-jewellery-1'), 'Forge smithed pliers').toBe(1);
     }
 

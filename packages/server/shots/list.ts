@@ -298,6 +298,18 @@ export const SHOTS: Shot[] = [
     mustSee: ['the Thorn Pelt Cloak is picked in the list', 'What stops you lists the level, the skinning knife and the pelts', 'Where to get a skinning knife names Ysolde in Frostpeak with a price, and the smiths\' recipe'],
   },
   {
+    name: 'sanctum-crafting-making',
+    about: 'Making things takes five seconds each: the book and the line above the keys show how far along, with Stop.',
+    region: 'sanctum',
+    carry: [{ item: 'tool-woodcarving-1', qty: 1 }, { item: 'oak-branch', qty: 9 }],
+    open: async (page) => {
+      await page.keyboard.press('c');
+      await page.click('#crafting [data-make-all="oak-sword"]');
+      await page.waitForSelector('#making:not([hidden])');
+    },
+    mustSee: ['the Oak Practice Sword\'s details say "Making · 0 made so far" with a bar and Stop', 'a line above the keys says "Making Oak Practice Sword", with a bar and Stop', 'the axe is in the player\'s hand'],
+  },
+  {
     name: 'phone-crafting',
     about: 'The Crafting book on a phone, with a recipe picked: its details cover the list, with a way back.',
     region: 'sanctum',

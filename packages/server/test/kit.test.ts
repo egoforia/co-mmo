@@ -10,6 +10,7 @@ import {
   copyBase,
   copyId,
   itemCount,
+  CRAFT_MS,
   newCharacter,
   regionDef,
   stampEdit,
@@ -160,7 +161,7 @@ describe('abilities and gear in combat', () => {
 
 describe('crafting on the server', () => {
   it('makes a Tonic from mushroom caps', () => {
-    const { region } = setup('woods');
+    const { region, clock } = setup('woods');
     const conn = fakeConn();
     const c = newCharacter();
     addItem(c, 'mushroom-cap', 4);
@@ -169,6 +170,9 @@ describe('crafting on the server', () => {
     expect(notices(conn).at(-1)).toMatch(/need a sickle/);
     addItem(region.character('a')!, 'tool-herbalism-1');
     region.handle('a', { t: 'craft', recipe: 'tonic' });
+    // Making takes CRAFT_MS (region/making.ts).
+    clock.now += CRAFT_MS;
+    region.tick();
     expect(itemCount(region.character('a')!, 'tonic')).toBe(1);
     expect(notices(conn).at(-1)).toMatch(/You made a Tonic/);
     expect(region.character('a')!.crafts?.herbalism?.xp).toBeGreaterThan(0);

@@ -4,7 +4,7 @@
 // and buys the boots from Ysolde, the home tailor.
 
 import { describe, expect, it } from 'vitest';
-import { ITEMS, SHOPS, copyBase, copyWords, dodgeChance, fullStyles, toolId, type Character, type ServerMessage } from '@co-mmo/shared';
+import { CRAFT_MS, ITEMS, SHOPS, copyBase, copyWords, dodgeChance, fullStyles, toolId, type Character, type ServerMessage } from '@co-mmo/shared';
 import type { Bot } from './bot.ts';
 import { playWorld } from './harness.ts';
 
@@ -15,7 +15,7 @@ const hasCopy = (base: string) => (m: ServerMessage) => m.t === 'character' && B
 
 /** Makes a recipe and waits for its copy to be in the bag. */
 async function make(bot: Bot, recipe: string, lean?: 'agility' | 'spirit'): Promise<string | undefined> {
-  await bot.ask({ t: 'craft', recipe, ...(lean ? { lean } : {}) }, hasCopy(recipe), `a ${recipe} to be made`).catch(() => undefined);
+  await bot.ask({ t: 'craft', recipe, ...(lean ? { lean } : {}) }, hasCopy(recipe), `a ${recipe} to be made`, CRAFT_MS + 5000).catch(() => undefined);
   return copyOf(bot.character, recipe);
 }
 

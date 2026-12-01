@@ -1,5 +1,6 @@
 import {
   CRAFTS,
+  CRAFT_MS,
   CRAFT_IDS,
   FINER_QUALITY,
   HOME_CRAFT_LEVEL,
@@ -63,7 +64,9 @@ export const CRAFTING_CHAPTER: Chapter = {
     <p>Bushes, veins, driftwood and more stand in every land. Walk up with the right tool and press <b>E</b>. It takes a moment; a hit or a step away stops it. Each spot grows back for you about ${Math.round(REGROW_MS / 60_000)} minutes after you gather it, whoever else has been there. The Cervid feel spots from afar: they show on their map.</p>
     <ul>${spotsByLand()}</ul>
     <h3>Recipes</h3>
-    <p>Open your crafting book with <b>C</b>. Recipes come in three tiers:</p>
+    <p>Open your crafting book with <b>C</b>. Your crafts stand down its left side, each with its level, how far to the next, and your tool; click one to see only its recipes. Above the list you can show only what you can make now, or what is one thing short, and pick by tool, by kind of gear and by material, or search by name. Pick a recipe to see what stops you and, when your tool is missing, who sells one and where. "Track it" puts a recipe in your quest list, and in your bag "What can I make with this?" opens the book on that material.</p>
+    <p><b>Making takes time:</b> each thing takes ${CRAFT_MS / 1000} seconds. Make as many as you like, or all you can, but a hit or a step away stops you. What you finished is yours.</p>
+    <p>Recipes come in three tiers:</p>
     <ul>
       <li><b>Common:</b> one land's materials. The Sanctum's count for any land.</li>
       <li><b>Rare:</b> materials from two or three lands.</li>

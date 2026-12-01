@@ -23,6 +23,7 @@
     "balance": "npm run balance -w @co-mmo/server --",
     "game-art": "npm run game-art -w @co-mmo/server",
     "building-art": "npm run building-art -w @co-mmo/server --",
+    "atmosphere-art": "npm run atmosphere-art -w @co-mmo/server --",
     "region-server": "npm run region-server -w @co-mmo/server"
   },
   "engines": {

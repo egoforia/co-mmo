@@ -532,7 +532,9 @@ shrunk, with zoom and a look at the other floors where you stand;
 minimized or closed it draws nothing; the
 scene hands it `miniMapView()`), `inventory-ui.ts` + `inventory/` (the bag:
 paper doll, 20-cell grid, Sheet tab, item card, drag and drop, item menu,
-risk line and docking beside loot, shop and trade; `docs/inventory.md`), and
+risk line and docking beside loot, shop and trade; `docs/inventory.md`),
+`crafting/` (the Crafting book, C: `book.ts` the window, `book-html.ts` the
+drawing; `kit-ui.ts` keeps the skill bar, shops and trade), and
 one `*-ui.ts` per panel. God's View is
 `gods-view.ts` (shell) plus `gods-view/*.ts`, `art-ui.ts` (Art tab shell and
 `BUTTON_ACTIONS` dispatch table) + `art-ui/` (`state.ts` shared `artState`,

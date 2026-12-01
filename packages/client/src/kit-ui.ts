@@ -5,31 +5,16 @@ import {
   HOTBAR_SIZE,
   GOLD,
   ITEMS,
-  RECIPES,
   SHOPS,
   bonusText,
-  cannotCraft,
   itemCount,
-  recipeName,
   sellPrice,
   CRAFTS,
-  CRAFT_IDS,
   MASTERY_CHANGE_GOLD,
   MAX_MASTERIES,
-  bestTool,
-  craftLevel,
-  craftLevelCap,
-  craftXpToNext,
   isMastered,
-  recipeCraft,
-  recipeTier,
-  recipeTierWords,
-  RACES,
-  STAT_NAMES,
-  liftedStats,
   type CraftId,
   type Stats,
-  type RecipeDef,
   type ShopDef,
   type ShopMessage,
   type Character,
@@ -43,6 +28,10 @@ import { ReadiedSkill, readyKey } from './readied-skill.ts';
 import { SpellbookUi } from './spellbook-ui.ts';
 import { escapeHtml } from './ui.ts';
 import { itemIcon } from './wished.ts';
+import { itemLabel } from './item-label.ts';
+import { CraftingBook } from './crafting/book.ts';
+
+export { itemLabel };
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -62,13 +51,6 @@ export interface KitActions {
   say?(text: string): void;
 }
 
-/** An item's picture and name, coloured by rarity. */
-export function itemLabel(id: string): string {
-  const def = ITEMS[id];
-  if (!def) return escapeHtml(id);
-  return `<img src="${escapeHtml(itemIcon(def))}" alt=""><b class="rarity-${def.rarity ?? 'common'}">${escapeHtml(def.name)}</b>`;
-}
-
 /**
  * The Adventurer's kit on screen: the ability bar (keys 1 to 6, arranged in
  * the spellbook, K), the crafting book (C), shop and trainer windows, and
@@ -83,8 +65,8 @@ export class KitUi {
   private trade: TradeView | null = null;
   private timer: number | undefined;
   private readonly spellbook: SpellbookUi;
-  /** The attribute the player's crafted gear leans toward; the server checks it is one their people lifts. */
-  private lean: keyof Stats | undefined;
+  /** The Crafting book (C), in crafting/book.ts. */
+  private readonly book: CraftingBook;
   /** The skill readied with Ctrl or Shift and its key, cast by the next Space (readied-skill.ts). */
   private readonly readied: ReadiedSkill;
 
@@ -92,6 +74,7 @@ export class KitUi {
     this.character = character;
     this.energy = character.energy;
     this.spellbook = new SpellbookUi(character, (slots) => actions.hotbar(slots));
+    this.book = new CraftingBook($('crafting'), character, actions);
     // A readied skill shows its tiles on the ground until it is cast.
     this.readied = new ReadiedSkill((id) => {
       this.renderBar();
@@ -113,17 +96,6 @@ export class KitUi {
       const open = (e.target as HTMLElement).closest<HTMLElement>('[data-open]')?.dataset.open;
       if (open === 'crafting') this.toggleCrafting(true);
       if (open === 'spellbook') this.spellbook.toggle(true);
-    });
-    $('crafting').addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-      const recipe = target.closest<HTMLElement>('[data-recipe]')?.dataset.recipe;
-      const lean = target.closest<HTMLElement>('[data-lean]')?.dataset.lean as keyof Stats | undefined;
-      if (lean) {
-        this.lean = lean;
-        this.renderCrafting();
-      }
-      if (recipe) actions.craft(recipe, this.lean);
-      if (target.closest('[data-close]')) $('crafting').hidden = true;
     });
     $('shop').addEventListener('click', (e) => {
       const target = e.target as HTMLElement;
@@ -152,6 +124,7 @@ export class KitUi {
     this.character = character;
     this.energy = character.energy;
     this.spellbook.setCharacter(character);
+    this.book.setCharacter(character);
     this.render();
   }
 
@@ -179,9 +152,7 @@ export class KitUi {
   }
 
   toggleCrafting(open?: boolean): void {
-    const el = $('crafting');
-    el.hidden = !(open ?? el.hidden);
-    if (!el.hidden) this.renderCrafting();
+    this.book.toggle(open);
   }
 
   tradeRequested(m: TradeRequestMessage): void {
@@ -225,7 +196,7 @@ export class KitUi {
       this.spellbook.toggle();
     } else if (e.key === 'Escape') {
       this.readied.clear();
-      $('crafting').hidden = true;
+      this.book.toggle(false);
       this.spellbook.toggle(false);
       this.closeShop();
     }
@@ -285,7 +256,7 @@ export class KitUi {
 
   private render(): void {
     this.renderBar();
-    if (!$('crafting').hidden) this.renderCrafting();
+    this.book.refresh();
     if (!$('shop').hidden) this.renderShop();
     if (!$('trade').hidden) this.renderTrade();
   }
@@ -310,54 +281,6 @@ export class KitUi {
           <kbd>${i + 1}</kbd> ${escapeHtml(name)}${wait ? `<span class="wait">${Math.ceil(wait)}</span>` : ''}</button>`;
       })
       .join('');
-  }
-
-  private renderCrafting(): void {
-    const c = this.character;
-    const known = Object.entries(RECIPES).filter(([, r]) => ITEMS[r.result.item] && r.materials.every((m) => ITEMS[m.item]));
-    const row = ([id, r]: [string, RecipeDef]) => {
-      const why = cannotCraft(c, id);
-      const needs = r.materials
-        .map((m) => `<span class="${itemCount(c, m.item) >= m.qty ? 'have' : 'need'}">${itemCount(c, m.item)}/${m.qty} ${escapeHtml(ITEMS[m.item]!.name)}</span>`)
-        .join(', ');
-      const made = ITEMS[r.result.item]!;
-      const name = recipeName(id);
-      return `<li>${itemLabel(r.result.item)}${r.result.qty > 1 ? ` × ${r.result.qty}` : ''}
-        ${name !== made.name ? `<i>${escapeHtml(name)}</i>` : ''}
-        <span class="info">${needs}${recipeCraft(r) && r.level > 1 ? ` · level ${r.level}` : ''}${recipeTier(r) !== 'common' ? ` · ${escapeHtml(recipeTierWords(recipeTier(r)))}` : ''}${made.bonus ? ` · ${escapeHtml(bonusText(made.bonus))}` : ''}</span>
-        <button type="button" data-recipe="${escapeHtml(id)}"${why ? ` disabled title="${escapeHtml(why)}"` : ''}>Make</button></li>`;
-    };
-    // The book is grouped by craft, each with how far along you are and the tool you hold.
-    const groups = [...CRAFT_IDS, undefined].map((k) => {
-      const rows = known.filter(([, r]) => recipeCraft(r) === k).sort(([, a], [, b]) => a.level - b.level);
-      if (!rows.length) return '';
-      return `<h3>${k ? escapeHtml(this.craftLine(k)) : 'Anyone can make'}</h3><ul class="rows">${rows.map(row).join('')}</ul>`;
-    }).join('');
-    $('crafting').innerHTML = `
-      <h2>Crafting book <button type="button" class="close" data-close aria-label="Close">×</button></h2>
-      <p class="note">Each craft needs its tool in your bag and grows as you practise it. Anyone can reach level 10; a master goes on to 20. Wit makes finer things.</p>
-      ${this.leanLine()}
-      ${groups}`;
-  }
-
-  /** The choice of which lifted attribute the gear you make leans toward (Region fashion plan). */
-  private leanLine(): string {
-    const race = this.character.race;
-    if (!race) return '';
-    const stats = liftedStats(race);
-    const chosen = this.lean && stats.includes(this.lean) ? this.lean : stats[0];
-    const buttons = stats.map((k) => `<button type="button" data-lean="${k}"${k === chosen ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"'}>${STAT_NAMES[k]}</button>`).join(' ');
-    return `<p class="note lean">Gear you make carries your ${escapeHtml(RACES[race].name)} hand. Lean it toward ${buttons}</p>`;
-  }
-
-  /** A craft's heading: its level, practice toward the next, mastery and tool. */
-  private craftLine(k: CraftId): string {
-    const c = this.character;
-    const level = craftLevel(c, k);
-    const xp = c.crafts?.[k]?.xp ?? 0;
-    const tool = bestTool(c, k);
-    const toward = level < craftLevelCap(c, k) ? ` (${xp}/${craftXpToNext(level)})` : '';
-    return `${CRAFTS[k].name}: level ${level}${toward}${isMastered(c, k) ? ', master' : ''}, ${tool ? ITEMS[tool.id]!.name.toLowerCase() : `no ${CRAFTS[k].tool.toLowerCase()}`}`;
   }
 
   /** What a master offers: taking up their craft, or changing a mastery for it. */

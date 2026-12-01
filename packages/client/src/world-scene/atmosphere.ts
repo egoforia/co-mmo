@@ -32,7 +32,7 @@ const SHOWN = {
   dust: { width: 36, height: 18 },
   ripple: { width: 48, height: 24, alpha: 0.65 },
   mist: { width: 192, height: 96, alpha: 0.65 },
-  shadow: { alpha: 0.46 },
+  shadow: { alpha: 0.46, tint: 0x0a0c16 },
 } as const;
 
 /** The screen the particle counts are set for: on a bigger screen more are drawn (up to each pool), on a smaller one fewer. */
@@ -231,6 +231,8 @@ export function addContactShadow(
   const img = scene.add.image(x, y, CONTACT_SHADOW_KEY).setOrigin(0.5, 0.5);
   img.setData('unlit', true);
   img.setDisplaySize(widthPx, widthPx * 0.5);
+  // The pad is painted white, like every atmosphere picture; a shadow is it tinted near black.
+  img.setTint(SHOWN.shadow.tint);
   img.setDepth(depth).setAlpha(alpha * SHOWN.shadow.alpha);
   return img;
 }

@@ -84,11 +84,18 @@ export class Kit {
     p.dirty = true;
   }
 
-  /** Makes a recipe from what is in the bag; the craft grows and the tool may wear out. */
-  craft(p: PlayerState, recipe: string, lean?: keyof Stats): void {
+  /**
+   * Makes a recipe from what is in the bag; the craft grows and the tool may
+   * wear out. False (and the player told why) when it can't be made. Players
+   * make things through region/making.ts, which takes CRAFT_MS for each.
+   */
+  craft(p: PlayerState, recipe: string, lean?: keyof Stats): boolean {
     const before = new Set(p.character.inventory.map((s) => s.item));
     const why = craft(p.character, recipe, crafted(p.character, p.info.name, recipe, this.s.random, lean));
-    if (why) return this.s.notice(p, why);
+    if (why) {
+      this.s.notice(p, why);
+      return false;
+    }
     const r = RECIPES[recipe]!;
     this.s.ownedSince(p, before, 'crafted');
     // A crafted piece of gear says how well it came out.
@@ -99,6 +106,7 @@ export class Kit {
     this.s.notice(p, `You made ${r.result.qty > 1 ? `${r.result.qty} × ` : 'a '}${ITEMS[r.result.item]!.name}.${copy ? ` ${copyWords(ITEMS[copy.item])}` : ''}${grew}${broke}`);
     this.s.credit(recipe, p, 'craft');
     p.dirty = true;
+    return true;
   }
 
   /** Taking up a mastery, or changing one, with the craft's master. */

@@ -3,6 +3,7 @@
 // details. Drawing only; crafting/book.ts owns the window, state and clicks.
 import {
   CRAFTS,
+  CRAFT_MS,
   CRAFT_IDS,
   EQUIP_SLOTS,
   ITEMS,
@@ -19,6 +20,8 @@ import {
   filterRecipes,
   isMastered,
   liftedStats,
+  makingWords,
+  recipeName,
   recipeCraft,
   recipeTierWords,
   toolPhrase,
@@ -26,6 +29,7 @@ import {
   type Character,
   type CraftId,
   type GearKind,
+  type MakeCount,
   type MaterialFamily,
   type RecipeFacts,
   type RecipeFilters,
@@ -132,8 +136,43 @@ export function listHtml(shown: readonly RecipeFacts[], total: number, picked: s
     <p class="key"><span class="dot ready"></span>make now <span class="dot almost"></span>almost <span class="dot locked"></span>not yet</p>`;
 }
 
+/** What is being made now, as the book shows it: the recipe, how far along, and when the item under way began. */
+export interface MakingView {
+  recipe: string;
+  done: number;
+  total: MakeCount;
+  ms: number;
+  /** performance.now() when the item under way began. */
+  since: number;
+}
+
+/** A bar that fills over the item under way, picking up where it is when redrawn. */
+export function progressHtml(m: MakingView): string {
+  const elapsed = Math.max(0, Math.min(m.ms, performance.now() - m.since));
+  return `<span class="progress" aria-hidden="true"><span style="animation-duration:${m.ms}ms;animation-delay:-${Math.round(elapsed)}ms"></span></span>`;
+}
+
+/** The HUD line while making things: what, how many, the bar and Stop. */
+export function makingBarHtml(m: MakingView): string {
+  return `<span>Making <b>${escapeHtml(recipeName(m.recipe))}</b> · ${escapeHtml(makingWords(m.done, m.total))}</span>${progressHtml(m)}<button type="button" class="quiet" data-stop>Stop</button>`;
+}
+
+/** Make: how many, Make and Make all you can; while this recipe is being made, how far along and Stop. */
+function makeHtml(r: RecipeFacts, count: number, making: MakingView | undefined): string {
+  if (making?.recipe === r.id) {
+    return `<div class="make making"><span>Making · ${escapeHtml(makingWords(making.done, making.total))}</span>${progressHtml(making)}<button type="button" class="quiet" data-stop>Stop</button></div>`;
+  }
+  const why = r.blockers[0]?.words;
+  const off = why ? ` disabled title="${escapeHtml(why)}"` : '';
+  return `<div class="make">
+      <label>How many <input type="number" min="1" step="1" value="${count}" data-count aria-label="How many to make"></label>
+      <button type="button" data-recipe="${escapeHtml(r.id)}"${off}>Make</button>
+      <button type="button" class="quiet" data-make-all="${escapeHtml(r.id)}"${off}>Make all you can</button></div>
+    <p class="note">Each one takes ${CRAFT_MS / 1000} seconds. Being hit or walking away stops it; what is made is kept.</p>`;
+}
+
 /** The chosen recipe: what it makes, its materials, what stops you, where to get the tool, the lean and Make. */
-export function detailHtml(c: Character, r: RecipeFacts | undefined, lean: keyof Stats | undefined): string {
+export function detailHtml(c: Character, r: RecipeFacts | undefined, lean: keyof Stats | undefined, count = 1, making?: MakingView): string {
   if (!r) return '<p class="note">Pick a recipe to see what it needs.</p>';
   const made = ITEMS[r.recipe.result.item]!;
   const craftWords = r.craft ? `${CRAFTS[r.craft].name}${r.recipe.level > 1 ? ` level ${r.recipe.level}` : ''}` : 'Anyone can make it';
@@ -142,7 +181,6 @@ export function detailHtml(c: Character, r: RecipeFacts | undefined, lean: keyof
       <span class="count">${m.have} / ${m.qty}</span>${m.stash ? `<span class="stash">+${m.stash} in your stash</span>` : ''}</li>`).join('');
   const stops = r.blockers.length ? `<h4>What stops you</h4><ul class="stops">${r.blockers.map((b) => `<li>${escapeHtml(b.words)}</li>`).join('')}</ul>` : '';
   const toolMissing = r.craft && r.blockers.some((b) => b.kind === 'tool');
-  const why = r.blockers[0]?.words;
   return `<button type="button" class="quiet back" data-back>Back to the list</button>
     <div class="item-card-inline">${itemCardHtml(c, r.recipe.result.item, { qty: r.recipe.result.qty, unmade: true })}</div>
     <p class="made-by">${escapeHtml(craftWords + tier)}${r.name !== made.name ? ` · <i>${escapeHtml(r.name)}</i>` : ''}</p>
@@ -150,7 +188,7 @@ export function detailHtml(c: Character, r: RecipeFacts | undefined, lean: keyof
     ${stops}
     ${toolMissing ? whereToGetHtml(c, r.craft!) : ''}
     ${made.slot ? leanLine(c, lean) : ''}
-    <div class="make"><button type="button" data-recipe="${escapeHtml(r.id)}"${why ? ` disabled title="${escapeHtml(why)}"` : ''}>Make</button></div>`;
+    ${makeHtml(r, count, making)}`;
 }
 
 /** Where to get a craft's tool: who sells it and where, the recipe that makes it, and a people's free first one. */

@@ -99,3 +99,20 @@
   #crafting.picked .detail { display: block; }
   #crafting button.back { display: inline-block; margin-top: 8px; }
 }
+
+/* Making things (each item takes CRAFT_MS): how many, the bar for the item under way, and Stop. */
+#crafting .make { flex-wrap: wrap; gap: 6px; align-items: center; }
+#crafting .make label { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; margin-right: auto; }
+#crafting .make input[type='number'] { width: 64px; padding: 4px 6px; font: inherit; background: rgba(10, 9, 16, 0.6); color: var(--ink); border: 1px solid var(--edge); }
+#crafting .make.making span:first-child { margin-right: auto; }
+#crafting .make + .note { text-align: right; margin: 4px 0 0; }
+.progress { display: inline-block; width: 120px; height: 6px; background: var(--edge-dim); border-radius: 3px; overflow: hidden; vertical-align: middle; }
+.progress > span { display: block; height: 100%; width: 0; background: var(--accent); animation: making-fill linear forwards; }
+@keyframes making-fill { from { width: 0; } to { width: 100%; } }
+#making {
+  position: fixed; left: 50%; bottom: 120px; transform: translateX(-50%); z-index: 5;
+  display: flex; gap: 10px; align-items: center; padding: 6px 10px; font-size: 13px;
+  background: rgba(14, 13, 21, 0.9); border: 1px solid var(--edge); color: var(--ink);
+}
+#making[hidden] { display: none; }
+#making button { padding: 3px 10px; font: inherit; font-size: 12px; background: transparent; color: var(--ink); border: 1px solid var(--edge); cursor: pointer; }

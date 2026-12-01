@@ -3,3 +3,4 @@
 export * from './crafting/facts.ts';
 export * from './crafting/filters.ts';
 export * from './crafting/sources.ts';
+export * from './crafting/making.ts';

@@ -9,18 +9,22 @@ import {
   isCraft,
   type Character,
   type GearKind,
+  type MakeCount,
+  type MakingMessage,
   type InventorySlot,
   type RecipeFacts,
   type RecipeFilters,
   type Stats,
   type ToolChoice,
 } from '@co-mmo/shared';
-import { detailHtml, filtersHtml, listHtml, shownRecipes, skillsHtml } from './book-html.ts';
+import { detailHtml, filtersHtml, listHtml, makingBarHtml, shownRecipes, skillsHtml, type MakingView } from './book-html.ts';
 
 /** What the book asks of the game. */
 export interface BookActions {
-  /** Make a recipe; `lean` is which of the maker's people's two lifted attributes gets the larger share. */
-  craft(recipe: string, lean?: keyof Stats): void;
+  /** Make a recipe `count` times; `lean` is which of the maker's people's two lifted attributes gets the larger share. */
+  craft(recipe: string, lean?: keyof Stats, count?: MakeCount): void;
+  /** Stop making things. */
+  stopMaking(): void;
   /** The shared stash as last seen, for the "+3 in your stash" counts; crafting never takes from it. */
   stash?(): readonly InventorySlot[];
 }
@@ -51,6 +55,12 @@ export class CraftingBook {
   private filters: RecipeFilters = savedFilters();
   private picked: string | undefined;
   private built = false;
+  /** How many to make with the next Make. */
+  private count = 1;
+  /** What the server says is being made now. */
+  private makingNow: MakingView | undefined;
+  /** The HUD line shown while making things, book open or not. */
+  private readonly bar = document.getElementById('making');
 
   constructor(private readonly el: HTMLElement, private character: Character, private readonly actions: BookActions) {
     el.classList.add('book');
@@ -58,6 +68,10 @@ export class CraftingBook {
     el.addEventListener('input', (e) => {
       const input = e.target as HTMLInputElement;
       if (input.matches('[data-search]')) this.set({ search: input.value });
+      if (input.matches('[data-count]')) this.count = Math.max(1, Math.floor(Number(input.value) || 1));
+    });
+    this.bar?.addEventListener('click', (e) => {
+      if ((e.target as HTMLElement).closest('[data-stop]')) actions.stopMaking();
     });
     el.addEventListener('change', (e) => {
       const select = e.target as HTMLSelectElement;
@@ -81,6 +95,16 @@ export class CraftingBook {
     this.filters = { ...OPEN_FILTERS, ...filters };
     this.picked = undefined;
     this.toggle(true);
+  }
+
+  /** The server says what is being made (one item done, the next begun), or that making stopped. */
+  making(m: MakingMessage): void {
+    this.makingNow = m.recipe ? { recipe: m.recipe, done: m.done ?? 0, total: m.total ?? 1, ms: m.ms ?? 0, since: performance.now() } : undefined;
+    if (this.bar) {
+      this.bar.hidden = !this.makingNow;
+      this.bar.innerHTML = this.makingNow ? makingBarHtml(this.makingNow) : '';
+    }
+    this.refresh();
   }
 
   /** The character changed (bag, levels, tools); the kit calls refresh() after. */
@@ -129,7 +153,7 @@ export class CraftingBook {
     this.part('.filters', filtersHtml(this.character, all, this.filters));
     this.part('.skills', skillsHtml(this.character, this.filters));
     this.part('.list', listHtml(shown, all.length, picked?.id));
-    this.part('.detail', detailHtml(this.character, picked, this.lean));
+    this.part('.detail', detailHtml(this.character, picked, this.lean, this.count, this.makingNow));
   }
 
   private part(selector: string, html: string): void {
@@ -170,8 +194,11 @@ export class CraftingBook {
       this.lean = lean;
       return this.render();
     }
+    if (target.closest('[data-stop]')) return this.actions.stopMaking();
+    const all = target.closest<HTMLElement>('[data-make-all]')?.dataset.makeAll;
+    if (all) return this.actions.craft(all, this.lean, 'all');
     const recipe = at('recipe');
-    if (recipe) this.actions.craft(recipe, this.lean);
+    if (recipe) this.actions.craft(recipe, this.lean, this.count);
   }
 }
 

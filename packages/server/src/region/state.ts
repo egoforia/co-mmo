@@ -27,6 +27,7 @@ import { levelWords } from './paths/words.ts';
 import type { Townsperson } from '../townsfolk.ts';
 import { nearestTile } from '../walkers.ts';
 import type { HeldAction } from './held-actions.ts';
+import type { MakingState } from './making.ts';
 
 export type { Creature } from '../creature-brain.ts';
 export type { Townsperson } from '../townsfolk.ts';
@@ -48,6 +49,8 @@ export interface PlayerState {
   to?: TileSpot;
   /** Gathering at a spot (region/gathering.ts): which, since and until when, and the tool in hand. */
   gathering?: { spot: string; started: number; until: number; tool: string };
+  /** Making a recipe, one item after another (region/making.ts). */
+  making?: MakingState;
   inputs: { seq: number; dx: number; dy: number }[];
   ack: number;
   chatTimes: number[];

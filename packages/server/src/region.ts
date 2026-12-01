@@ -90,6 +90,7 @@ import { inspectEntity } from './region/inspect.ts';
 import { BagOrder } from './region/bag-order.ts';
 import { Kit } from './region/kit.ts';
 import { Gathering } from './region/gathering.ts';
+import { Making } from './region/making.ts';
 import { Minds } from './region/minds.ts';
 import { Crowd, spreadHomes } from './region/crowd.ts';
 import { Beyond, nearEdge } from './region/beyond.ts';
@@ -265,6 +266,7 @@ export class Region {
   private readonly kit: Kit;
   private readonly bagOrder: BagOrder;
   private readonly gathering: Gathering;
+  private readonly making: Making;
   private readonly quests: Quests;
   private readonly looting: Bodies;
   private readonly talk: Chat;
@@ -321,6 +323,7 @@ export class Region {
     this.minds = new Minds(this.s, this.gauges, this.combat, this.paths, this.crowd);
     this.minds.logger = this.logger;
     this.kit = new Kit(this.s);
+    this.making = new Making(this.s, this.kit);
     this.bagOrder = new BagOrder(this.s, (p, index, qty) => this.looting.drop(p, index, qty));
     this.talk = new Chat(this.s);
     this.s.creatures = this.map.creatures.flatMap((c, i) => (this.inCell(c.x) ? this.makeCreature(`${def.id}-${c.kind}-${i}`, c.kind, c.x, c.y, c.floor, c) : []));
@@ -798,7 +801,8 @@ export class Region {
         this.kit.arrangeHotbar(p, message.slots);
         break;
       case 'craft':
-        this.kit.craft(p, message.recipe, message.lean);
+        if (message.stop) this.making.stop(p, p.making ? 'You stop making things.' : undefined);
+        else this.making.start(p, message.recipe!, message.lean, message.count);
         break;
       case 'shop':
         this.kit.shop(p, message);
@@ -890,6 +894,7 @@ export class Region {
 
     phase('combat', () => this.combat.tick(now));
     phase('gathering', () => this.gathering.tick(now));
+    phase('making', () => this.making.tick(now));
     phase('minds_think', () => this.minds.think(now, skyPhase, weather));
 
     phase('bodies', () => {

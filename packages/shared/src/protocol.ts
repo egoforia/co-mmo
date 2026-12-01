@@ -6,6 +6,7 @@ import type { ContentEntry, WishCard } from './content.ts';
 import { isRace, type RaceId } from './races.ts';
 import type { ShopDef, TradeOffer } from './kit.ts';
 import type { DraftView } from './workshop.ts';
+import { isMakeCount, type MakeCount } from './crafting/making.ts';
 import type { RegionDef } from './world.ts';
 import type { SkyConfig, Weather } from './sky.ts';
 import { BAG_SLOTS, EQUIP_SLOTS, MAX_STACK, MOST_STASH_SLOTS, isStat, type Character, type EquipSlot, type InventorySlot, type Stats } from './rpg.ts';
@@ -246,12 +247,18 @@ export interface AbilityMessage {
   target?: string;
 }
 
-/** Make a recipe from materials in the bag. */
+/**
+ * Make a recipe from materials in the bag, `count` times (one when missing,
+ * "all" for as many as you can); each item takes CRAFT_MS. `stop` stops
+ * making and needs no recipe.
+ */
 export interface CraftMessage {
   t: 'craft';
-  recipe: string;
+  recipe?: string;
   /** Which of their people's lifted attributes the maker leans toward (fashion.ts); the server checks it. */
   lean?: keyof Stats;
+  count?: MakeCount;
+  stop?: boolean;
 }
 
 /** Buy, sell, learn or take up a mastery at the NPC you are talking to. */
@@ -644,6 +651,20 @@ export interface NoticeMessage {
   text: string;
 }
 
+/**
+ * Making (crafting/making.ts): which recipe, the tool in hand, how long the
+ * item under way takes, and how many are done of how many. Without a recipe,
+ * making stopped.
+ */
+export interface MakingMessage {
+  t: 'making';
+  recipe?: string;
+  tool?: string;
+  ms?: number;
+  done?: number;
+  total?: MakeCount;
+}
+
 /** Gathering at a spot (gathering.ts) began, with the tool shown in the hand and how long it takes; without a tool, it stopped. */
 export interface GatherMessage {
   t: 'gather';
@@ -751,6 +772,7 @@ export interface ContentMessage {
 export type ServerMessage =
   | HistoryMessage
   | GatherMessage
+  | MakingMessage
   | SkyMessage
   | LootMessage
   | DraftUpdateMessage
@@ -838,7 +860,7 @@ export function isClientMessage(value: unknown): value is ClientMessage {
   if (m.t === 'choosePath') return isId(m.npc) && isId(m.path);
   if (m.t === 'ability') return isId(m.ability) && (m.target === undefined || isId(m.target));
   if (m.t === 'hotbar') return Array.isArray(m.slots) && m.slots.length <= 6 && m.slots.every((s) => s === '' || isId(s));
-  if (m.t === 'craft') return isId(m.recipe) && (m.lean === undefined || isStat(m.lean));
+  if (m.t === 'craft') return m.stop === true || (isId(m.recipe) && (m.lean === undefined || isStat(m.lean)) && (m.count === undefined || isMakeCount(m.count)));
   if (m.t === 'shop') {
     return ['buy', 'sell', 'learn', 'master'].includes(m.action as string) && isId(m.npc) && isItemId(m.id) &&
       (m.replace === undefined || isId(m.replace)) &&

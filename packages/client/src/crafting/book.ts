@@ -17,6 +17,7 @@ import {
   type Stats,
   type ToolChoice,
 } from '@co-mmo/shared';
+import { toggleTracked } from './tracked.ts';
 import { detailHtml, filtersHtml, listHtml, makingBarHtml, shownRecipes, skillsHtml, type MakingView } from './book-html.ts';
 
 /** What the book asks of the game. */
@@ -42,6 +43,7 @@ function savedFilters(): RecipeFilters {
       ...(raw.tool && (raw.tool === 'hands' || isCraft(raw.tool)) ? { tool: raw.tool } : {}),
       ...(typeof raw.gear === 'string' ? { gear: raw.gear } : {}),
       ...(typeof raw.material === 'string' && raw.material ? { material: raw.material } : {}),
+      ...(raw.sort === 'practice' ? { sort: 'practice' as const } : {}),
     };
   } catch {
     return { ...OPEN_FILTERS };
@@ -152,7 +154,7 @@ export class CraftingBook {
     const picked = all.find((r) => r.id === this.picked && shown.includes(r)) ?? shown[0];
     this.part('.filters', filtersHtml(this.character, all, this.filters));
     this.part('.skills', skillsHtml(this.character, this.filters));
-    this.part('.list', listHtml(shown, all.length, picked?.id));
+    this.part('.list', listHtml(shown, all.length, picked?.id, this.filters.sort === 'practice' ? 'best for practice' : 'ready first'));
     this.part('.detail', detailHtml(this.character, picked, this.lean, this.count, this.makingNow));
   }
 
@@ -174,9 +176,16 @@ export class CraftingBook {
     if (show) return this.set({ show });
     const tool = at<ToolChoice>('tool');
     if (tool) return this.set({ tool: this.filters.tool === tool ? undefined : tool });
+    const sort = at<'ready' | 'practice'>('sort');
+    if (sort) return this.set({ sort: sort === 'practice' ? 'practice' : undefined });
+    const track = at('track');
+    if (track) {
+      toggleTracked(track);
+      return this.render();
+    }
     const gear = at<GearKind>('gear');
     if (gear) return this.set({ gear: this.filters.gear === gear ? undefined : gear });
-    if (target.closest('[data-clear]')) return this.set({ show: 'all', tool: undefined, gear: undefined, material: undefined, search: undefined });
+    if (target.closest('[data-clear]')) return this.set({ show: 'all', tool: undefined, gear: undefined, material: undefined, search: undefined, sort: undefined });
     const pick = at('pick');
     if (pick && RECIPES[pick]) {
       // A recipe the filters hide (a tool's recipe from "Where to get") clears them so it shows.

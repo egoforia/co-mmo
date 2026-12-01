@@ -295,7 +295,7 @@ export const SHOTS: Shot[] = [
       await page.click('#crafting [data-pick="pelt-cloak"]');
       await page.waitForSelector('#crafting .sources');
     },
-    mustSee: ['the Thorn Pelt Cloak is picked in the list', 'What stops you lists the level, the skinning knife and the pelts', 'Where to get a skinning knife names Ysolde in Frostpeak with a price, and the smiths\' recipe'],
+    mustSee: ['the Thorn Pelt Cloak is picked in the list', 'What stops you lists the level, the skinning knife and the pelts', 'under the pelts it says they are dropped by Thorn Wolves, and the recipe gives its likely quality and practice', 'Where to get a skinning knife names Ysolde in Frostpeak with a price, and the smiths\' recipe'],
   },
   {
     name: 'sanctum-crafting-making',
@@ -308,6 +308,22 @@ export const SHOTS: Shot[] = [
       await page.waitForSelector('#making:not([hidden])');
     },
     mustSee: ['the Oak Practice Sword\'s details say "Making · 0 made so far" with a bar and Stop', 'a line above the keys says "Making Oak Practice Sword", with a bar and Stop', 'the axe is in the player\'s hand'],
+  },
+  {
+    name: 'sanctum-crafting-track',
+    about: 'From the bag, "What can I make with this?" opens the book on a material; a tracked recipe shows in the quest list.',
+    region: 'sanctum',
+    carry: [{ item: 'wolf-pelt', qty: 2 }],
+    open: async (page) => {
+      await page.keyboard.press('i');
+      await page.click('#inventory .bag-grid [data-item="wolf-pelt"]', { button: 'right' });
+      await page.click('#item-menu button:has-text("What can I make with this?")');
+      await page.waitForSelector('#crafting:not([hidden]) .recipe');
+      await page.click('#crafting [data-track]');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#quests li.tracked');
+    },
+    mustSee: ['the quest list on the right has a "Make ..." row with Thorn Wolf Pelt counted as 2 of what it needs', 'no window is left open over the game'],
   },
   {
     name: 'phone-crafting',

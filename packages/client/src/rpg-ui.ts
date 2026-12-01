@@ -32,6 +32,10 @@ const $ = (id: string) => document.getElementById(id)!;
 
 export interface RpgActions {
   attack(): void;
+  /** Rows for recipes tracked from the Crafting book, shown under the quests (crafting/tracked.ts). */
+  trackedRows?(c: Character): string;
+  /** Opens the Crafting book on the recipes that use a carried thing. */
+  makeWith?(item: string): void;
   /** The skill readied for the next Space (kit-ui.ts), cast in place of a strike. */
   readied?(): SkillCast | undefined;
   /** Space came up while the readied skill still rested this long, ms. */
@@ -98,6 +102,7 @@ export class RpgUi {
       bag: (m) => actions.bag?.(m),
       typing: () => actions.typing(),
       toOther: (item, index) => actions.fromBag?.(item, index) ?? false,
+      makeWith: actions.makeWith ? (item) => actions.makeWith!(item) : undefined,
     });
     new Docking({ bagOpen: () => !$('inventory').hidden, setBag: (open) => this.toggle('inventory', open) });
     this.card = new ItemCard(() => this.character, (id) => this.bag.historyWords(id));
@@ -285,13 +290,19 @@ export class RpgUi {
     $('stats-line').innerHTML = `Level ${c.level} · ${goldOf(c)} gold · <span class="favor">✦ ${c.favor} Favor</span>${weak}`;
   }
 
+  /** Redraws the quest list, e.g. when a recipe is tracked from the Crafting book. */
+  refreshQuests(): void {
+    this.renderQuests();
+  }
+
   private renderQuests(): void {
     const active = this.character.quests.filter((q) => !q.done && QUESTS[q.id]);
     const el = $('quests');
-    el.hidden = active.length === 0;
+    const tracked = this.actions.trackedRows?.(this.character) ?? '';
+    el.hidden = active.length === 0 && !tracked;
     el.innerHTML = active
       .map((q) => `<li><b>${escapeHtml(QUESTS[q.id]!.title)}</b><span>${escapeHtml(questProgressText(q, this.character))}</span></li>`)
-      .join('');
+      .join('') + tracked;
   }
 
   /** Owner histories the server sent: the bag shows them on each piece's card. */

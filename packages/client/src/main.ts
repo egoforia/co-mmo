@@ -9,6 +9,7 @@ import { GameConnection } from './net.ts';
 import { PartyUi, showAway } from './social-ui.ts';
 import { CHAT_HELP, ChatBox, escapeHtml, hidePanel, isEditing, isTyping, onAccountClick, onInviteClick, readChat, setHud, showPanel, toast } from './ui.ts';
 import { RpgUi } from './rpg-ui.ts';
+import { onTrackedChange, trackedRowsHtml } from './crafting/tracked.ts';
 import { KitUi } from './kit-ui.ts';
 import { LootUi } from './loot-ui.ts';
 import { StashUi } from './stash-ui.ts';
@@ -152,6 +153,8 @@ function play(token: string): void {
   let gatheringWith: string | undefined;
   /** The tool in hand while making things (crafting/making.ts). */
   let makingWith: string | undefined;
+  /** The quest list redraws when a recipe is tracked; hooked once however often the world is joined. */
+  let trackedHooked = false;
   /** Wishes of yours already granted, so only a new one rings. */
   const granted = new Set<string>();
   onContent(() => {
@@ -431,6 +434,8 @@ function play(token: string): void {
     // Painted status icons show in the stats line; a status without one is named instead.
     const statusIcon = (key: string) => manifest[key]?.file;
     rpg = new RpgUi(welcome.character, {
+      trackedRows: (c) => trackedRowsHtml(c),
+      makeWith: (item) => kit?.craftWith(item),
       attack: () => {
         const target = scene?.target;
         connection.send({ t: 'attack', ...(target ? { target } : {}) });
@@ -466,6 +471,8 @@ function play(token: string): void {
     rpg.statusIcon = statusIcon;
     loot = new LootUi({ send: (m) => connection.send(m), typing: () => isTyping() || isEditing() });
     stash = new StashUi({ send: (m) => connection.send(m) });
+    if (!trackedHooked) onTrackedChange(() => rpg?.refreshQuests());
+    trackedHooked = true;
     kit = new KitUi(welcome.character, {
       ability: (ability) => {
         const target = scene?.target;

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { BIOMES, type BiomeId } from '@co-mmo/shared';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
-import { COUNT_SCREEN, biomeParticleSpec, layerCount, weatherLayerSpec, wrapSpan } from '../src/world-scene/atmosphere.ts';
+import { COUNT_SCREEN, LIT_GAIN, biomeParticleSpec, layerCount, litTint, weatherLayerSpec, wrapSpan } from '../src/world-scene/atmosphere.ts';
 
 describe('world atmosphere', () => {
   it('defines ambient particle profiles for every canonical biome', () => {
@@ -48,6 +48,13 @@ describe('world atmosphere', () => {
     expect(wrapSpan(320, 100, 200)).toBe(120);
     expect(wrapSpan(-50, 100, 200)).toBe(150);
     expect(wrapSpan(-1050, -1000, 400)).toBe(-650);
+  });
+
+  it('brightens a lit layer\'s colour so the light it gets keeps it about as bright, never past full', () => {
+    expect(LIT_GAIN).toBeGreaterThan(1);
+    expect(litTint(0x203040)).toBe((Math.round(0x20 * LIT_GAIN) << 16) | (Math.round(0x30 * LIT_GAIN) << 8) | Math.round(0x40 * LIT_GAIN));
+    expect(litTint(0xffffff)).toBe(0xffffff);
+    expect(litTint(0xa0c0e0) & 0xff).toBe(255);
   });
 
   it('draws as many particles per screen area on a phone as on a desktop, capped by the pool, and half with reduced motion', () => {

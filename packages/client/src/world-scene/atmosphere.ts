@@ -44,6 +44,20 @@ export function layerCount(count: number, screenArea: number, pool: number, redu
   return Math.max(0, Math.min(pool, n));
 }
 
+/**
+ * How much brighter a lit layer's colour is set than its look unlit: the lit
+ * pipeline multiplies it by the light reaching it, which is below 1 away from
+ * lamps, so this keeps rain and mist about as bright as before and lets
+ * lamplight lift them above it.
+ */
+export const LIT_GAIN = 1.8;
+
+/** A lit layer's colour: `tint` brightened by LIT_GAIN, each channel at most full. */
+export function litTint(tint: number): number {
+  const ch = (shift: number) => Math.min(255, Math.round(((tint >> shift) & 0xff) * LIT_GAIN));
+  return (ch(16) << 16) | (ch(8) << 8) | ch(0);
+}
+
 /** True when the player's system asks for less motion. */
 function prefersReducedMotion(): boolean {
   return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -264,16 +278,18 @@ export class WorldAtmosphere {
     const has = (key: string) => scene.textures.exists(key);
     const precipKey = [STREAK_KEY, SNOW_KEY, DUST_KEY].find(has);
     if (has(MOTE_KEY)) this.motes = this.makePool(MAX_MOTES, MOTE_KEY, LABEL_DEPTH - 44);
-    if (precipKey) this.precip = this.makePool(MAX_PRECIP, precipKey, LABEL_DEPTH - 40);
-    if (has(RIPPLE_KEY)) this.ripples = this.makePool(MAX_RIPPLES, RIPPLE_KEY, GROUND_DEPTH + 24);
-    if (has(MIST_KEY)) this.mists = this.makePool(MAX_MIST, MIST_KEY, LABEL_DEPTH - 56);
+    // Rain, snow, dust, ripples and mist are lit like the world, so they catch the lamplight
+    // and the sky's colour (a lantern glows through fog); the motes are lights of their own.
+    if (precipKey) this.precip = this.makePool(MAX_PRECIP, precipKey, LABEL_DEPTH - 40, true);
+    if (has(RIPPLE_KEY)) this.ripples = this.makePool(MAX_RIPPLES, RIPPLE_KEY, GROUND_DEPTH + 24, true);
+    if (has(MIST_KEY)) this.mists = this.makePool(MAX_MIST, MIST_KEY, LABEL_DEPTH - 56, true);
   }
 
-  private makePool(count: number, key: string, depth: number): SeededSprite[] {
+  private makePool(count: number, key: string, depth: number, lit = false): SeededSprite[] {
     const out: SeededSprite[] = [];
     for (let i = 0; i < count; i++) {
       const img = this.scene.add.image(0, 0, key).setVisible(false).setDepth(depth);
-      img.setData('unlit', true);
+      if (!lit) img.setData('unlit', true);
       // Halton-like low-discrepancy seeds keep particles evenly spread with zero clumping.
       const seedX = ((i * 0.61803398875) % 1 + 1) % 1;
       const seedY = ((i * 0.75487766625 + 0.19) % 1 + 1) % 1;
@@ -350,7 +366,7 @@ export class WorldAtmosphere {
           .setPosition(wx, wy)
           .setRotation(0.22 + (storm ? 0.08 : 0))
           .setDisplaySize(SHOWN.streak.width * 0.75, SHOWN.streak.height * (storm ? 1.25 : 0.95))
-          .setTint(0x9fb8de)
+          .setTint(litTint(0x9fb8de))
           .setAlpha((storm ? 0.44 : 0.32) * SHOWN.streak.alpha)
           .setBlendMode(BLEND_NORMAL);
       } else if (mode === 'snow') {
@@ -364,7 +380,7 @@ export class WorldAtmosphere {
           .setPosition(wx, wy)
           .setRotation(calm ? 0 : t * 0.4 * p.speed + p.phase)
           .setDisplaySize(size, size)
-          .setTint(0xdce8fa)
+          .setTint(litTint(0xdce8fa))
           .setAlpha(0.62)
           .setBlendMode(BLEND_NORMAL);
       } else {
@@ -376,7 +392,7 @@ export class WorldAtmosphere {
           .setPosition(wx, wy)
           .setRotation(0)
           .setDisplaySize(SHOWN.dust.width * (0.7 + (i % 3) * 0.2), SHOWN.dust.height * (0.7 + (i % 3) * 0.2))
-          .setTint(i % 5 === 0 ? 0x4de8d2 : 0xd4a062)
+          .setTint(litTint(i % 5 === 0 ? 0x4de8d2 : 0xd4a062))
           .setAlpha(i % 5 === 0 ? 0.34 : 0.28)
           .setBlendMode(BLEND_NORMAL);
       }
@@ -398,7 +414,7 @@ export class WorldAtmosphere {
         .setVisible(true)
         .setPosition(wx, wy)
         .setDisplaySize(SHOWN.ripple.width * grow, SHOWN.ripple.height * grow)
-        .setTint(0xa8c2e8)
+        .setTint(litTint(0xa8c2e8))
         .setAlpha((1 - cycle) * 0.42 * SHOWN.ripple.alpha);
     }
 
@@ -419,7 +435,7 @@ export class WorldAtmosphere {
         .setVisible(true)
         .setPosition(wx, wy)
         .setDisplaySize(SHOWN.mist.width * grow, SHOWN.mist.height * grow)
-        .setTint(wSpec.mistTint)
+        .setTint(litTint(wSpec.mistTint))
         .setAlpha(wSpec.mistAlpha * breath * SHOWN.mist.alpha);
     }
   }

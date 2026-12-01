@@ -139,6 +139,14 @@ export const SHOTS: Shot[] = [
     mustSee: ['the scene is dark but the player is still readable', 'lamps light the ground around them', 'no picture glows as if it were daylight'],
   },
   {
+    name: 'sanctum-night-fog',
+    about: 'The Sanctum at night in fog: the ground mist is lit, so lamps glow through it.',
+    region: 'sanctum',
+    hour: 23,
+    weather: 'fog',
+    mustSee: ['mist banks drift low over the ground', 'mist near a lamp is lit warm by it, away from lamps it stays dark', 'the player stays readable'],
+  },
+  {
     name: 'sanctum-dusk-rain',
     about: 'Dusk in the rain: the light grade and the weather together.',
     region: 'sanctum',

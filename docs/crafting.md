@@ -119,6 +119,30 @@ The starting recipes (`recipes.ts`) are:
 - two rare recipes;
 - one unique piece for each big boss: the Hoarfrost Roc, the Rootless King, the Chained Demon, the wyrm and the Sanctum Relic.
 
+## The Crafting book
+
+The book (C) is the Crafting book v2 plan, approved by the Owner on
+2026-12-01. Its window is `client/src/crafting/` (`book.ts`, `book-html.ts`,
+`crafting.css`, `tracked.ts`); its rules are shared in `shared/src/crafting/`,
+so the book and the server agree.
+
+- **Your crafts** down the left: level out of cap, practice toward the next, mastery, best tool. Clicking one filters by its tool.
+- **Filters** (`filters.ts`): Show (All, Can make now, Almost: one tool, material or bag room short), Tool, Gear (the doll's slots, Tonic, Tool), Material and search, plus a "Best for practice" sort. Each choice shows how many it leaves. It opens on All; the filters, not the search, are kept in the browser.
+- **The picked recipe** (`facts.ts`, `extras.ts`): the item card, each material with where it comes from and "+N in your stash" (the stash as last seen; crafting never takes from it), what stops you (the same checks as `cannotCraft`), the likely quality range (`craftQuality` at its worst and best luck) and the practice one make gives.
+- **Where to get a tool** (`sources.ts`): shops that sell it, with the keeper's land from `PEOPLE_LANDS` (a test lays out every land to check it) or a wished land's person, the recipes that make it, and a people's free first tool.
+- **Tracking**: up to three recipes in the quest list, kept in the browser. The bag's item menu has "What can I make with this?".
+
+## Making takes time
+
+Every item takes `CRAFT_MS` (5 seconds), one or many, with no cap: the
+craft message carries a count or `all`, and `stop`. `server/src/region/making.ts`
+runs it like gathering. At the end of each item it makes it through the
+kit's own craft (every check, practice, tool wear), then starts the next.
+Being hit, falling, moving more than `CRAFT_STAY` tiles, running out of
+materials or bag room, or Stop ends it; what was made is kept. You can't
+start making while gathering. The book and a line above the keys show the
+bar and Stop, and the tool is in your hand.
+
 ## Crafted copies
 
 Crafted and shop-bought gear is a copy. All of it is in its item id:
@@ -149,3 +173,5 @@ Crafted and shop-bought gear is a copy. All of it is in its item id:
 1. A Cervid gathers sage with the sickle their people gave them and brews a tonic.
 2. The Cervid fells an oak branch and trades it to a Scorpid.
 3. The Scorpid digs copper with their own pick and smiths pliers.
+
+Each make waits `CRAFT_MS` and a little more for the result.

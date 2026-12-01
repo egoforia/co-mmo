@@ -378,7 +378,8 @@ export class WorldAtmosphere {
         p.img
           .setVisible(true)
           .setPosition(wx, wy)
-          .setRotation(calm ? 0 : t * 0.4 * p.speed + p.phase)
+          // Upright, not spinning: the lit pipeline turns its light with each picture, so a turning flake is a draw call of its own.
+          .setRotation(0)
           .setDisplaySize(size, size)
           .setTint(litTint(0xdce8fa))
           .setAlpha(0.62)

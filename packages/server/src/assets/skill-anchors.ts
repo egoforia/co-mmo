@@ -3,9 +3,8 @@ import type { KitAsset } from './kit.ts';
 
 // What skills show (build plan step 10): a burst for each Wishweaver thread
 // and the Bellkeeper's bell, what skills leave in the world, an icon per
-// status, and the two creatures skills bring. Painted like any anchor
-// (npm run anchors -- --only fx-ember); until one is, the game shows
-// nothing in its place, and a status shows its name.
+// status, and the two creatures skills bring, styled in Style Bible v4
+// ("Twilight Mythic").
 
 /** An anchor that walks or flies beside players, fitted to its height tier (docs/art-pipeline.md). */
 export type TieredAsset = KitAsset & { tier?: CreatureSizeTier };
@@ -17,64 +16,64 @@ function effect(id: string, name: string, w: Words): KitAsset {
 }
 
 const EFFECTS: KitAsset[] = [
-  effect(THREAD_ART.ember, 'Ember burst', { silhouetteHook: 'a small round burst of warm flame petals opening outwards', body: 'a flat flower-like splash of fire with a few embers flying off, nothing else', colors: { main: 'amber orange', secondary: 'pale gold core', accent: 'rose sparks' }, mood: 'fierce, bright' }),
-  effect(THREAD_ART.tide, 'Tide burst', { silhouetteHook: 'a small round splash of water curling up into a wave crest', body: 'a crown of water droplets and one curling wave, nothing else', colors: { main: 'sea teal', secondary: 'pale aqua', accent: 'white foam flecks' }, mood: 'cool, flowing' }),
-  effect(THREAD_ART.gale, 'Gale burst', { silhouetteHook: 'three curved gusts of wind swirling into a small spiral', body: 'pale swirling wind ribbons with a few leaves caught in them, nothing else', colors: { main: 'pale sage', secondary: 'cream', accent: 'soft sky blue' }, mood: 'quick, airy' }),
-  effect(BELL_ART, 'Bell ring', { silhouetteHook: 'a small bronze bell shape ringed by two round sound rings', body: 'a ghostly bell outline with circles of sound rippling out from it, nothing else', colors: { main: 'warm bronze', secondary: 'pale gold rings', accent: 'cream' }, mood: 'clear, ringing' }),
-  effect(ECHO_ART, 'Echo', { silhouetteHook: 'one faint ring of pale gold light with a tiny bell glyph floating in its middle', body: 'a thin hovering halo, mostly empty in the middle, nothing else', colors: { main: 'pale gold', secondary: 'cream', accent: 'soft rose' }, mood: 'gentle, waiting' }),
-  effect(TRAP_ART, 'Trap', { silhouetteHook: 'a ring of sharpened stakes and a coiled snare lying flat on the ground', body: 'low flat trap seen from above at an angle, as wide as a tile', colors: { main: 'weathered wood', secondary: 'iron grey', accent: 'ochre rope' }, mood: 'hidden, ready' }),
-  effect(MARK_ART, 'Hunter\'s mark', { silhouetteHook: 'a small hovering diamond-shaped hunting sigil with a feather at its tip', body: 'a flat sigil that floats above a head, nothing else', colors: { main: 'falcon yellow', secondary: 'rust red', accent: 'cream feather' }, mood: 'keen, warning' }),
-  effect(TILE_MARKER_ART, 'Tile marker', { silhouetteHook: 'one flat diamond-shaped floor tile of soft glowing light, seen from above at the isometric angle, its four edges a little brighter than its middle', body: 'a single thin glowing outline lying flat on the ground, exactly one tile, mostly see-through in the middle, nothing else', colors: { main: 'pale gold', secondary: 'warm cream', accent: 'soft rose glow' }, mood: 'clear, warning' }),
-  effect(HALLOWED_ART, 'Hallowed ground', { silhouetteHook: 'a flat round circle of pale light on the ground with bell glyphs around its rim', body: 'a ring lying flat on the ground seen from above at an angle, about three tiles across, mostly empty inside', colors: { main: 'pale gold', secondary: 'cream', accent: 'soft rose' }, mood: 'holy, safe' }),
+  effect(THREAD_ART.ember, 'Ember burst', { silhouetteHook: 'a faceted burst of molten amber-gold and oxblood-crimson flame shards opening outwards', body: 'crisp low-poly splash of dark-mythic ember fire with flying sparks, nothing else', colors: { main: 'molten amber-orange (#ff9d3b)', secondary: 'luminous gold core (#ffd166)', accent: 'oxblood-crimson ember shards (#9e2b3e)' }, mood: 'fierce, arcane, luminous' }),
+  effect(THREAD_ART.tide, 'Tide burst', { silhouetteHook: 'a sculpted ring of abyssal teal water curling into a bioluminescent cyan wave crest', body: 'faceted crown of dark sea droplets and one curling cyan crest, nothing else', colors: { main: 'deep abyssal teal (#1f4e5c)', secondary: 'bioluminescent cyan (#5ef2e4)', accent: 'pale rime-silver spray (#dce8f5)' }, mood: 'nocturnal, surging, luminous' }),
+  effect(THREAD_ART.gale, 'Gale burst', { silhouetteHook: 'three razor-crisp storm-slate and aurora-silver wind ribbons spiralling together', body: 'sculpted low-poly wind arcs with dark pine needles caught in the vortex, nothing else', colors: { main: 'rime-silver (#c8d8eb)', secondary: 'storm-slate (#425268)', accent: 'aurora-cyan glint (#6ef0d6)' }, mood: 'swift, cutting, alpine' }),
+  effect(BELL_ART, 'Bell ring', { silhouetteHook: 'a tarnished sanctum bronze bell silhouette ringed by two faceted cyan-gold resonance waves', body: 'spectral patinated bronze bell with crisp concentric shockwave rings, nothing else', colors: { main: 'tarnished antique bronze (#b88b3c)', secondary: 'verdigris-cyan resonance (#5ef2e4)', accent: 'warm amber-gold core (#ffd166)' }, mood: 'solemn, resonant, sacred' }),
+  effect(ECHO_ART, 'Echo', { silhouetteHook: 'a hovering faceted halo of tarnished gold and cyan Wishstuff light framing a tiny sanctum bell glyph', body: 'thin isometric-tilted reliquary halo, mostly open in the middle, nothing else', colors: { main: 'warm Wishstuff gold (#ffd166)', secondary: 'cyan rune shimmer (#64f0df)', accent: 'tarnished bronze glyph (#b88b3c)' }, mood: 'hushed, sacred, waiting' }),
+  effect(TRAP_ART, 'Trap', { silhouetteHook: 'a ring of charred ironwood stakes and cold-forged iron jaws coiled on a dark cord snare', body: 'low flat hunter trap seen from the isometric angle, spanning one tile', colors: { main: 'smoked oak wood (#3d2e24)', secondary: 'cold-forged dark iron (#2f3746)', accent: 'burnt-ochre cord (#9e6b32)' }, mood: 'warded, lethal, hidden' }),
+  effect(MARK_ART, 'Hunter\'s mark', { silhouetteHook: 'a sharp hovering diamond raptor-talon sigil of tarnished gold tipped with a storm feather', body: 'flat faceted hunting rune that floats above a target, nothing else', colors: { main: 'luminous falcon-amber (#ffb35c)', secondary: 'oxblood crimson (#8c2633)', accent: 'rime-silver pinion (#d4e0ed)' }, mood: 'keen, inexorable, warning' }),
+  effect(TILE_MARKER_ART, 'Tile marker', { silhouetteHook: 'one crisp 2:1 isometric diamond floor rune of tarnished gold and cyan Wishstuff light, its bevelled edges glowing brighter than its open centre', body: 'single thin faceted rune outline lying flat on one ground tile, mostly transparent inside, nothing else', colors: { main: 'warm Wishstuff gold (#ffd166)', secondary: 'luminous cyan-teal (#64f0df)', accent: 'obsidian-slate inner bevel (#2b3342)' }, mood: 'clear, warded, warning' }),
+  effect(HALLOWED_ART, 'Hallowed ground', { silhouetteHook: 'a wide sacred sanctum ward-circle of tarnished gold and cyan bell-glyphs lying flat at the isometric angle', body: 'faceted gothic rune ring lying flat on the ground, three tiles across, mostly open inside', colors: { main: 'warm sanctuary gold (#ffd166)', secondary: 'cyan Wishstuff runes (#64f0df)', accent: 'weathered bone-ivory (#d6cbb5)' }, mood: 'solemn, consecrated, safe' }),
 ];
 
-/** What each status icon shows: one simple symbol on a small round badge. */
+/** What each status icon shows: one crisp low-poly symbol on a dark-mythic reliquary roundel. */
 const STATUS_SYMBOLS: Record<StatusId, { symbol: string; color: string }> = {
-  slowed: { symbol: 'a snail shell', color: 'dusty blue' },
-  rooted: { symbol: 'roots gripping a foot', color: 'moss green' },
-  stunned: { symbol: 'three small stars circling', color: 'pale gold' },
-  silenced: { symbol: 'a closed mouth with a ribbon tied across it', color: 'lavender grey' },
-  burning: { symbol: 'a single flame', color: 'amber orange' },
-  bleeding: { symbol: 'one falling drop', color: 'deep rose red' },
-  poisoned: { symbol: 'a bubbling drop', color: 'sickly green' },
-  marked: { symbol: 'a diamond hunting sigil', color: 'falcon yellow' },
-  taunted: { symbol: 'a pointing angry eye', color: 'rust red' },
-  shielded: { symbol: 'a round shield', color: 'sky blue' },
-  guarded: { symbol: 'a raised wall of stone blocks', color: 'slate grey' },
-  evasive: { symbol: 'a swift curved feather', color: 'pale sage' },
-  poised: { symbol: 'a crossed pair of blades held ready', color: 'steel grey' },
-  hallowed: { symbol: 'a small bell inside a halo', color: 'pale gold' },
-  hidden: { symbol: 'a half-closed eye behind a veil', color: 'dusk violet' },
-  unyielding: { symbol: 'a fist clenched around an oak leaf', color: 'warm oak' },
-  graced: { symbol: 'a bell with a heart beneath it', color: 'soft rose' },
-  knelled: { symbol: 'a cracked bell', color: 'charcoal grey' },
-  weakened: { symbol: 'a drooping broken sword', color: 'faded grey' },
+  slowed: { symbol: 'a barnacled spiral shell bound in frost', color: 'storm-slate blue (#5c7ca3)' },
+  rooted: { symbol: 'charred blackthorn roots gripping a talon', color: 'deep pine-teal (#326e58)' },
+  stunned: { symbol: 'three faceted astral shards circling', color: 'luminous amber-gold (#ffd166)' },
+  silenced: { symbol: 'a sealed bronze bell bound with an oxblood cord', color: 'muted indigo-slate (#6e7594)' },
+  burning: { symbol: 'a jagged ember-gold flame', color: 'molten amber-orange (#ff9d3b)' },
+  bleeding: { symbol: 'a faceted crimson-oxblood droplet', color: 'deep oxblood crimson (#b82d3e)' },
+  poisoned: { symbol: 'a glowing venom-green vial drop', color: 'witchlight venom-green (#7ad952)' },
+  marked: { symbol: 'a sharp amber diamond raptor sigil', color: 'luminous falcon-amber (#ffb35c)' },
+  taunted: { symbol: 'a blazing slit-pupilled beast eye', color: 'scorched crimson-amber (#d94e34)' },
+  shielded: { symbol: 'an iron-rimmed sanctuary buckler', color: 'aurora cyan-silver (#6ef0d6)' },
+  guarded: { symbol: 'dressed obsidian-slate bastion blocks', color: 'pewter storm-slate (#6e7c91)' },
+  evasive: { symbol: 'a swept silver-cyan falcon pinion', color: 'rime-silver (#b8d4eb)' },
+  poised: { symbol: 'crossed cold-forged steel blades', color: 'gleaming silver-steel (#c8d4e3)' },
+  hallowed: { symbol: 'a tarnished bronze sanctum bell in a gold halo', color: 'sanctuary gold (#ffd166)' },
+  hidden: { symbol: 'a hooded owl-eye behind a twilight veil', color: 'abyssal indigo-teal (#3e5c78)' },
+  unyielding: { symbol: 'an armored ursine claw gripping an oak leaf', color: 'tarnished bronze-oak (#b88642)' },
+  graced: { symbol: 'a luminous Wishstuff bell above an ember heart', color: 'warm ember-gold (#f5a642)' },
+  knelled: { symbol: 'a cracked obsidian-bronze bell', color: 'charcoal pewter (#586070)' },
+  weakened: { symbol: 'a shattered rusted iron blade', color: 'corroded rust-slate (#7a6860)' },
 };
 
 const ICONS: KitAsset[] = (Object.keys(STATUS_SYMBOLS) as StatusId[]).map((id) => {
   const { symbol, color } = STATUS_SYMBOLS[id];
   return {
     id: statusArt(id), name: `${STATUSES[id].name} icon`, kind: 'effect', biome: 'any', references: ['item-scarab-charm', 'item-tonic'],
-    silhouetteHook: `${symbol} on a small round flat badge`, body: 'a simple icon, one symbol, readable when tiny, seen straight on',
-    colors: { main: color, secondary: STATUSES[id].harmful ? 'dark plum rim' : 'cream rim', accent: 'brass' },
-    mood: STATUSES[id].harmful ? 'warning' : 'reassuring',
+    silhouetteHook: `${symbol} on afaceted dark-mythic reliquary roundel`, body: 'crisp low-poly status medallion, bold single symbol readable when tiny, seen straight on',
+    colors: { main: color, secondary: STATUSES[id].harmful ? 'dark oxblood-iron rim (#3b2229)' : 'tarnished antique brass rim (#9e7b38)', accent: 'obsidian-slate backing (#242936)' },
+    mood: STATUSES[id].harmful ? 'ominous, clear' : 'warded, resolute',
   };
 });
 
 const CREATURES: TieredAsset[] = [
   {
     id: SPIRIT_HAWK_ART, name: 'Spirit hawk', kind: 'monster', biome: 'any', tier: 'small', references: ['zephyr-falcon', 'woods-mushroom'],
-    silhouetteHook: 'a hawk of pale glowing spirit light with wide swept-back wings, mid-flight',
-    body: 'a small hawk with a hooked beak and fanned tail, its edges fading into soft light',
-    materials: ['spirit light', 'feathers'], colors: { main: 'pale sky blue', secondary: 'cream', accent: 'falcon yellow eyes' },
-    details: ['a few loose glowing feathers'], mood: 'loyal, fierce', extra: { threat: 'friendly companion', movement: 'glides beside its friend' },
+    silhouetteHook: 'a spectral raptor of faceted cyan-and-gold Wishstuff light with wide swept-back wings, mid-glide',
+    body: 'compact astral hawk with hooked beak, piercing amber eyes, and fanned tail of crisp crystal pinions',
+    materials: ['wishstuff spirit light', 'astral pinions'], colors: { main: 'luminous cyan-teal (#64f0df)', secondary: 'deep astral slate (#28425c)', accent: 'warm amber-gold eyes and wing-tips (#ffd166)' },
+    details: ['crisp faceted light-feathers'], mood: 'vigilant, sacred, fierce', extra: { threat: 'friendly companion', movement: 'glides beside its friend' },
   },
   {
     id: SAND_DOUBLE_ART, name: 'Sandstorm double', kind: 'monster', biome: 'any', tier: 'medium', references: ['dune-scorpid', 'desert-scarab'],
-    silhouetteHook: 'a beastfolk duelist made entirely of swirling sand, frozen mid-stance with a blade raised',
-    body: 'a person-sized figure of packed sand with grains streaming off its edges, standing upright',
-    materials: ['sand'], colors: { main: 'apricot sand', secondary: 'ochre', accent: 'pale gold glints' },
-    details: ['sand trailing from its shoulders', 'no face, only a smooth sand mask'], mood: 'eerie, decoy', extra: { threat: 'harmless decoy', movement: 'stands still, then crumbles' },
+    silhouetteHook: 'a Dune Scorpid beastfolk duelist sculpted of burnt-umber twilight sand and obsidian grit, frozen mid-stance with scimitar raised',
+    body: 'person-sized non-human arachnid-beastfolk sand decoy, faceless angular sand-mask, streaming sand shards at its hem',
+    materials: ['burnt umber sand', 'obsidian grit'], colors: { main: 'burnt umber-ochre sand (#8c5832)', secondary: 'faceted black obsidian grit (#28242e)', accent: 'tarnished gold sun-glints (#d9a441)' },
+    details: ['streaming sand shards', 'faceless carved chitin mask'], mood: 'uncanny, ephemeral, warded', extra: { threat: 'harmless decoy', movement: 'stands still, then crumbles' },
   },
 ];
 

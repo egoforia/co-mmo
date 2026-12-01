@@ -1,0 +1,32 @@
+{
+  "id": "verdant-meadows-ground",
+  "description": {
+    "id": "verdant-meadows-ground",
+    "name": "verdant-meadows ground",
+    "kind": "tile",
+    "biome": "verdant-meadows",
+    "silhouetteHook": "twilight barrow-hill turf in dark mossy clumps with sparse pale moon-daisies",
+    "body": "flat low-value lawn, faceted clumps spread evenly",
+    "materials": [
+      "twilight turf",
+      "dark clover"
+    ],
+    "colors": {
+      "main": "deep barrow moss-green (#2d4530)",
+      "secondary": "muted slate-green (#243628)",
+      "accent": "sparse moon-ivory and tarnished gold buds"
+    },
+    "details": [
+      "dark clover leaves",
+      "sparse moon-daisies"
+    ],
+    "mood": "wistful, ancient"
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Verdant Meadows. Palette leans on its key colours; light tint and mood of Verdant Meadows.\nSubject: verdant-meadows ground (tile). Most recognisable feature: twilight barrow-hill turf in dark mossy clumps with sparse pale moon-daisies. Body and shape: flat low-value lawn, faceted clumps spread evenly. Materials: twilight turf, dark clover. Colours: main deep barrow moss-green (#2d4530), secondary muted slate-green (#243628), small accent of sparse moon-ivory and tarnished gold buds. Details: dark clover leaves; sparse moon-daisies. Mood: wistful, ancient.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.",
+  "references": [],
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-11-30T22:37:02.594Z"
+}

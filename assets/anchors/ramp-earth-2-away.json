@@ -1,0 +1,33 @@
+{
+  "id": "ramp-earth-2-away",
+  "description": {
+    "id": "ramp-earth-2-away",
+    "name": "Earth ramp, 2 long, rising away",
+    "kind": "prop",
+    "biome": "any",
+    "framing": "A straight ramp 2 tiles long and one tile wide, seen from the isometric camera.\nIts low end is at the front corner, nearest the viewer, and it rises steadily toward the right corner, away from the viewer, where its high end is a full storey above the ground.\nThe top of the high end is flat and level, ready to meet a floor above. Its sides are solid down to the ground: no gap under it, no railing, no stairs or steps.\nNothing else: no wall, floor or building behind it.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.",
+    "silhouetteHook": "a sloping bank of dark forest peat retained by pale lichen-dusted slate kerb stones and charred timber",
+    "body": "a straight solid 2:1 isometric bank one tile wide, its sides braced with rough slate blocks and roots",
+    "materials": [
+      "dark peat earth",
+      "lichen slate",
+      "charred timber"
+    ],
+    "colors": {
+      "main": "deep umber-peat (#4a382c)",
+      "secondary": "pale lichen-grey retaining stones (#9ca4ad)",
+      "accent": "pine-teal moss tufts (#2b5448)"
+    },
+    "details": [
+      "worn stone treads set into the slope"
+    ],
+    "mood": "ancient, trodden"
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA straight ramp 2 tiles long and one tile wide, seen from the isometric camera.\nIts low end is at the front corner, nearest the viewer, and it rises steadily toward the right corner, away from the viewer, where its high end is a full storey above the ground.\nThe top of the high end is flat and level, ready to meet a floor above. Its sides are solid down to the ground: no gap under it, no railing, no stairs or steps.\nNothing else: no wall, floor or building behind it.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nSubject: Earth ramp, 2 long, rising away (prop). Most recognisable feature: a sloping bank of dark forest peat retained by pale lichen-dusted slate kerb stones and charred timber. Body and shape: a straight solid 2:1 isometric bank one tile wide, its sides braced with rough slate blocks and roots. Materials: dark peat earth, lichen slate, charred timber. Colours: main deep umber-peat (#4a382c), secondary pale lichen-grey retaining stones (#9ca4ad), small accent of pine-teal moss tufts (#2b5448). Details: worn stone treads set into the slope. Mood: ancient, trodden.\nFootprint: it stands on a diamond-shaped patch of ground one tile from the left corner down to the front corner, and 2 tiles from the front corner up to the right corner. Its base fills that patch exactly, from the patch's left corner to its right corner, and nothing on the ground reaches past it. The patch itself is NOT drawn: no floor, tile, deck, planks, paving, rug, mat, plinth or base plate under it; the game paints the ground. Only the thing itself, its own feet, wheels or base touching the magenta.\nThe last image is a footprint guide: on magenta, thin white lines outline that patch at the game's exact camera angle, dashed lines split it into its tiles, and a dot marks each of its four corners. Seen from that same angle, stand the thing on the patch: its base's front edges run along the two lower white lines, sloping one step down for every two across, and its feet or base corners sit on the left, front and right dots. The guide only shows where it stands: do not paint the lines, the dots or the patch.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
+  "references": [],
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-11-30T22:36:54.585Z"
+}

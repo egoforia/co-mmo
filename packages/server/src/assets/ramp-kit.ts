@@ -17,28 +17,28 @@ const LOOKS: Record<string, { name: string; look: Look }> = {
   stone: {
     name: 'Stone ramp',
     look: {
-      silhouetteHook: 'a sloping ramp of fitted pale stone slabs, worn smooth in the middle, with a low stone kerb along each side',
-      body: 'a straight solid ramp one tile wide, its sides walled in stone down to the ground',
-      materials: ['pale stone', 'mortar'], colors: { main: 'warm pale grey stone', secondary: 'cool lavender-grey kerb stones', accent: 'a few tufts of moss in the joints' },
-      details: ['shallow ridges across the slope for grip', 'chipped corners'], mood: 'sturdy, old',
+      silhouetteHook: 'a sloping ramp of dressed dark obsidian-slate slabs edged with high-contrast pale bone-limestone kerbs (`L >= 135`)',
+      body: 'a straight solid 2:1 isometric ramp one tile wide, its sides walled in dark ashlar stone down to the ground',
+      materials: ['obsidian slate', 'bone-ivory coping'], colors: { main: 'dark obsidian-slate (#364052)', secondary: 'pale bone-limestone kerbs (#cfc6b4)', accent: 'deep pine-moss in the mortar seams' },
+      details: ['carved grip treads across the slope', 'chipped low-poly bevels'], mood: 'solemn, ancient, sturdy',
     },
   },
   wood: {
     name: 'Wooden ramp',
     look: {
-      silhouetteHook: 'a sloping ramp of thick wooden planks laid across two heavy beams, with cleats nailed across for footing',
-      body: 'a straight solid ramp one tile wide, closed in with boards down its sides to the ground',
-      materials: ['weathered wood', 'iron nails'], colors: { main: 'honey brown wood', secondary: 'dark brown side boards', accent: 'rusty nail heads' },
-      details: ['cleats across the planks', 'a worn path down the middle'], mood: 'handmade, sturdy',
+      silhouetteHook: 'a sloping ramp of heavy smoked-oak planks with weathered pale-ash grip cleats and forged iron straps',
+      body: 'a straight solid 2:1 isometric ramp one tile wide, closed in with dark timber boarding down its sides to the ground',
+      materials: ['smoked oak', 'cold-forged iron'], colors: { main: 'smoked walnut-oak (#594232)', secondary: 'weathered ash-tan cleats (#a8967e)', accent: 'tarnished iron rivets (#343d4d)' },
+      details: ['bevelled grip cleats across the deck', 'iron corner brackets'], mood: 'sturdy, weathered',
     },
   },
   earth: {
     name: 'Earth ramp',
     look: {
-      silhouetteHook: 'a sloping ramp of packed earth held by a few half-buried rough stones and timber edging',
-      body: 'a straight solid bank one tile wide, its sides sloping earth with roots and pebbles',
-      materials: ['packed earth', 'rough stones', 'timber'], colors: { main: 'warm umber earth', secondary: 'grey rough stones', accent: 'short green grass tufts' },
-      details: ['footprints worn into the slope', 'a few pebbles'], mood: 'rustic, trodden',
+      silhouetteHook: 'a sloping bank of dark forest peat retained by pale lichen-dusted slate kerb stones and charred timber',
+      body: 'a straight solid 2:1 isometric bank one tile wide, its sides braced with rough slate blocks and roots',
+      materials: ['dark peat earth', 'lichen slate', 'charred timber'], colors: { main: 'deep umber-peat (#4a382c)', secondary: 'pale lichen-grey retaining stones (#9ca4ad)', accent: 'pine-teal moss tufts (#2b5448)' },
+      details: ['worn stone treads set into the slope'], mood: 'ancient, trodden',
     },
   },
 };

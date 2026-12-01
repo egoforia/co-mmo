@@ -35,9 +35,9 @@
     "zephyr-falcon",
     "woods-thorn-wolf"
   ],
-  "provider": "local-lowpoly-v4",
-  "model": "svg-beastfolk-compositor-v4",
-  "styleVersion": 4,
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
   "mimeType": "image/png",
-  "createdAt": "2026-11-30T15:54:48.671Z"
+  "createdAt": "2026-11-30T21:49:17.680Z"
 }

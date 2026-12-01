@@ -15,7 +15,9 @@ describe('spot state pictures', () => {
   it('describes a Picked and a Growing picture for every spot, painted from its Ready picture', () => {
     const picked = GATHER_SPOT_ANCHORS.find((a) => a.id === 'spot-sanctum-sage-picked')!;
     expect(picked).toMatchObject({ name: 'Sage Bush, picked', references: ['spot-sanctum-sage'], kind: 'prop' });
-    expect(picked.silhouetteHook).toMatch(/^the very same .* as in the reference picture, just gathered/);
+    expect(picked.silhouetteHook).toMatch(/^the very same .* as in the reference picture, just gathered: all of the sage leaves .* gone, none left at all; only bare woody sage stems remains/);
+    // Told only "the same, picked", models copied the Ready picture unchanged.
+    expect(picked.details).toContain('it must look clearly different from the reference at a glance: do not copy it unchanged');
     expect(GATHER_SPOT_ANCHORS.find((a) => a.id === 'spot-sanctum-sage-growing')?.silhouetteHook).toMatch(/growing back/);
     expect(readyOfState('spot-sanctum-sage-growing')).toBe('spot-sanctum-sage');
     expect(readyOfState('spot-sanctum-sage')).toBeUndefined();

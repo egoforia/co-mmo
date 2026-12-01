@@ -5,10 +5,10 @@ import { biomeLook, hasShippedKit, type ArtEntry, type ArtManifest, type BiomeId
 import { GUIDE_LABEL, footprintGuide } from './footprint-guide.ts';
 import type { KitAsset } from './kit.ts';
 import { pictureName } from './names.ts';
-import { makeSeamless, removeKeyBackground } from './postprocess.ts';
+import { makeSeamless, removeGuideMarksInFrame, removeKeyBackground } from './postprocess.ts';
 import type { GeneratedImage, ImageProvider } from './provider.ts';
 import { buildPrompt, paintedFootprint } from './style.ts';
-import { fitToBox, fitToFootprint } from './wish-art.ts';
+import { fitToBox, scaleToFootprint } from './wish-art.ts';
 
 // The biome kit for biomes no launch region uses: the ground, water, trees
 // and rocks a wished region is built from. Each biome's kit is painted once,
@@ -67,16 +67,16 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
   },
   'ember-wastes': {
     ground: {
-      silhouetteHook: 'cracked dark rock with grey ash and thin faintly glowing orange fissures', body: 'flat broken ground, cracks spread evenly',
-      materials: ['basalt', 'ash'], colors: { main: 'charcoal plum', secondary: 'ash grey', accent: 'thin ember orange glow in the cracks' },
-      details: ['small pebbles', 'thin glowing cracks'], mood: 'hot, harsh',
+      silhouetteHook: 'fissured black volcanic basalt and scorched obsidian-ash with glowing molten amber cracks', body: 'flat low-value broken ground, fissures spread evenly',
+      materials: ['volcanic basalt', 'obsidian ash'], colors: { main: 'charcoal obsidian-plum (#26202b)', secondary: 'scorched ash-slate (#3d3842)', accent: 'thin molten amber-orange fissures (#ff9d3b)' },
+      details: ['angular basalt grit', 'thin glowing magma seams'], mood: 'brooding, smouldering, ancient',
     },
-    water: { name: 'Lava', silhouetteHook: 'slow molten lava with a dark crust breaking into glowing orange patches', colors: { main: 'molten orange', secondary: 'deep red', accent: 'gold highlights' }, details: ['dark crust plates spread evenly'], mood: 'dangerous' },
+    water: { name: 'Lava', silhouetteHook: 'slow-moving dark-crusted magma breaking into molten amber-gold channels', colors: { main: 'molten amber-orange (#f27d24)', secondary: 'oxblood magma (#6e1d24)', accent: 'charcoal basalt crust plates (#241f26)' }, details: ['faceted dark crust plates spread evenly'], mood: 'perilous, luminous' },
     trees: [
-      { name: 'Basalt column', silhouetteHook: 'a cluster of tall hexagonal dark basalt columns', body: 'columns of different heights, taller than wide', materials: ['basalt'], colors: { main: 'charcoal', secondary: 'dark plum', accent: 'ember orange edges' }, details: ['a wisp of smoke'], mood: 'harsh' },
-      { name: 'Burnt tree', silhouetteHook: 'a blackened dead tree with twisting bare branches and glowing embers in its bark', body: 'gnarled trunk, bare branches', materials: ['charred wood'], colors: { main: 'charcoal', secondary: 'ash grey', accent: 'ember orange' }, details: ['drifting embers'], mood: 'eerie' },
+      { name: 'Basalt column', silhouetteHook: 'a cluster of tall hexagonal black-basalt columns veined with ember-orange glow', body: 'faceted hexagonal columns of varied heights', materials: ['volcanic basalt'], colors: { main: 'charcoal basalt (#26222c)', secondary: 'dark obsidian-plum (#362a3d)', accent: 'molten ember-orange seams (#ff9d3b)' }, details: ['faint heat shimmer'], mood: 'austere, monumental' },
+      { name: 'Burnt tree', silhouetteHook: 'a petrified charred ironwood snag with smouldering ember fissures in its bark', body: 'gnarled blackened trunk, skeletal low-poly boughs', materials: ['charred ironwood'], colors: { main: 'charred ash-black (#292428)', secondary: 'weathered soot-grey (#4f484e)', accent: 'glowing ember-gold heart (#ffb35c)' }, details: ['drifting ember sparks'], mood: 'elegiac, uncanny' },
     ],
-    rock: { name: 'Smoking vent', silhouetteHook: 'a low dark rock mound with a small vent puffing grey smoke', body: 'low wide mound', materials: ['basalt'], colors: { main: 'charcoal', secondary: 'rust brown', accent: 'ember orange' }, details: ['a puff of smoke'], mood: 'hot' },
+    rock: { name: 'Smoking vent', silhouetteHook: 'a jagged black-basalt fumarole mound venting a glowing ember fissure', body: 'low wide faceted basalt mound', materials: ['volcanic basalt'], colors: { main: 'charcoal basalt (#28232d)', secondary: 'scorched rust-umber (#5c3028)', accent: 'molten amber vent glow (#ff9d3b)' }, details: ['crisp ash wisp'], mood: 'smouldering, warded' },
   },
   'murkmire-swamp': {
     ground: {
@@ -310,7 +310,9 @@ export async function processKitAsset(asset: KitAsset, raw: Buffer, outDir: stri
     // Painted standing on its tiles, it is sized to them, not to its old box.
     const footprint = paintedFootprint(asset.id, asset.kind);
     if (footprint) {
-      out = await fitToFootprint(keyed, footprint);
+      // The footprint guide it was sent sometimes comes back painted on the ground under it:
+      // cleared, but its frame kept, since painted to the guide the piece is sized right by it.
+      out = await scaleToFootprint((await removeGuideMarksInFrame(keyed)).png, footprint);
       const { width = 0, height = 0 } = await sharp(out).metadata();
       size = { width, height };
       view = 'isometric';

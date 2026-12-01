@@ -1,0 +1,33 @@
+{
+  "id": "sky-ruins-ground",
+  "description": {
+    "id": "sky-ruins-ground",
+    "name": "sky-ruins ground",
+    "kind": "tile",
+    "biome": "sky-ruins",
+    "silhouetteHook": "weathered astral slate and bone-marble slabs with dark ivy along recessed seams",
+    "body": "flat low-value stone floor, slabs spread evenly",
+    "materials": [
+      "astral slate",
+      "bone marble",
+      "dark ivy"
+    ],
+    "colors": {
+      "main": "dark astral slate (#343b57)",
+      "secondary": "weathered bone-marble (#78746e)",
+      "accent": "tarnished gold inlay flecks (#e0b44c)"
+    },
+    "details": [
+      "recessed mortar lines",
+      "sparse dark ivy"
+    ],
+    "mood": "elegiac, ancient"
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Sky Ruins. Palette leans on its key colours; light tint and mood of Sky Ruins.\nSubject: sky-ruins ground (tile). Most recognisable feature: weathered astral slate and bone-marble slabs with dark ivy along recessed seams. Body and shape: flat low-value stone floor, slabs spread evenly. Materials: astral slate, bone marble, dark ivy. Colours: main dark astral slate (#343b57), secondary weathered bone-marble (#78746e), small accent of tarnished gold inlay flecks (#e0b44c). Details: recessed mortar lines; sparse dark ivy. Mood: elegiac, ancient.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.",
+  "references": [],
+  "provider": "gemini",
+  "model": "gemini-2.5-flash-image",
+  "styleVersion": 2,
+  "mimeType": "image/png",
+  "createdAt": "2026-11-30T22:38:03.385Z"
+}

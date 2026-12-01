@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
-import { CREATURE_HEIGHTS, ECHO_ART, EFFECT_ARTS, HALLOWED_ART, HAWK_SKILL, ISO_WAYS, RACES, RACE_IDS, SAND_DOUBLE_ART, SPIRIT_HAWK_ART, STATUSES, TILE_MARKER_ART, TRAP_ART, statusArt, walkArt, walkStandArt, type ArtManifest, type StatusId } from '@co-mmo/shared';
+import { BIOMES, BUILDING_STYLES, CREATURE_HEIGHTS, ECHO_ART, EFFECT_ARTS, HALLOWED_ART, HAWK_SKILL, ISO_WAYS, RACES, RACE_IDS, SAND_DOUBLE_ART, SPIRIT_HAWK_ART, STATUSES, TILE_MARKER_ART, TRAP_ART, buildingArtIds, statusArt, walkArt, walkStandArt, type ArtManifest, type BiomeId, type StatusId } from '@co-mmo/shared';
 import { ANCHORS } from '../src/assets/anchors.ts';
+import { BIOME_KIT } from '../src/assets/kit.ts';
+import { kitPieces } from '../src/assets/sea-cave-kit.ts';
+import { wildKit } from '../src/assets/wild-kit.ts';
 import { GeminiImageProvider } from '../src/assets/gemini.ts';
 import { ProviderError } from '../src/assets/provider.ts';
 import { BASE_PROMPT, buildPrompt } from '../src/assets/style.ts';
@@ -114,6 +117,19 @@ describe('wished art requests', () => {
         expect(entry, `${npc.id} ${way}`).toMatchObject({ kind: 'stand', height: 192 });
       }
     }
+  });
+
+  it('ships every defined anchor, craft tool, gathering spot, material icon, skill effect, biome kit, ramp, and building picture', async () => {
+    const shipped = JSON.parse(await readFile(new URL('../../client/public/art/manifest.json', import.meta.url), 'utf8')) as ArtManifest;
+    const expected = new Set<string>([
+      ...ANCHORS.map((a) => a.id),
+      ...BIOME_KIT.map((a) => a.id),
+      ...kitPieces().map((a) => a.id),
+      ...(Object.keys(BIOMES) as BiomeId[]).flatMap((b) => wildKit(b).map((a) => a.id)),
+      ...Object.values(BUILDING_STYLES).flatMap(buildingArtIds),
+    ]);
+    const missing = [...expected].filter((id) => !(id in shipped));
+    expect(missing).toEqual([]);
   });
 
   it('builds the prompt from the Style Bible and the wish, with the biome for living things', () => {

@@ -3,6 +3,8 @@
 // 2. Per-biome drifting ambient particles (Wishstuff motes, fireflies, spores, embers).
 // 3. Active weather & creeping low ground mist (rain streaks + stone puddle ripples,
 //    indigo fog banks, wind-driven snow and desert dust) — with zero screen vignette.
+// Every picture is painted (server/src/assets/atmosphere-art.ts) and tinted here;
+// none is drawn in code, and a layer whose picture is missing is simply not drawn.
 
 import type Phaser from 'phaser';
 import type { BiomeId, Weather } from '@co-mmo/shared';
@@ -12,11 +14,40 @@ import { GROUND_DEPTH, LABEL_DEPTH } from './depth.ts';
 const BLEND_NORMAL = 0;
 const BLEND_ADD = 1;
 
-const CONTACT_SHADOW_KEY = '__contact-shadow';
-const MOTE_KEY = '__atmo-mote';
-const STREAK_KEY = '__atmo-streak';
-const RIPPLE_KEY = '__atmo-ripple';
-const MIST_KEY = '__atmo-mist';
+const CONTACT_SHADOW_KEY = 'atmo-contact-shadow';
+const MOTE_KEY = 'atmo-mote';
+const SNOW_KEY = 'atmo-snowflake';
+const STREAK_KEY = 'atmo-rain-streak';
+const DUST_KEY = 'atmo-dust-wisp';
+const RIPPLE_KEY = 'atmo-ripple';
+const MIST_KEY = 'atmo-mist';
+
+/**
+ * Each picture's size on screen at scale 1, in world pixels, whatever size it
+ * is painted at, and how opaque its most solid part is drawn.
+ */
+const SHOWN = {
+  mote: { width: 24, height: 24 },
+  streak: { width: 6, height: 44, alpha: 0.78 },
+  dust: { width: 36, height: 18 },
+  ripple: { width: 48, height: 24, alpha: 0.65 },
+  mist: { width: 192, height: 96, alpha: 0.65 },
+  shadow: { alpha: 0.46 },
+} as const;
+
+/** The screen the particle counts are set for: on a bigger screen more are drawn (up to each pool), on a smaller one fewer. */
+export const COUNT_SCREEN = 1280 * 800;
+
+/** How many of a layer to draw: its count for a 1280 x 800 screen, scaled by screen area and halved when motion is reduced. */
+export function layerCount(count: number, screenArea: number, pool: number, reducedMotion: boolean): number {
+  const n = Math.round(count * (screenArea / COUNT_SCREEN) * (reducedMotion ? 0.5 : 1));
+  return Math.max(0, Math.min(pool, n));
+}
+
+/** True when the player's system asks for less motion. */
+function prefersReducedMotion(): boolean {
+  return typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
 
 export interface BiomeParticleSpec {
   colors: number[];
@@ -184,31 +215,10 @@ export function wrapSpan(v: number, min: number, span: number): number {
   return min + (rel < 0 ? rel + span : rel);
 }
 
-/** Ensures the shared soft 2:1 isometric contact-shadow texture exists on `scene`. */
-export function ensureContactShadowTexture(scene: Phaser.Scene): string {
-  if (scene.textures.exists(CONTACT_SHADOW_KEY)) return CONTACT_SHADOW_KEY;
-  const [w, h] = [96, 48];
-  const canvas = document.createElement('canvas');
-  [canvas.width, canvas.height] = [w, h];
-  const ctx = canvas.getContext('2d')!;
-  ctx.save();
-  ctx.translate(w / 2, h / 2);
-  ctx.scale(1, 0.5);
-  const r = w / 2;
-  const grad = ctx.createRadialGradient(0, 0, r * 0.08, 0, 0, r);
-  grad.addColorStop(0, 'rgba(10, 12, 22, 0.46)');
-  grad.addColorStop(0.55, 'rgba(10, 12, 22, 0.22)');
-  grad.addColorStop(1, 'rgba(10, 12, 22, 0)');
-  ctx.fillStyle = grad;
-  ctx.beginPath();
-  ctx.arc(0, 0, r, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-  scene.textures.addCanvas(CONTACT_SHADOW_KEY, canvas);
-  return CONTACT_SHADOW_KEY;
-}
-
-/** Places an unlit soft isometric contact shadow at `(x, y)` spanning `widthPx` by `widthPx / 2`. */
+/**
+ * Places an unlit soft isometric contact shadow (the painted pad) at `(x, y)`,
+ * spanning `widthPx` by `widthPx / 2`, or nothing while the pad is not painted.
+ */
 export function addContactShadow(
   scene: Phaser.Scene,
   x: number,
@@ -216,73 +226,13 @@ export function addContactShadow(
   widthPx: number,
   depth: number,
   alpha = 1,
-): Phaser.GameObjects.Image {
-  const key = ensureContactShadowTexture(scene);
-  const img = scene.add.image(x, y, key).setOrigin(0.5, 0.5);
+): Phaser.GameObjects.Image | undefined {
+  if (!scene.textures.exists(CONTACT_SHADOW_KEY)) return undefined;
+  const img = scene.add.image(x, y, CONTACT_SHADOW_KEY).setOrigin(0.5, 0.5);
   img.setData('unlit', true);
   img.setDisplaySize(widthPx, widthPx * 0.5);
-  img.setDepth(depth).setAlpha(alpha);
+  img.setDepth(depth).setAlpha(alpha * SHOWN.shadow.alpha);
   return img;
-}
-
-function ensureAtmosphereTextures(scene: Phaser.Scene): void {
-  if (!scene.textures.exists(MOTE_KEY)) {
-    const c = document.createElement('canvas');
-    c.width = c.height = 24;
-    const g = c.getContext('2d')!;
-    const grad = g.createRadialGradient(12, 12, 1.5, 12, 12, 12);
-    grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-    grad.addColorStop(0.32, 'rgba(255, 255, 255, 0.72)');
-    grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
-    g.fillStyle = grad;
-    g.fillRect(0, 0, 24, 24);
-    scene.textures.addCanvas(MOTE_KEY, c);
-  }
-  if (!scene.textures.exists(STREAK_KEY)) {
-    const c = document.createElement('canvas');
-    [c.width, c.height] = [6, 44];
-    const g = c.getContext('2d')!;
-    const grad = g.createLinearGradient(3, 0, 3, 44);
-    grad.addColorStop(0, 'rgba(210, 226, 250, 0)');
-    grad.addColorStop(0.55, 'rgba(210, 226, 250, 0.78)');
-    grad.addColorStop(1, 'rgba(225, 238, 255, 0.05)');
-    g.fillStyle = grad;
-    g.fillRect(1, 0, 4, 44);
-    scene.textures.addCanvas(STREAK_KEY, c);
-  }
-  if (!scene.textures.exists(RIPPLE_KEY)) {
-    const c = document.createElement('canvas');
-    [c.width, c.height] = [48, 24];
-    const g = c.getContext('2d')!;
-    g.save();
-    g.translate(24, 12);
-    g.scale(1, 0.5);
-    g.strokeStyle = 'rgba(198, 218, 248, 0.65)';
-    g.lineWidth = 2;
-    g.beginPath();
-    g.arc(0, 0, 19, 0, Math.PI * 2);
-    g.stroke();
-    g.restore();
-    scene.textures.addCanvas(RIPPLE_KEY, c);
-  }
-  if (!scene.textures.exists(MIST_KEY)) {
-    const c = document.createElement('canvas');
-    [c.width, c.height] = [192, 96];
-    const g = c.getContext('2d')!;
-    g.save();
-    g.translate(96, 48);
-    g.scale(1, 0.5);
-    const grad = g.createRadialGradient(0, 0, 10, 0, 0, 94);
-    grad.addColorStop(0, 'rgba(215, 225, 248, 0.65)');
-    grad.addColorStop(0.55, 'rgba(195, 208, 238, 0.3)');
-    grad.addColorStop(1, 'rgba(180, 195, 230, 0)');
-    g.fillStyle = grad;
-    g.beginPath();
-    g.arc(0, 0, 94, 0, Math.PI * 2);
-    g.fill();
-    g.restore();
-    scene.textures.addCanvas(MIST_KEY, c);
-  }
 }
 
 interface SeededSprite {
@@ -305,13 +255,16 @@ export class WorldAtmosphere {
   private readonly ripples: SeededSprite[] = [];
   private readonly mists: SeededSprite[] = [];
   private elapsed = 0;
+  private readonly reducedMotion = prefersReducedMotion();
 
   constructor(private readonly scene: Phaser.Scene) {
-    ensureAtmosphereTextures(scene);
-    this.motes = this.makePool(MAX_MOTES, MOTE_KEY, LABEL_DEPTH - 44);
-    this.precip = this.makePool(MAX_PRECIP, STREAK_KEY, LABEL_DEPTH - 40);
-    this.ripples = this.makePool(MAX_RIPPLES, RIPPLE_KEY, GROUND_DEPTH + 24);
-    this.mists = this.makePool(MAX_MIST, MIST_KEY, LABEL_DEPTH - 56);
+    // A pool whose picture is not painted stays empty: that layer is not drawn.
+    const has = (key: string) => scene.textures.exists(key);
+    const precipKey = [STREAK_KEY, SNOW_KEY, DUST_KEY].find(has);
+    if (has(MOTE_KEY)) this.motes = this.makePool(MAX_MOTES, MOTE_KEY, LABEL_DEPTH - 44);
+    if (precipKey) this.precip = this.makePool(MAX_PRECIP, precipKey, LABEL_DEPTH - 40);
+    if (has(RIPPLE_KEY)) this.ripples = this.makePool(MAX_RIPPLES, RIPPLE_KEY, GROUND_DEPTH + 24);
+    if (has(MIST_KEY)) this.mists = this.makePool(MAX_MIST, MIST_KEY, LABEL_DEPTH - 56);
   }
 
   private makePool(count: number, key: string, depth: number): SeededSprite[] {
@@ -339,9 +292,13 @@ export class WorldAtmosphere {
     const minY = (view.y || cam.scrollY) - pad;
     const spanX = (view.width || cam.width / cam.zoom) + pad * 2;
     const spanY = (view.height || cam.height / cam.zoom) + pad * 2;
+    // Counts follow the screen: as dense on a phone as on a desktop, not crowded; fewer with reduced motion.
+    const screen = cam.width * cam.height;
+    const calm = this.reducedMotion;
+    const motion = calm ? 0 : 1;
 
     const pSpec = biomeParticleSpec(biome);
-    const activeMotes = floor < 0 ? Math.max(8, Math.round(pSpec.count * 0.4)) : pSpec.count;
+    const activeMotes = layerCount(floor < 0 ? Math.max(8, Math.round(pSpec.count * 0.4)) : pSpec.count, screen, this.motes.length, calm);
     const nightBoost = 1 + darkness * 0.28;
     for (let i = 0; i < this.motes.length; i++) {
       const m = this.motes[i]!;
@@ -349,28 +306,30 @@ export class WorldAtmosphere {
         if (m.img.visible) m.img.setVisible(false);
         continue;
       }
-      const swayX = Math.sin(t * 0.9 * m.speed + m.phase) * 26;
-      const swayY = Math.cos(t * 0.7 * m.speed + m.phase * 1.3) * 14;
+      const swayX = Math.sin(t * 0.9 * m.speed + m.phase) * 26 * motion;
+      const swayY = Math.cos(t * 0.7 * m.speed + m.phase * 1.3) * 14 * motion;
       const wx = wrapSpan(m.seedX * spanX + t * pSpec.driftX * m.speed + swayX, minX, spanX);
       const wy = wrapSpan(m.seedY * spanY + t * pSpec.driftY * m.speed + swayY, minY, spanY);
-      const pulse = 0.5 + 0.5 * Math.sin(t * pSpec.pulseSpeed * m.speed + m.phase);
+      const pulse = calm ? 0.5 : 0.5 + 0.5 * Math.sin(t * pSpec.pulseSpeed * m.speed + m.phase);
       const alpha = Math.min(1, (pSpec.alpha[0] + (pSpec.alpha[1] - pSpec.alpha[0]) * pulse) * nightBoost);
       const scale = pSpec.scale[0] + (pSpec.scale[1] - pSpec.scale[0]) * (0.4 + 0.6 * pulse);
       const color = pSpec.colors[i % pSpec.colors.length]!;
       m.img
         .setVisible(true)
         .setPosition(wx, wy)
-        .setScale(scale)
+        .setDisplaySize(SHOWN.mote.width * scale, SHOWN.mote.height * scale)
         .setTint(color)
         .setAlpha(alpha)
         .setBlendMode(pSpec.additive ? BLEND_ADD : BLEND_NORMAL);
     }
 
     const wSpec = weatherLayerSpec(weather, darkness, floor);
+    const has = (key: string) => this.scene.textures.exists(key);
 
-    // Rain streaks, falling snow, or wind-driven desert dust share `precip`.
-    const mode = wSpec.rainCount > 0 ? 'rain' : wSpec.snowCount > 0 ? 'snow' : wSpec.dustCount > 0 ? 'dust' : 'none';
-    const activePrecip = mode === 'rain' ? wSpec.rainCount : mode === 'snow' ? wSpec.snowCount : mode === 'dust' ? wSpec.dustCount : 0;
+    // Rain streaks, falling snow, or wind-driven desert dust share `precip`, each with its own picture.
+    const mode = wSpec.rainCount > 0 && has(STREAK_KEY) ? 'rain' : wSpec.snowCount > 0 && has(SNOW_KEY) ? 'snow' : wSpec.dustCount > 0 && has(DUST_KEY) ? 'dust' : 'none';
+    const count = mode === 'rain' ? wSpec.rainCount : mode === 'snow' ? wSpec.snowCount : mode === 'dust' ? wSpec.dustCount : 0;
+    const activePrecip = layerCount(count, screen, this.precip.length, calm);
     for (let i = 0; i < this.precip.length; i++) {
       const p = this.precip[i]!;
       if (i >= activePrecip) {
@@ -388,32 +347,33 @@ export class WorldAtmosphere {
           .setVisible(true)
           .setPosition(wx, wy)
           .setRotation(0.22 + (storm ? 0.08 : 0))
-          .setScale(0.75, storm ? 1.25 : 0.95)
+          .setDisplaySize(SHOWN.streak.width * 0.75, SHOWN.streak.height * (storm ? 1.25 : 0.95))
           .setTint(0x9fb8de)
-          .setAlpha(storm ? 0.44 : 0.32)
+          .setAlpha((storm ? 0.44 : 0.32) * SHOWN.streak.alpha)
           .setBlendMode(BLEND_NORMAL);
       } else if (mode === 'snow') {
-        const sway = Math.sin(t * 1.4 + p.phase) * 28;
+        const sway = Math.sin(t * 1.4 + p.phase) * 28 * motion;
         const wx = wrapSpan(p.seedX * spanX + t * 38 * p.speed + sway, minX, spanX);
         const wy = wrapSpan(p.seedY * spanY + t * 92 * p.speed, minY, spanY);
-        if (p.img.texture.key !== MOTE_KEY) p.img.setTexture(MOTE_KEY);
+        if (p.img.texture.key !== SNOW_KEY) p.img.setTexture(SNOW_KEY);
+        const size = SHOWN.mote.width * (0.28 + (i % 3) * 0.1);
         p.img
           .setVisible(true)
           .setPosition(wx, wy)
-          .setRotation(0)
-          .setScale(0.28 + (i % 3) * 0.1)
+          .setRotation(calm ? 0 : t * 0.4 * p.speed + p.phase)
+          .setDisplaySize(size, size)
           .setTint(0xdce8fa)
           .setAlpha(0.62)
           .setBlendMode(BLEND_NORMAL);
       } else {
         const wx = wrapSpan(p.seedX * spanX + t * 260 * p.speed, minX, spanX);
-        const wy = wrapSpan(p.seedY * spanY + t * 44 * p.speed + Math.sin(t * 2 + p.phase) * 16, minY, spanY);
-        if (p.img.texture.key !== STREAK_KEY) p.img.setTexture(STREAK_KEY);
+        const wy = wrapSpan(p.seedY * spanY + t * 44 * p.speed + Math.sin(t * 2 + p.phase) * 16 * motion, minY, spanY);
+        if (p.img.texture.key !== DUST_KEY) p.img.setTexture(DUST_KEY);
         p.img
           .setVisible(true)
           .setPosition(wx, wy)
-          .setRotation(-1.38)
-          .setScale(0.9, 1.15)
+          .setRotation(0)
+          .setDisplaySize(SHOWN.dust.width * (0.7 + (i % 3) * 0.2), SHOWN.dust.height * (0.7 + (i % 3) * 0.2))
           .setTint(i % 5 === 0 ? 0x4de8d2 : 0xd4a062)
           .setAlpha(i % 5 === 0 ? 0.34 : 0.28)
           .setBlendMode(BLEND_NORMAL);
@@ -421,7 +381,7 @@ export class WorldAtmosphere {
     }
 
     // Isometric rain puddle ripples on outdoor stone & ground (floor 0).
-    const activeRipples = floor === 0 ? wSpec.rippleCount : 0;
+    const activeRipples = floor === 0 ? layerCount(wSpec.rippleCount, screen, this.ripples.length, calm) : 0;
     for (let i = 0; i < this.ripples.length; i++) {
       const r = this.ripples[i]!;
       if (i >= activeRipples) {
@@ -431,31 +391,34 @@ export class WorldAtmosphere {
       const cycle = (t * 1.15 * r.speed + r.phase) % 1;
       const wx = wrapSpan(r.seedX * spanX, minX, spanX);
       const wy = wrapSpan(r.seedY * spanY, minY, spanY);
+      const grow = 0.3 + cycle * 0.85;
       r.img
         .setVisible(true)
         .setPosition(wx, wy)
-        .setScale(0.3 + cycle * 0.85)
+        .setDisplaySize(SHOWN.ripple.width * grow, SHOWN.ripple.height * grow)
         .setTint(0xa8c2e8)
-        .setAlpha((1 - cycle) * 0.42);
+        .setAlpha((1 - cycle) * 0.42 * SHOWN.ripple.alpha);
     }
 
-    // Low creeping indigo/ochre ground mist banks.
+    // Low creeping indigo/ochre ground mist banks: few and large, so their count follows the screen too.
+    const activeMist = layerCount(wSpec.mistCount, screen, this.mists.length, false);
     for (let i = 0; i < this.mists.length; i++) {
       const m = this.mists[i]!;
-      if (i >= wSpec.mistCount) {
+      if (i >= activeMist) {
         if (m.img.visible) m.img.setVisible(false);
         continue;
       }
       const drift = weather === 'sandstorm' ? 42 : 14;
-      const wx = wrapSpan(m.seedX * spanX + t * drift * m.speed, minX, spanX);
-      const wy = wrapSpan(m.seedY * spanY + Math.sin(t * 0.35 + m.phase) * 18, minY, spanY);
-      const breath = 0.78 + 0.22 * Math.sin(t * 0.55 + m.phase);
+      const wx = wrapSpan(m.seedX * spanX + t * drift * m.speed * motion, minX, spanX);
+      const wy = wrapSpan(m.seedY * spanY + Math.sin(t * 0.35 + m.phase) * 18 * motion, minY, spanY);
+      const breath = calm ? 0.89 : 0.78 + 0.22 * Math.sin(t * 0.55 + m.phase);
+      const grow = 1.8 + (i % 3) * 0.55;
       m.img
         .setVisible(true)
         .setPosition(wx, wy)
-        .setScale(1.8 + (i % 3) * 0.55)
+        .setDisplaySize(SHOWN.mist.width * grow, SHOWN.mist.height * grow)
         .setTint(wSpec.mistTint)
-        .setAlpha(wSpec.mistAlpha * breath);
+        .setAlpha(wSpec.mistAlpha * breath * SHOWN.mist.alpha);
     }
   }
 

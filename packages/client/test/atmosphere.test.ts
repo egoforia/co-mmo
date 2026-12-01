@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { BIOMES, type BiomeId } from '@co-mmo/shared';
-import { biomeParticleSpec, weatherLayerSpec, wrapSpan } from '../src/world-scene/atmosphere.ts';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { COUNT_SCREEN, biomeParticleSpec, layerCount, weatherLayerSpec, wrapSpan } from '../src/world-scene/atmosphere.ts';
 
 describe('world atmosphere', () => {
   it('defines ambient particle profiles for every canonical biome', () => {
@@ -47,4 +49,30 @@ describe('world atmosphere', () => {
     expect(wrapSpan(-50, 100, 200)).toBe(150);
     expect(wrapSpan(-1050, -1000, 400)).toBe(-650);
   });
+
+  it('draws as many particles per screen area on a phone as on a desktop, capped by the pool, and half with reduced motion', () => {
+    expect(layerCount(26, COUNT_SCREEN, 32, false)).toBe(26);
+    expect(layerCount(26, 390 * 844, 32, false)).toBe(8);
+    expect(layerCount(26, 2560 * 1440, 32, false)).toBe(32);
+    expect(layerCount(26, COUNT_SCREEN, 32, true)).toBe(13);
+    expect(layerCount(0, COUNT_SCREEN, 32, false)).toBe(0);
+  });
 });
+
+// The world's pictures are painted, never drawn in code (CLAUDE.md). The wish
+// guard checks this only on wish branches, so an ordinary change once drew the
+// atmosphere with canvas gradients; this keeps the world scene honest.
+describe('the world scene draws no art in code', () => {
+  /** The wish guard's drawing calls (scripts/wish-guard.mjs, DRAWING), and Phaser's shape objects. */
+  const DRAWING = /\b(getContext\s*\(|fillRect|strokeRect|beginPath|quadraticCurveTo|bezierCurveTo|roundRect|createLinearGradient|createRadialGradient|add\.graphics|generateTexture|add\.(ellipse|circle|arc|star|polygon|triangle))\b|\.(arc|ellipse)\s*\(/;
+  const dir = join(import.meta.dirname, '../src/world-scene');
+
+  it('has no canvas drawing, gradients or shapes in world-scene/', () => {
+    const drawing = readdirSync(dir)
+      .filter((f) => f.endsWith('.ts'))
+      .flatMap((f) => readFileSync(join(dir, f), 'utf8').split('\n').map((line, i) => ({ at: `${f}:${i + 1}`, line })))
+      .filter(({ line }) => DRAWING.test(line) && !line.trim().startsWith('//') && !line.trim().startsWith('*'));
+    expect(drawing.map((d) => `${d.at} ${d.line.trim()}`)).toEqual([]);
+  });
+});
+

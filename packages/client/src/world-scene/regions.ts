@@ -111,12 +111,13 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       const fit = fittedAt({ x: at.x + jitter, y: at.y, scale: 0.85 + rand2(x, y, 7) * 0.3 }, fitOf(key), flip);
       const baseDepth = PROJECTION.depth(feet.x, feet.y);
       const shadowW = (tile === Tile.Tree ? T * 1.45 : T * 1.05) * fit.scale;
-      const shadow = addContactShadow(scene, fit.x, at.y + 2, shadowW, GROUND_SHADOW_DEPTH).setVisible(currentFloor >= 0);
+      const shadow = addContactShadow(scene, fit.x, at.y + 2, shadowW, GROUND_SHADOW_DEPTH)?.setVisible(currentFloor >= 0);
       const img = scene.add.image(fit.x, fit.y, key).setOrigin(0.5, 0.97);
       img.setScale(fit.scale).setFlipX(flip);
       img.setDepth(baseDepth - 1);
       setDepthShade(img, groundDelta);
-      objects.push(shadow, img.setVisible(currentFloor >= 0));
+      if (shadow) objects.push(shadow);
+      objects.push(img.setVisible(currentFloor >= 0));
     }
   }
   markScenery([layer, ...objects]);
@@ -335,7 +336,7 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
       const centre = PROJECTION.toScreen((tiles.left + tiles.right) * 0.5, (tiles.top + tiles.bottom) * 0.5);
       const shadowSpan = Math.min(Math.max(pic.width, pic.height), 4) * T * 1.15;
       const shadow = addContactShadow(scene, centre.x, centre.y - lift + 2, shadowSpan, landmarkShadowDepth(map, ox, oy, floors, l, floor));
-      parts.unshift(shadow);
+      if (shadow) parts.unshift(shadow);
     }
     const [tx, ty] = [Math.floor(l.x), Math.floor(l.y - 0.01)];
     if (l.floor) floorAt(floors, tx, ty, l.floor)?.objects.push(...parts);

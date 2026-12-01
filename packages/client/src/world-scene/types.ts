@@ -53,7 +53,8 @@ export interface Avatar {
   height?: number;
   /** How fast it walks, as a share of a player's speed, so its feet keep up with the ground. */
   pace?: number;
-  shadow: Phaser.GameObjects.Image;
+  /** The contact-shadow pad under its feet, while that picture is painted. */
+  shadow?: Phaser.GameObjects.Image;
   label: Phaser.GameObjects.Text;
   /** Its painted status icons (status-icons.ts), and which they are. */
   icons?: { keys: string; images: Phaser.GameObjects.Image[] };

@@ -300,7 +300,7 @@ export function destroyAvatar(scene: Phaser.Scene, a: Avatar): void {
   dropLight(scene, a.held?.lit);
   dropLight(scene, a.offHeld?.lit);
   a.body.destroy();
-  a.shadow.destroy();
+  a.shadow?.destroy();
   a.label.destroy();
   a.bar?.bg.destroy();
   a.bar?.fill.destroy();
@@ -363,7 +363,7 @@ export function placeAvatar(
   const py = py0 - floorLift(floor);
   const depth = floorDepthOffset(floor) + PROJECTION.depth(origin.x + x, origin.y + y);
   a.at = { x, y };
-  a.shadow.setPosition(px, py + T / 16);
+  a.shadow?.setPosition(px, py + T / 16);
   a.body.setPosition(px + a.nudge.x, py + T / 10 + a.nudge.y);
   const top = py + T / 10 - a.body.displayHeight * a.body.originY;
   a.label.setPosition(px, top - 4);
@@ -372,7 +372,7 @@ export function placeAvatar(
     keepDepth(a.bar.fill.setPosition(px - T * 0.3, top - T * 0.3), LABEL_DEPTH);
   }
   // Lower on screen draws in front; set only when it changes, so a still crowd sorts nothing.
-  keepDepth(a.shadow, depth - 2);
+  if (a.shadow) keepDepth(a.shadow, depth - 2);
   keepDepth(a.body, depth);
   keepDepth(a.label, LABEL_DEPTH);
   placeStatusIcons(a);

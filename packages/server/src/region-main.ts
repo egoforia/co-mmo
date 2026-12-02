@@ -19,7 +19,7 @@ const redis = await connectRedis(url).catch((err: Error) => {
 const bus = new RedisBus(redis);
 const server = new RegionServer({ bus });
 await server.start();
-console.log(`Region server ${server.id} is waiting for regions from the game server.`);
+console.info(`Region server ${server.id} is waiting for regions from the game server.`);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
   process.on(signal, async () => {

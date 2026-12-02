@@ -51,9 +51,9 @@ if (selected.length === 0) {
   process.exit(1);
 }
 
-console.log(`${selected.length} anchors, about $${(selected.length * pricePerImage).toFixed(2)} at $${pricePerImage}/image.`);
+console.info(`${selected.length} anchors, about $${(selected.length * pricePerImage).toFixed(2)} at $${pricePerImage}/image.`);
 if (dryRun) {
-  for (const a of selected) console.log(`\n--- ${a.id}\n${buildPrompt(a)}`);
+  for (const a of selected) console.info(`\n--- ${a.id}\n${buildPrompt(a)}`);
   process.exit(0);
 }
 
@@ -77,7 +77,7 @@ let made = 0;
 for (const anchor of selected) {
   const raw = resolve(rawDir, `${anchor.id}.png`);
   if (!force && !edit && (await exists(raw))) {
-    console.log(`skip ${anchor.id} (exists; --force to redo)`);
+    console.info(`skip ${anchor.id} (exists; --force to redo)`);
     continue;
   }
   const prompt = edit ? editPrompt(edit) : buildPrompt(anchor);
@@ -106,12 +106,12 @@ for (const anchor of selected) {
     }, null, 2));
     await processAnchor(anchor, image.data);
     made++;
-    console.log(`made ${anchor.id}`);
+    console.info(`made ${anchor.id}`);
   } catch (err) {
     console.error(`failed ${anchor.id}: ${(err as Error).message}`);
   }
 }
-console.log(`Done: ${made} new images in ${outDir}`);
+console.info(`Done: ${made} new images in ${outDir}`);
 
 async function processAnchor(anchor: (typeof ALL)[number], raw: Buffer): Promise<void> {
   const out = resolve(outDir, `${anchor.id}.png`);

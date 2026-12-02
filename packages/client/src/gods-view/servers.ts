@@ -385,8 +385,8 @@ async function click(t: HTMLButtonElement): Promise<Handled> {
       const res = await api<{ started: boolean; profile: ActiveProfileRecording }>('servers/profile', 'POST', { host, kind: 'cpu', durationSeconds: 10 });
       toast('Recording in progress... 10 s left');
       trackRecording(res.profile.id);
-    } catch (err: any) {
-      toast(err.message || 'Could not start profile.');
+    } catch (err) {
+      toast((err instanceof Error && err.message) || 'Could not start profile.');
     }
     return true;
   }
@@ -398,8 +398,8 @@ async function click(t: HTMLButtonElement): Promise<Handled> {
       const res = await api<{ started: boolean; profile: ActiveProfileRecording }>('servers/profile', 'POST', { host, kind: 'heap' });
       toast('Taking heap snapshot...');
       trackRecording(res.profile.id);
-    } catch (err: any) {
-      toast(err.message || 'Could not take heap snapshot.');
+    } catch (err) {
+      toast((err instanceof Error && err.message) || 'Could not take heap snapshot.');
     }
     return true;
   }
@@ -411,8 +411,8 @@ async function click(t: HTMLButtonElement): Promise<Handled> {
     try {
       await api(`servers/profile/${encodeURIComponent(id)}`, 'DELETE');
       toast('Deleted profile.');
-    } catch (err: any) {
-      toast(err.message || 'Could not delete profile.');
+    } catch (err) {
+      toast((err instanceof Error && err.message) || 'Could not delete profile.');
     }
     return true;
   }

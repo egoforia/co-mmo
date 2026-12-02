@@ -375,7 +375,7 @@ export class Granting {
       if (!this.world.addRegion(land)) return console.error(`Region ${record.id} could not be placed: its square is taken.`);
       const moved = this.store.updateContent(record.id, { cell });
       if (moved) applyContent(publicEntry(moved));
-      console.log(`Region ${record.id} moved to (${cell.x}, ${cell.y}): a shipped land stands on its old square.`);
+      console.info(`Region ${record.id} moved to (${cell.x}, ${cell.y}): a shipped land stands on its old square.`);
       return;
     }
     if (!def || !record.placements) return;

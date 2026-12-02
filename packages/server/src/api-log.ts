@@ -476,7 +476,7 @@ export class ApiLog implements ApiSink {
       await migrateApiLog(sql);
       if (options.importFrom) {
         const count = await importDayFiles(sql, options.importFrom, (call) => ({ summary: summary(call), day: dayOf(call.at), bytes: Buffer.byteLength(JSON.stringify(call)) }));
-        if (count) console.log(`Brought ${count} API Log calls from ${options.importFrom} into the database.`);
+        if (count) console.info(`Brought ${count} API Log calls from ${options.importFrom} into the database.`);
       }
       await log.load(sql);
       await log.prune();

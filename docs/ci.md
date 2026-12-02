@@ -59,7 +59,7 @@ the rule. Unused locals and parameters are left to TypeScript itself:
 | File size | Source files stay under 400 lines | May grow 20 lines past the baseline, then must be split |
 | Import cycles | No file may join a cycle | Files already in a cycle stay listed until it's broken |
 | Layers | `shared` never imports `server` or `client`; they never import each other | No exceptions |
-| `any` types, `console.log` | None | Per file, may not grow |
+| `any` types, `console.log` | None (`console.log` is for debugging; messages meant for whoever runs the server or a tool use `console.info`, `console.warn` or `console.error`) | Per file, may not grow |
 | Paths in docs | Every `packages/...` path in docs, CLAUDE.md and skills exists | Known stale ones listed |
 
 When a number goes down, run `node scripts/quality-guard.mjs --update` to

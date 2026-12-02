@@ -45,7 +45,7 @@ if (!jobs.length) {
   process.exit(1);
 }
 if (flag('dry-run')) {
-  for (const job of jobs) console.log(`\n--- ${job.id} (${job.kind}, refs: ${job.references.join(', ') || 'none'})\n${job.prompt}`);
+  for (const job of jobs) console.info(`\n--- ${job.id} (${job.kind}, refs: ${job.references.join(', ') || 'none'})\n${job.prompt}`);
   process.exit(0);
 }
 
@@ -58,7 +58,7 @@ for (const job of jobs) {
   if (!provider || (raw && !flag('force'))) {
     if (!raw) continue;
     manifest[job.id] = await processBuildingArt(job, raw, dirs.outDir);
-    console.log(`processed ${job.id}`);
+    console.info(`processed ${job.id}`);
     continue;
   }
   try {
@@ -68,7 +68,7 @@ for (const job of jobs) {
     await writeFile(resolve(dirs.rawDir, `${job.id}.json`), `${JSON.stringify({
       id: job.id, kind: job.kind, prompt: job.prompt, references: job.references, provider: provider.id, model: provider.model, createdAt: new Date().toISOString(),
     }, null, 2)}\n`);
-    console.log(`painted ${job.id}`);
+    console.info(`painted ${job.id}`);
   } catch (err) {
     console.error(`failed ${job.id}: ${(err as Error).message}`);
   }
@@ -76,5 +76,5 @@ for (const job of jobs) {
 
 const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
 await writeFile(manifestFile, `${JSON.stringify(sorted, null, 2)}\n`);
-if (provider) console.log(`Done with ${provider.model}, about $${usd.toFixed(2)}.`);
+if (provider) console.info(`Done with ${provider.model}, about $${usd.toFixed(2)}.`);
 

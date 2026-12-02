@@ -18,7 +18,7 @@
     "packages/client/src/world-scene/atmosphere.ts": 434,
     "packages/client/src/world-scene/avatars.ts": 478,
     "packages/client/src/world-scene/regions.ts": 581,
-    "packages/server/src/admin.ts": 1232,
+    "packages/server/src/admin.ts": 1233,
     "packages/server/src/api-log.ts": 622,
     "packages/server/src/app.ts": 519,
     "packages/server/src/art-studio.ts": 710,
@@ -30,10 +30,10 @@
     "packages/server/src/auth.ts": 418,
     "packages/server/src/builds.ts": 555,
     "packages/server/src/creature-brain.ts": 477,
-    "packages/server/src/debug/profiler-session.ts": 427,
+    "packages/server/src/debug/profiler-session.ts": 430,
     "packages/server/src/god.ts": 578,
     "packages/server/src/region-server.ts": 424,
-    "packages/server/src/region.ts": 1344,
+    "packages/server/src/region.ts": 1345,
     "packages/server/src/region/combat.ts": 513,
     "packages/server/src/rules.ts": 545,
     "packages/server/src/store.ts": 929,
@@ -63,32 +63,8 @@
     "packages/server/src/region/quests.ts"
   ],
   "any": {
-    "packages/client/src/editor/in-game.ts": 1,
-    "packages/client/src/gods-view/servers.ts": 3,
-    "packages/client/src/main.ts": 2,
-    "packages/server/src/admin.ts": 1,
-    "packages/server/src/debug/profiler-session.ts": 4,
-    "packages/server/src/region.ts": 1
+    "packages/client/src/editor/in-game.ts": 1
   },
-  "console": {
-    "packages/server/src/api-log.ts": 1,
-    "packages/server/src/auth.ts": 1,
-    "packages/server/src/main.ts": 5,
-    "packages/server/src/redis.ts": 1,
-    "packages/server/src/region-main.ts": 1,
-    "packages/server/src/region-servers.ts": 1,
-    "packages/server/src/store.ts": 1,
-    "packages/server/src/tools/balance.ts": 1,
-    "packages/server/src/tools/build-game-art.ts": 1,
-    "packages/server/src/tools/generate-anchors.ts": 5,
-    "packages/server/src/tools/paint-atmosphere.ts": 3,
-    "packages/server/src/tools/paint-buildings.ts": 4,
-    "packages/server/src/tools/replay.ts": 8,
-    "packages/server/src/wishes/granting.ts": 1,
-    "packages/server/src/world.ts": 1
-  },
-  "docPaths": [
-    "docs/callings-build-plan.md: packages/shared/test/balance.test.ts",
-    "docs/debug-tools-plan.md: packages/shared/test/balance.test.ts"
-  ]
+  "console": {},
+  "docPaths": []
 }

@@ -290,7 +290,8 @@ export class Region {
   set combatRules(rules: CombatRules) {
     this.s.combatRules = rules;
   }
-  readonly logger: CombatLogger = combatLogger;
+  /** Set only by setCombatLogger (tests and recording). */
+  logger: CombatLogger = combatLogger;
   /** Measures the simulation phases of each tick. */
   readonly profiler = new TickProfiler();
 
@@ -680,7 +681,7 @@ export class Region {
 
   /** Swaps or sets the combat logger for testing or recording. */
   setCombatLogger(logger: CombatLogger): void {
-    (this as any).logger = logger;
+    this.logger = logger;
     this.combat.logger = logger;
     this.minds.logger = logger;
   }

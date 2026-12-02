@@ -18,7 +18,8 @@
 //   import each other.
 // (Unused locals and parameters are no longer counted here: tsconfig.base.json
 // turns on noUnusedLocals and noUnusedParameters, so `npm run typecheck` fails on any.)
-// - any / console: no file gets more `any` types or `console.log` calls.
+// - any / console: no file gets more `any` types or `console.log` calls
+//   (console.log is for debugging; meant messages use console.info, warn or error).
 // - doc paths: every `packages/...` path that docs, CLAUDE.md and skills name
 //   exists, apart from the stale ones in the baseline.
 

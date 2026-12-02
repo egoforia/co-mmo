@@ -108,7 +108,7 @@ for (const file of (await readdir(anchorDir)).filter((f) => f.endsWith('.json'))
 
 const sorted = Object.fromEntries(Object.entries(manifest).sort(([a], [b]) => a.localeCompare(b)));
 await writeFile(resolve(outDir, 'manifest.json'), `${JSON.stringify(sorted, null, 2)}\n`);
-console.log(`Wrote ${Object.keys(manifest).length} assets to ${outDir}`);
+console.info(`Wrote ${Object.keys(manifest).length} assets to ${outDir}`);
 
 function entry(id: string, kind: string, width: number, height: number): ArtEntry {
   return { file: `art/${id}.png`, kind, width, height };

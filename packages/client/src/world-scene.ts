@@ -69,16 +69,16 @@ import { Marks } from './world-scene/marks.ts';
 import { aimMarks } from './world-scene/aim.ts';
 import { setStatusIcons } from './world-scene/status-icons.ts';
 import { showHit, swingSlash } from './world-scene/combat.ts';
-import { creatureSpot, drawnSpot, nearness, settleJump, type DrawTimes } from './world-scene/near-present.ts';
+import { creatureSpot, nearness, settleJump, type DrawTimes } from './world-scene/near-present.ts';
 import { HeldHurt, holdFor } from './world-scene/hit-timing.ts';
 import { Targeting } from './world-scene/targeting.ts';
 import { cullOffscreen } from './world-scene/cull.ts';
+import { placeRemotes } from './world-scene/remote-view.ts';
 import { applyFloorView, floorViewKey } from './world-scene/floor-view.ts';
 import { seeThroughWalls } from './world-scene/edge-walls.ts';
 import {
   drawNearChunks,
   drawRegion,
-  isAvatarVisible,
   lightLamps,
   raiseHouses,
   revealBuildings,
@@ -98,7 +98,6 @@ import {
   cameraZoom,
   floorDepthOffset,
   floorLift,
-  setDepthShade,
 } from './world-scene/types.ts';
 
 import { FreeCamera } from './world-scene/free-camera.ts';
@@ -681,57 +680,21 @@ export class WorldScene extends Phaser.Scene {
     this.revealBuildings(false);
     this.drawNear();
 
-    const times = this.drawTimes();
-    const drawAt = times.past;
-    for (const group of [this.remotes, this.creatures, this.bodies, this.npcs]) {
-      for (const remote of group.values()) {
-        // Creatures beside us on the server's present, so what strikes us stands where it strikes from (near-present.ts).
-        const pos = group === this.creatures ? drawnSpot(remote, this.shown, times, deltaMs) : remote.interp.sample(drawAt);
-        if (!pos) continue;
-        // Measured without the lunge nudge, so a strike is not a step.
-        const before = { x: remote.body.x - remote.nudge.x, y: remote.body.y - remote.nudge.y };
-        const was = remote.at;
-        this.placeAvatar(remote, pos.x, pos.y);
-        const dx = remote.body.x - remote.nudge.x - before.x;
-        const dy = remote.body.y - remote.nudge.y - before.y;
-        // Under half a pixel is standing still, not a step.
-        const screen = { dx: Math.abs(dx) > 0.5 ? dx : 0, dy: Math.abs(dy) > 0.5 ? dy : 0 };
-        const step = was && (screen.dx || screen.dy) ? { dx: pos.x - was.x, dy: pos.y - was.y } : { dx: 0, dy: 0 };
-        walkAvatar(this, this.metrics, remote, step, screen);
-        // People and creatures indoors or on hidden storeys stay out of sight.
-        // Upstairs on an open terrace over no building they remain visible while the storey is drawn;
-        // when an upper storey is hidden (or occluding), whoever stands on it is hidden together with the storey.
-        // NPCs show only on our own floor, and no entity stands on a floor that is not drawn.
-        const floor = remote.floor ?? 0;
-        const [wx, wy] = [this.origin.x + pos.x, this.origin.y + pos.y];
-        const region =
-          [...this.drawn.values()].find((r) => {
-            const ox = r.map.def.at.x * r.map.width;
-            const oy = r.map.def.at.y * r.map.height;
-            return wx >= ox && wx < ox + r.map.width && wy >= oy && wy < oy + r.map.height;
-          }) ?? this.drawn.get(this.welcome.region.def.id);
-        const seen = isAvatarVisible(
-          region,
-          this.shownFloor,
-          this.shown,
-          wx,
-          wy,
-          floor,
-          group === this.npcs,
-        );
-        for (const part of [remote.body, remote.shadow, remote.label]) part?.setVisible(seen);
-        if (remote.bar) {
-          remote.bar.bg.setVisible(seen);
-          remote.bar.fill.setVisible(seen);
-        }
-        if (remote.held?.image) remote.held.image.setVisible(seen);
-        if (remote.offHeld?.image) remote.offHeld.image.setVisible(seen);
-        const delta = Math.max(0, this.floor - (remote.floor ?? 0));
-        setDepthShade(remote.body, delta);
-        if (remote.held?.image) setDepthShade(remote.held.image, delta);
-        if (remote.offHeld?.image) setDepthShade(remote.offHeld.image, delta);
-      }
-    }
+    // Everyone else, where they stood a moment ago (creatures beside us on the present), seen only on floors that are drawn.
+    placeRemotes([this.remotes, this.creatures, this.bodies, this.npcs], {
+      creatures: this.creatures,
+      npcs: this.npcs,
+      times: this.drawTimes(),
+      deltaMs,
+      shown: this.shown,
+      origin: this.origin,
+      drawn: this.drawn,
+      home: this.drawn.get(this.welcome.region.def.id),
+      shownFloor: this.shownFloor,
+      floor: this.floor,
+      place: (r, x, y) => this.placeAvatar(r, x, y),
+      walk: (r, step, screen) => walkAvatar(this, this.metrics, r, step, screen),
+    });
   }
 
   /**

@@ -84,8 +84,12 @@ reported instead of vanishing; a promise left on purpose is marked `void`.
 
 ### Performance gate
 
-`.github/workflows/perf.yml` runs on pull requests that change shared code or
-the server's game loop (not art, God, wishes or tools). It runs the network
+`.github/workflows/perf.yml` runs on pull requests that change what the bench
+can measure: the network and snapshots, the tick loop and regions, movement,
+creatures and combat (its `paths` list them). Other changes skip it, since the
+bench would only show its own noise; start it by hand from the Actions tab when
+in doubt. Nightly, it also compares main with main a day earlier, so slow drift
+no single pull request showed still opens the nightly issue. It runs the network
 and combat benches (docs/playtest.md, The network bench) on main and then on
 the pull request, on the same machine, and `node scripts/perf-gate.mjs`
 compares them. The table lands in the run's summary.

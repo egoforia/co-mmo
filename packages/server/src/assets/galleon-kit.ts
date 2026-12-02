@@ -54,7 +54,7 @@ export const GALLEON_KIT: KitAsset[] = [
   {
     id: 'galleon-hull', name: 'Galleon hull', kind: 'tile', biome: 'sunlit-shore',
     silhouetteHook: 'the top of a thick dark wooden ship hull with iron bolts, barnacles and seaweed', body: 'flat wooden surface seen from above, boards spread evenly',
-    materials: ['dark wood', 'iron bolts', 'barnacles'], colors: { main: 'dark tarred wood brown', secondary: 'slate shadow', accent: 'kelp green' },
+    materials: ['dark wood', 'iron bolts', 'barnacles'], colors: { main: 'dark tarred wood (#2a2c3a)', secondary: 'a darker slate shadow (#212331)', accent: 'kelp green' },
     details: ['iron bolts', 'barnacles'], mood: 'rugged, ancient',
   },
   {

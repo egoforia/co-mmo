@@ -172,7 +172,7 @@ NO BAKED LIGHTING: the colour changes belong to the ground itself, not to light 
 A ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge, with no border, frame or horizon.
 It is the stage creatures stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.
 Even lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.
-Biome: Whispering Woods. Palette leans on its key colours; light tint and mood of Whispering Woods.
+Biome: Whispering Woods. Palette leans on its key colours and the mood of Whispering Woods; keep this ground's own darkness.
 Subject: Mossy ground (tile). Most recognisable feature: soft moss. Body and shape: mossy forest floor. Colours: main sage green. Mood: calm.
 Avoid: outlines, noise, speckle, photo texture, brush strokes, painterly, cast shadow, highlights, glow, vignette, pure black, neon, perspective, horizon, text, watermark, border."
 `;

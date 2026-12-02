@@ -1,3 +1,4 @@
+import { darknessReason } from './ground-darkness.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -290,9 +291,10 @@ export async function paintKitAsset(
   const words = buildPrompt(asset, footprint);
   const prompt = extra.prompt?.trim() ? extra.prompt : extra.note?.trim() ? `${words}\nAlso: ${extra.note.trim()}` : words;
   let image = await provider.generate({ prompt, references, labels });
-  // A ground or water texture painted too pale or too busy is painted once more, told why.
+  // A ground or water texture painted too pale or too busy, or a ground far from its colour's darkness, is painted once more, told why.
   if (asset.kind === 'tile') {
-    const why = (await tileChecks(image.data)).why ?? busyReason(await surfaceStats(image.data, asset.centerCrop, asset.span));
+    const stats = await surfaceStats(image.data, asset.centerCrop, asset.span);
+    const why = (await tileChecks(image.data)).why ?? busyReason(stats) ?? (asset.water || asset.framing ? undefined : darknessReason(stats.mean, asset.colors.main));
     if (why) image = await provider.generate({ prompt: `${prompt}\n${retryNote(why)}`, references, labels });
   }
   // The untouched picture is kept, so it can be processed again for free.

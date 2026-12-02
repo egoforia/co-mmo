@@ -1,3 +1,4 @@
+import { darknessWords } from './ground-darkness.ts';
 import { BIOMES, artFootprint, type BiomeId, type Footprint } from '@co-mmo/shared';
 
 import { STYLE } from './style-profile.ts';
@@ -86,12 +87,16 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
   const water = tile && d.water === true;
   // Flat surfaces seen straight from above get no camera angle in their words (docs/ground-and-water.md).
   const surface = tile || Boolean(d.patches);
-  const ground = tile && !water;
-  const lines = [ground ? STYLE.groundBase : surface ? STYLE.surfaceBase : BASE_PROMPT, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? WATER_FRAMING : tile ? TILE_FRAMING : SPRITE_FRAMING)];
+  // A tile with its own framing (a wall face) keeps the shared style; a plain ground gets the ground's own words.
+  const ground = tile && !water && !d.framing;
+  const lines = [ground ? STYLE.groundBase : surface && !d.framing ? STYLE.surfaceBase : BASE_PROMPT, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? WATER_FRAMING : tile ? TILE_FRAMING : SPRITE_FRAMING)];
   if (tile && !water && d.span && d.span > 1) lines.push(wideGroundWords(d.span));
   if (d.biome !== 'any') {
     const b = BIOMES[d.biome];
-    lines.push(`Biome: ${b.name}. Palette leans on its key colours; light tint and mood of ${b.name}.`);
+    // A biome's light tint made grounds paint lighter than their colour codes, so a ground keeps its own darkness.
+    lines.push(ground
+      ? `Biome: ${b.name}. Palette leans on its key colours and the mood of ${b.name}; keep this ground's own darkness.`
+      : `Biome: ${b.name}. Palette leans on its key colours; light tint and mood of ${b.name}.`);
   }
   const subject = [
     `${d.name} (${d.kind}).`,
@@ -105,6 +110,8 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
     `Mood: ${d.mood}.`,
   ].filter(Boolean);
   lines.push(`Subject: ${subject.join(' ')}`);
+  const darkness = ground ? darknessWords(d.colors.main) : undefined;
+  if (darkness) lines.push(darkness);
   if (footprint) lines.push(footprintWords(footprint));
   if (ground) lines.push(`Avoid: ${STYLE.groundNegatives.join(', ')}.`);
   else lines.push(`Avoid: ${[...NEGATIVE_PROMPT.filter((w) => !surface || w !== 'top-down view'), ...(d.patches ? STYLE.patches.negatives : water ? WATER_NEGATIVE : tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);

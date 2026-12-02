@@ -1,3 +1,5 @@
+import { darknessReason, darknessWords } from './ground-darkness.ts';
+import { surfaceStats } from './surface-check.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -27,6 +29,8 @@ import { STYLE } from './style-profile.ts';
 
 /** One picture to paint for a building style. */
 export interface BuildingArtJob {
+  /** A floor painted by the ground rules: the text holding its main colour code, whose darkness it must keep. */
+  groundColour?: string;
   id: string;
   kind: 'exterior' | 'tile' | 'furniture';
   prompt: string;
@@ -82,8 +86,9 @@ export function buildingArtJobs(style: BuildingStyle): BuildingArtJob[] {
       aspectRatio: '1:1',
       size: '1K',
       // A ground-rules floor gets the ground's own words (docs/ground-and-water.md), not the carved-facet interior ones.
+      ...(part === 'floor' && style.groundFloor ? { groundColour: style.floor } : {}),
       prompt: (part === 'floor' && style.groundFloor
-        ? [STYLE.groundBase, STYLE.interior.floorFraming, `Subject: inside ${style.name}, ${style.floor}.`, 'Colours: match the reference painting of the same building from outside.', `Avoid: ${STYLE.groundNegatives.join(', ')}.`]
+        ? [STYLE.groundBase, STYLE.interior.floorFraming, `Subject: inside ${style.name}, ${style.floor}.`, darknessWords(style.floor) ?? '', 'Colours: match the reference painting of the same building from outside.', `Avoid: ${STYLE.groundNegatives.join(', ')}.`].filter(Boolean)
         : [INSIDE_STYLE, TILE_FRAMING, `Subject: inside ${style.name}, ${style[part]}.`, 'Colours: match the reference painting of the same building from outside.']).join('\n'),
     });
   }
@@ -150,10 +155,11 @@ export async function paintBuildingArt(
     labels.push(GUIDE_LABEL);
   }
   let image = await provider.generate({ prompt: job.prompt, references, labels, aspectRatio: job.aspectRatio, size: job.size });
-  // A floor or wall texture painted too pale is painted once more, told why.
+  // A floor or wall texture painted too pale, or a ground-rules floor far from its colour's darkness, is painted once more, told why.
   if (job.kind === 'tile') {
     const verdict = await tileChecks(image.data);
-    if (!verdict.pass) image = await provider.generate({ prompt: `${job.prompt}\n${retryNote(verdict.why!)}`, references, labels, aspectRatio: job.aspectRatio, size: job.size });
+    const why = verdict.pass ? (job.groundColour ? darknessReason((await surfaceStats(image.data)).mean, job.groundColour) : undefined) : verdict.why;
+    if (why) image = await provider.generate({ prompt: `${job.prompt}\n${retryNote(why)}`, references, labels, aspectRatio: job.aspectRatio, size: job.size });
   }
   await mkdir(dirs.rawDir, { recursive: true });
   await writeFile(resolve(dirs.rawDir, `${job.id}.png`), await sharp(image.data).png().toBuffer());

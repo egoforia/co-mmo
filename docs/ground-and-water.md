@@ -45,6 +45,13 @@ skill effects must read on it at a glance.
    patches. Keep the dark-fantasy mood words (ancient, solemn, worn): bright
    fresh greens, petals and smooth swooshes read as cute. Water, building
    floors and walls stay faceted.
+4. **Darkness in words, checked after painting.** The model follows a
+   colour code's hue but not its darkness, so every plain ground names its
+   main and second colours as codes (a test refuses one that does not), and
+   its prompt says its darkness in words, worked out from the main code
+   (`ground-darkness.ts`), in place of the biome's "light tint". A painting
+   whose average lightness drifts more than 20 (0 to 255) from that code is
+   painted once more, told "too light" or "too dark".
 4. **Quieter than what stands on it.** Lower contrast and lower saturation
    than the characters and creatures of its biome.
 5. **Dark, but not black.** Average lightness about 45 to 95 (0 to 255), never

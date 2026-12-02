@@ -23,7 +23,8 @@ jobs:
       (github.event.action != 'labeled' || github.event.label.name == 'playtest')
     # Playwright's Chromium does not run on ubuntu-latest (26.04) yet.
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    # Ten browsers drawing without a graphics card take a while (the workshop alone ~6 minutes).
+    timeout-minutes: 60
     steps:
       # A lean copy of the repo: no old file versions, and none of the painted
       # originals and clips the tests never read (1.1 GB of assets/ becomes

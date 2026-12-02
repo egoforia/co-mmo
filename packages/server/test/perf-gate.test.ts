@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 // @ts-expect-error The gate is a plain script with no type declarations.
-import { COMBAT_METRICS, METRICS, compareRows, worse } from '../../../scripts/perf-gate.mjs';
+import { COMBAT_METRICS, METRICS, compareRounds, compareRows, worse } from '../../../scripts/perf-gate.mjs';
 
 // The performance gate (scripts/perf-gate.mjs, docs/ci.md): a pull request's
 // benches against main's, failing only on what the bench measures steadily.
@@ -33,5 +33,14 @@ describe('performance gate', () => {
     const slow = compareRows([{ scenario: 'combat, mobile', answeredP95: 320 }], [{ scenario: 'combat, mobile', answeredP95: 500 }], COMBAT_METRICS);
     expect(slow.failures).toEqual([]);
     expect(slow.warnings).toHaveLength(1);
+  });
+
+  it('fails a measure only when every round found it worse', () => {
+    const main = [{ scenario: 'monsters', tickMs: 3.5, snapshotsPerSecond: 19.9 }];
+    // A slow minute on the shared machine in round 1 only, then a real loss in both rounds.
+    const slowOnce = compareRounds([main, main], [[{ scenario: 'monsters', tickMs: 6.2, snapshotsPerSecond: 19.9 }], [{ scenario: 'monsters', tickMs: 3.6, snapshotsPerSecond: 19.9 }]], METRICS);
+    expect(slowOnce.failures).toEqual([]);
+    const steady = compareRounds([main, main], [[{ scenario: 'monsters', tickMs: 3.5, snapshotsPerSecond: 15 }], [{ scenario: 'monsters', tickMs: 3.5, snapshotsPerSecond: 16 }]], METRICS);
+    expect(steady.failures).toEqual(['monsters: snaps/s went from 19.9 to 16.']);
   });
 });

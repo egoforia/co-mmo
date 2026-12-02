@@ -96,8 +96,11 @@ takes 30% (and 1.5 ms) longer,
 or the server starts skipping snapshots, or two or more of the combat bench's
 13 held swings miss (its creature stands still, so all of them land on main).
 Answer times wobble too much from run to run to fail on; they are reported,
-with a warning when they look much worse. When a cost is worth it, say why in
-the pull request: the Owner decides.
+with a warning when they look much worse. A shared CI machine can be slow for
+a minute, so when a measure looks worse the benches run a second round (main,
+then the pull request) and it fails only if both rounds found it worse
+(`--rounds 2`). When a cost is worth it, say why in the pull request: the
+Owner decides.
 
 It measures the server and the network, not the browser: a slower frame in
 the client doesn't show here (the nightly playtests run the browser).

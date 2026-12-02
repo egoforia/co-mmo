@@ -2,9 +2,11 @@
 // wished skills both draw on (docs/classes.md, New mechanics). The God picks
 // only the effect; the world sets the numbers. Re-exported from rpg.ts.
 
-import type { Stats } from '../rpg.ts';
+import type { Stats } from './character.ts';
 import type { DamageType } from '../weapons.ts';
 import type { StatusId } from './statuses.ts';
+import { CALLING_SKILLS } from '../skills/index.ts';
+import { PATH_ABILITIES } from '../skills/paths.ts';
 
 /**
  * What an ability does. Damage: `strike` (your weapon, in reach), `bolt`
@@ -104,3 +106,29 @@ export function abilityDamageType(a: Pick<AbilityDef, 'effect' | 'damageType' | 
 export function addsWeapon(a: Pick<AbilityDef, 'effect' | 'weapon'>): boolean {
   return WEAPON_EFFECTS.includes(a.effect) || !!a.weapon;
 }
+
+/**
+ * Every ability. Calling skills (skills/*.ts) are learned on levelling up;
+ * the rest are common techniques anyone can slot, learned from trainers,
+ * scrolls and quests (docs/classes.md, Common techniques). Wished abilities
+ * join them.
+ */
+export const ABILITIES: Record<string, AbilityDef> = {
+  ...CALLING_SKILLS,
+  ...PATH_ABILITIES,
+  'power-strike': {
+    name: 'Power Strike',
+    description: 'A heavy two-handed blow at the creature in reach. Might and your weapon make it hurt.',
+    effect: 'strike', energy: 8, cooldown: 6, range: 1.8, base: 4, stat: 'might', factor: 1.5,
+  },
+  mend: {
+    name: 'Mend',
+    description: 'A quiet prayer that closes wounds, yours or a friend\'s up to five steps away. Spirit makes it stronger.',
+    effect: 'heal', energy: 10, cooldown: 12, range: 5, base: 8, stat: 'spirit', factor: 3,
+  },
+  firebolt: {
+    name: 'Firebolt',
+    description: 'A spark of Wit flung at a creature up to five steps away.',
+    effect: 'bolt', energy: 6, cooldown: 3, range: 5, base: 3, stat: 'wit', factor: 1.5,
+  },
+};

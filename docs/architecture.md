@@ -107,16 +107,20 @@ a ring of creatures can reach one player at once. Moving on tiles (being built, 
 sends input every tick of it). The rules: eight-way steps checked against the land (`canStep`), one body per tile (`TileClaims`), routes (`findTileRoute`) and steps under way (`Stride`). The hour and weather come from shared `sky.ts`, worked out from the
 clock and the region alone, so every server, cell and browser agrees
 without being told; people's days are in shared `routines.ts`.
-Character rules are shared `rpg.ts`, a face over `rpg/`: `attributes.ts`
+Character rules are shared `rpg.ts`, a face over `rpg/` that nothing in
+`rpg/` imports back: `character.ts` holds the `Character` shape, its gear
+slots and shared constants and what worn gear adds (`totalStats`,
+`gearBonus`, `STYLES`), `items.ts` every item (`ITEMS`, with crafted copies
+worked out from their ids), `attributes.ts`
 holds the five attributes' numbers (health, Energy, regeneration, attack
 power, speed and reach, crits, stagger, dodge, block, cooldowns, Armor and
 Ward; `docs/attributes.md`), `callings.ts` how a people and Calling
 build them (creation, level-ups, free points, changing Calling),
 `abilities.ts` the effect kit an ability is made of (`AbilityEffect`,
-`AbilityDef`) and `statuses.ts` the status rules both sides use (lengths,
+`AbilityDef`) and every ability (`ABILITIES`) and `statuses.ts` the status rules both sides use (lengths,
 stun immunity, pace, shields; `docs/attributes.md#statuses`), and
 `gauges.ts` the signature gauges' numbers (`docs/classes.md#signature-gauges`),
-and `skills.ts` learning core skills and the six-key hotbar the server
+and `skills.ts` learning skills (`learnAbility`) and the six-key hotbar the server
 checks, and `paths.ts` choosing a Path after the trial, learning its skills at
 10, 15 and 20, and counting Calling Wishes. Each Calling's skill data is one
 file in shared `skills/`, its Path skills in `skills/<calling>-paths.ts`
@@ -147,7 +151,7 @@ wherever a wish or rule names an item, so only crafting and shops make them.
 Shared `fashion.ts`, `fashion-styles.ts` and `fashion-wishes.ts` are
 Region fashion (`docs/fashion.md`): a copy's people lean and material trait,
 the six region styles with their full-style bonuses (`STYLES`, `fullStyles`
-in `rpg.ts`), and the style and recipe a wished garment brings.
+in `rpg/character.ts`), and the style and recipe a wished garment brings.
 Shared `crafts.ts` holds the seven crafts (Woodcarving, Leatherwork,
 Tailoring, Smithing, Fletching, Herbalism, Jewellery): the material families
 each works, a level from 1 to 20 per character (`Character.crafts`) that

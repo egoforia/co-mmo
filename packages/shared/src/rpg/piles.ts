@@ -3,7 +3,8 @@
 // ten minutes, and then they are gone. Safe areas are no different.
 // Re-exported from rpg.ts.
 
-import { ITEMS, type InventorySlot } from '../rpg.ts';
+import type { InventorySlot } from './character.ts';
+import { ITEMS } from './items.ts';
 
 /** The body kind a pile of dropped things has, so the client draws it as one. */
 export const PILE_KIND = 'pile';

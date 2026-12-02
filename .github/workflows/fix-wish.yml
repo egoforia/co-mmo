@@ -41,10 +41,24 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
+      # A lean copy of the repo: no old file versions, and none of the painted
+      # originals and clips the tests never read (1.1 GB of assets/ becomes
+      # ~0.4 GB). packages/server/test/real-art.txt lists the ones they do read.
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.event.workflow_run.head_branch }}
           fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/anchors/raw/*.png
+            !/assets/buildings/**/*.png
+            !/assets/buildings/**/*.mp4
+            !/assets/beastfolk/**/*.png
+            !/assets/beastfolk/**/*.mp4
+      - name: Fetch the paintings the tests read
+        run: git sparse-checkout add --stdin < packages/server/test/real-art.txt
 
       - name: Decide whether to try a fix
         id: plan

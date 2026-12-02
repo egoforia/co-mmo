@@ -1,0 +1,24 @@
+# Real paintings that tests read from the parts of assets/ CI leaves out.
+# CI checks out a lean copy of the repo: painted pictures and clips under
+# assets/anchors/raw, assets/buildings and assets/beastfolk are skipped
+# (see .github/workflows/ci.yml), and only the files below are fetched.
+# A test that reads another picture from those folders must add it here,
+# or it fails in CI with "no such file or directory".
+/assets/anchors/raw/desert-scarab.png
+/assets/anchors/raw/galleon-wheel.png
+/assets/anchors/raw/item-ancient-bone.png
+/assets/anchors/raw/item-sea-cotton.png
+/assets/anchors/raw/item-tonic.png
+/assets/anchors/raw/sanctum-pilgrim.png
+/assets/anchors/raw/shore-crab-knight.png
+/assets/anchors/raw/spot-desert-cotton.png
+/assets/anchors/raw/spot-shore-cotton.png
+/assets/anchors/raw/woods-mushroom.png
+/assets/anchors/raw/woods-tree-house.png
+/assets/anchors/raw/zephyr-falcon.png
+/assets/buildings/raw/bramble-cottage-exterior.png
+/assets/buildings/raw/frostpeak-eyrie-furniture-beacon-brazier.png
+/assets/buildings/raw/frostpeak-eyrie-furniture-viaduct-arch.png
+/assets/buildings/raw/frostpeak-eyrie-furniture-wind-throne.png
+/assets/buildings/raw/sanctum-arcanum-exterior.png
+/assets/buildings/raw/sanctum-arcanum-furniture-stool.png

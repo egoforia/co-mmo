@@ -131,7 +131,7 @@ export interface BodyState {
   race?: RaceId;
 }
 
-/** A person of the town (an NPC), where they are strolling now. */
+/** A person of the town (an NPC), where they are strolling now; `size` once one is chosen for them (creature-size.ts npcSize), else as painted. */
 export interface NpcState {
   id: string;
   name: string;
@@ -142,6 +142,7 @@ export interface NpcState {
   floor?: number;
   /** Asleep for the night (or the day, for those who keep other hours). */
   asleep?: boolean;
+  size?: CreatureSizeTier;
 }
 
 export interface SnapshotMessage {

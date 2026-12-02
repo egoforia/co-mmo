@@ -15,7 +15,7 @@ import { RACES, isRace, type RaceId } from './races.ts';
 import { CALLINGS, isCalling, type CallingId } from './classes.ts';
 import { applyLoot, removeLoot } from './loot.ts';
 import { applyFit, removeFit, type FitWish } from './asset-fit.ts';
-import { applySize, removeSize, type SizeWish } from './creature-size.ts';
+import { applySize, removeSize, sizeArt, type SizeWish } from './creature-size.ts';
 import { levelStats } from './creature-tune.ts';
 import { cleanLight, type Light } from './light.ts';
 import { SLEEPING_ABILITIES, switchMod, type ModSwitch } from './mods.ts';
@@ -563,7 +563,7 @@ export function placeholderArt(def: WishDefinition | RuleItem): string {
   if (def.kind === 'player') return def.race ? RACES[def.race].body : 'zephyr-falcon';
   if (def.kind === 'calling') return 'zephyr-falcon';
   if (def.kind === 'region') return 'sanctum-shrine';
-  if (def.kind === 'loot' || def.kind === 'size') return CREATURES[def.creature]?.art ?? 'woods-mushroom';
+  if (def.kind === 'loot' || def.kind === 'size') return def.kind === 'size' ? sizeArt(def) : CREATURES[def.creature]?.art ?? 'woods-mushroom';
   if (def.kind === 'fit') return def.fit.asset;
   return def.behavior === 'chase' ? 'desert-scarab' : def.behavior === 'guard' ? 'shore-crab-knight' : 'woods-mushroom';
 }
@@ -922,7 +922,7 @@ export function applyContent(entry: ContentEntry): void {
   else if (d.kind === 'creature') CREATURES[entry.id] = creatureFromWish(entry.id, d);
   else if (d.kind === 'npc') NPC_GREETINGS[entry.id] = d.greeting;
   else if (d.kind === 'loot') applyLoot({ id: entry.id, at: entry.at, creature: d.creature, mode: d.mode, drops: d.drops });
-  else if (d.kind === 'size') applySize(entry.id, { at: entry.at, creature: d.creature, size: d.size });
+  else if (d.kind === 'size') applySize(entry.id, { at: entry.at, ...(d.npc ? { npc: d.npc } : { creature: d.creature }), size: d.size });
   else if (d.kind === 'fit') applyFit(entry.id, { at: entry.at, fit: d.fit });
   else if (d.kind === 'recipe') RECIPES[entry.id] = { name: d.name, materials: d.materials, result: d.result, level: 1 };
   else if (d.kind === 'ability') {

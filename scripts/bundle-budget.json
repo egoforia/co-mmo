@@ -8,6 +8,6 @@
   "main.css": 11967,
   "main.js": 420749,
   "relief-worker.js": 896,
-  "sky-clock.js": 316,
-  "ui.js": 123984
+  "shared.js": 123984,
+  "sky-clock.js": 316
 }

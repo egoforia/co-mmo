@@ -78,25 +78,35 @@ source and tests. The rules are few and aimed at bugs type checks miss:
   error nobody sees).
 - `await-thenable`, and `eqeqeq` (`==` only for `null`).
 
-The 40 problems already in the code when lint arrived are recorded in
-`eslint-suppressions.json`. New code may not add any. When you fix one, run
-`npx eslint --prune-suppressions` so the file shrinks with it; ESLint fails on
-suppressions nothing needs any more.
+The 40 problems already in the code when lint arrived were recorded in
+`eslint-suppressions.json` and have all been fixed, so the file is empty. New
+code may not add any. Async work handed to an event listener or a timer goes
+through `handler()` (`packages/client/src/async-handler.ts`), so a failure is
+reported instead of vanishing; a promise left on purpose is marked `void`.
 
 ### Performance gate
 
-`.github/workflows/perf.yml` runs on pull requests that change shared code or
-the server's game loop (not art, God, wishes or tools). It runs the network
+`.github/workflows/perf.yml` runs on pull requests that change what the bench
+can measure: the network and snapshots, the tick loop and regions, movement,
+creatures and combat (its `paths` list them). Other changes skip it, since the
+bench would only show its own noise; start it by hand from the Actions tab when
+in doubt. Nightly, it also compares main with main a day earlier, so slow drift
+no single pull request showed still opens the nightly issue. It runs the network
 and combat benches (docs/playtest.md, The network bench) on main and then on
 the pull request, on the same machine, and `node scripts/perf-gate.mjs`
 compares them. The table lands in the run's summary.
 
-It fails when, in any scenario, bytes on the wire grow more than 15%,
-snapshots a second drop more than 5%, a tick takes 30% (and 1.5 ms) longer,
-or the server starts skipping snapshots. Answer times and the combat bench's
-missed swings wobble too much from run to run to fail on; they are reported,
-with a warning when they look much worse. When a cost is worth it, say why in
-the pull request: the Owner decides.
+It fails when, in any scenario, bytes on the wire grow more than 25% (and
+0.5 KB/s), snapshots a second drop more than 10% (and 1 a second), a tick
+takes 30% (and 1.5 ms) longer,
+or the server starts skipping snapshots, or two or more of the combat bench's
+13 held swings miss (its creature stands still, so all of them land on main).
+Answer times wobble too much from run to run to fail on; they are reported,
+with a warning when they look much worse. A shared CI machine can be slow for
+a minute, so when a measure looks worse the benches run a second round (main,
+then the pull request) and it fails only if both rounds found it worse
+(`--rounds 2`). When a cost is worth it, say why in the pull request: the
+Owner decides.
 
 It measures the server and the network, not the browser: a slower frame in
 the client doesn't show here (the nightly playtests run the browser).

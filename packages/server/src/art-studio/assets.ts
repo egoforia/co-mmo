@@ -5,7 +5,7 @@
 // reads; stairs and ladders come from the shipped manifest, since the catalog
 // has no page for them yet.
 
-import { BUILDING_STYLES, WORLD_REGIONS, fitOf, generateRegion, type ArtManifest, type AssetFit } from '@co-mmo/shared';
+import { BUILDING_STYLES, CREATURES, WORLD_REGIONS, creatureSize, fitOf, generateRegion, npcSize, type ArtManifest, type AssetFit, type CreatureSizeTier, type NpcPlacement } from '@co-mmo/shared';
 import type { SoundItem } from '../sound-maker.ts';
 import type { ArtItem, WalkerView } from './types.ts';
 
@@ -30,6 +30,32 @@ export interface StudioAsset {
   fit?: AssetFit;
   /** Where today's page for it is: tab, page, and the walker or asset to focus. */
   place: { tab: string; page?: string; walker?: string; asset?: string };
+  /** For a walker: the sizes that can be chosen for it (studioSizes). */
+  sizes?: StudioSize[];
+}
+
+/** One size the Studio can choose: a monster kind drawn with the picture, or one person drawn with it. */
+export interface StudioSize {
+  creature?: string;
+  npc?: string;
+  name: string;
+  /** Its size now; none for a person whose size was never chosen (they stand as painted). */
+  size?: CreatureSizeTier;
+  /** The size a monster kind comes with. */
+  own?: CreatureSizeTier;
+}
+
+/** The sizes a walker's picture can be given: each monster kind drawn with it, or each person (NPC) drawn with it. */
+export function studioSizes(id: string, group: AssetGroup, people: readonly NpcPlacement[] = []): StudioSize[] {
+  if (group === 'characters') {
+    return people.filter((n) => n.asset === id).map((n) => {
+      const size = npcSize(n.id);
+      return { npc: n.id, name: n.name, ...(size ? { size } : {}) };
+    });
+  }
+  return Object.entries(CREATURES)
+    .filter(([kind, def]) => def.art === id || kind === id)
+    .map(([kind, def]) => ({ creature: kind, name: def.name, size: creatureSize(kind), own: def.size ?? 'medium' }));
 }
 
 /** The group a picture belongs in. */
@@ -80,14 +106,14 @@ export function stairName(id: string): string {
 }
 
 /** The asset browser's list, from the Art tab's overview and the shipped manifest. */
-export function studioAssets(o: { items: ArtItem[]; walkers: WalkerView[]; sounds: SoundItem[] }, shipped: ArtManifest): StudioAsset[] {
+export function studioAssets(o: { items: ArtItem[]; walkers: WalkerView[]; sounds: SoundItem[] }, shipped: ArtManifest, people: readonly NpcPlacement[] = []): StudioAsset[] {
   const feet = pieceFootprints();
   const list: StudioAsset[] = [];
   for (const w of o.walkers) {
     const group: AssetGroup = w.place.tab === 'monsters' || w.kind === 'creature' ? 'monsters' : 'characters';
     list.push({
       id: w.id, name: w.name, group, status: w.url ? 'painted' : 'missing', ...(w.url ? { thumb: w.url } : {}),
-      place: { tab: w.place.tab, page: w.place.page, walker: w.id },
+      place: { tab: w.place.tab, page: w.place.page, walker: w.id }, sizes: studioSizes(w.id, group, people),
     });
   }
   const walkers = new Set(o.walkers.map((w) => w.id));

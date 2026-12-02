@@ -31,6 +31,7 @@ import {
   when,
 } from './state.ts';
 import { guideTilesHtml, pickedTiles } from './guide-tiles.ts';
+import { handler } from '../async-handler.ts';
 
 /** What one recipe sent, step by step; with `other`, prompt lines that differ from it are marked. */
 export function recipeHtml(recipe: Recipe | undefined, other?: Recipe, planned = false): string {
@@ -182,7 +183,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       ctx.toast((err as Error).message);
     }
   };
-  urlSubmit?.addEventListener('click', submitUrl);
+  urlSubmit?.addEventListener('click', handler(submitUrl));
   urlInput?.addEventListener('keydown', (e) => {
     if (e.key === 'Enter') {
       e.preventDefault();
@@ -223,7 +224,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
     const words = String(new FormData(e.target as HTMLFormElement).get('note') ?? '').trim();
     void openReview(ask, takesNote, words);
   });
-  d.querySelector<HTMLButtonElement>('[data-harmonize-note]')?.addEventListener('click', async (e) => {
+  d.querySelector<HTMLButtonElement>('[data-harmonize-note]')?.addEventListener('click', handler(async (e) => {
     const btn = e.target as HTMLButtonElement;
     const textarea = d.querySelector<HTMLTextAreaElement>('form.review-note textarea[name="note"]');
     btn.disabled = true;
@@ -241,8 +242,8 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       btn.textContent = '✦ Harmonize with Art Director';
       ctx.toast((err as Error).message);
     }
-  });
-  d.querySelector<HTMLButtonElement>('[data-harmonize-prompt]')?.addEventListener('click', async (e) => {
+  }));
+  d.querySelector<HTMLButtonElement>('[data-harmonize-prompt]')?.addEventListener('click', handler(async (e) => {
     const btn = e.target as HTMLButtonElement;
     const textarea = d.querySelector<HTMLTextAreaElement>('form.review-prompt textarea[name="prompt"]');
     if (!editable || !textarea) return;
@@ -261,7 +262,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       btn.textContent = '✦ Harmonize with Art Director';
       ctx.toast((err as Error).message);
     }
-  });
+  }));
   d.querySelector<HTMLButtonElement>('[data-angle-turnaround-review]')?.addEventListener('click', () => {
     const walkerId = 'walker' in ask ? ask.walker : undefined;
     const direction = 'direction' in ask ? (ask.direction as Facing) : undefined;
@@ -272,7 +273,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       openAnglePromptDialog(walker, source, direction, ask.what === 'clip' ? 'clip' : 'standing');
     }
   });
-  d.querySelector<HTMLButtonElement>('[data-approve]')!.addEventListener('click', async (e) => {
+  d.querySelector<HTMLButtonElement>('[data-approve]')!.addEventListener('click', handler(async (e) => {
     const button = e.target as HTMLButtonElement;
     button.disabled = true;
     try {
@@ -285,7 +286,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       button.disabled = false;
       ctx.toast((err as Error).message);
     }
-  });
+  }));
 }
 
 /** Reference images selection and upload controls for painting recipes. */
@@ -430,7 +431,7 @@ export function openVersions(title: string, now: Shown, earlier: Shown[], restor
   if (!d.open) d.showModal();
   for (const b of d.querySelectorAll('[data-close]')) b.addEventListener('click', () => d.close());
   for (const b of d.querySelectorAll<HTMLButtonElement>('[data-pick]')) b.addEventListener('click', () => openVersions(title, now, earlier, restore, Number(b.dataset.pick)));
-  d.querySelector<HTMLButtonElement>('[data-restore]')?.addEventListener('click', async (e) => {
+  d.querySelector<HTMLButtonElement>('[data-restore]')?.addEventListener('click', handler(async (e) => {
     (e.target as HTMLButtonElement).disabled = true;
     try {
       await restore(chosen!.id);
@@ -441,7 +442,7 @@ export function openVersions(title: string, now: Shown, earlier: Shown[], restor
       (e.target as HTMLButtonElement).disabled = false;
       ctx.toast((err as Error).message);
     }
-  });
+  }));
 }
 
 const picture = (url: string) => `<img src="${esc(url)}" alt="">`;
@@ -535,7 +536,7 @@ export function openDeniedWalkReview(walkerId: string, direction: Facing): void 
       d.close();
       void openReview({ what: 'clip', walker: w.id, body: w.body ?? 'two-legged', direction }, true);
     });
-    d.querySelector<HTMLButtonElement>('[data-adopt-clip]')?.addEventListener('click', async (e) => {
+    d.querySelector<HTMLButtonElement>('[data-adopt-clip]')?.addEventListener('click', handler(async (e) => {
       const btn = e.target as HTMLButtonElement;
       btn.disabled = true;
       btn.textContent = 'Adopting clip…';
@@ -549,7 +550,7 @@ export function openDeniedWalkReview(walkerId: string, direction: Facing): void 
         btn.textContent = '✓ Approve Anyway (Adopt into Game)';
         ctx.toast((err as Error).message);
       }
-    });
+    }));
   };
 
   render();
@@ -733,7 +734,7 @@ export function openAnglePromptDialog(
     }
 
     const copyBtn = d.querySelector<HTMLButtonElement>('[data-copy-prompt]');
-    copyBtn?.addEventListener('click', async () => {
+    copyBtn?.addEventListener('click', handler(async () => {
       try {
         await navigator.clipboard.writeText(prompt);
         copyBtn.textContent = '✓ Copied!';
@@ -744,7 +745,7 @@ export function openAnglePromptDialog(
       } catch {
         artState.ctx.toast('Could not copy to clipboard.');
       }
-    });
+    }));
 
     d.querySelector<HTMLButtonElement>('[data-use-in-studio]')?.addEventListener('click', () => {
       d.close();

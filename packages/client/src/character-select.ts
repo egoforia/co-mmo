@@ -2,6 +2,7 @@ import { MAX_LOOK_LENGTH, MAX_NAME_LENGTH } from '@co-mmo/shared';
 import { chooseCharacter, createCharacter, deleteCharacter, listCharacters, type CharacterCard, type Roster } from './api.ts';
 import { callingPickerHtml, pickedCalling, wireCallingPicker } from './calling-picker.ts';
 import { escapeHtml, showPanel, toast } from './ui.ts';
+import { handler } from './async-handler.ts';
 
 // The character screen (docs/characters.md): every character on your
 // account, which one to play, a new one, and deleting one. It shows after
@@ -30,14 +31,14 @@ export async function showCharacters(token: string, play: () => void, message = 
     <p class="error" id="characters-error">${escapeHtml(message)}</p>`);
   const error = panel.querySelector<HTMLElement>('#characters-error')!;
   for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-play]')) {
-    button.addEventListener('click', async () => {
+    button.addEventListener('click', handler(async () => {
       try {
         await chooseCharacter(token, button.dataset.play!);
         play();
       } catch (err) {
         error.textContent = (err as Error).message;
       }
-    });
+    }));
   }
   for (const button of panel.querySelectorAll<HTMLButtonElement>('[data-delete]')) {
     button.addEventListener('click', () => {
@@ -85,7 +86,7 @@ function showNewCharacter(token: string, play: () => void): void {
   const form = panel.querySelector<HTMLFormElement>('#character-form')!;
   wireCallingPicker(form);
   panel.querySelector('#back')!.addEventListener('click', () => void showCharacters(token, play));
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', handler(async (event) => {
     event.preventDefault();
     const field = (id: string) => panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)!.value;
     const error = panel.querySelector<HTMLElement>('#character-error')!;
@@ -102,7 +103,7 @@ function showNewCharacter(token: string, play: () => void): void {
     } catch (err) {
       error.textContent = (err as Error).message;
     }
-  });
+  }));
 }
 
 /** Asks for the character's name before deleting them for good. */
@@ -118,7 +119,7 @@ function showDelete(token: string, c: CharacterCard, play: () => void): void {
       <p class="error" id="delete-error"></p>
     </form>`);
   panel.querySelector('#back')!.addEventListener('click', () => void showCharacters(token, play));
-  panel.querySelector<HTMLFormElement>('#delete-form')!.addEventListener('submit', async (event) => {
+  panel.querySelector<HTMLFormElement>('#delete-form')!.addEventListener('submit', handler(async (event) => {
     event.preventDefault();
     try {
       await deleteCharacter(token, c.id, panel.querySelector<HTMLInputElement>('#confirm-name')!.value);
@@ -127,5 +128,5 @@ function showDelete(token: string, c: CharacterCard, play: () => void): void {
     } catch (err) {
       panel.querySelector('#delete-error')!.textContent = (err as Error).message;
     }
-  });
+  }));
 }

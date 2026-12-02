@@ -280,6 +280,14 @@ export class World {
     this.regions.get(regionId)?.addNpc(npc);
   }
 
+  /** Every person (NPC) in the world, laid out or wished, once each: for the Art Studio's sizes. */
+  people(): NpcPlacement[] {
+    const found = new Map<string, NpcPlacement>();
+    for (const region of this.regions.values()) for (const n of region.map.npcs) found.set(n.id, n);
+    for (const list of this.placements.values()) for (const p of list) if (p.kind === 'npc') found.set(p.npc.id, p.npc);
+    return [...found.values()];
+  }
+
   /** Takes a wish's things out of every region. */
   unplace(id: string): void {
     for (const [regionId, list] of this.placements) {

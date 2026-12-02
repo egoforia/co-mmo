@@ -60,10 +60,20 @@ for (const file of (await readdir(anchorDir)).filter((f) => f.endsWith('.json'))
   const recipe = JSON.parse(await readFile(resolve(anchorDir, file), 'utf8'));
   const id: string = recipe.id;
   const kind: string = recipe.description.kind;
+  // A patch sheet is shipped as its patches, each with a recipe of its own.
+  if (recipe.description.patches) continue;
   const png = await readFile(resolve(anchorDir, `${id}.png`));
 
   if (kind === 'tile') {
-    await sharp(png).resize(128, 128, { fit: 'cover', kernel: 'lanczos3' }).png().toFile(resolve(outDir, `${id}.png`));
+    // A ground painted as one picture over several tiles each way is shipped that many tiles wide (docs/ground-and-water.md).
+    const size = 128 * (recipe.description.span ?? 1);
+    await sharp(png).resize(size, size, { fit: 'cover', kernel: 'lanczos3' }).png().toFile(resolve(outDir, `${id}.png`));
+    manifest[id] = entry(id, kind, size, size);
+    continue;
+  }
+  // A ground patch, cut and fitted to a tile already.
+  if (kind === 'decal') {
+    await writeFile(resolve(outDir, `${id}.png`), png);
     manifest[id] = entry(id, kind, 128, 128);
     continue;
   }

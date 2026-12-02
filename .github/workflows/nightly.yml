@@ -1,0 +1,144 @@
+# Nightly checks on main (docs/ci.md, Nightly): what is too slow or too noisy
+# for every pull request. The test suite runs three times to catch tests that
+# fail only now and then, the robot playtester plays the real game (robots and
+# a browser, fake AI, nothing paid), and npm audit looks for advisories
+# published since the dependencies last changed. When anything fails, one
+# issue for the Owner says what (kept open and commented on each night until
+# all pass, then closed). Run it by hand from the Actions tab.
+name: Nightly
+
+on:
+  schedule:
+    - cron: '23 5 * * *' # 05:23 UTC, 02:23 in São Paulo
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nightly
+  cancel-in-progress: false
+
+jobs:
+  flakes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/anchors/raw/*.png
+            !/assets/buildings/**/*.png
+            !/assets/buildings/**/*.mp4
+            !/assets/beastfolk/**/*.png
+            !/assets/beastfolk/**/*.mp4
+      - name: Fetch the paintings the tests read
+        run: git sparse-checkout add --stdin < packages/server/test/real-art.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Run the tests three times
+        run: |
+          failed=0
+          for round in 1 2 3; do
+            echo "::group::Round $round"
+            npx vitest run --reporter=default --reporter=github-actions || failed=$((failed + 1))
+            echo "::endgroup::"
+          done
+          echo "Rounds failed: $failed of 3"
+          [ "$failed" -eq 0 ]
+
+  playtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/anchors/raw/*.png
+            !/assets/buildings/**/*.png
+            !/assets/buildings/**/*.mp4
+            !/assets/beastfolk/**/*.png
+            !/assets/beastfolk/**/*.mp4
+      - name: Fetch the paintings the tests read
+        run: git sparse-checkout add --stdin < packages/server/test/real-art.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run build
+      - name: Robots play
+        run: npm run playtest -- --reporter=default --reporter=github-actions $(grep -L "from 'playwright'" packages/server/playtest/*.play.ts)
+      - name: Browsers play
+        if: success() || failure()
+        run: npm run playtest -- --no-file-parallelism --reporter=default --reporter=github-actions $(grep -l "from 'playwright'" packages/server/playtest/*.play.ts)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: playtest-screenshots
+          path: playtest-results/
+          if-no-files-found: ignore
+
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            package.json
+            package-lock.json
+            packages/shared/package.json
+            packages/server/package.json
+            packages/client/package.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm audit --audit-level=high
+
+  report:
+    needs: [flakes, playtest, audit]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      TITLE: Nightly checks failed on main
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      FLAKES: ${{ needs.flakes.result }}
+      PLAYTEST: ${{ needs.playtest.result }}
+      AUDIT: ${{ needs.audit.result }}
+    steps:
+      - name: Tell the Owner
+        run: |
+          what=""
+          [ "$FLAKES" = "success" ] || what="$what
+          - The tests failed in at least one of three runs ($FLAKES): a test that fails only now and then, or main is broken."
+          [ "$PLAYTEST" = "success" ] || what="$what
+          - The robot playtest failed ($PLAYTEST). Screenshots are kept with the run."
+          [ "$AUDIT" = "success" ] || what="$what
+          - npm audit found a high or critical advisory ($AUDIT). \`npm audit fix\` usually fixes it."
+          open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
+          if [ -z "$what" ]; then
+            [ -z "$open" ] || gh issue close "$open" --comment "Everything passed tonight. [See the run]($RUN_URL)."
+            exit 0
+          fi
+          body="Tonight's checks on main:
+          $what
+
+          [See the run]($RUN_URL)."
+          if [ -n "$open" ]; then gh issue comment "$open" --body "$body"; else gh issue create --title "$TITLE" --body "$body"; fi

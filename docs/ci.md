@@ -112,3 +112,21 @@ the client doesn't show here (the nightly playtests run the browser).
   for npm packages (dev tools, game) and one for GitHub Actions. Security fixes
   arrive on their own once Dependabot security updates are on in Settings.
   Its pull requests go through the same checks as anyone's.
+
+### Nightly
+
+`nightly.yml` runs on main every night at 05:23 UTC (02:23 in São Paulo), and
+by hand from the Actions tab:
+
+- **Flake hunt**: the whole test suite three times. A test that fails in
+  one round only is flaky: find why (a race, a shared port, a timer) and
+  fix the cause; never retry or skip it.
+- **Playtest**: the robot playtester (docs/playtest.md), robots and a browser,
+  fake AI, nothing paid. Screenshots are kept with the run.
+- **Audit**: `npm audit --audit-level=high`, for advisories published since
+  the dependencies last changed.
+
+When anything fails, one issue titled "Nightly checks failed on main" says
+what, gets a comment each night it still fails, and closes itself when all
+pass. Screenshot comparison (`npm run shots -- --compare`) stays on pull
+requests, where it has a main to compare with.

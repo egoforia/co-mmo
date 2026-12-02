@@ -193,7 +193,12 @@ export const LAND_BUILDING_STYLES: Record<string, BuildingStyle> = {
     exterior:
       'a colossal three-masted dark-timber galleon careened in wet black volcanic sand: shattered masts, tattered oxblood-and-slate sails, ' +
       'bioluminescent barnacles on its hull ribs, and an iron-chained gangway',
-    floor: 'waterlogged dark brine-oak ship deck planks with wet black sand in the seams',
+    // The busiest floor in the game (spread 17.8, painted tilted): repainted by the ground rules.
+    groundFloor: true,
+    floor: 'its deck floor. Most recognisable feature: long waterlogged deck planks all running left to right, of different lengths with staggered ends, joined by thin seams of wet black sand. ' +
+      'Body and shape: deliberately low in detail and with nothing lying on it: only four or five planks across the picture, each one flat colour with no grain lines, knots, nails or barnacles. ' +
+      'Colours: main dark brine-oak (#3a3430), secondary a barely different wet oak (#403933), seams of wet black sand (#2c2826) only a shade darker; the whole picture stays within these three colours. ' +
+      'Mood: drowned, ancient, solemn',
     wall: 'the top of a heavy dark oak bulwark rail with pale barnacle-and-brass cap (`L >= 135`)',
     door: 'an iron-bolted shipwreck gangway running left to right',
     furniture: {},

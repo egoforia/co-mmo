@@ -191,6 +191,14 @@ export const SHOTS: Shot[] = [
     mustSee: ['sand and sea meet in a clean edge', 'the player stands on sand, not in the sea'],
   },
   {
+    name: 'shore-galleon-deck',
+    hideUi: true,
+    about: "On the open weather deck of the Sunken Galleon (wish #273): its deck planks under the crew and the player.",
+    region: 'shore',
+    at: inside('shore-sunken-galleon'),
+    mustSee: ['the deck planks read as a calm floor, quieter than the people and props on them', 'no seams or repeating blocks between deck tiles'],
+  },
+  {
     name: 'shore-sea-cave-loft',
     hideUi: true,
     about: "One floor up in the sea cave: only this floor's walls and people show.",

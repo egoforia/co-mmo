@@ -52,19 +52,19 @@ export const SEA_CAVE_KIT: KitAsset[] = [
   {
     id: 'sea-cave-floor', name: 'Sea cave floor', kind: 'tile', biome: 'sunlit-shore',
     silhouetteHook: 'wet dark sand and flat sea-worn stones with tiny shells', body: 'flat cave floor, stones spread evenly',
-    materials: ['wet sand', 'stone', 'shells'], colors: { main: 'damp sandy brown', secondary: 'blue-violet shadow', accent: 'pale shell specks' },
+    materials: ['wet sand', 'stone', 'shells'], colors: { main: 'damp sandy brown (#523d3a)', secondary: 'a darker blue-violet-brown shadow (#423031)', accent: 'pale shell specks' },
     details: ['tiny shells', 'small puddles'], mood: 'damp, hidden',
   },
   {
     id: 'sea-cave-wall', name: 'Sea cave rock', kind: 'tile', biome: 'sunlit-shore',
     silhouetteHook: 'the rough top of a sandy-brown cave wall with barnacles and dark seaweed', body: 'flat rocky surface seen from above, cracks spread evenly',
-    materials: ['stone', 'barnacles', 'seaweed'], colors: { main: 'sandy brown', secondary: 'slate shadow', accent: 'kelp green' },
+    materials: ['stone', 'barnacles', 'seaweed'], colors: { main: 'sandy brown (#826242)', secondary: 'a darker slate-brown shadow (#5e4834)', accent: 'kelp green' },
     details: ['barnacles', 'strands of seaweed'], mood: 'rugged',
   },
   {
     id: 'sea-cave-planks', name: 'Smugglers\' walkway', kind: 'tile', biome: 'sunlit-shore',
     silhouetteHook: 'old salt-bleached wooden planks running left to right over wet sand', body: 'flat boardwalk, planks spread evenly',
-    materials: ['driftwood', 'iron nails'], colors: { main: 'pale driftwood', secondary: 'sandy brown gaps', accent: 'rusty nail heads' },
+    materials: ['driftwood', 'iron nails'], colors: { main: 'weathered driftwood grey (#534f4d)', secondary: 'dark gaps (#2b2a2d)', accent: 'rusty nail heads' },
     details: ['nail heads', 'grains of sand between boards'], mood: 'weathered',
   },
   {
@@ -93,7 +93,12 @@ export function seaCaveBox(id: string): { width: number; height: number } | unde
   return piece.footprint.width > 1 ? { width: 192, height: 160 } : { width: 128, height: 192 };
 }
 
-/** Every scenery piece the Art tab lists: the biome kit, the home lands' kits, the ramps, and the sea cave's and the galleon's while their wishes are on. */
+/**
+ * Every scenery piece the Art tab lists: the biome kit, the home lands' kits,
+ * the ramps, and the sea cave's and the galleon's while their wishes are on.
+ * Ground patch sheets are left out: one sheet becomes several pictures, so
+ * they are painted with `npm run anchors -- --only <id>` (docs/ground-and-water.md).
+ */
 export function kitPieces(): KitAsset[] {
-  return [...BIOME_KIT, ...homeLandKit(), ...(modOn(SEA_CAVE_MOD) ? SEA_CAVE_KIT : []), ...galleonPieces(), ...RAMP_KIT];
+  return [...BIOME_KIT.filter((a) => !a.patches), ...homeLandKit(), ...(modOn(SEA_CAVE_MOD) ? SEA_CAVE_KIT : []), ...galleonPieces(), ...RAMP_KIT];
 }

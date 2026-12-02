@@ -70,7 +70,22 @@ jobs:
       - name: Bench this pull request
         run: npx vitest run -c vitest.netbench.config.ts packages/server/netbench/network.net.ts packages/server/netbench/combat.net.ts
       - name: Compare
+        id: gate
+        continue-on-error: true
         run: |
           # main's combat bench may predate saving its results; the gate then compares the network bench only.
-          node scripts/perf-gate.mjs base/netbench-results netbench-results | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/perf-gate.mjs base/netbench-results netbench-results
+      # A shared CI machine can be slow for a minute: a measure that looked
+      # worse is measured again, and fails only if both rounds found it worse.
+      - name: Bench main again
+        if: steps.gate.outcome == 'failure'
+        working-directory: base
+        run: npx vitest run -c vitest.netbench.config.ts packages/server/netbench/network.net.ts packages/server/netbench/combat.net.ts
+      - name: Bench this pull request again
+        if: steps.gate.outcome == 'failure'
+        run: npx vitest run -c vitest.netbench.config.ts packages/server/netbench/network.net.ts packages/server/netbench/combat.net.ts
+      - name: Report
+        run: |
+          rounds=1; [ "${{ steps.gate.outcome }}" = failure ] && rounds=2
+          node scripts/perf-gate.mjs base/netbench-results netbench-results --rounds "$rounds" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"

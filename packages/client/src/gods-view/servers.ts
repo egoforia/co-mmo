@@ -14,6 +14,7 @@ import {
   type SlowTickRecord,
 } from '@co-mmo/shared';
 import { api, toast, type Handled, type Tab } from './core.ts';
+import { handler } from '../async-handler.ts';
 
 interface ServerLoad {
   tickMs: number;
@@ -89,7 +90,7 @@ let pollTimer: ReturnType<typeof setInterval> | null = null;
 function trackRecording(profileId: string) {
   activeRecordingId = profileId;
   if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(async () => {
+  pollTimer = setInterval(handler(async () => {
     const el = document.querySelector<HTMLElement>('.profile-countdown');
     if (el) {
       const rem = parseInt(el.dataset.remaining || '0', 10);
@@ -132,7 +133,7 @@ function trackRecording(profileId: string) {
         pollTimer = null;
       }
     }
-  }, 1000);
+  }), 1000);
 }
 
 async function servers(): Promise<string> {
@@ -432,7 +433,7 @@ async function click(t: HTMLButtonElement): Promise<Handled> {
       return true;
     }
 
-    const interval = setInterval(async () => {
+    const interval = setInterval(handler(async () => {
       secondsLeft--;
       if (secondsLeft > 0) {
         t.textContent = `Recording in progress... ${secondsLeft} s remaining`;
@@ -457,7 +458,7 @@ async function click(t: HTMLButtonElement): Promise<Handled> {
           t.textContent = 'Record region replay (30 s)';
         }
       }
-    }, 1000);
+    }), 1000);
     return true;
   }
 

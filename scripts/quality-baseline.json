@@ -45,7 +45,7 @@
     "packages/shared/src/home-lands/frostpeak.ts": 645,
     "packages/shared/src/kit.ts": 420,
     "packages/shared/src/protocol.ts": 897,
-    "packages/shared/src/rpg.ts": 978,
+    "packages/shared/src/rpg.ts": 568,
     "packages/shared/src/workshop.ts": 583,
     "packages/shared/src/world.ts": 689
   },
@@ -60,18 +60,7 @@
     "packages/server/src/assets/wild-kit.ts",
     "packages/server/src/assets/wish-art.ts",
     "packages/server/src/region.ts",
-    "packages/server/src/region/quests.ts",
-    "packages/shared/src/rpg.ts",
-    "packages/shared/src/rpg/attributes.ts",
-    "packages/shared/src/rpg/bag-order.ts",
-    "packages/shared/src/rpg/bag.ts",
-    "packages/shared/src/rpg/callings.ts",
-    "packages/shared/src/rpg/compare.ts",
-    "packages/shared/src/rpg/paths.ts",
-    "packages/shared/src/rpg/piles.ts",
-    "packages/shared/src/rpg/skills.ts",
-    "packages/shared/src/rpg/stash.ts",
-    "packages/shared/src/weapons.ts"
+    "packages/server/src/region/quests.ts"
   ],
   "unused": {
     "packages/shared/src/home-lands/frostpeak.ts": 3,

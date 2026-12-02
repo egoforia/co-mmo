@@ -1,28 +1,29 @@
 // RPG rules shared by server and client: stats, levels, items, creatures and
 // quests. Content here is the hand-made starting set; wishes add more later
-// as data in the same shapes.
+// as data in the same shapes. The pieces live in rpg/*.ts; this file ties
+// them together and re-exports them, and nothing in rpg/ imports it back.
 
-import type { Light } from './light.ts';
 import { SLEEPING_ABILITIES } from './mods.ts';
 import type { Active } from './sky.ts';
 import type { CreatureSizeTier } from './walk.ts';
 import type { CallingId } from './classes.ts';
 import type { RaceId } from './races.ts';
-import type { MaterialInfo } from './materials.ts';
-import type { CopyInfo } from './copies.ts';
 import type { MonsterSkill } from './monster-gear.ts';
-import type { CraftId, CraftProgress, ToolTier } from './crafts.ts';
 import { maxEnergy, maxHp } from './rpg/attributes.ts';
-import { levelUpStats } from './rpg/callings.ts';
-import { HOTBAR_SIZE, settleSkills, slotSkill, upgradeHotbar } from './rpg/skills.ts';
-import { CALLING_SKILLS } from './skills/index.ts';
-import { addsWeapon, type AbilityDef } from './rpg/abilities.ts';
-import { settlePathSkills, type SkillLook } from './rpg/paths.ts';
-import { PATH_ABILITIES } from './skills/paths.ts';
-import type { OffhandFamily, WeaponFamily } from './weapons.ts';
+import { chooseCalling, levelUpStats } from './rpg/callings.ts';
+import { HOTBAR_SIZE, learnAbility, settleSkills, upgradeHotbar } from './rpg/skills.ts';
+import { ABILITIES, addsWeapon, type AbilityDef } from './rpg/abilities.ts';
+import { settlePathSkills } from './rpg/paths.ts';
 import { twoHanded } from './weapons.ts';
 import { BAG_FULL, GOLD, addItem, bagRoom, bagWithout, coinsFromSavedGold, fitsAll, putItem, removeFromStacks } from './rpg/bag.ts';
+import {
+  EQUIP_SLOTS, LEVEL_FAVOR, QUEST_FAVOR, RARITIES, STARTING_FAVOR_POINTS, STARTING_STATS, gearBonus, itemCount, totalStats,
+  type Bonus, type Character, type EquipSlot, type InventorySlot, type QuestState, type Rarity, type Stats,
+} from './rpg/character.ts';
+import { ITEMS, PERCENT_KEYS, BONUS_NAMES, asPieces } from './rpg/items.ts';
 
+export * from './rpg/character.ts';
+export * from './rpg/items.ts';
 export * from './rpg/attributes.ts';
 export * from './rpg/callings.ts';
 export * from './rpg/abilities.ts';
@@ -36,127 +37,6 @@ export * from './rpg/stash.ts';
 export * from './rpg/bag-order.ts';
 export * from './rpg/piles.ts';
 export * from './skills/paths.ts';
-
-export interface Stats {
-  /** Heavy weapon damage and a little health. */
-  might: number;
-  /** Attack speed, critical hits and dodging. */
-  agility: number;
-  /** Magic, Energy, shorter cooldowns and crafting. */
-  wit: number;
-  /** Healing, Energy and health regeneration, and Ward. */
-  spirit: number;
-  /** Health (the main source), Armor, and shorter harmful statuses. */
-  vigor: number;
-}
-
-/**
- * Where equipment is worn (design doc, Items: equipment slots). Cloak and feet
- * came with the Region fashion plan, so a full outfit is four garments: head,
- * body, cloak and feet.
- */
-export type EquipSlot = 'weapon' | 'offhand' | 'head' | 'body' | 'cloak' | 'feet' | 'charm';
-export const EQUIP_SLOTS: readonly EquipSlot[] = ['weapon', 'offhand', 'head', 'body', 'cloak', 'feet', 'charm'];
-export const SLOT_NAMES: Record<EquipSlot, string> = { weapon: 'Weapon', offhand: 'Off hand', head: 'Head', body: 'Body', cloak: 'Cloak', feet: 'Feet', charm: 'Charm' };
-/** The four slots a garment is worn in (Region fashion plan). */
-export const GARMENT_SLOTS: readonly EquipSlot[] = ['head', 'body', 'cloak', 'feet'];
-
-/** Rarity from Common to Legendary (design doc, Items). */
-export type Rarity = 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary';
-export const RARITIES: readonly Rarity[] = ['common', 'uncommon', 'rare', 'epic', 'legendary'];
-
-/**
- * What a piece of equipment adds while worn: stats, weapon damage, armour and
- * ward, and (from material traits, Region fashion plan) percentages: dodge
- * chance, attack speed, health and Energy regeneration.
- */
-export type Bonus = Partial<Stats> & {
-  attack?: number; armor?: number; ward?: number;
-  dodge?: number; haste?: number; regen?: number; energyRegen?: number;
-  /** Full-style bonuses: more healing received, and harmful statuses shorter, in percent. */
-  healing?: number; shorter?: number;
-};
-
-/** The parts of a Bonus that are not attributes, summed over everything worn by `gearBonus`. */
-export type GearKey = 'attack' | 'armor' | 'ward' | 'dodge' | 'haste' | 'regen' | 'energyRegen' | 'healing' | 'shorter';
-
-export interface InventorySlot {
-  item: string;
-  qty: number;
-}
-
-export interface QuestState {
-  id: string;
-  /** Kills (defeat quests) counted so far. */
-  count: number;
-  /** Turned in and rewarded. */
-  done: boolean;
-}
-
-/** Everything about a character that is saved with the account. */
-export interface Character {
-  level: number;
-  xp: number;
-  hp: number;
-  /** The wish currency (design doc, The God: Favor). */
-  favor: number;
-  stats: Stats;
-  inventory: InventorySlot[];
-  quests: QuestState[];
-  /** Creature kinds and item ids met so far, for the Bestiary and Armoury. */
-  discovered: string[];
-  /** Epoch ms until which the Weakened debuff (after dying) lasts. */
-  weakenedUntil: number;
-  /** Spent by abilities; comes back over time. */
-  energy: number;
-  /** Item ids worn, by slot. Worn items are not in the bag. */
-  equipment: Partial<Record<EquipSlot, string>>;
-  /** Abilities learned (the spellbook), in the order learned. */
-  abilities: string[];
-  /** What sits on keys 1 to 6: an ability id from the spellbook, or '' for an empty key (rpg/skills.ts). */
-  hotbar: string[];
-  /** Creator XP: earned when others use, fight or visit what this player wished for. */
-  creatorXp: number;
-  creatorLevel: number;
-  /** Their people (docs/races.md); missing on characters from before peoples, until they choose. */
-  race?: RaceId;
-  /** Their Calling (docs/classes.md); without one, levels raise all five attributes. */
-  calling?: CallingId;
-  /** The Path chosen after the Calling's level-10 trial (rpg/paths.ts). */
-  path?: string;
-  /** Calling Wishes spent (one comes at level 10 and one at 20). */
-  callingWishesUsed?: number;
-  /** Skills a Calling Wish gave a new look and name, by ability id; the numbers stay the world's. */
-  skillLooks?: Record<string, SkillLook>;
-  /** Attribute points gained by levelling and not yet placed. */
-  freePoints: number;
-  /** Where each placed point went, oldest first, so a level lost on death takes back the last one (death.ts). */
-  placed?: (keyof Stats)[];
-  /** Levels in each craft practised so far; others are at their starting level (crafts.ts). */
-  crafts?: Partial<Record<CraftId, CraftProgress>>;
-  /** Up to two crafts mastered. */
-  masteries?: CraftId[];
-  /** Set once the free tools of their people's home crafts were given. */
-  homeTools?: boolean;
-  /** When each gathering spot they emptied grows back for them, by land and spot (spot-states.ts regrowKey). */
-  regrow?: Record<string, number>;
-}
-
-/** Favor a new character starts with: enough for a first small wish or two. */
-export const STARTING_FAVOR_POINTS = 10;
-/** Favor earned per quest completed and per level gained. */
-export const QUEST_FAVOR = 3;
-export const LEVEL_FAVOR = 2;
-
-export const STARTING_STATS: Stats = { might: 3, agility: 3, wit: 3, spirit: 3, vigor: 3 };
-export const WEAKENED_MS = 30_000;
-/** How long a player at 0 HP lies Fallen, where a friend may raise them, before waking at the shrine. */
-export const FALLEN_MS = 10_000;
-/** A player must be this close to a creature to hit it, in tiles. */
-export const ATTACK_RANGE = 1.6;
-/** ...and this close to an NPC to talk. */
-export const TALK_RANGE = 2.2;
-export const MAX_STACK = 99;
 
 export function newCharacter(): Character {
   const c: Character = {
@@ -183,6 +63,15 @@ export function newCharacter(): Character {
   return c;
 }
 
+/** A level-1 character of this people and Calling, as made at creation. */
+export function startCharacter(race: RaceId, calling: CallingId): Character {
+  const c = newCharacter();
+  chooseCalling(c, race, calling);
+  c.hp = maxHp(c);
+  c.energy = maxEnergy(c);
+  return c;
+}
+
 /** Fills in fields added since a character was saved. */
 export function upgradeCharacter(saved: Partial<Character> | undefined): Character {
   const fresh = newCharacter();
@@ -192,11 +81,11 @@ export function upgradeCharacter(saved: Partial<Character> | undefined): Charact
   if (saved.stats && saved.stats.vigor === undefined) c.stats.vigor = c.stats.might;
   if (!c.inventory.some((s) => s.item === 'bible')) c.inventory.unshift({ item: 'bible', qty: 1 });
   // Every piece of gear is its own copy: gear held from before copies is split into pieces.
-  c.inventory = gearPieces(c.inventory.map((s) => ({ ...s })));
+  c.inventory = asPieces(c.inventory.map((s) => ({ ...s })));
   // Gold was a number before it was coins in the bag: it moves in once, and the number goes.
   coinsFromSavedGold(c, saved);
   delete (c as { gold?: number }).gold;
-  c.equipment = Object.fromEntries(Object.entries(c.equipment ?? {}).map(([slot, id]) => [slot, id ? gearPieces([{ item: id, qty: 1 }])[0]!.item : id]));
+  c.equipment = Object.fromEntries(Object.entries(c.equipment ?? {}).map(([slot, id]) => [slot, id ? asPieces([{ item: id, qty: 1 }])[0]!.item : id]));
   c.abilities = [...c.abilities];
   forgetVanished(c);
   upgradeHotbar(c, saved);
@@ -219,57 +108,6 @@ export function forgetVanished(c: Character): void {
   }
   c.abilities = c.abilities.filter((a) => ABILITIES[a] || SLEEPING_ABILITIES.has(a));
   if (c.hotbar) c.hotbar = c.hotbar.map((a) => (a && c.abilities.includes(a) ? a : ''));
-}
-
-/** Stats with what the character wears added. */
-export function totalStats(c: Pick<Character, 'stats'> & Partial<Pick<Character, 'equipment'>>): Stats {
-  const total = { ...c.stats };
-  for (const id of Object.values(c.equipment ?? {})) {
-    const bonus = id ? ITEMS[id]?.bonus : undefined;
-    if (!bonus) continue;
-    for (const k of Object.keys(total) as (keyof Stats)[]) total[k] += bonus[k] ?? 0;
-  }
-  return total;
-}
-
-/** Weapon damage, armour, ward or a percentage from everything worn, full-style bonuses included. */
-export function gearBonus(c: Partial<Pick<Character, 'equipment'>>, key: GearKey): number {
-  let sum = 0;
-  for (const id of Object.values(c.equipment ?? {})) sum += (id ? ITEMS[id]?.bonus?.[key] : 0) ?? 0;
-  for (const style of fullStyles(c)) sum += STYLES[style]?.bonus[key] ?? 0;
-  return sum;
-}
-
-// --- Region styles (Region fashion plan, F3) ----------------------------------------
-
-/** A region's line of garments; fashion-styles.ts fills STYLES. */
-export interface StyleDef {
-  name: string;
-  /** The region it comes from, by id. */
-  region: string;
-  /** What it looks like, for its card and the painter. */
-  feel: string;
-  /** What wearing FULL_STYLE_PIECES or more of it adds, anywhere. */
-  bonus: Bonus;
-  /** The shopkeeper who sells it at home, by NPC id. */
-  tailor: string;
-}
-
-/** Every region style, by id. */
-export const STYLES: Record<string, StyleDef> = {};
-
-/** Garments of one style worn together for its full-style bonus. */
-export const FULL_STYLE_PIECES = 3;
-
-/** The styles a character wears enough of for their full-style bonus. */
-export function fullStyles(c: Partial<Pick<Character, 'equipment'>>): string[] {
-  const counts = new Map<string, number>();
-  for (const slot of GARMENT_SLOTS) {
-    const id = c.equipment?.[slot];
-    const style = id ? ITEMS[id]?.style : undefined;
-    if (style) counts.set(style, (counts.get(style) ?? 0) + 1);
-  }
-  return [...counts].filter(([style, n]) => n >= FULL_STYLE_PIECES && STYLES[style]).map(([style]) => style);
 }
 
 type Gear = Pick<Character, 'level' | 'stats'> & Partial<Pick<Character, 'equipment'>>;
@@ -320,257 +158,18 @@ export function gainXp(c: Character, amount: number): number {
   return levels;
 }
 
-/** How many of an item the bag holds, over all its stacks. */
-export function itemCount(c: Pick<Character, 'inventory'>, item: string): number {
-  return c.inventory.reduce((n, s) => (s.item === item ? n + s.qty : n), 0);
-}
-
 /** Removes items; false (and no change) when there are not enough. */
 export function takeItem(c: Character, item: string, qty = 1): boolean {
   if (ITEMS[item]?.bound) return false;
   return removeFromStacks(c, item, qty);
 }
 
-export function discover(c: Character, id: string): void {
-  // A crafted copy is met as the item it copies, for the Armoury.
-  const at = id.indexOf('~');
-  const base = at < 0 ? id : id.slice(0, at);
-  if (!c.discovered.includes(base)) c.discovered.push(base);
-}
-
-// --- Items -----------------------------------------------------------------
-
-export interface ItemDef {
-  name: string;
-  kind: 'book' | 'consumable' | 'material' | 'equipment' | 'scroll' | 'tool' | 'coins';
-  art: string;
-  description: string;
-  /** Cannot be dropped, sold, traded or destroyed. */
-  bound?: boolean;
-  /** Health restored when used. */
-  heal?: number;
-  /** Equipment: where it is worn, and what it adds. */
-  slot?: EquipSlot;
-  bonus?: Bonus;
-  rarity?: Rarity;
-  /** Weapons: their family, which sets speed, reach and scaling (weapons.ts). */
-  weapon?: WeaponFamily;
-  /** Off-hand items: shield, tome, orb or lantern. */
-  offhand?: OffhandFamily;
-  /** Shields: chance (0 to 0.4) to block a hit, and how much a block takes off. */
-  block?: number;
-  blockAmount?: number;
-  /** Scrolls: the ability reading it teaches. */
-  teaches?: string;
-  /** What a shop pays for it is half of this, in gold. */
-  value?: number;
-  /** Equipment that burns or glows: the light it casts while held. */
-  light?: Light;
-  /** Materials: family, home regions, source, tier and trait (materials.ts). */
-  material?: MaterialInfo;
-  /** A crafted copy: who made it, its quality and what it carries (copies.ts). */
-  copy?: CopyInfo;
-  /** One of a kind (a unique recipe's piece): each copy binds to whoever first wears it (copies.ts). */
-  unique?: boolean;
-  /** A painted picture shown until its own `art` is painted (an icon like it). */
-  standIn?: string;
-  /** Tools: the craft they work and their tier (crafts.ts). */
-  tool?: { craft: CraftId; tier: ToolTier };
-  /** Garments: the region style it belongs to (STYLES), which counts toward a full-style bonus. */
-  style?: string;
-}
-
-/**
- * Every item by id. A crafted copy's id (copies.ts) is not stored here: it is
- * worked out from the id when asked, so every server and browser knows it.
- * Listing ITEMS lists only the items themselves.
- */
-export const ITEMS: Record<string, ItemDef> = new Proxy<Record<string, ItemDef>>({
-  bible: {
-    name: 'The Bible',
-    kind: 'book',
-    art: 'item-bible',
-    bound: true,
-    description: "A leather-bound tome with brass corners and the God's sigil on its cover. It holds the world's own story and rules.",
-  },
-  gold: {
-    name: 'Gold Coins',
-    kind: 'coins',
-    art: 'item-gold',
-    standIn: 'item-scarab-charm',
-    description: 'Stamped gold coins carried in your bag. Spend them at shops, trade them, or guard them with your life: whoever finds your body may take them.',
-  },
-  tonic: {
-    name: 'Tonic',
-    kind: 'consumable',
-    art: 'item-tonic',
-    heal: 30,
-    description: 'A little stoppered bottle of something green and fizzy. Restores 30 health.',
-  },
-  'goat-horn': {
-    name: 'Goat Horn',
-    kind: 'material',
-    art: 'item-goat-horn',
-    description: 'A curled horn, sun-bleached and carved with old caravan marks. Traders and crafters will want it.',
-    value: 12,
-    material: { family: 'bone', homes: ['desert'], source: 'creature', tier: 1, traits: [] },
-  },
-  'mushroom-cap': {
-    name: 'Mushroom Cap',
-    kind: 'material',
-    art: 'item-mushroom-cap',
-    description: 'A springy spotted cap from a Walking Mushroom. Herbalists brew it; hatters wear it.',
-    value: 2,
-    material: { family: 'herb', homes: ['woods'], source: 'creature', tier: 1, traits: [] },
-  },
-  'crab-shell': {
-    name: 'Crab Shell',
-    kind: 'material',
-    art: 'item-crab-shell',
-    description: "A hard coral plate from a Crab Knight's back. Good for armour and lance tips.",
-    value: 4,
-    material: { family: 'plate', homes: ['shore'], source: 'creature', tier: 1, traits: ['sturdy'] },
-  },
-  'scarab-shell': {
-    name: 'Scarab Wing Case',
-    kind: 'material',
-    art: 'item-scarab-shell',
-    description: 'A golden wing case that never quite cools. Charm makers prize it.',
-    value: 6,
-    material: { family: 'plate', homes: ['desert'], source: 'creature', tier: 1, traits: ['shimmering'] },
-  },
-  'wooden-sword': {
-    name: 'Wooden Sword',
-    kind: 'equipment',
-    art: 'item-wooden-sword',
-    slot: 'weapon',
-    weapon: 'sword',
-    rarity: 'common',
-    bonus: { attack: 2 },
-    description: 'A carved practice sword with a twine grip. Better than bare hands.',
-    value: 15,
-  },
-  'crab-lance': {
-    name: 'Crab-Shell Lance',
-    kind: 'equipment',
-    art: 'item-crab-lance',
-    slot: 'weapon',
-    weapon: 'spear',
-    rarity: 'uncommon',
-    bonus: { attack: 5, agility: 1 },
-    description: 'A driftwood lance tipped with a needle of crab shell, light and quick.',
-    value: 40,
-  },
-  'mushroom-hat': {
-    name: 'Toadstool Hat',
-    kind: 'equipment',
-    art: 'item-mushroom-hat',
-    slot: 'head',
-    rarity: 'common',
-    bonus: { armor: 1, spirit: 1 },
-    description: 'A floppy hat sewn from mushroom caps. It smells of rain and makes you feel calm.',
-    value: 10,
-  },
-  'traveller-coat': {
-    name: "Traveller's Coat",
-    kind: 'equipment',
-    art: 'item-traveller-coat',
-    slot: 'body',
-    rarity: 'common',
-    bonus: { armor: 2 },
-    description: 'A hooded wool coat with brass buttons, patched at the elbows.',
-    value: 20,
-  },
-  'shell-mail': {
-    name: 'Shell Mail',
-    kind: 'equipment',
-    art: 'item-shell-mail',
-    slot: 'body',
-    rarity: 'uncommon',
-    bonus: { armor: 5, might: 1 },
-    description: 'A vest of overlapping crab-shell scales. It clicks when you walk.',
-    value: 45,
-  },
-  'scarab-charm': {
-    name: 'Scarab Charm',
-    kind: 'equipment',
-    art: 'item-scarab-charm',
-    slot: 'charm',
-    rarity: 'rare',
-    bonus: { agility: 2, wit: 2 },
-    description: 'A golden scarab amulet on a braided cord. Luck clings to it.',
-    value: 60,
-  },
-  'scroll-firebolt': {
-    name: 'Scroll of Firebolt',
-    kind: 'scroll',
-    art: 'item-scroll',
-    teaches: 'firebolt',
-    rarity: 'uncommon',
-    description: 'Read it to learn Firebolt: a spark of Wit flung at a creature up to five steps away.',
-    value: 40,
-  },
-}, {
-  get: (items, id) => (typeof id === 'string' && !Object.hasOwn(items, id) && id.includes('~') ? copyResolver?.(items, id) : Reflect.get(items, id)),
-  has: (items, id) => Reflect.has(items, id) || (typeof id === 'string' && id.includes('~') && Boolean(copyResolver?.(items, id))),
-});
-
-/** Works out a crafted copy's ItemDef from its id (copies.ts registers it as the game loads). */
-let copyResolver: ((items: Record<string, ItemDef>, id: string) => ItemDef | undefined) | undefined;
-
-/** Turns gear given by its base id into pieces of its own (copies.ts ownPieces); as they are until copies.ts loads. */
-let gearPieces: (slots: InventorySlot[]) => InventorySlot[] = (slots) => slots;
-
-/** Lets copies.ts make every piece of gear its own copy where gear comes in by its base id. */
-export function ownPiecesWith(own: (slots: InventorySlot[]) => InventorySlot[]): void {
-  gearPieces = own;
-}
-
-/** Lets copies.ts teach ITEMS how to read a copy's id. */
-export function resolveCopiesWith(resolve: (items: Record<string, ItemDef>, id: string) => ItemDef | undefined): void {
-  copyResolver = resolve;
-}
-
 // --- Abilities ---------------------------------------------------------------
-
-/**
- * Every ability. Calling skills (skills/*.ts) are learned on levelling up;
- * the rest are common techniques anyone can slot, learned from trainers,
- * scrolls and quests (docs/classes.md, Common techniques). Wished abilities
- * join them.
- */
-export const ABILITIES: Record<string, AbilityDef> = {
-  ...CALLING_SKILLS,
-  ...PATH_ABILITIES,
-  'power-strike': {
-    name: 'Power Strike',
-    description: 'A heavy two-handed blow at the creature in reach. Might and your weapon make it hurt.',
-    effect: 'strike', energy: 8, cooldown: 6, range: 1.8, base: 4, stat: 'might', factor: 1.5,
-  },
-  mend: {
-    name: 'Mend',
-    description: 'A quiet prayer that closes wounds, yours or a friend\'s up to five steps away. Spirit makes it stronger.',
-    effect: 'heal', energy: 10, cooldown: 12, range: 5, base: 8, stat: 'spirit', factor: 3,
-  },
-  firebolt: {
-    name: 'Firebolt',
-    description: 'A spark of Wit flung at a creature up to five steps away.',
-    effect: 'bolt', energy: 6, cooldown: 3, range: 5, base: 3, stat: 'wit', factor: 1.5,
-  },
-};
 
 /** Damage or healing an ability does for this character, before randomness. */
 export function abilityAmount(c: Gear, a: AbilityDef): number {
   const amount = a.base + c.level + Math.round(totalStats(c)[a.stat] * a.factor);
   return addsWeapon(a) ? amount + gearBonus(c, 'attack') : amount;
-}
-
-/** Learns an ability, putting it on the first free key; false when it is unknown or already known. */
-export function learnAbility(c: Character, id: string): boolean {
-  if (!ABILITIES[id] || c.abilities.includes(id)) return false;
-  c.abilities.push(id);
-  slotSkill(c, id);
-  return true;
 }
 
 // --- Equipment ----------------------------------------------------------------
@@ -615,15 +214,6 @@ function clampVitals(c: Character): void {
   c.hp = Math.min(c.hp, maxHp(c));
   c.energy = Math.min(c.energy, maxEnergy(c));
 }
-
-/** Each bonus's name in the words items' cards use. */
-export const BONUS_NAMES: Record<string, string> = {
-  attack: 'damage', armor: 'armour', ward: 'ward', might: 'Might', agility: 'Agility', wit: 'Wit', spirit: 'Spirit', vigor: 'Vigor',
-  dodge: 'dodge', haste: 'attack speed', regen: 'health regeneration', energyRegen: 'Energy regeneration',
-  healing: 'healing received', shorter: 'shorter harmful statuses',
-};
-/** Bonuses counted in percent. */
-export const PERCENT_KEYS = new Set(['dodge', 'haste', 'regen', 'energyRegen', 'healing', 'shorter']);
 
 /** A short line of what an item adds, e.g. "+2 damage, +1 Spirit, +5% health regeneration". */
 export function bonusText(bonus: Bonus | undefined): string {
@@ -920,7 +510,7 @@ export function questTurnIn(id: string): string {
 export function questRewardFits(c: Character, state: QuestState): boolean {
   const q = QUESTS[state.id]!;
   const handed = q.goal.kind === 'gather' ? q.goal.items : [];
-  return fitsAll(bagWithout(c, handed), [...(q.reward.gold ? [{ item: GOLD, qty: q.reward.gold }] : []), ...gearPieces(q.reward.items ?? [])]);
+  return fitsAll(bagWithout(c, handed), [...(q.reward.gold ? [{ item: GOLD, qty: q.reward.gold }] : []), ...asPieces(q.reward.items ?? [])]);
 }
 
 /** Gives a quest's rewards and marks it done (check questRewardFits first). Returns levels gained. */
@@ -931,7 +521,7 @@ export function completeQuest(c: Character, state: QuestState): number {
   if (q.reward.gold) putItem(c, GOLD, q.reward.gold);
   c.favor += QUEST_FAVOR;
   // Gear comes as pieces of its own, each in its own slot.
-  for (const r of gearPieces(q.reward.items ?? [])) putItem(c, r.item, r.qty);
+  for (const r of asPieces(q.reward.items ?? [])) putItem(c, r.item, r.qty);
   if (q.reward.ability) learnAbility(c, q.reward.ability);
   return gainXp(c, q.reward.xp);
 }

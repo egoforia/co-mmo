@@ -3,7 +3,8 @@
 // Shared so the card's numbers are the server's: the pieces that come off
 // follow equip()'s rule for two-handed weapons and the off hand.
 
-import { BONUS_NAMES, ITEMS, PERCENT_KEYS, type Bonus, type Character } from '../rpg.ts';
+import type { Bonus, Character } from './character.ts';
+import { BONUS_NAMES, ITEMS, PERCENT_KEYS } from './items.ts';
 import { twoHanded } from '../weapons.ts';
 
 /** One bonus that changes if a piece is worn: positive is gained, negative lost. */

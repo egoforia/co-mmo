@@ -29,6 +29,9 @@ Read the matching skill or guide before making changes:
 - A change to what is drawn or shown must also be checked in pictures:
   `npm run shots -- --compare` (or `/shots`), reviewed as
   `.claude/skills/co-mmo-shots/SKILL.md` says.
+- CI checks out a lean copy: painted pictures and clips under `assets/anchors/raw`,
+  `assets/buildings` and `assets/beastfolk` are left out. A test that reads one
+  must list it in `packages/server/test/real-art.txt`, or it fails only in CI.
 - A wish branch (`wish/<issue>`) must also pass
   `node scripts/wish-guard.mjs --base origin/main`: a size limit, and files a
   wish may not change unless the Owner's approval allows core changes.

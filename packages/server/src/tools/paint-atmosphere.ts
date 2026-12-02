@@ -39,7 +39,7 @@ if (!chosen.length) {
   process.exit(1);
 }
 if (flag('dry-run')) {
-  for (const a of chosen) console.log(`\n--- ${a.id} (${a.route})\n${atmospherePrompt(a)}`);
+  for (const a of chosen) console.info(`\n--- ${a.id} (${a.route})\n${atmospherePrompt(a)}`);
   process.exit(0);
 }
 
@@ -69,7 +69,7 @@ if (flag('process-only')) {
   const references = await Promise.all(STYLE_REFERENCES.map(async (id) => ({ mimeType: 'image/png', data: await readFile(resolve(rawDir, `${id}.png`)) })));
   for (const a of chosen) {
     if (!only && !flag('force') && manifest[a.id] && (await exists(resolve(rawDir, `${a.id}.png`)))) {
-      console.log(`skip ${a.id} (painted; --only ${a.id} to paint it again)`);
+      console.info(`skip ${a.id} (painted; --only ${a.id} to paint it again)`);
       continue;
     }
     const prompt = atmospherePrompt(a);
@@ -92,7 +92,7 @@ if (flag('process-only')) {
       continue;
     }
     await ship(a, made.png);
-    console.log(`made ${a.id}`);
+    console.info(`made ${a.id}`);
   }
 }
 const sorted = Object.fromEntries(Object.entries(manifest).sort(([x], [y]) => x.localeCompare(y)));

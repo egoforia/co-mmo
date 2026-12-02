@@ -4,7 +4,7 @@
 // and one thing may fill more than one slot (a split stack, or more than 99).
 // Re-exported from rpg.ts.
 
-import { MAX_STACK, discover, itemCount, type Character, type InventorySlot } from '../rpg.ts';
+import { MAX_STACK, discover, itemCount, type Character, type InventorySlot } from './character.ts';
 
 /** How many stacks a bag holds. The Bible takes one, like anything else carried. */
 export const BAG_SLOTS = 20;

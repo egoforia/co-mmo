@@ -5,7 +5,10 @@
 // Calling Wish at 10 and 20 is counted here too. Re-exported from rpg.ts.
 
 import { CALLINGS, pathOf, type CallingId } from '../classes.ts';
-import { ABILITIES, goldOf, learnAbility, takeGold, type Character } from '../rpg.ts';
+import type { Character } from './character.ts';
+import { ABILITIES } from './abilities.ts';
+import { learnAbility } from './skills.ts';
+import { goldOf, takeGold } from './bag.ts';
 import { PATH_SKILLS, PATH_SKILLS_BY_CALLING } from '../skills/paths.ts';
 
 /** A skill's new look and name from a Calling Wish (content.ts SkillLookWish): only how it looks and is called. */

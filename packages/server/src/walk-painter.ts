@@ -11,9 +11,9 @@ import { normalizeWalk } from './assets/walk-frames.ts';
 import { LOOK_GEAR, soleFigure, type Carried, startFrame, videoFrames, viewPrompt, walkFromFrames, walkVideoPrompt, waysFromSheet, waysSheetPrompt } from './assets/walk-video.ts';
 import { resolveReferenceImage } from './assets/wild-kit.ts';
 import { estimateImageUsd, imageUsd } from './assets/wish-art.ts';
-import { plain, type ArtJobHandle, type ArtJobSource } from './art-jobs.ts';
+import { plain, type ArtJobHandle } from './art-jobs.ts';
 import { ArtHistory, historyFolder, type ArtVersion } from './art-history.ts';
-import { keepingImage, keepingVideo, type Recipe, type RecipeStep } from './art-recipes.ts';
+import { type Recipe } from './art-recipes.ts';
 import { PaintStopped, watched } from './paint-queue.ts';
 import type { BuildingPainterOptions } from './building-painter.ts';
 

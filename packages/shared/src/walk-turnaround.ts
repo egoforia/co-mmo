@@ -1,4 +1,4 @@
-import { ISO_WAYS, type IsoWay, TURNTABLE_WAYS } from './walk.ts';
+import { type IsoWay, TURNTABLE_WAYS } from './walk.ts';
 
 export const ISO_WAY_LABELS: Record<IsoWay, string> = {
   'front-left': 'towards us, left',

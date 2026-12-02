@@ -499,7 +499,7 @@ Currently, `LoadMeter` (`load-meter.ts`) measures aggregate tick time (`tickMs`,
 - **When Active**:
   Stores events in an in-memory ring buffer of 500 entries (~250 KB max). Automatically evicts oldest entries.
 - **Support for Callings Step 11 Balance Test**:
-  The automated balance test (`packages/shared/test/balance.test.ts`) can attach a `CombatLogger` to capture and assert on exact DPS, mitigation, and crit rates directly.
+  The automated balance test (`packages/server/test/balance.test.ts`) can attach a `CombatLogger` to capture and assert on exact DPS, mitigation, and crit rates directly.
 
 #### When
 - Built in PR 3 (paired with Tool 4).

@@ -15,6 +15,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { generateRegion, maxHp, newCharacter, regionDef } from '@co-mmo/shared';
 import { account, app } from '../test/helpers.ts';
 import { playWorld } from './harness.ts';
+import { holdKey } from './keys.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const clientDir = resolve(root, 'packages/client/dist');
@@ -36,9 +37,7 @@ afterAll(async () => {
 
 /** Holds a key until `done`, or a while has passed (a browser without a graphics card draws only a few frames a second). */
 async function hold(page: Page, key: string, done: () => boolean, ms = 60_000): Promise<void> {
-  await page.keyboard.down(key);
-  await expect.poll(done, { timeout: ms }).toBe(true).catch(() => undefined);
-  await page.keyboard.up(key);
+  await holdKey(page, key, done, ms);
 }
 
 describe('the sea cave', () => {

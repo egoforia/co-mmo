@@ -14,6 +14,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { buildFloors, generateRegion, newCharacter, regionDef } from '@co-mmo/shared';
 import { account, app } from '../test/helpers.ts';
 import { giveFloors, goLive, playWorld } from './harness.ts';
+import { holdKey } from './keys.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const clientDir = resolve(root, 'packages/client/dist');
@@ -110,9 +111,8 @@ describe('the mini map', () => {
     expect(await caption(page)).toBe('The ground floor');
 
     // Up the stairs, the map follows.
-    await page.keyboard.down('ArrowUp');
-    await expect.poll(floor, { timeout: 60_000 }).toBe(1);
-    await page.keyboard.up('ArrowUp');
+    await holdKey(page, 'ArrowUp', () => floor() === 1, 60_000);
+    expect(floor(), 'up the stairs').toBe(1);
     await expect.poll(() => caption(page)).toBe('Floor 1');
     await page.locator('#mini-map').screenshot({ path: resolve(shots, 'mini-map-upstairs.png') });
 

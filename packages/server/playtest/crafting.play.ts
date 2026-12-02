@@ -71,9 +71,9 @@ describe('robots gather, craft and trade', () => {
     await forge.waitFor((m) => m.t === 'character' && itemCount(m.character, 'oak-branch') > 0, { since: done, what: 'the branch to arrive' }).catch(() => undefined);
     expect.soft(itemCount(forge.character, 'oak-branch'), 'Forge has the branch').toBeGreaterThan(0);
 
-    // Forge smiths pliers from copper and oak.
+    // Forge smiths pliers from copper and oak (crafting takes CRAFT_MS; a busy CI runner, running seven robot files at once, adds more).
     if (itemCount(forge.character, 'oak-branch') > 0 && itemCount(forge.character, 'copper-ore') >= 2) {
-      await forge.ask({ t: 'craft', recipe: 'tool-jewellery-1' }, (m) => m.t === 'character' && itemCount(m.character, 'tool-jewellery-1') > 0, 'Pliers to be made', CRAFT_MS + 5000).catch(() => null);
+      await forge.ask({ t: 'craft', recipe: 'tool-jewellery-1' }, (m) => m.t === 'character' && itemCount(m.character, 'tool-jewellery-1') > 0, 'Pliers to be made', CRAFT_MS + 20_000).catch(() => null);
       expect.soft(itemCount(forge.character, 'tool-jewellery-1'), 'Forge smithed pliers').toBe(1);
     }
 

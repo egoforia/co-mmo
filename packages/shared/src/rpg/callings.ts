@@ -4,7 +4,7 @@
 
 import { CALLINGS, CALLING_PRIMARY_START, CALLING_SECONDARY_START, type CallingId } from '../classes.ts';
 import { RACES, type RaceId } from '../races.ts';
-import { STARTING_STATS, newCharacter, type Character, type Stats } from '../rpg.ts';
+import { STARTING_STATS, type Character, type Stats } from './character.ts';
 import { maxEnergy, maxHp } from './attributes.ts';
 import { settleSkills } from './skills.ts';
 import { settlePathSkills } from './paths.ts';
@@ -33,14 +33,6 @@ export function callingStats(race: RaceId, calling: CallingId, level: number): S
   return stats;
 }
 
-/** A level-1 character of this people and Calling, as made at creation. */
-export function startCharacter(race: RaceId, calling: CallingId): Character {
-  const c = newCharacter();
-  chooseCalling(c, race, calling);
-  c.hp = maxHp(c);
-  c.energy = maxEnergy(c);
-  return c;
-}
 
 /**
  * Gives a character a people and Calling, rebuilding their attributes by

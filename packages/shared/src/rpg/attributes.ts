@@ -2,7 +2,7 @@
 // regeneration, attack, crits, stagger, dodge, block, cooldowns, Armor and
 // Ward (docs/attributes.md). Re-exported from rpg.ts.
 
-import { gearBonus, totalStats, type Character, type Stats } from '../rpg.ts';
+import { gearBonus, totalStats, type Character, type Stats } from './character.ts';
 import type { CallingId } from '../classes.ts';
 import { UNTRAINED_DAMAGE, trainedShield, wieldedFamily, wieldsTrained } from '../weapons.ts';
 

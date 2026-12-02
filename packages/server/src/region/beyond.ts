@@ -1,5 +1,5 @@
 import { VIEW_RADIUS, type RegionDef } from '@co-mmo/shared';
-import type { Ghosts } from '../region.ts';
+import type { Ghosts } from './types.ts';
 import { round } from '../region-views.ts';
 
 // Seeing across region edges (docs/scale.md, Smooth play on any connection).

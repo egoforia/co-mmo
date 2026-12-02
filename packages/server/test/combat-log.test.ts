@@ -1,13 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ABILITIES,
-  CREATURES,
   ITEMS,
-  TICK_SECONDS,
   formatCombatHit,
   newCharacter,
   regionDef,
-  type AbilityDef,
   type CombatHitTrace,
   type PlayerInfo,
   type ServerMessage,

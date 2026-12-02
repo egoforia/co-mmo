@@ -931,7 +931,7 @@ export class World {
     const id = region.def.id;
     this.resizing.add(id);
     this.quietSince.delete(id);
-    console.log(cells > 1
+    console.info(cells > 1
       ? `${region.def.name} is crowded (${region.online} players): it now runs as ${cells} cells.`
       : `${region.def.name} is quieter (${region.online} players): it runs whole again.`);
     const done = this.moveRegion(id, { cells }).finally(() => this.resizing.delete(id));

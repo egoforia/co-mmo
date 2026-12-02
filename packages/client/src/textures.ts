@@ -10,7 +10,6 @@ import {
   type BiomeLook,
   type BuildingPart,
   type RegionDef,
-  type Stairway,
   type Storey,
   type TileArt,
 } from '@co-mmo/shared';

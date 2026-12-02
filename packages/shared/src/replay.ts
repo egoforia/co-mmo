@@ -1,6 +1,7 @@
 import type { RaceId } from './races.ts';
 import type { ClientMessage, PlayerInfo } from './protocol.ts';
-import type { RegionDef, NpcPlacement, Side } from './world.ts';
+import type { RegionDef } from './world.ts';
+import type { NpcPlacement, Side } from './world/map.ts';
 import type { Character, CreatureDef, InventorySlot, Status } from './rpg.ts';
 import type { Placed } from './floors.ts';
 import type { RoutinePlace } from './routines.ts';

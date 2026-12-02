@@ -8,7 +8,8 @@ import { playWorld } from './harness.ts';
 describe('robots play together', () => {
   it('see each other, chat, party up, share a fight and trade', async () => {
     const world = await playWorld();
-    const mara = await world.bot('Mara', { region: 'woods', character: { gold: 20 } });
+    // Mara carries Tonics: the woods are harsh on a newcomer fighting alone, and this test is about playing together.
+    const mara = await world.bot('Mara', { region: 'woods', character: { gold: 20, inventory: [{ item: 'tonic', qty: 3 }] } });
     const ilya = await world.bot('Ilya', { region: 'woods', character: { inventory: [{ item: 'bible', qty: 1 }, { item: 'tonic', qty: 3 }] } });
 
     // They stand side by side and see each other.
@@ -33,13 +34,16 @@ describe('robots play together', () => {
     expect.soft(party?.party?.members.map((p) => p.name).sort(), 'both are in the party').toEqual(['Ilya', 'Mara']);
 
     // Mara fights; Ilya, close by in her party, shares the XP.
-    const xp = ilya.character.xp + ilya.character.level * 1000;
+    const progress = (c: typeof ilya.character) => c.xp + c.level * 1000;
+    const xp = progress(ilya.character);
     await ilya.walkTo(() => mara.at, { near: 2, quiet: true, ms: 5000 });
+    const shared = ilya.mark();
     const fight = await mara.hunt('walking-mushroom');
     expect.soft(fight.result, 'Mara defeats a mushroom').toBe('defeated');
-    await ilya.tick();
     if (fight.result === 'defeated' && Math.hypot(mara.at.x - ilya.at.x, mara.at.y - ilya.at.y) < 20) {
-      expect.soft(ilya.character.xp + ilya.character.level * 1000, 'Ilya shares the XP').toBeGreaterThan(xp);
+      // Ilya's new XP comes with the region's next send of her character.
+      await ilya.waitFor((m) => m.t === 'character' && progress(m.character) > xp, { since: shared, what: 'the shared XP' }).catch(() => undefined);
+      expect.soft(progress(ilya.character), 'Ilya shares the XP').toBeGreaterThan(xp);
     }
 
     // A trade: Ilya gives a Tonic for 5 gold.

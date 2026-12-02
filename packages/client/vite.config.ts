@@ -38,6 +38,13 @@ export default defineConfig({
         godsView: resolve(here, 'gods-view.html'),
         artStudio: resolve(here, 'art-studio.html'),
       },
+      output: {
+        // The chunk of code the pages share (it holds @co-mmo/shared) gets a fixed
+        // name. Rollup would name it after whichever module comes first, so the
+        // name, and the download budget (scripts/bundle-budget.mjs), changed when
+        // a file was added.
+        chunkFileNames: (chunk) => (chunk.moduleIds.some((id) => id.endsWith('/packages/shared/src/index.ts')) ? 'assets/shared-[hash].js' : 'assets/[name]-[hash].js'),
+      },
     },
   },
 });

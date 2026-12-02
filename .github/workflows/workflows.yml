@@ -1,6 +1,6 @@
 # Checks the workflow files themselves with actionlint (docs/ci.md,
 # Security): wrong expressions, unknown inputs, untrusted text spliced into a
-# shell command. Runs only when .github/ changes.
+# shell command, and shellcheck on every run: step. Runs only when .github/ changes.
 name: Workflows
 
 on:
@@ -20,8 +20,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           sparse-checkout: .github
-      # shellcheck is left off for now: the long report steps would need a
-      # cleanup pass first (docs/ci.md, debt plan).
+      # shellcheck (in the actionlint image) checks every run: step too.
       - uses: docker://rhysd/actionlint:1.7.7
         with:
-          args: -color -shellcheck=
+          args: -color

@@ -4,7 +4,8 @@
 // player's bag order is the server's and is saved with the character.
 // Re-exported from rpg.ts.
 
-import { ITEMS, MAX_STACK, RARITIES, type Character, type InventorySlot, type ItemDef } from '../rpg.ts';
+import { MAX_STACK, RARITIES, type Character, type InventorySlot } from './character.ts';
+import { ITEMS, type ItemDef } from './items.ts';
 import { BAG_FULL, BAG_SLOTS, GOLD, putItem } from './bag.ts';
 
 /** What a player reads when a split would leave nothing on one side. */

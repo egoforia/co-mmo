@@ -1,6 +1,6 @@
 import { MAX_FLOORS, addStairs, type Heading } from '../../floors.ts';
 import { RAMP_LENGTHS, RAMP_LOOKS, addRamp, rampProblem, rampTiles } from '../../floors/ramps.ts';
-import type { RegionMap } from '../../world.ts';
+import type { RegionMap } from '../../world/map.ts';
 import type { EditKind, FieldValue, Outline } from '../kind.ts';
 import { OFF_EDGE, inside } from '../tiles.ts';
 import type { DraftOf } from '../types.ts';

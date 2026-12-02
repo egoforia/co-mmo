@@ -6,7 +6,7 @@ import { BAY_TILES } from '../../building-kit/houses.ts';
 import type { Side } from '../../building-kit/sizes.ts';
 import { openingsOf, type BuildingSpec, type Opening, type StoreyLayout } from '../../building-kit/spec.ts';
 import { buildFloors } from '../../floors.ts';
-import { Tile, building, set } from '../../world.ts';
+import { Tile, building, set } from '../../world/map.ts';
 import type { EditKind, FieldValue } from '../kind.ts';
 import { footprint, inside, overlaps } from '../tiles.ts';
 

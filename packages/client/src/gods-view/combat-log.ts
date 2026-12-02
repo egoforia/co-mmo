@@ -4,6 +4,7 @@
 import { escapeHtml } from '../ui.ts';
 import { api, toast, type Tab } from './core.ts';
 import type { CombatHitTrace } from '@co-mmo/shared';
+import { handler } from '../async-handler.ts';
 
 interface CombatLogResponse {
   events: CombatHitTrace[];
@@ -199,7 +200,7 @@ function wireCombatLog(): void {
 
   const toggleBtn = document.querySelector('[data-action="toggle-combat-log"]');
   if (toggleBtn) {
-    toggleBtn.addEventListener('click', async () => {
+    toggleBtn.addEventListener('click', handler(async () => {
       try {
         const nextActive = !cachedResponse?.status.active;
         await api('combat-log/toggle', 'POST', { enabled: nextActive });
@@ -216,12 +217,12 @@ function wireCombatLog(): void {
       } catch (err) {
         toast((err as Error).message);
       }
-    });
+    }));
   }
 
   const clearBtn = document.querySelector('[data-action="clear-combat-log"]');
   if (clearBtn) {
-    clearBtn.addEventListener('click', async () => {
+    clearBtn.addEventListener('click', handler(async () => {
       try {
         await api('combat-log/clear', 'POST', {});
         toast('Combat log cleared.');
@@ -233,7 +234,7 @@ function wireCombatLog(): void {
       } catch (err) {
         toast((err as Error).message);
       }
-    });
+    }));
   }
 }
 

@@ -14,6 +14,7 @@ import {
   type ServerMessage,
   BAG_SLOTS,
   goldOf,
+  TALK_RANGE,
 } from '@co-mmo/shared';
 import { Region, type Connection } from '../src/region.ts';
 import { World } from '../src/world.ts';
@@ -120,6 +121,32 @@ describe('combat', () => {
     clock.now += 10_000;
     region.tick();
     expect(region.bodyList()).toHaveLength(0);
+  });
+
+  it('E beside a body with loot searches it, even with a townsperson a step or two away', () => {
+    const { region, clock } = setup('woods');
+    const conn = fakeConn();
+    const npc = region.map.npcs[0]!;
+    region.join(info('a', 'Mara'), conn, { x: npc.x + 1, y: npc.y }, newCharacter());
+    const id = region.creatureIds().find((c) => c.includes('walking-mushroom'))!;
+    region.rearm(id);
+    const me = region.position('a')!;
+    region.placeCreature(id, me.x + 1, me.y);
+    for (let swings = 0; region.creature(id)!.alive && swings < 30; swings++) {
+      region.handle('a', { t: 'attack' });
+      clock.now += 1000;
+    }
+    const [body] = region.bodyList();
+    region.placePlayer('a', body!.x, body!.y);
+    expect(Math.hypot(body!.x - npc.x, body!.y - npc.y)).toBeLessThanOrEqual(TALK_RANGE);
+    region.handle('a', { t: 'interact' });
+    expect(of(conn, 'loot').at(-1)?.loot?.id).toBe(body!.id);
+    expect(of(conn, 'dialogue')).toHaveLength(0);
+
+    // Right beside the person, E still talks to them.
+    region.placePlayer('a', npc.x, npc.y + 0.5);
+    region.handle('a', { t: 'interact' });
+    expect(of(conn, 'dialogue')).toHaveLength(1);
   });
 
   it('takes one thing at a time or everything, leaves the rest on the body, and closes when you walk away', () => {

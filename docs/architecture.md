@@ -68,7 +68,8 @@ performance overlay the host running a player's region.
 **HTTP and the socket.** `http.ts` (JSON, files, bearer tokens),
 `account-routes.ts`, `character-routes.ts` and `store-roster.ts` (several
 characters on one account, `docs/characters.md`), `stash.ts` (the account's
-shared stash, `docs/stash.md`), `auth.ts`, `admin.ts` (God's View API; `art-buildings.ts` lists
+shared stash, `docs/stash.md`), `auth.ts`, `admin.ts` (God's View API: a thin facade asking route groups in `admin/` in turn,
+`debug`, `wishes`, `people`, `ai`, `art` and `servers`, sharing `admin/types.ts`; `art-buildings.ts` lists
 every building for the Art tab's Buildings page), `art-files.ts`
 (table of painted-art URLs), `game-socket.ts` (the player WebSocket).
 
@@ -85,7 +86,11 @@ gauge: what fills, empties and spends it, sent as a `gauge` message),
 Calling, for what a skill does beyond its effect's data, and the `Paths`
 hooks combat and the minds ask for passives, timed hits and Hidden),
 `minds.ts` (runs the creatures and NPCs below each tick), `kit.ts` (gear, items, crafting, shops),
-`quests.ts` (talking and quests), `bodies.ts` (loot) and `chat.ts`,
+`quests.ts` (talking and quests), `bodies.ts` (loot), `chat.ts`,
+`types.ts` (the shapes the world and region servers share: `Connection`, `Cell`,
+`Ghosts`, `Carry`, `Departure`), `snapshots.ts` (each player's snapshot and what
+borders show), `upkeep.ts` (regen, leaving by an edge, freeing the wedged),
+`sky-news.ts` (sky and weather words) and `replay-state.ts` (replay traces' start),
 `region-views.ts` (what players see of each thing: the one shape both
 snapshots and split-region borders send), `region/beyond.ts` (what stands
 near a region's edges, moved onto each neighbour's corner, so players see
@@ -107,16 +112,20 @@ a ring of creatures can reach one player at once. Moving on tiles (being built, 
 sends input every tick of it). The rules: eight-way steps checked against the land (`canStep`), one body per tile (`TileClaims`), routes (`findTileRoute`) and steps under way (`Stride`). The hour and weather come from shared `sky.ts`, worked out from the
 clock and the region alone, so every server, cell and browser agrees
 without being told; people's days are in shared `routines.ts`.
-Character rules are shared `rpg.ts`, a face over `rpg/`: `attributes.ts`
+Character rules are shared `rpg.ts`, a face over `rpg/` that nothing in
+`rpg/` imports back: `character.ts` holds the `Character` shape, its gear
+slots and shared constants and what worn gear adds (`totalStats`,
+`gearBonus`, `STYLES`), `items.ts` every item (`ITEMS`, with crafted copies
+worked out from their ids), `attributes.ts`
 holds the five attributes' numbers (health, Energy, regeneration, attack
 power, speed and reach, crits, stagger, dodge, block, cooldowns, Armor and
 Ward; `docs/attributes.md`), `callings.ts` how a people and Calling
 build them (creation, level-ups, free points, changing Calling),
 `abilities.ts` the effect kit an ability is made of (`AbilityEffect`,
-`AbilityDef`) and `statuses.ts` the status rules both sides use (lengths,
+`AbilityDef`) and every ability (`ABILITIES`) and `statuses.ts` the status rules both sides use (lengths,
 stun immunity, pace, shields; `docs/attributes.md#statuses`), and
 `gauges.ts` the signature gauges' numbers (`docs/classes.md#signature-gauges`),
-and `skills.ts` learning core skills and the six-key hotbar the server
+and `skills.ts` learning skills (`learnAbility`) and the six-key hotbar the server
 checks, and `paths.ts` choosing a Path after the trial, learning its skills at
 10, 15 and 20, and counting Calling Wishes. Each Calling's skill data is one
 file in shared `skills/`, its Path skills in `skills/<calling>-paths.ts`
@@ -147,7 +156,7 @@ wherever a wish or rule names an item, so only crafting and shops make them.
 Shared `fashion.ts`, `fashion-styles.ts` and `fashion-wishes.ts` are
 Region fashion (`docs/fashion.md`): a copy's people lean and material trait,
 the six region styles with their full-style bonuses (`STYLES`, `fullStyles`
-in `rpg.ts`), and the style and recipe a wished garment brings.
+in `rpg/character.ts`), and the style and recipe a wished garment brings.
 Shared `crafts.ts` holds the seven crafts (Woodcarving, Leatherwork,
 Tailoring, Smithing, Fletching, Herbalism, Jewellery): the material families
 each works, a level from 1 to 20 per character (`Character.crafts`) that
@@ -216,7 +225,13 @@ maps), `paint-requests.ts` (resume after restart). `assets/style.ts` names the a
 prompt builders; never write style sentences anywhere else.
 
 **The lands.** Shared `world.ts` lays out each region from its definition
-(256 tiles a side), `places.ts` adds the launch lands' great places (temple,
+(256 tiles a side). What a laid-out map is and the small tools that read and
+set its tiles live in `world/map.ts`; what the layouts share (gates, building
+sizes, `placer`, `creatures`) in `world/layout-kit.ts`. Floors, world edits,
+places and home lands import those two, never `world.ts`, which imports them
+(so no import cycle); `world.ts` re-exports both for everyone else. The
+launch lands' own layouts are `world/sanctum.ts` and `world/layouts.ts` (Woods,
+Shore, Desert, wished lands), and `world/glades.ts` cuts trails to every glade. `places.ts` adds the launch lands' great places (temple,
 caves, castle, palaces, tomb and wonders, joined by roads and bridges) and
 `lands.ts` their creatures, treasures, people and quests. Every picture
 they need is a description: buildings in `land-buildings.ts`, the rest in

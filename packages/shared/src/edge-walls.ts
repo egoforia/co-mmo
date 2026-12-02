@@ -1,4 +1,4 @@
-import type { RegionMap } from './world.ts';
+import type { RegionMap } from './world/map.ts';
 
 // Walls along one side of a tile (the world editor's Wall tool): thin
 // upright walls standing on the line between two tiles, not filling either.

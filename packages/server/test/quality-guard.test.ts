@@ -4,11 +4,11 @@ import { LINE_SLACK, NEW_FILE_LINES, compare, filesInCycles, importsOf, improvem
 
 // The quality guard (scripts/quality-guard.mjs, docs/ci.md): debt already in
 // the code may not grow, and new code follows CLAUDE.md's rules.
-const empty = { lines: {}, cycles: [], layers: [], unused: {}, any: {}, console: {}, docPaths: [] };
+const empty = { lines: {}, cycles: [], layers: [], any: {}, console: {}, docPaths: [] };
 
 describe('quality guard', () => {
   it('passes when nothing got worse', () => {
-    const base = { ...empty, lines: { 'packages/server/src/region.ts': 1343 }, unused: { 'a.ts': 2 } };
+    const base = { ...empty, lines: { 'packages/server/src/region.ts': 1343 }, any: { 'a.ts': 2 } };
     expect(compare({ ...base, layers: [] }, base)).toEqual([]);
   });
 

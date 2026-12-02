@@ -1,7 +1,7 @@
 import { SPOTS } from '../../gathering.ts';
 import { hashString, rand2 } from '../../random.ts';
 import { ITEMS } from '../../rpg.ts';
-import { Tile, set } from '../../world.ts';
+import { Tile, set } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, inside, tileOf } from '../tiles.ts';
 import { MAX_SPOTS, type TilePoint } from '../types.ts';

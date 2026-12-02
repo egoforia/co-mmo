@@ -1,6 +1,6 @@
 import { BUILDING_STYLES } from './buildings.ts';
 import type { Storey } from './floors.ts';
-import { Tile, storeyAt, tileAt, type Building, type RegionMap } from './world.ts';
+import { Tile, storeyAt, tileAt, type Building, type RegionMap } from './world/map.ts';
 
 // One wall tile of a walled building or storey (a cave, a tomb, a tree, a
 // galleon, any floor off the ground) in a look of its own, beside the look

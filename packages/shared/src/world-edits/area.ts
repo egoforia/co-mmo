@@ -1,4 +1,4 @@
-import { Tile, type RegionMap } from '../world.ts';
+import { Tile, type RegionMap } from '../world/map.ts';
 import { copyDraft, type Picked } from './select.ts';
 import { footprint } from './tiles.ts';
 import type { PaintTile, TilePoint, WorldEditDraft } from './types.ts';

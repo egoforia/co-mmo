@@ -2,7 +2,7 @@
 // Accessible to Stewards and Owner.
 
 import { escapeHtml } from '../ui.ts';
-import { api, toast } from './core.ts';
+import { api } from './core.ts';
 import type { EntityInspection } from '@co-mmo/shared';
 
 let activeTarget: { region: string; kind: 'player' | 'creature'; id: string } | null = null;

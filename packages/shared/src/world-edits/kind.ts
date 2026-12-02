@@ -1,4 +1,4 @@
-import type { RegionMap } from '../world.ts';
+import type { RegionMap } from '../world/map.ts';
 import type { PickKind, Picked } from './select.ts';
 import type { DraftOf, EditKindId, EditOf, TilePoint } from './types.ts';
 

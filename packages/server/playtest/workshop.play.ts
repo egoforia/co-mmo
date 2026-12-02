@@ -18,6 +18,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { ARCH_TESTBED_REGION, Tile, generateRegion, newCharacter, type Storey } from '@co-mmo/shared';
 import { account, api, app } from '../test/helpers.ts';
 import { chooseTool, goLive, pickAsset, playWorld } from './harness.ts';
+import { tileOnScreen } from './screen.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const clientDir = resolve(root, 'packages/client/dist');
@@ -38,18 +39,7 @@ afterAll(async () => {
 });
 
 /** Where a tile's middle is on the page, on the floor the editor shows. */
-async function screenOf(page: Page, x: number, y: number): Promise<{ x: number; y: number }> {
-  const box = (await page.locator('#game canvas').boundingBox())!;
-  const at = await page.evaluate(([tx, ty]) => {
-    // The scene is on the window for playtests (main.ts).
-    const scene = (window as unknown as { scene: { currentMap: unknown; tileCorners(m: unknown, x: number, y: number): { x: number; y: number }[]; cameras: { main: { worldView: { x: number; y: number }; zoom: number } } } }).scene;
-    const corners = scene.tileCorners(scene.currentMap, tx!, ty!);
-    const cam = scene.cameras.main;
-    const mid = corners.reduce((a, c) => ({ x: a.x + c.x / 4, y: a.y + c.y / 4 }), { x: 0, y: 0 });
-    return { x: (mid.x - cam.worldView.x) * cam.zoom, y: (mid.y - cam.worldView.y) * cam.zoom };
-  }, [x, y]);
-  return { x: box.x + at.x, y: box.y + at.y };
-}
+const screenOf = tileOnScreen;
 
 /** Clicks a tile's middle on the floor the editor shows. */
 async function clickTile(page: Page, x: number, y: number): Promise<void> {
@@ -94,9 +84,11 @@ describe('the world editor in a workshop land', () => {
     const aim = async (a: [number, number], b: [number, number]) => {
       await page.evaluate(([ax, ay, bx, by]) => {
         type V = { x: number; y: number };
-        const scene = (window as unknown as { scene: { currentMap: unknown; tileCorners(m: unknown, x: number, y: number): V[]; cameras: { main: { zoom: number; stopFollow(): void; centerOn(x: number, y: number): void } } } }).scene;
+        const scene = (window as unknown as { scene: { currentMap: unknown; tileCorners(m: unknown, x: number, y: number): V[]; zoomCamera(direction: -1): number; cameras: { main: { zoom: number; stopFollow(): void; centerOn(x: number, y: number): void } } } }).scene;
         const mid = [scene.tileCorners(scene.currentMap, ax!, ay!)[0]!, scene.tileCorners(scene.currentMap, bx!, by!)[2]!];
         const cam = scene.cameras.main;
+        // A wide terrace is taller than the page between the bars: zoom the free camera out until it fits.
+        for (let i = 0; i < 3 && Math.abs(mid[1]!.y - mid[0]!.y) * cam.zoom > 440; i++) scene.zoomCamera(-1);
         cam.stopFollow();
         cam.centerOn((mid[0]!.x + mid[1]!.x) / 2 + 240 / cam.zoom, (mid[0]!.y + mid[1]!.y) / 2 + 60 / cam.zoom);
       }, [...a, ...b]);
@@ -272,5 +264,5 @@ describe('the world editor in a workshop land', () => {
     expect(problems).toEqual([]);
     expect(world.problems()).toEqual([]);
     await context.close();
-  }, 300_000);
+  });
 });

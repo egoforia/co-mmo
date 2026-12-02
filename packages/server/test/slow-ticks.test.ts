@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SlowTickBuffer } from '../src/debug/slow-tick-buffer.ts';
-import { LoadMeter, SLOW_TICK_THRESHOLD_MS } from '../src/load-meter.ts';
+import { LoadMeter } from '../src/load-meter.ts';
 import { Region } from '../src/region.ts';
 import { WORLD_REGIONS } from '@co-mmo/shared';
 

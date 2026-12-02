@@ -1,6 +1,6 @@
 import type { ContentEntry, RegionDef } from '@co-mmo/shared';
 import { Requests, type Bus } from './bus.ts';
-import { GATEWAY, serverChannel, type Placement, type RegionHandle, type ServerLoad, type ToGateway, type ToServer, type WorldState } from './region-link.ts';
+import { GATEWAY, serverChannel, type Placement, type RegionHandle, type ServerLoad, type ToGateway, type ToServer } from './region-link.ts';
 import type { SlowTickBuffer } from './debug/slow-tick-buffer.ts';
 import type { Cell, Ghosts } from './region.ts';
 import { InputBatch, RemoteRegion } from './remote-region.ts';
@@ -246,7 +246,7 @@ export class RegionServers implements Hosting {
     // The same server saying hello again lost what it ran (it restarted).
     if (this.servers.has(id)) await this.lost(id, 'it restarted');
     this.servers.set(id, { id, load, seen: this.now() });
-    console.log(`Region server ${id} joined.`);
+    console.info(`Region server ${id} joined.`);
     this.command(id, { t: 'world', state: this.world.state() });
     this.command(id, { t: 'content', entries: this.options.content() });
     // Regions running here go out to the region servers.

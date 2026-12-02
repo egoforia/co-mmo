@@ -66,7 +66,7 @@ describe('chat channels', () => {
 });
 
 describe('parties', () => {
-  it('invite, accept, party chat across regions, and the party list', () => {
+  it('invite, accept, party chat across regions, and the party list', async () => {
     const { world, mara, ilya, tom } = setup();
     world.handle('m', { t: 'party', action: 'invite', name: 'Tom' });
     expect(of(tom, 'party-invite').at(-1)).toMatchObject({ from: { name: 'Mara' } });
@@ -81,7 +81,7 @@ describe('parties', () => {
     expect(said(ilya, 'found a ruin')).toBe(false);
 
     // Going offline keeps your place; the others see you as away.
-    world.leave('t');
+    await world.leave('t');
     expect(of(mara, 'party').at(-1)!.party!.members[1]).toMatchObject({ name: 'Tom', online: false });
   });
 

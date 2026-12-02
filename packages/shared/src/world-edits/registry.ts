@@ -1,5 +1,5 @@
 import { MAX_FLOORS } from '../floors.ts';
-import type { RegionMap } from '../world.ts';
+import type { RegionMap } from '../world/map.ts';
 import type { EditContext, EditKind } from './kind.ts';
 import { BOOKMARK } from './kinds/bookmark.ts';
 import { CLEAR } from './kinds/clear.ts';

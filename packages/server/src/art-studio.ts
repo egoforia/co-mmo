@@ -20,6 +20,7 @@ import {
   type ArtManifest,
   type Footprint,
   type IsoWay,
+  type NpcPlacement,
 } from '@co-mmo/shared';
 import { ArtHistory } from './art-history.ts';
 import { plain, type ArtJob, type ArtJobHandle } from './art-jobs.ts';
@@ -162,8 +163,8 @@ export class ArtStudio {
   }
 
   /** The Art Studio's asset browser: every picture, walker and sound in one flat list (art-studio/assets.ts). */
-  async assets(): Promise<StudioAsset[]> {
-    return studioAssets(await this.overview(), await this.options.shipped());
+  async assets(people: readonly NpcPlacement[] = []): Promise<StudioAsset[]> {
+    return studioAssets(await this.overview(), await this.options.shipped(), people);
   }
 
   /** Where each picture meets the ground (art-studio/auto-fit.ts), for auto-centre; or why it cannot be read. */

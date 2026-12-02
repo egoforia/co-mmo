@@ -1,3 +1,4 @@
+import { darknessWords } from './ground-darkness.ts';
 import { BIOMES, artFootprint, type BiomeId, type Footprint } from '@co-mmo/shared';
 
 import { STYLE } from './style-profile.ts';
@@ -10,12 +11,14 @@ export const BASE_PROMPT = STYLE.base;
 export const KEY_COLOR = STYLE.keyColor;
 export const SPRITE_FRAMING = STYLE.sprite.framing;
 export const TILE_FRAMING = STYLE.tile.framing;
+export const WATER_FRAMING = STYLE.water.framing;
 export const NEGATIVE_PROMPT = STYLE.negatives;
 const SPRITE_NEGATIVE = STYLE.sprite.negatives;
 const TILE_NEGATIVE = STYLE.tile.negatives;
+const WATER_NEGATIVE = STYLE.water.negatives;
 
 /** A prop is scenery the biome is built from: trees, palms, cacti, rocks. An effect is a flash of action, such as a sword slash. */
-export type AssetKind = 'player' | 'npc' | 'monster' | 'item' | 'set-piece' | 'prop' | 'tile' | 'effect';
+export type AssetKind = 'player' | 'npc' | 'monster' | 'item' | 'set-piece' | 'prop' | 'tile' | 'effect' | 'decal';
 
 /** Pixel size of each kind at full resolution (Style Bible, Global rules). */
 export const ASSET_SIZES: Record<AssetKind, { width: number; height: number }> = {
@@ -27,6 +30,8 @@ export const ASSET_SIZES: Record<AssetKind, { width: number; height: number }> =
   prop: { width: 192, height: 256 },
   tile: { width: 128, height: 128 },
   effect: { width: 128, height: 128 },
+  // A flat ground patch, about one tile (docs/ground-and-water.md).
+  decal: { width: 128, height: 128 },
 };
 
 /** The structured description the wish compiler fills in (Style Bible, Describing assets). */
@@ -44,6 +49,12 @@ export interface AssetDescription {
   extra?: Record<string, string>;
   /** Words on how it is seen and framed, in place of its kind's (a wall face seen from the front, not ground from above). */
   framing?: string;
+  /** A tile that is water (a lake, sea or lava), framed by the water rules instead of the ground's. */
+  water?: boolean;
+  /** A ground tile painted as one picture covering this many game tiles each way (docs/ground-and-water.md). */
+  span?: number;
+  /** A sheet of flat ground patches (kind 'decal'): its grid, cut apart after painting. */
+  patches?: { cols: number; rows: number };
 }
 
 /**
@@ -51,7 +62,7 @@ export interface AssetDescription {
  * footprint of a set piece, prop or piece of furniture that has one.
  */
 export function paintedFootprint(id: string, kind = 'set-piece'): Footprint | undefined {
-  if (kind === 'tile' || kind === 'effect') return undefined;
+  if (kind === 'tile' || kind === 'effect' || kind === 'decal') return undefined;
   return artFootprint(id);
 }
 
@@ -73,10 +84,19 @@ export const FOOTPRINT_GUIDE_WORDS = "The last image is a footprint guide: on ma
 /** Builds the full text prompt: base style, biome signatures, subject, the tiles it stands on, things to avoid. */
 export function buildPrompt(d: AssetDescription, footprint?: Footprint): string {
   const tile = d.kind === 'tile';
-  const lines = [BASE_PROMPT, d.framing ?? (tile ? TILE_FRAMING : SPRITE_FRAMING)];
+  const water = tile && d.water === true;
+  // Flat surfaces seen straight from above get no camera angle in their words (docs/ground-and-water.md).
+  const surface = tile || Boolean(d.patches);
+  // A tile with its own framing (a wall face) keeps the shared style; a plain ground gets the ground's own words.
+  const ground = tile && !water && !d.framing;
+  const lines = [ground ? STYLE.groundBase : surface && !d.framing ? STYLE.surfaceBase : BASE_PROMPT, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? WATER_FRAMING : tile ? TILE_FRAMING : SPRITE_FRAMING)];
+  if (tile && !water && d.span && d.span > 1) lines.push(wideGroundWords(d.span));
   if (d.biome !== 'any') {
     const b = BIOMES[d.biome];
-    lines.push(`Biome: ${b.name}. Palette leans on its key colours; light tint and mood of ${b.name}.`);
+    // A biome's light tint made grounds paint lighter than their colour codes, so a ground keeps its own darkness.
+    lines.push(ground
+      ? `Biome: ${b.name}. Palette leans on its key colours and the mood of ${b.name}; keep this ground's own darkness.`
+      : `Biome: ${b.name}. Palette leans on its key colours; light tint and mood of ${b.name}.`);
   }
   const subject = [
     `${d.name} (${d.kind}).`,
@@ -90,7 +110,23 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
     `Mood: ${d.mood}.`,
   ].filter(Boolean);
   lines.push(`Subject: ${subject.join(' ')}`);
+  const darkness = ground ? darknessWords(d.colors.main) : undefined;
+  if (darkness) lines.push(darkness);
   if (footprint) lines.push(footprintWords(footprint));
-  lines.push(`Avoid: ${[...NEGATIVE_PROMPT, ...(tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);
+  if (ground) lines.push(`Avoid: ${STYLE.groundNegatives.join(', ')}.`);
+  else lines.push(`Avoid: ${[...NEGATIVE_PROMPT.filter((w) => !surface || w !== 'top-down view'), ...(d.patches ? STYLE.patches.negatives : water ? WATER_NEGATIVE : tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);
   return lines.join('\n');
+}
+
+/** Fills a style template's {name} slots. */
+const fill = (template: string, values: Record<string, number>) => template.replace(/\{(\w+)\}/g, (_, k: string) => String(values[k] ?? `{${k}}`));
+
+/** The words added to a ground tile painted as one picture covering `span` by `span` game tiles. */
+export function wideGroundWords(span: number): string {
+  return fill(STYLE.wideGround, { span, cells: span * span, patchesLow: span * span * 3, patchesHigh: span * span * 4 });
+}
+
+/** How a sheet of flat ground patches is framed, `cols` by `rows`. */
+export function patchesFraming(grid: { cols: number; rows: number }): string {
+  return fill(STYLE.patches.framing, { count: grid.cols * grid.rows, cols: grid.cols, rows: grid.rows });
 }

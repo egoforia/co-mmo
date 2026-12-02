@@ -1,12 +1,14 @@
 // The Inspector dock: the selected asset's properties as a two-column table,
-// as Tiled's Properties and Godot's Inspector show them. The shell adds the
-// Offset and Hitbox sections (fit-tool.ts, hitbox-tool.ts) and Create with
-// AI (create-dock.ts) below it.
+// as Tiled's Properties and Godot's Inspector show them, and a walker's Size
+// (size-tool.ts). The shell adds the Offset and Hitbox sections (fit-tool.ts,
+// hitbox-tool.ts) and Create with AI (create-dock.ts) below it.
 
 import { fitWords } from '@co-mmo/shared';
 import { escapeHtml } from '../ui.ts';
 import type { StudioAsset } from './browser.ts';
 import { CANVAS_GROUPS } from './canvas.ts';
+import { sizeClick, sizePanelHtml } from './size-tool.ts';
+import type { ArtContext } from '../art-ui/state.ts';
 import { canvasHash, placeHash } from './workspaces.ts';
 
 const GROUP_WORDS: Record<string, string> = {
@@ -38,7 +40,13 @@ export function inspectorHtml(a: StudioAsset | undefined, base?: { ok?: boolean;
     ${picture}
     <table class="props"><tbody>${rows.map(([k, v]) => `<tr><th scope="row">${k}</th><td>${v}</td></tr>`).join('')}</tbody></table>
     ${open}
+    ${sizePanelHtml(a)}
     ${handsHtml(a)}`;
+}
+
+/** The Inspector's own buttons (a walker's Save size). True when the click was one of them. */
+export function inspectorClick(target: HTMLElement, ctx: ArtContext): boolean {
+  return sizeClick(target, ctx);
 }
 
 /** Groups whose assets walk, so have hands found in their frames. */

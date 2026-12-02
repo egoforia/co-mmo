@@ -3,6 +3,7 @@
 // side panel (api-log-panel.ts) in God's View and the AI Art Studio.
 
 import { escapeHtml } from './ui.ts';
+import { handler } from './async-handler.ts';
 
 interface CallSummary {
   id: string;
@@ -213,7 +214,7 @@ export function wireApiLog(root: HTMLElement, api: Api, active: () => boolean, o
     readForm(el.closest('form')!);
     void redraw();
   });
-  root.addEventListener('click', async (e) => {
+  root.addEventListener('click', handler(async (e) => {
     const el = e.target as HTMLElement;
     if (!el.closest('#api-log')) return;
     const range = el.closest<HTMLElement>('[data-range]')?.dataset.range;
@@ -244,7 +245,7 @@ export function wireApiLog(root: HTMLElement, api: Api, active: () => boolean, o
     }
     const row = el.closest<HTMLTableRowElement>('tr[data-call]');
     if (row) await toggle(row, api);
-  });
+  }));
   root.addEventListener('keydown', (e) => {
     const row = (e.target as HTMLElement).closest<HTMLTableRowElement>('tr[data-call]');
     if (row && (e.key === 'Enter' || e.key === ' ')) {

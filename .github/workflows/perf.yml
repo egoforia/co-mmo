@@ -1,29 +1,59 @@
-# The performance gate (docs/ci.md): on pull requests that touch the game
-# loop, the network or combat, the network and combat benches
+# The performance gate (docs/ci.md): on pull requests that touch the network,
+# snapshots, the tick loop, movement or combat, the network and combat benches
 # (`npm run netbench`, docs/playtest.md) run on main and on the pull request,
 # one after the other on the same machine, and scripts/perf-gate.mjs fails
 # when bytes on the wire, snapshots, tick time or skipped snapshots got worse.
+# Other code changes skip it: the bench could not see them, only its noise.
 # The comparison table goes to the run's summary. Nothing is painted and no
-# AI runs. Run it by hand on any branch from the Actions tab.
+# AI runs. Nightly (nightly.yml) compares main with main a day earlier, for slow
+# drift. Run it by hand on any branch from the Actions tab.
 name: Performance
 
 on:
   pull_request:
     paths:
-      - 'packages/shared/src/**'
-      - 'packages/server/src/**'
-      - '!packages/server/src/assets/**'
-      - '!packages/server/src/art-*'
-      - '!packages/server/src/art-studio/**'
-      - '!packages/server/src/*-painter.ts'
-      - '!packages/server/src/tools/**'
-      - '!packages/server/src/god/**'
-      - '!packages/server/src/wishes/**'
-      - '!packages/server/src/builds/**'
+      # The server's loop and network: regions, the world, sockets, region servers.
+      - 'packages/server/src/region.ts'
+      - 'packages/server/src/region/**'
+      - 'packages/server/src/world.ts'
+      - 'packages/server/src/game-socket.ts'
+      - 'packages/server/src/socket-net.ts'
+      - 'packages/server/src/snapshot-gate.ts'
+      - 'packages/server/src/region-*.ts'
+      - 'packages/server/src/remote-region.ts'
+      - 'packages/server/src/split-region.ts'
+      - 'packages/server/src/bus.ts'
+      - 'packages/server/src/redis.ts'
+      # Who moves and fights: creatures, people, walking.
+      - 'packages/server/src/creature-brain.ts'
+      - 'packages/server/src/threat.ts'
+      - 'packages/server/src/walkers.ts'
+      - 'packages/server/src/townsfolk.ts'
+      # Rules both sides run: messages, prediction, tiles, combat.
+      - 'packages/shared/src/protocol.ts'
+      - 'packages/shared/src/movement.ts'
+      - 'packages/shared/src/prediction.ts'
+      - 'packages/shared/src/snapshot-clock.ts'
+      - 'packages/shared/src/slow-ticks.ts'
+      - 'packages/shared/src/tiles.ts'
+      - 'packages/shared/src/tiles/**'
+      - 'packages/shared/src/combat-rules.ts'
+      - 'packages/shared/src/monster-skills.ts'
+      - 'packages/shared/src/rpg.ts'
+      - 'packages/shared/src/rpg/**'
+      - 'packages/shared/src/skills/**'
+      # The bench and the gate themselves.
       - 'packages/server/netbench/**'
       - 'scripts/perf-gate.mjs'
       - '.github/workflows/perf.yml'
   workflow_dispatch:
+  # Nightly: main against the commit given here.
+  workflow_call:
+    inputs:
+      base:
+        description: The commit to compare with
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -50,7 +80,7 @@ jobs:
             !/assets/
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.base.sha || 'main' }}
+          ref: ${{ inputs.base || github.event.pull_request.base.sha || 'main' }}
           path: base
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -70,7 +100,22 @@ jobs:
       - name: Bench this pull request
         run: npx vitest run -c vitest.netbench.config.ts packages/server/netbench/network.net.ts packages/server/netbench/combat.net.ts
       - name: Compare
+        id: gate
+        continue-on-error: true
         run: |
           # main's combat bench may predate saving its results; the gate then compares the network bench only.
-          node scripts/perf-gate.mjs base/netbench-results netbench-results | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/perf-gate.mjs base/netbench-results netbench-results
+      # A shared CI machine can be slow for a minute: a measure that looked
+      # worse is measured again, and fails only if both rounds found it worse.
+      - name: Bench main again
+        if: steps.gate.outcome == 'failure'
+        working-directory: base
+        run: npx vitest run -c vitest.netbench.config.ts packages/server/netbench/network.net.ts packages/server/netbench/combat.net.ts
+      - name: Bench this pull request again
+        if: steps.gate.outcome == 'failure'
+        run: npx vitest run -c vitest.netbench.config.ts packages/server/netbench/network.net.ts packages/server/netbench/combat.net.ts
+      - name: Report
+        run: |
+          rounds=1; [ "${{ steps.gate.outcome }}" = failure ] && rounds=2
+          node scripts/perf-gate.mjs base/netbench-results netbench-results --rounds "$rounds" | tee -a "$GITHUB_STEP_SUMMARY"
           exit "${PIPESTATUS[0]}"

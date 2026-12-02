@@ -1,3 +1,4 @@
+import { darknessReason } from './ground-darkness.ts';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
@@ -9,6 +10,7 @@ import { makeSeamless, removeGuideMarksInFrame, removeKeyBackground } from './po
 import type { GeneratedImage, ImageProvider } from './provider.ts';
 import { buildPrompt, paintedFootprint } from './style.ts';
 import { retryNote, tileChecks } from './style-check.ts';
+import { busyReason, surfaceStats } from './surface-check.ts';
 import { fitToBox, scaleToFootprint } from './wish-art.ts';
 
 // The biome kit for biomes no launch region uses: the ground, water, trees
@@ -118,7 +120,7 @@ export function wildKit(biome: BiomeId): KitAsset[] {
   const ids = biomeLook(biome);
   return [
     { id: ids.ground, name: `${biome} ground`, kind: 'tile', biome, ...look.ground },
-    { id: ids.water, kind: 'tile', biome, body: OPEN_WATER, centerCrop: 0.5, ...look.water },
+    { id: ids.water, kind: 'tile', biome, body: OPEN_WATER, centerCrop: 0.5, water: true, ...look.water },
     ...look.trees.map((tree, i) => ({ id: ids.trees[i]!, kind: 'prop' as const, biome, references: PROP_REFERENCES, ...tree })),
     { id: ids.rocks[0]!, kind: 'prop', biome, references: ROCK_REFERENCES, ...look.rock },
   ];
@@ -289,10 +291,11 @@ export async function paintKitAsset(
   const words = buildPrompt(asset, footprint);
   const prompt = extra.prompt?.trim() ? extra.prompt : extra.note?.trim() ? `${words}\nAlso: ${extra.note.trim()}` : words;
   let image = await provider.generate({ prompt, references, labels });
-  // A ground texture painted too pale is painted once more, told why.
+  // A ground or water texture painted too pale or too busy, or a ground far from its colour's darkness, is painted once more, told why.
   if (asset.kind === 'tile') {
-    const verdict = await tileChecks(image.data);
-    if (!verdict.pass) image = await provider.generate({ prompt: `${prompt}\n${retryNote(verdict.why!)}`, references, labels });
+    const stats = await surfaceStats(image.data, asset.centerCrop, asset.span);
+    const why = (await tileChecks(image.data)).why ?? busyReason(stats) ?? (asset.water || asset.framing ? undefined : darknessReason(stats.mean, asset.colors.main));
+    if (why) image = await provider.generate({ prompt: `${prompt}\n${retryNote(why)}`, references, labels });
   }
   // The untouched picture is kept, so it can be processed again for free.
   await mkdir(resolve(outDir, 'raw'), { recursive: true });
@@ -309,8 +312,10 @@ export async function processKitAsset(asset: KitAsset, raw: Buffer, outDir: stri
   let view: ArtEntry['view'];
   if (asset.kind === 'tile') {
     const cropped = asset.centerCrop ? await cropCenter(png, asset.centerCrop) : png;
-    out = await sharp(await makeSeamless(cropped)).resize(128, 128, { fit: 'cover', kernel: 'lanczos3' }).png().toBuffer();
-    size = { width: 128, height: 128 };
+    // A ground painted over several tiles each way keeps that many tiles' pixels (docs/ground-and-water.md).
+    const side = 128 * (asset.span ?? 1);
+    out = await sharp(await makeSeamless(cropped)).resize(side, side, { fit: 'cover', kernel: 'lanczos3' }).png().toBuffer();
+    size = { width: side, height: side };
   } else {
     const { png: keyed } = await removeKeyBackground(png, undefined, { holes: true });
     // Painted standing on its tiles, it is sized to them, not to its old box.

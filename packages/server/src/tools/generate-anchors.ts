@@ -20,6 +20,7 @@ import { fileURLToPath } from 'node:url';
 import { ANCHORS } from '../assets/anchors.ts';
 import { BIOME_KIT, type KitAsset } from '../assets/kit.ts';
 import { makeSeamless, removeKeyBackground, tileGrid } from '../assets/postprocess.ts';
+import { cutPatches, shippedIds } from '../assets/ground-patches.ts';
 import { BASE_PROMPT, SPRITE_FRAMING, STYLE_VERSION, buildPrompt } from '../assets/style.ts';
 import type { ImageProvider } from '../assets/provider.ts';
 import { loadEnv, toolImageProvider } from './saved-model.ts';
@@ -115,6 +116,15 @@ console.log(`Done: ${made} new images in ${outDir}`);
 
 async function processAnchor(anchor: (typeof ALL)[number], raw: Buffer): Promise<void> {
   const out = resolve(outDir, `${anchor.id}.png`);
+  // A patch sheet becomes one anchor per patch, each with its own recipe for the art build.
+  if (anchor.patches) {
+    const cut = await cutPatches(raw, anchor.patches);
+    for (const [i, id] of shippedIds(anchor, cut.length).entries()) {
+      await writeFile(resolve(outDir, `${id}.png`), cut[i]!);
+      await writeFile(resolve(outDir, `${id}.json`), JSON.stringify({ id, description: { id, name: `${anchor.name} ${i + 1}`, kind: 'decal', biome: anchor.biome }, from: anchor.id }, null, 2));
+    }
+    return;
+  }
   if (anchor.kind === 'tile') {
     const tile = await makeSeamless(anchor.centerCrop ? await cropCenter(raw, anchor.centerCrop) : raw);
     await writeFile(out, tile);

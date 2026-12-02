@@ -86,7 +86,11 @@ gauge: what fills, empties and spends it, sent as a `gauge` message),
 Calling, for what a skill does beyond its effect's data, and the `Paths`
 hooks combat and the minds ask for passives, timed hits and Hidden),
 `minds.ts` (runs the creatures and NPCs below each tick), `kit.ts` (gear, items, crafting, shops),
-`quests.ts` (talking and quests), `bodies.ts` (loot) and `chat.ts`,
+`quests.ts` (talking and quests), `bodies.ts` (loot), `chat.ts`,
+`types.ts` (the shapes the world and region servers share: `Connection`, `Cell`,
+`Ghosts`, `Carry`, `Departure`), `snapshots.ts` (each player's snapshot and what
+borders show), `upkeep.ts` (regen, leaving by an edge, freeing the wedged),
+`sky-news.ts` (sky and weather words) and `replay-state.ts` (replay traces' start),
 `region-views.ts` (what players see of each thing: the one shape both
 snapshots and split-region borders send), `region/beyond.ts` (what stands
 near a region's edges, moved onto each neighbour's corner, so players see

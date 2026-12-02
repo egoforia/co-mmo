@@ -32,7 +32,7 @@
     "packages/server/src/debug/profiler-session.ts": 430,
     "packages/server/src/god.ts": 578,
     "packages/server/src/region-server.ts": 424,
-    "packages/server/src/region.ts": 1345,
+    "packages/server/src/region.ts": 861,
     "packages/server/src/region/combat.ts": 513,
     "packages/server/src/rules.ts": 545,
     "packages/server/src/store.ts": 929,
@@ -57,9 +57,7 @@
     "packages/server/src/assets/names.ts",
     "packages/server/src/assets/sea-cave-kit.ts",
     "packages/server/src/assets/wild-kit.ts",
-    "packages/server/src/assets/wish-art.ts",
-    "packages/server/src/region.ts",
-    "packages/server/src/region/quests.ts"
+    "packages/server/src/assets/wish-art.ts"
   ],
   "any": {
     "packages/client/src/editor/in-game.ts": 1

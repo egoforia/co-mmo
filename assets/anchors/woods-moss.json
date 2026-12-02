@@ -5,28 +5,25 @@
     "name": "Mossy forest floor",
     "kind": "tile",
     "biome": "whispering-woods",
-    "silhouetteHook": "thick soft moss with thin roots and fallen leaves scattered evenly",
-    "body": "flat ground, no large roots",
+    "silhouetteHook": "a deep old carpet of dark forest moss lying in a few broad overlapping cushions of very different sizes, their crisp edges only a shade darker, under a dense canopy at dusk",
+    "body": "flat mossy ground seen from high above, deliberately low in detail and with nothing lying on it: one flat dark moss colour shaped into only six to eight broad cushions across the whole picture; large empty calm areas inside each; no small shapes",
     "materials": [
-      "moss",
-      "roots",
-      "fallen leaves"
+      "forest moss"
     ],
     "colors": {
-      "main": "deep teal-green",
-      "secondary": "bark brown",
-      "accent": "firefly yellow"
+      "main": "deep pine-teal moss (#24423b)",
+      "secondary": "a barely different darker pine moss (#203c35), almost the same lightness"
     },
     "details": [
-      "small ferns",
-      "scattered leaves"
+      "very low contrast: the whole picture stays within the two colours given, so the cushions are only just visible",
+      "as plain and calm as a flat wet sand shore, but old and hushed"
     ],
-    "mood": "quiet, mysterious"
+    "mood": "hushed, ancient, folkloric, a little ominous"
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Whispering Woods. Palette leans on its key colours; light tint and mood of Whispering Woods.\nSubject: Mossy forest floor (tile). Most recognisable feature: thick soft moss with thin roots and fallen leaves scattered evenly. Body and shape: flat ground, no large roots. Materials: moss, roots, fallen leaves. Colours: main deep teal-green, secondary bark brown, small accent of firefly yellow. Details: small ferns; scattered leaves. Mood: quiet, mysterious.\nAvoid: photorealistic, 3D render, anime cel shading, vector art, flat design, thick black outlines, pure black, pure white, harsh contrast, neon, lens flare, blur, noise, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.",
+  "prompt": "Stylised luminous dark-fantasy game art (\"Twilight Mythic\"), light-neutral, painted as a flat surface seen straight from above.\nCalm ground in flat colour shapes with crisp clean edges and no outlines, like the rest of the game. Its shapes follow one natural structure of the place, such as wind ripples, cracks or combed swathes, in very different sizes that flow and overlap, never a lattice of same-sized pieces; or it is nearly one flat colour. Small accents only when the subject names them, few and each big enough to read at a glance.\nNO BAKED LIGHTING: the colour changes belong to the ground itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge, with no border, frame or horizon.\nIt is the stage creatures stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.\nEven lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.\nBiome: Whispering Woods. Palette leans on its key colours and the mood of Whispering Woods; keep this ground's own darkness.\nSubject: Mossy forest floor (tile). Most recognisable feature: a deep old carpet of dark forest moss lying in a few broad overlapping cushions of very different sizes, their crisp edges only a shade darker, under a dense canopy at dusk. Body and shape: flat mossy ground seen from high above, deliberately low in detail and with nothing lying on it: one flat dark moss colour shaped into only six to eight broad cushions across the whole picture; large empty calm areas inside each; no small shapes. Materials: forest moss. Colours: main deep pine-teal moss (#24423b), secondary a barely different darker pine moss (#203c35), almost the same lightness. Details: very low contrast: the whole picture stays within the two colours given, so the cushions are only just visible; as plain and calm as a flat wet sand shore, but old and hushed. Mood: hushed, ancient, folkloric, a little ominous.\nDarkness: a dark ground, about 20% of the way from black to white, as dark as its main colour #24423b; the lightest shapes stay close to it. Keep it this dark whatever the light or mood of its biome.\nAvoid: outlines, noise, speckle, photo texture, brush strokes, painterly, cast shadow, highlights, glow, vignette, pure black, neon, perspective, horizon, text, watermark, border.",
   "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
-  "styleVersion": 2,
-  "mimeType": "image/png",
-  "createdAt": "2026-10-14T17:49:29.913Z"
+  "model": "gemini-3.1-flash-lite-image",
+  "styleVersion": 3,
+  "mimeType": "image/jpeg",
+  "createdAt": "2026-12-02T21:22:03.454Z"
 }

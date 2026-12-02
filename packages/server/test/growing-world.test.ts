@@ -81,8 +81,9 @@ describe('a growing world', () => {
     await c.send({ t: 'wish', card: first.card!.id, confirm: true });
     await c.waitFor((m) => m.t === 'god' && m.say.includes('A road now leads'));
     await Promise.all([...app!.wishes.painting]);
-    // Ground, water, two trees, a rock, and the new creature.
-    expect((painter as any).calls).toBe(6);
+    // Ground, water, two trees, a rock, and the new creature; the fake picture is far
+    // lighter than the ground's colour code, so the ground is painted once more (ground-darkness.ts).
+    expect((painter as any).calls).toBe(7);
     const record = store.content.find((r) => r.definition?.kind === 'region')!;
     expect(Object.keys(store.contentById(record.id)!.kitArt ?? {}).sort()).toEqual(
       ['ember-wastes-ground', 'ember-wastes-rock', 'ember-wastes-tree-a', 'ember-wastes-tree-b', 'ember-wastes-water'],
@@ -102,7 +103,7 @@ describe('a growing world', () => {
     await c.send({ t: 'wish', card: second.card!.id, confirm: true });
     await c.waitFor((m) => m.t === 'god' && m.say.includes('A road now leads'));
     await Promise.all([...app!.wishes.painting]);
-    expect((painter as any).calls).toBe(7);
+    expect((painter as any).calls).toBe(8);
   });
 
   it('turns a region wish away where every edge already meets another land', async () => {

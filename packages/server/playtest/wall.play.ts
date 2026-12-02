@@ -12,13 +12,12 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { Tile, generateRegion, newCharacter, regionDef, wallOn, type RegionMap } from '@co-mmo/shared';
 import { account, app } from '../test/helpers.ts';
 import { chooseTool, goLive, playWorld } from './harness.ts';
+import { tileOnScreen } from './screen.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const clientDir = resolve(root, 'packages/client/dist');
 const shots = resolve(root, 'playtest-results');
 /** Half a ground diamond across and down on a 1280-wide screen at the game's zoom there. */
-const HALF_W = 40;
-const HALF_H = 20;
 let browser: Browser;
 
 beforeAll(() => {
@@ -52,8 +51,9 @@ function openGround(map: RegionMap, near: { x: number; y: number }, room: number
 
 /** How many wall faces standing on a tile's side the game draws. */
 const wallsDrawn = (page: Page) => page.evaluate(() => {
-  const scene = (window as unknown as { scene: { children: { list: { getData?: (k: string) => unknown }[] } } }).scene;
-  return scene.children.list.filter((o) => o.getData?.('edgeWall')).length;
+  const scene = (window as unknown as { scene: { children: { list: { getData?: (k: string) => unknown; texture?: { key: string } }[] } } }).scene;
+  // Each wall is its face and the coping cap along its top: count the faces.
+  return scene.children.list.filter((o) => o.getData?.('edgeWall') && !o.texture?.key.includes('-cap-')).length;
 });
 
 describe('the Wall tool', () => {
@@ -75,10 +75,8 @@ describe('the Wall tool', () => {
     await page.goto(`${world.base}/`);
     await page.waitForSelector('#game canvas', { timeout: 20_000 });
     await page.waitForTimeout(1500);
-    const canvas = (await page.locator('#game canvas').boundingBox())!;
-    const centre = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height / 2 };
     /** The middle of the tile this many tiles east and south of the one we stand on. */
-    const tileAt = (dx: number, dy: number) => ({ x: centre.x + (dx - dy) * HALF_W, y: centre.y + (dx + dy) * HALF_H });
+    const tileAt = (dx: number, dy: number) => tileOnScreen(page, spot.x + dx, spot.y + dy);
     const edits = () => world.store.worldEdits('sanctum').edits;
     const live = () => app!.world.home.map;
 
@@ -98,8 +96,8 @@ describe('the Wall tool', () => {
     await page.selectOption('#editor select[name="shape"]', 'line');
 
     // A line south from three tiles west of us: walls on the east side of each tile.
-    const from = tileAt(-3, 0);
-    const to = tileAt(-3, 3);
+    const from = await tileAt(-3, 0);
+    const to = await tileAt(-3, 3);
     await page.mouse.move(from.x, from.y);
     await page.mouse.down();
     await page.mouse.move(to.x, to.y, { steps: 6 });
@@ -111,7 +109,8 @@ describe('the Wall tool', () => {
     expect.soft(laid.kind === 'wall' && laid.tiles.length, 'a line of four tiles').toBe(4);
     for (let dy = 0; dy <= 3; dy++) expect.soft(wallOn(live(), spot.x - 3, spot.y + dy, 'east'), `a wall east of tile ${dy}`).toBeDefined();
     await expect.poll(() => wallsDrawn(page), { timeout: 10_000 }).toBe(4);
-    await page.mouse.move(tileAt(-1, 4).x, tileAt(-1, 4).y);
+    const aside = await tileAt(-1, 4);
+    await page.mouse.move(aside.x, aside.y);
     await page.waitForTimeout(600);
     await page.screenshot({ path: resolve(shots, 'wall-line.png') });
 

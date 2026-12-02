@@ -47,8 +47,9 @@ export const GALLEON_KIT: KitAsset[] = [
     silhouetteHook: 'long waterlogged deck planks all running left to right, of different lengths with staggered ends, joined by thin seams of wet black sand',
     body: 'flat deck seen straight from above, deliberately low in detail and with nothing lying on it: only four or five planks across the picture, each one flat colour with no grain lines, knots, nails or barnacles',
     materials: ['old wood', 'wet sand'],
-    colors: { main: 'dark brine-oak (#3a3430)', secondary: 'a barely different wet oak (#403933), seams of wet black sand (#2c2826) only a shade darker' },
-    details: ['the whole picture stays within these three colours'], mood: 'drowned, ancient, solemn',
+    // Darker and sea-green tinted on the Owner's word (2026-12-02): the first repaint (mean 66) felt less gloomy than the old deck (56).
+    colors: { main: 'dark drowned oak with a faint cold sea-green tint (#2e3532)', secondary: 'a barely different wet oak (#333b37), seams of wet black sand (#222827) only a shade darker' },
+    details: ['the whole picture stays within these three colours', 'as dark as wood long under the sea, dim and cold, never warm brown'], mood: 'drowned, cold, gloomy, ancient',
   },
   {
     id: 'galleon-hull', name: 'Galleon hull', kind: 'tile', biome: 'sunlit-shore',

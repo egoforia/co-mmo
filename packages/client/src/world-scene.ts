@@ -56,7 +56,6 @@ import {
   makeBody,
   makeCreature,
   sizeCreature,
-  makeNpc,
   makeWalk,
   makeWalks,
   placeAvatar,
@@ -66,6 +65,7 @@ import {
   walkAvatar,
 } from './world-scene/avatars.ts';
 import { Marks } from './world-scene/marks.ts';
+import { makeNpc, npcLook } from './world-scene/npc-look.ts';
 import { aimMarks } from './world-scene/aim.ts';
 import { setStatusIcons } from './world-scene/status-icons.ts';
 import { showHit, swingSlash } from './world-scene/combat.ts';
@@ -576,7 +576,7 @@ export class WorldScene extends Phaser.Scene {
       return { x: at.x, y: at.y - floorLift(floor), depth: floorDepthOffset(floor) + PROJECTION.depth(this.origin.x + x, this.origin.y + y) };
     });
     syncAvatars(this, this.npcs, snapshot.npcs ?? [], at, (n) => makeNpc(this, this.metrics, n), kept);
-    for (const n of snapshot.npcs ?? []) this.npcs.get(n.id)?.label.setText(n.asleep ? `${n.name} (asleep)` : n.name);
+    for (const n of snapshot.npcs ?? []) npcLook(this, this.metrics, this.npcs.get(n.id), n);
     const bodies = snapshot.bodies ?? [];
     syncAvatars(this, this.bodies, bodies, at, (b) => makeBody(this, this.metrics, b), kept);
     for (const b of bodies) this.bodies.get(b.id)?.label.setText(bodyLabel(b));

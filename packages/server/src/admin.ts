@@ -1080,12 +1080,12 @@ export async function handleAdmin(
     }
   }
 
-  // The Loot tab's size choice: how big every monster of one kind stands (creature-size.ts).
-  const setSize = route.match(/^creature-size\/([\w-]+)$/);
+  // The Loot tab's and Art Studio's size choice: how big every monster of one kind, or every person drawn with one picture, stands (creature-size.ts).
+  const setSize = route.match(/^(creature|npc)-size\/([\w-]+)$/);
   if (setSize && method === 'PUT') {
     const body = await ctx.readJson(req);
     try {
-      const record = wishes.setSize({ id: account.id, name: account.name }, { creature: setSize[1], size: body?.size });
+      const record = wishes.setSize({ id: account.id, name: account.name }, { [setSize[1]!]: setSize[2], size: body?.size, name: body?.name });
       return json(res, 200, { ok: true, id: record.id }), true;
     } catch (err) {
       if (!(err instanceof WishError)) throw err;

@@ -406,6 +406,10 @@ God's View choice that stands (a `size` content entry, set on the Monsters
 tab, undone like loot), else `CreatureDef.size`, else medium. It sets the
 body's width and reach (`hit-boxes.ts`) and the height the browser fits the
 picture to (`sizeCreature` in `avatars.ts`), whatever height it was painted at.
+The Art Studio's Inspector sets the same size for a monster's picture, and a
+**person's** (NPC's) size for everyone drawn with one picture (`npcSize`, a
+`size` entry with `npc` set; `art-studio/size-tool.ts`). People stand as
+painted until a size is chosen (`npcLook` in `world-scene/npc-look.ts`).
 **Lights** on their own are the `light` kind: a colour, reach and flicker on a
 tile of any floor (`RegionMap.lights`), lit by the game like a lamp's
 (`placeLamps`). **Change building** (`restyle`) gives a building another look,

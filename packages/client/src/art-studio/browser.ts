@@ -3,7 +3,7 @@
 // filter and a search, like the asset browsers of Godot and Krita. Picking one
 // selects it for the Inspector and opens it on its page.
 
-import type { AssetFit } from '@co-mmo/shared';
+import type { AssetFit, CreatureSizeTier } from '@co-mmo/shared';
 import { escapeHtml } from '../ui.ts';
 
 /** The browser's groups, in chip order, with their words. */
@@ -24,6 +24,19 @@ export interface StudioAsset {
   /** How it sits on its tiles, when fitted in the Studio (asset-fit.ts). */
   fit?: AssetFit;
   place: { tab: string; page?: string; walker?: string; asset?: string };
+  /** For a walker: the sizes the Inspector can choose (size-tool.ts). */
+  sizes?: StudioSize[];
+}
+
+/** One size the Studio can choose: a monster kind drawn with the picture, or the people drawn with it (server art-studio/assets.ts). */
+export interface StudioSize {
+  creature?: string;
+  npc?: string;
+  name: string;
+  /** Its size now; none for people never sized, who stand as painted. */
+  size?: CreatureSizeTier;
+  /** The size a monster kind comes with. */
+  own?: CreatureSizeTier;
 }
 
 /** What the browser shows: a group, a land, a status and the words searched for. */

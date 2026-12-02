@@ -535,6 +535,20 @@ export const SHOTS: Shot[] = [
     mustSee: ['the shrine row is marked in the list', 'the Inspector shows its picture and a property table with a 2 × 1 footprint'],
   },
   {
+    name: 'art-studio-size',
+    about: "The AI Art Studio with the Thorn Wolf picked: the Inspector's Size section, where every monster of a kind, or every person drawn with a picture, is made taller or smaller.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await page.click('.asset-chips [data-group="monsters"]');
+      await page.fill('.dock-left input[name=search]', 'thorn wolf');
+      await page.click('.asset-list button[data-asset="woods-thorn-wolf"]');
+      await page.waitForSelector('.dock-right .size-panel select');
+      await page.evaluate(() => document.querySelector('.size-panel')?.scrollIntoView({ block: 'center' }));
+    },
+    mustSee: ['the Inspector shows the Thorn Wolf', 'a Size section with a Thorn Wolf picker on "Medium (a player’s height), 168 px (its own)" and a Save size button', 'words saying every monster of this kind stands this tall'],
+  },
+  {
     name: 'art-studio-review-tiles',
     about: "The paint review for the Bramble cottage's herb rack, with 3 × 1 tiles picked for its footprint guide in place of its own 2 × 1.",
     page: '/art-studio.html',

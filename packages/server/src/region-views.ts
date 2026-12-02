@@ -1,4 +1,4 @@
-import { SIZE_TILES, creatureSize, heldItem, spotMiddle, type TileSpot, maxHp, monsterHeld, offHandItem, type BodyState, type Character, type CreatureDef, type CreatureMood, type CreatureState, type MonsterKit, type EntityState, type NpcState, type PlayerInfo, type RaceId, type StatusId } from '@co-mmo/shared';
+import { SIZE_TILES, creatureSize, heldItem, npcSize, spotMiddle, type TileSpot, maxHp, monsterHeld, offHandItem, type BodyState, type Character, type CreatureDef, type CreatureMood, type CreatureState, type MonsterKit, type EntityState, type NpcState, type PlayerInfo, type RaceId, type StatusId } from '@co-mmo/shared';
 
 // What players see of each thing in a region, as sent in snapshots and
 // across a split region's cell borders. One builder per kind, so both
@@ -54,7 +54,8 @@ export function bodyView(b: { id: string; kind: string; def: Pick<CreatureDef, '
   return { id: b.id, kind: b.kind, asset: b.def.art, name: b.def.name, x: round(b.x), y: round(b.y), ...floorOf(b.floor), loot, ...owner };
 }
 
-/** A person of the region. */
+/** A person of the region, with the size chosen for its picture when there is one. */
 export function npcView(n: { id: string; name: string; asset: string; x: number; y: number; floor?: number; asleep?: boolean }): NpcState {
-  return { id: n.id, name: n.name, asset: n.asset, x: round(n.x), y: round(n.y), ...floorOf(n.floor), ...(n.asleep ? { asleep: true } : {}) };
+  const size = npcSize(n.asset);
+  return { id: n.id, name: n.name, asset: n.asset, x: round(n.x), y: round(n.y), ...floorOf(n.floor), ...(n.asleep ? { asleep: true } : {}), ...(size ? { size } : {}) };
 }

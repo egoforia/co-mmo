@@ -1,0 +1,42 @@
+# Continuous integration
+
+What runs on every pull request, what each check protects, and what to do
+when one fails. The plan behind it is the CI pipeline v2 doc
+(https://claude.ai/artifact/28jFVNjDKEwHRPmmDe9dx1).
+
+Every check a pull request must pass lives in `.github/workflows/ci.yml`:
+`fix-wish.yml` only answers failures of the workflow named CI, so a check
+anywhere else would fail on a wish's pull request with nobody fixing it.
+Coding agents change `.github/` only with the Owner's word.
+
+## Lean checkout
+
+CI checks out a partial clone without the painted originals and clips under
+`assets/anchors/raw`, `assets/buildings` and `assets/beastfolk`. A test that
+reads one of those pictures must list it in
+`packages/server/test/real-art.txt`, or it fails only in CI with "no such
+file or directory".
+
+## Jobs
+
+| Job | What it checks | When it fails |
+| --- | --- | --- |
+| `check` | `npm run typecheck`, `npm test` | Fix the code or the test; never skip or loosen a test to get green. |
+| `build` | `npm run build`, the client download budget, and `npm audit --audit-level=high` when dependencies change | See below. |
+| `wish-guard` | Wish branches only: size and protected files (`scripts/wish-guard.mjs`) | Make the wish smaller, or ask the Owner to allow core changes. |
+
+### Client download budget
+
+`node scripts/bundle-budget.mjs` measures every script and stylesheet the
+client build makes, gzipped, against `scripts/bundle-budget.json`. A file may
+grow 5% past its budget; a new file may be up to 50 KB gzipped. When a change
+is worth the extra download, run `node scripts/bundle-budget.mjs --update`
+after `npm run build` and say why in the pull request. When a file shrinks,
+update the budget too, so it can't quietly grow back.
+
+### Dependency audit
+
+A pull request that changes `package.json` or `package-lock.json` fails on a
+known high or critical vulnerability. Upgrade the package (`npm audit fix`
+usually does it). Advisories published for packages nobody changed are
+reported by the nightly run instead, so they don't block unrelated work.

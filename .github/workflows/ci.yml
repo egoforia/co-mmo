@@ -1,5 +1,7 @@
-# Tests and type checks on every pull request and on main. Wish pull
-# requests (branches named wish/<issue>) also go through the wish guard.
+# Tests, type checks and the client build on every pull request and on main
+# (docs/ci.md). Wish pull requests (branches named wish/<issue>) also go
+# through the wish guard. Every check a pull request must pass lives in this
+# workflow, because fix-wish.yml only answers failures of the one named CI.
 name: CI
 
 on:
@@ -38,6 +40,41 @@ jobs:
       - run: npm ci
       - run: npm run typecheck
       - run: npm test
+
+  # The client a player downloads: it must build, stay within its size budget
+  # (scripts/bundle-budget.mjs), and a change to dependencies must not bring in
+  # a known high-severity vulnerability. Runs beside the tests.
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Check the client download size
+        run: node scripts/bundle-budget.mjs
+      # Only pull requests that change dependencies are held to the audit, so an
+      # advisory published overnight doesn't block unrelated work; the nightly
+      # run reports those.
+      - name: Check dependencies for known vulnerabilities
+        if: github.event_name == 'pull_request'
+        run: |
+          git fetch --quiet --depth=1 origin "$GITHUB_BASE_REF"
+          if git diff --quiet FETCH_HEAD HEAD -- package.json package-lock.json packages/*/package.json; then
+            echo "Dependencies unchanged."
+          else
+            npm audit --audit-level=high
+          fi
 
   wish-guard:
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'wish/')

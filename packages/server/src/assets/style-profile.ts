@@ -39,7 +39,7 @@ export interface StyleProfile {
   /** How a sheet of {count} flat ground patches is framed, {cols} columns by {rows} rows on the key colour. */
   patches: { framing: string; negatives: string[] };
   /** Building insides: their own style, tile framing and furniture framing, and whether they are turned into pixel art after painting. */
-  interior: { style: string; tileFraming: string; spriteFraming: string; pixelArt: boolean };
+  interior: { style: string; tileFraming: string; spriteFraming: string; pixelArt: boolean; /** A floor painted by the ground rules. */ floorFraming: string };
   /** The opening words of a walk clip prompt. */
   animation: string;
   /** What the style check's judge is told the game is, and what belonging to its look means. */
@@ -152,6 +152,11 @@ export const FLAT_ISOMETRIC: StyleProfile = {
       'Fire and light have crisp faceted cores with no glow or halo spilling outside the object.',
     ].join('\n'),
     pixelArt: false,
+    floorFraming: [
+      'A floor texture seen straight from above, filling the entire square frame edge to edge, with no border, frame, wall, perspective or horizon.',
+      'It is the stage people and furniture stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.',
+      'Even lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.',
+    ].join('\n'),
   },
   animation: 'Stylised low-poly dark-fantasy isometric beastfolk animation: carved flat-faceted shapes in unlit twilight-mineral colours that stay constant across every frame.',
   judge: {

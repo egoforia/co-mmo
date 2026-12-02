@@ -43,9 +43,12 @@ const PROP_LOOKS: Record<string, Look> = {
 export const GALLEON_KIT: KitAsset[] = [
   {
     id: 'galleon-deck', name: 'Galleon deck planks', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'old waterlogged ship deck planks running left to right, with dark wet sand in the gaps', body: 'flat wooden deck seen from above, planks spread evenly',
-    materials: ['old wood', 'sand', 'iron nails'], colors: { main: 'dark salt-stained umber wood (#4a3e34)', secondary: 'wet basalt sand (#2e3238)', accent: 'rusty nail heads' },
-    details: ['nail heads', 'sand in the gaps'], mood: 'abandoned, salty',
+    // Repainted by the ground rules (docs/ground-and-water.md): the first deck measured spread 21.5, grain 6.6.
+    silhouetteHook: 'long waterlogged deck planks all running left to right, of different lengths with staggered ends, joined by thin seams of wet black sand',
+    body: 'flat deck seen straight from above, deliberately low in detail and with nothing lying on it: only four or five planks across the picture, each one flat colour with no grain lines, knots, nails or barnacles',
+    materials: ['old wood', 'wet sand'],
+    colors: { main: 'dark brine-oak (#3a3430)', secondary: 'a barely different wet oak (#403933), seams of wet black sand (#2c2826) only a shade darker' },
+    details: ['the whole picture stays within these three colours'], mood: 'drowned, ancient, solemn',
   },
   {
     id: 'galleon-hull', name: 'Galleon hull', kind: 'tile', biome: 'sunlit-shore',

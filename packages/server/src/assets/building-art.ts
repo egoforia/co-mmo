@@ -81,7 +81,10 @@ export function buildingArtJobs(style: BuildingStyle): BuildingArtJob[] {
       references: [exterior],
       aspectRatio: '1:1',
       size: '1K',
-      prompt: [INSIDE_STYLE, TILE_FRAMING, `Subject: inside ${style.name}, ${style[part]}.`, 'Colours: match the reference painting of the same building from outside.'].join('\n'),
+      // A ground-rules floor gets the ground's own words (docs/ground-and-water.md), not the carved-facet interior ones.
+      prompt: (part === 'floor' && style.groundFloor
+        ? [STYLE.groundBase, STYLE.interior.floorFraming, `Subject: inside ${style.name}, ${style.floor}.`, 'Colours: match the reference painting of the same building from outside.', `Avoid: ${STYLE.groundNegatives.join(', ')}.`]
+        : [INSIDE_STYLE, TILE_FRAMING, `Subject: inside ${style.name}, ${style[part]}.`, 'Colours: match the reference painting of the same building from outside.']).join('\n'),
     });
   }
   for (const [key, piece] of Object.entries(style.furniture)) {

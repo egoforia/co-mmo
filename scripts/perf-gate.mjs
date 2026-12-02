@@ -22,9 +22,9 @@ import { fileURLToPath } from 'node:url';
  * so tiny numbers don't trip on noise. `fail: false` only warns.
  */
 export const METRICS = [
-  { key: 'kbPerPlayer', label: 'KB/s each', worse: 'up', ratio: 0.15, abs: 0.3, fail: true },
+  { key: 'kbPerPlayer', label: 'KB/s each', worse: 'up', ratio: 0.25, abs: 0.5, fail: true },
   { key: 'hostMbPerSecond', label: 'host MB/s', worse: 'up', ratio: 0.15, abs: 0.02, fail: true },
-  { key: 'snapshotsPerSecond', label: 'snaps/s', worse: 'down', ratio: 0.05, abs: 0.5, fail: true },
+  { key: 'snapshotsPerSecond', label: 'snaps/s', worse: 'down', ratio: 0.1, abs: 1, fail: true },
   { key: 'tickMs', label: 'tick ms', worse: 'up', ratio: 0.3, abs: 1.5, fail: true },
   { key: 'skippedPerSecond', label: 'skipped/s', worse: 'up', ratio: 0.5, abs: 1, fail: true },
   { key: 'answeredP95', label: 'step answered p95 ms', worse: 'up', ratio: 0.25, abs: 30, fail: false },

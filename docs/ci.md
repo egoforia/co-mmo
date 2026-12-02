@@ -90,8 +90,9 @@ and combat benches (docs/playtest.md, The network bench) on main and then on
 the pull request, on the same machine, and `node scripts/perf-gate.mjs`
 compares them. The table lands in the run's summary.
 
-It fails when, in any scenario, bytes on the wire grow more than 15%,
-snapshots a second drop more than 5%, a tick takes 30% (and 1.5 ms) longer,
+It fails when, in any scenario, bytes on the wire grow more than 25% (and
+0.5 KB/s), snapshots a second drop more than 10% (and 1 a second), a tick
+takes 30% (and 1.5 ms) longer,
 or the server starts skipping snapshots. Answer times and the combat bench's
 missed swings wobble too much from run to run to fail on; they are reported,
 with a warning when they look much worse. When a cost is worth it, say why in

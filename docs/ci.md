@@ -24,6 +24,7 @@ file or directory".
 | `check` | `npm run typecheck`, `npm test` | Fix the code or the test; never skip or loosen a test to get green. |
 | `build` | `npm run build`, the client download budget, and `npm audit --audit-level=high` when dependencies change | See below. |
 | `quality` | `node scripts/quality-guard.mjs` against `scripts/quality-baseline.json`, then `npm run lint` | See below. |
+| `bench` (perf.yml) | Pull requests touching the game loop, network or combat: `npm run netbench` on main and the PR, compared by `scripts/perf-gate.mjs` | See below. |
 | `wish-guard` | Wish branches only: size and protected files (`scripts/wish-guard.mjs`) | Make the wish smaller, or ask the Owner to allow core changes. |
 
 ### Client download budget
@@ -78,3 +79,21 @@ The 40 problems already in the code when lint arrived are recorded in
 `eslint-suppressions.json`. New code may not add any. When you fix one, run
 `npx eslint --prune-suppressions` so the file shrinks with it; ESLint fails on
 suppressions nothing needs any more.
+
+### Performance gate
+
+`.github/workflows/perf.yml` runs on pull requests that change shared code or
+the server's game loop (not art, God, wishes or tools). It runs the network
+and combat benches (docs/playtest.md, The network bench) on main and then on
+the pull request, on the same machine, and `node scripts/perf-gate.mjs`
+compares them. The table lands in the run's summary.
+
+It fails when, in any scenario, bytes on the wire grow more than 15%,
+snapshots a second drop more than 5%, a tick takes 30% (and 1.5 ms) longer,
+or the server starts skipping snapshots. Answer times and the combat bench's
+missed swings wobble too much from run to run to fail on; they are reported,
+with a warning when they look much worse. When a cost is worth it, say why in
+the pull request: the Owner decides.
+
+It measures the server and the network, not the browser: a slower frame in
+the client doesn't show here (the nightly playtests run the browser).

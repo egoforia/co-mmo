@@ -1,0 +1,32 @@
+import { describe, expect, it } from 'vitest';
+// @ts-expect-error The gate is a plain script with no type declarations.
+import { COMBAT_METRICS, METRICS, compareRows, worse } from '../../../scripts/perf-gate.mjs';
+
+// The performance gate (scripts/perf-gate.mjs, docs/ci.md): a pull request's
+// benches against main's, failing only on what the bench measures steadily.
+const kb = METRICS.find((m: { key: string }) => m.key === 'kbPerPlayer');
+const snaps = METRICS.find((m: { key: string }) => m.key === 'snapshotsPerSecond');
+
+describe('performance gate', () => {
+  it('needs a change past both the share and the amount', () => {
+    expect(worse(kb, 2.5, 2.7)).toBe(false); // +8%: noise
+    expect(worse(kb, 0.1, 0.3)).toBe(false); // tripled, but tiny
+    expect(worse(kb, 8.8, 10.5)).toBe(true);
+    expect(worse(snaps, 20, 19.9)).toBe(false);
+    expect(worse(snaps, 20, 18)).toBe(true);
+  });
+
+  it('fails on steady measures and only warns on noisy ones', () => {
+    const base = [{ scenario: '40 players', kbPerPlayer: 8.8, answeredP95: 130 }];
+    const head = [{ scenario: '40 players', kbPerPlayer: 11, answeredP95: 400 }];
+    const { failures, warnings } = compareRows(base, head, METRICS);
+    expect(failures).toEqual(['40 players: KB/s each went from 8.8 to 11.']);
+    expect(warnings).toEqual(['40 players: step answered p95 ms went from 130 to 400.']);
+  });
+
+  it('never fails on the combat bench, whose 13 swings wobble a lot', () => {
+    const { failures, warnings } = compareRows([{ scenario: 'combat, mobile', emptyPct: 0 }], [{ scenario: 'combat, mobile', emptyPct: 77 }], COMBAT_METRICS);
+    expect(failures).toEqual([]);
+    expect(warnings).toHaveLength(1);
+  });
+});

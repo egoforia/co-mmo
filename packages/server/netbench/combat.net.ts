@@ -6,6 +6,8 @@
 // how long a strike took to be answered and how many of the swings it showed
 // never landed. Nothing is painted: no AI runs at all.
 
+import { mkdir, writeFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { afterAll, describe, it } from 'vitest';
 import { WebSocket } from 'ws';
 import { attackCooldown, type ServerMessage } from '@co-mmo/shared';
@@ -40,13 +42,17 @@ const pct = (list: number[], p: number) => {
 };
 
 describe('network bench: combat', () => {
-  afterAll(() => {
+  afterAll(async () => {
     if (!results.length) return;
     const head = ['scenario', 'swings shown', 'landed', 'empty %', 'strike answered p50/p95 ms'];
     const lines = results.map((r) => [r.scenario, r.swings, r.landed, r.emptyPct, `${r.answeredP50}/${r.answeredP95}`].map(String));
     const widths = head.map((h, i) => Math.max(h.length, ...lines.map((l) => l[i]!.length)));
     const row = (cells: string[]) => cells.map((c, i) => c.padEnd(widths[i]!)).join('  ');
     console.log(`\nCombat bench, Space held ${SECONDS} s\n\n${[row(head), row(widths.map((w) => '-'.repeat(w))), ...lines.map(row)].join('\n')}\n`);
+    // Saved beside the network bench's runs, so the performance gate (scripts/perf-gate.mjs) can compare it with main.
+    const dir = join(process.cwd(), 'netbench-results');
+    await mkdir(dir, { recursive: true });
+    await writeFile(join(dir, `combat-${new Date().toISOString().replace(/[:.]/g, '-')}.json`), JSON.stringify({ seconds: SECONDS, results }, null, 2));
   });
 
   for (const link of LINKS) {

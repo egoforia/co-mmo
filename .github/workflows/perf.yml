@@ -1,0 +1,76 @@
+# The performance gate (docs/ci.md): on pull requests that touch the game
+# loop, the network or combat, the network and combat benches
+# (`npm run netbench`, docs/playtest.md) run on main and on the pull request,
+# one after the other on the same machine, and scripts/perf-gate.mjs fails
+# when bytes on the wire, snapshots, tick time or skipped snapshots got worse.
+# The comparison table goes to the run's summary. Nothing is painted and no
+# AI runs. Run it by hand on any branch from the Actions tab.
+name: Performance
+
+on:
+  pull_request:
+    paths:
+      - 'packages/shared/src/**'
+      - 'packages/server/src/**'
+      - '!packages/server/src/assets/**'
+      - '!packages/server/src/art-*'
+      - '!packages/server/src/art-studio/**'
+      - '!packages/server/src/*-painter.ts'
+      - '!packages/server/src/tools/**'
+      - '!packages/server/src/god/**'
+      - '!packages/server/src/wishes/**'
+      - '!packages/server/src/builds/**'
+      - 'packages/server/netbench/**'
+      - 'scripts/perf-gate.mjs'
+      - '.github/workflows/perf.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: perf-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # The bench's default: 10 s a scenario, about 3 minutes in all.
+  NETBENCH_SECONDS: 10
+
+jobs:
+  bench:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha || 'main' }}
+          path: base
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm ci
+        working-directory: base
+      - name: Bench main
+        working-directory: base
+        run: npx vitest run -c vitest.netbench.config.ts packages/server/netbench/network.net.ts packages/server/netbench/combat.net.ts
+      - name: Bench this pull request
+        run: npx vitest run -c vitest.netbench.config.ts packages/server/netbench/network.net.ts packages/server/netbench/combat.net.ts
+      - name: Compare
+        run: |
+          # main's combat bench may predate saving its results; the gate then compares the network bench only.
+          node scripts/perf-gate.mjs base/netbench-results netbench-results | tee -a "$GITHUB_STEP_SUMMARY"
+          exit "${PIPESTATUS[0]}"

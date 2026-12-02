@@ -16,7 +16,7 @@ const root = fileURLToPath(new URL('../../../', import.meta.url));
 const clientDir = resolve(root, 'packages/client/dist');
 const kitSheets = resolve(root, 'assets/kit-sheets');
 const shippedArt = resolve(root, 'packages/client/public/art/manifest.json');
-const defaultOutDir = '/home/egoforia/.gemini/antigravity/brain/b689939a-5e8e-4cba-90e5-8a38d8dc89f5';
+const defaultOutDir = resolve(root, 'playtest-results/arch-testbed');
 const outDir = process.env.SHOTS_DIR ? resolve(process.env.SHOTS_DIR) : defaultOutDir;
 const shotsFilter = process.env.SHOTS_FILTER?.trim();
 

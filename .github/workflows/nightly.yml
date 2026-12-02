@@ -54,7 +54,8 @@ jobs:
           [ "$failed" -eq 0 ]
 
   playtest:
-    runs-on: ubuntu-latest
+    # Playwright's Chromium does not run on ubuntu-latest (26.04) yet.
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4

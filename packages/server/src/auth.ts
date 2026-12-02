@@ -396,7 +396,7 @@ export function createMailer(env: Record<string, string | undefined>, fetcher: t
   return {
     kind: 'log',
     async send(mail) {
-      console.log(`\n[email not set up] To ${mail.to}: ${mail.subject}\n${mail.text}\n`);
+      console.info(`\n[email not set up] To ${mail.to}: ${mail.subject}\n${mail.text}\n`);
     },
   };
 }

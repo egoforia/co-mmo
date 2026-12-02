@@ -55,7 +55,7 @@ import { lootOverview } from './loot-admin.ts';
 import { Region } from './region.ts';
 import { startRegionRecording, stopRegionRecording, getActiveRecording } from './debug/region-recorder.ts';
 import { combatLogger, type CombatLogger } from './region/combat-logger.ts';
-import { ProfilerManager, getProfilerManager } from './debug/profiler-session.ts';
+import { ProfilerError, ProfilerManager, getProfilerManager } from './debug/profiler-session.ts';
 
 export interface AdminContext {
   store: Store;
@@ -979,14 +979,15 @@ export async function handleAdmin(
     try {
       const active = await profiler.startProfile({ host, kind, durationSeconds }, ctx.regionServers);
       return json(res, 200, { started: true, profile: active }), true;
-    } catch (err: any) {
-      if (err.code === 'already_recording') {
+    } catch (err) {
+      const code = err instanceof ProfilerError ? err.code : undefined;
+      if (code === 'already_recording') {
         return json(res, 409, { error: 'already_recording', message: 'A profile is already being recorded.' }), true;
       }
-      if (err.code === 'no_server') {
+      if (code === 'no_server') {
         return json(res, 404, { error: 'no_server', message: 'That region server is not running.' }), true;
       }
-      return json(res, 500, { error: 'profiler_error', message: err.message || 'Failed to start profile.' }), true;
+      return json(res, 500, { error: 'profiler_error', message: (err instanceof Error && err.message) || 'Failed to start profile.' }), true;
     }
   }
 

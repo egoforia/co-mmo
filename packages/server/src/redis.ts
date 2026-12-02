@@ -16,7 +16,7 @@ export async function connectRedis(url: string): Promise<Redis> {
     down = true;
   });
   redis.on('ready', () => {
-    if (ready && down) console.log('Redis is back.');
+    if (ready && down) console.info('Redis is back.');
     ready = true;
     down = false;
   });

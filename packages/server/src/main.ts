@@ -40,7 +40,7 @@ const store = await Store.postgres(sql, dataFile, databaseUrl ? `Postgres on ${h
   console.error(err.message);
   process.exit(1);
 });
-console.log(`The world is kept in ${store.label}.`);
+console.info(`The world is kept in ${store.label}.`);
 // Redis when REDIS_URL is set: the paint queue's turns and pauses are shared
 // by every server and outlive a restart. Without it they live in memory.
 const redisUrl = process.env.REDIS_URL;
@@ -49,7 +49,7 @@ const redis = redisUrl ? await connectRedis(redisUrl).catch((err: Error) => {
   process.exit(1);
 }) : undefined;
 const ledger = redis && new RedisTurnLedger(redis);
-if (ledger) console.log('The paint queue is kept in Redis.');
+if (ledger) console.info('The paint queue is kept in Redis.');
 // Region servers (npm run region-server) reach this server through the same Redis.
 const regionBus = redis && new RedisBus(redis);
 // scripts/dev.mjs (npm run dev) watches the request file and does the pull
@@ -99,13 +99,13 @@ const app = createApp({
 });
 
 app.server.listen(port, () => {
-  console.log(`co-MMO server listening on http://localhost:${port}`);
+  console.info(`co-MMO server listening on http://localhost:${port}`);
   updater.start();
   // First run: nobody exists yet, so print a one-time invite that makes its
   // user the Owner.
   if (store.accountCount === 0) {
     const invite = store.pendingOwnerInvite() ?? store.createInvite(null, 'owner');
-    console.log(`\nNo players yet. Open this link to create the Owner account:\n  ${inviteUrl(publicUrl, invite.code)}\n`);
+    console.info(`\nNo players yet. Open this link to create the Owner account:\n  ${inviteUrl(publicUrl, invite.code)}\n`);
   }
 });
 
@@ -115,7 +115,7 @@ for (const signal of ['SIGINT', 'SIGTERM'] as const) {
 
 /** Saves and stops; a step that fails still lets the process end, with a non-zero code. */
 async function shutDown(): Promise<void> {
-  console.log('Saving and shutting down...');
+  console.info('Saving and shutting down...');
   try {
     await app.close();
     await store.close();

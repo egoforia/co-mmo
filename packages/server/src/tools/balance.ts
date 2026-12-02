@@ -14,7 +14,7 @@ const verdict = problems.length
   ? ['## Balance is off', '', ...problems.map((p) => `- ${p}`), '']
   : ['## Balance holds', '', 'The damage Callings are within 15% of each other, and crowds are still deadly.', ''];
 const report = [...(process.argv.includes('--check') ? verdict : []), balanceReport(results), levelTimes(results)].join('\n');
-console.log(report);
+console.info(report);
 if (process.argv.includes('--check')) {
   if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, `${report}\n`);
   if (problems.length) process.exitCode = 1;

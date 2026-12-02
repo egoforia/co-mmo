@@ -516,8 +516,8 @@ function play(token: string): void {
       scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
       scene,
     });
-    (window as any).game = game;
-    (window as any).scene = scene;
+    // On the window for playtests and the console (playtest/harness.ts reads them).
+    Object.assign(window, { game, scene });
     // The mini map of your floor.
     // While the world editor is open, a click on the mini map takes its camera there.
     new MiniMap({ view: () => scene?.miniMapView(), jump: (x, y) => !!editor?.jumpTo(x, y) });

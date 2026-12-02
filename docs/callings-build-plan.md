@@ -217,7 +217,7 @@ never drawn in code (`docs/art-pipeline.md`, `.claude/skills/co-mmo-art/SKILL.md
 
 ## 11. Balance test
 
-A Vitest test (`packages/shared/test/balance.test.ts`) builds each Calling at
+A Vitest test (`packages/server/test/balance.test.ts`) builds each Calling at
 levels 1, 10 and 20 with its main weapon and runs a simple fight against a
 same-level creature from the `lands.ts` generator. It checks:
 

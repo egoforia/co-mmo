@@ -24,13 +24,14 @@ const OPEN_WATER = 'flat open water seen from directly above, as if cut from the
 export const BIOME_KIT: KitAsset[] = [
   // The Sanctum
   {
-    id: 'sanctum-meadow', name: 'Sanctum meadow', kind: 'tile', biome: 'sanctum', span: 4, references: ['woods-moss'],
-    // Ground is soft colour, not facets (docs/ground-and-water.md): faceted turf kept coming out as cobbles in a grid.
-    silhouetteHook: 'calm twilight pine-moss turf whose green drifts softly between two close shades, with a sparse sprinkle of tiny dusk-rose buds',
-    body: 'flat turf seen from high above, in soft-edged areas of slightly lighter and darker moss blending into each other; no single leaves, clover or grass blades drawn',
-    materials: ['moss', 'turf'],
-    colors: { main: 'twilight pine-moss green (#34493e)', secondary: 'muted forest moss (#3d5244)', accent: 'very sparse tiny dusk-rose (#b84a58) buds and a few fallen pine needles' },
-    details: ['as calm and even as the reference picture of forest moss, in these greens', 'no spot that stands out, so it repeats without being noticed'], mood: 'hushed, sacred, calm',
+    id: 'sanctum-meadow', name: 'Sanctum meadow', kind: 'tile', biome: 'sanctum', span: 4,
+    // One natural structure with crisp flat shapes, as the grounds that work (desert ripples, Frostpeak cracks): faceted
+    // patches came out as cobbles in a grid, soft colour as fog (docs/ground-and-water.md).
+    silhouetteHook: 'an ancient, sombre sacred heath at dusk: mostly one flat dark pine-slate grass, with a few long wind-flattened swathes of dry withered grass that all lean roughly the same way, like the gentle ripples of a dune',
+    body: 'flat old heath seen from high above, deliberately low in detail and with nothing lying on it: one flat dark field with only six to eight swathes across the whole picture, of very different lengths and widths, curving at slightly different angles, with ragged torn ends, each barely a shade apart from the field; large empty calm areas between them; no small shapes, no single blades',
+    materials: ['withered heath grass'],
+    colors: { main: 'dark pine-slate green (#2f3f37)', secondary: 'a barely different dry olive-slate (#36413a), almost the same lightness as the field' },
+    details: ['very low contrast: the whole picture stays within the two colours given, which differ by only about three percent in lightness, so the swathes are only just visible', 'as plain and calm as a desert of gentle dune ripples or a flat wet sand shore, but solemn and worn'], mood: 'ancient, hushed, solemn, a little melancholic',
   },
   {
     id: 'sanctum-pond', name: 'Sanctum pond water', kind: 'tile', biome: 'sanctum',

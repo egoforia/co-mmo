@@ -28,20 +28,23 @@ skill effects must read on it at a glance.
 
 1. **Calm values.** Every shape within a few close shades of one mid-dark
    colour. No near-black gaps or outlines between shapes.
-2. **Soft colour, not facets.** Ground drifts gently between two or three
-   close shades in large soft-edged areas that blend into each other, like
-   moss seen from high above. Then a few tiny crisp accents (a bud, a pebble,
-   a spore speck) in the biome's accent colour. Never a carpet of leaves,
-   blades, pebbles or specks: at 128 pixels a leaf is two pixels and reads as
-   noise.
-3. **Its own style line, no stone words.** Ground does not get the carved
-   facets and bevel seams of characters and props (Owner's art director call,
-   2026-12-02): faceted turf came out as cobbles in a grid three times, while
-   the soft woods moss never hid a creature. The colour changes belong to the
-   ground, not to light (no lit side, shadow or glow); no photo texture,
-   brush strokes or painterly grass. The prompt names no tile counts and no
-   mineral materials, and sends a calm shipped ground (woods moss) as its
-   reference picture. Water, building floors and walls stay faceted.
+2. **One natural structure, or almost flat.** The grounds that work
+   (Frostpeak cracks, desert ripples, the flat wet shore) use crisp flat
+   colour shapes from one structure of the place, in very different sizes,
+   or are nearly one colour. Never a lattice of same-sized pieces (faceted
+   turf came out as cobbles in a grid) and never soft cloudy blur (it read
+   as fog). The Sanctum meadow (try 7, approved 2026-12-02) is one dark
+   field with six to eight ragged, wind-flattened swathes barely a shade
+   apart.
+3. **Its own style line, little detail, dark mood.** Ground gets its own
+   base words (`groundBase`): no carved facets, bevel seams or mineral words,
+   no tile counts. Ask for explicitly low detail and give the two colours as
+   codes that sit close together, since the model cannot judge "low
+   contrast". Leave small objects out of the ground: the cheap model paints
+   any accent as a cute icon (shamrocks, cartoon bones); accents come from
+   patches. Keep the dark-fantasy mood words (ancient, solemn, worn): bright
+   fresh greens, petals and smooth swooshes read as cute. Water, building
+   floors and walls stay faceted.
 4. **Quieter than what stands on it.** Lower contrast and lower saturation
    than the characters and creatures of its biome.
 5. **Dark, but not black.** Average lightness about 45 to 95 (0 to 255), never

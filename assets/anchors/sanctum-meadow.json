@@ -6,33 +6,25 @@
     "kind": "tile",
     "biome": "sanctum",
     "span": 4,
-    "references": [
-      "woods-moss"
-    ],
-    "silhouetteHook": "calm twilight pine-moss turf whose green drifts softly between two close shades, with a sparse sprinkle of tiny dusk-rose buds",
-    "body": "flat turf seen from high above, in soft-edged areas of slightly lighter and darker moss blending into each other; no single leaves, clover or grass blades drawn",
+    "silhouetteHook": "an ancient, sombre sacred heath at dusk: mostly one flat dark pine-slate grass, with a few long wind-flattened swathes of dry withered grass that all lean roughly the same way, like the gentle ripples of a dune",
+    "body": "flat old heath seen from high above, deliberately low in detail and with nothing lying on it: one flat dark field with only six to eight swathes across the whole picture, of very different lengths and widths, curving at slightly different angles, with ragged torn ends, each barely a shade apart from the field; large empty calm areas between them; no small shapes, no single blades",
     "materials": [
-      "moss",
-      "turf"
+      "withered heath grass"
     ],
     "colors": {
-      "main": "twilight pine-moss green (#34493e)",
-      "secondary": "muted forest moss (#3d5244)",
-      "accent": "very sparse tiny dusk-rose (#b84a58) buds and a few fallen pine needles"
+      "main": "dark pine-slate green (#2f3f37)",
+      "secondary": "a barely different dry olive-slate (#36413a), almost the same lightness as the field"
     },
     "details": [
-      "as calm and even as the reference picture of forest moss, in these greens",
-      "no spot that stands out, so it repeats without being noticed"
+      "very low contrast: the whole picture stays within the two colours given, which differ by only about three percent in lightness, so the swathes are only just visible",
+      "as plain and calm as a desert of gentle dune ripples or a flat wet sand shore, but solemn and worn"
     ],
-    "mood": "hushed, sacred, calm"
+    "mood": "ancient, hushed, solemn, a little melancholic"
   },
-  "prompt": "Stylised luminous dark-fantasy game art (\"Twilight Mythic\"), light-neutral, painted as a flat surface seen straight from above.\nSoft calm ground: its colour drifts gently between two or three close shades in large soft-edged areas that blend into each other, like moss seen from high above. The only crisp shapes are a few tiny accent marks.\nNO BAKED LIGHTING: the colour changes belong to the ground itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge, with no border, frame or horizon.\nIt is the stage creatures stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.\nEven lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.\nA large stretch of ground seen from high above: its soft areas are broad and unevenly spread, some much bigger than others, and the tiny accent marks are few and far apart.\nBiome: the Sanctum. Palette leans on its key colours; light tint and mood of the Sanctum.\nSubject: Sanctum meadow (tile). Most recognisable feature: calm twilight pine-moss turf whose green drifts softly between two close shades, with a sparse sprinkle of tiny dusk-rose buds. Body and shape: flat turf seen from high above, in soft-edged areas of slightly lighter and darker moss blending into each other; no single leaves, clover or grass blades drawn. Materials: moss, turf. Colours: main twilight pine-moss green (#34493e), secondary muted forest moss (#3d5244), small accent of very sparse tiny dusk-rose (#b84a58) buds and a few fallen pine needles. Details: as calm and even as the reference picture of forest moss, in these greens; no spot that stands out, so it repeats without being noticed. Mood: hushed, sacred, calm.\nAvoid: hard edges, outlines, noise, speckle, photo texture, brush strokes, painterly, cast shadow, highlights, glow, vignette, pure black, neon, perspective, horizon, text, watermark, border.",
-  "references": [
-    "woods-moss"
-  ],
+  "prompt": "Stylised luminous dark-fantasy game art (\"Twilight Mythic\"), light-neutral, painted as a flat surface seen straight from above.\nCalm ground in flat colour shapes with crisp clean edges and no outlines, like the rest of the game. Its shapes follow one natural structure of the place, such as wind ripples, cracks or combed swathes, in very different sizes that flow and overlap, never a lattice of same-sized pieces; or it is nearly one flat colour. Small accents only when the subject names them, few and each big enough to read at a glance.\nNO BAKED LIGHTING: the colour changes belong to the ground itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge, with no border, frame or horizon.\nIt is the stage creatures stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.\nEven lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.\nA large stretch of ground seen from high above: its shapes are unevenly spread, some much bigger than others.\nBiome: the Sanctum. Palette leans on its key colours; light tint and mood of the Sanctum.\nSubject: Sanctum meadow (tile). Most recognisable feature: an ancient, sombre sacred heath at dusk: mostly one flat dark pine-slate grass, with a few long wind-flattened swathes of dry withered grass that all lean roughly the same way, like the gentle ripples of a dune. Body and shape: flat old heath seen from high above, deliberately low in detail and with nothing lying on it: one flat dark field with only six to eight swathes across the whole picture, of very different lengths and widths, curving at slightly different angles, with ragged torn ends, each barely a shade apart from the field; large empty calm areas between them; no small shapes, no single blades. Materials: withered heath grass. Colours: main dark pine-slate green (#2f3f37), secondary a barely different dry olive-slate (#36413a), almost the same lightness as the field. Details: very low contrast: the whole picture stays within the two colours given, which differ by only about three percent in lightness, so the swathes are only just visible; as plain and calm as a desert of gentle dune ripples or a flat wet sand shore, but solemn and worn. Mood: ancient, hushed, solemn, a little melancholic.\nAvoid: outlines, noise, speckle, photo texture, brush strokes, painterly, cast shadow, highlights, glow, vignette, pure black, neon, perspective, horizon, text, watermark, border.",
   "provider": "gemini",
   "model": "gemini-3.1-flash-lite-image",
   "styleVersion": 3,
   "mimeType": "image/jpeg",
-  "createdAt": "2026-12-02T15:44:02.038Z"
+  "createdAt": "2026-12-02T16:56:51.397Z"
 }

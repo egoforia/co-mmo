@@ -65,13 +65,13 @@ const SURFACE_BASE = ['Stylised low-poly luminous dark-fantasy game art ("Twilig
 
 /**
  * The style for ground seen straight from above (docs/ground-and-water.md):
- * ground is the stage, so its colour drifts softly with no facets, seams or
- * hard edges, which repeat into grids and cobbles; only its few small
- * accents are crisp. No mineral words, which turned turf into stone.
+ * ground is the stage, so its crisp flat shapes follow one natural structure
+ * (ripples, cracks, swathes) rather than carved facets with bevel seams,
+ * which repeated into grids and cobbles. No mineral words, which turned turf into stone.
  */
 const GROUND_BASE = [
   'Stylised luminous dark-fantasy game art ("Twilight Mythic"), light-neutral, painted as a flat surface seen straight from above.',
-  'Soft calm ground: its colour drifts gently between two or three close shades in large soft-edged areas that blend into each other, like moss seen from high above. The only crisp shapes are a few tiny accent marks.',
+  'Calm ground in flat colour shapes with crisp clean edges and no outlines, like the rest of the game. Its shapes follow one natural structure of the place, such as wind ripples, cracks or combed swathes, in very different sizes that flow and overlap, never a lattice of same-sized pieces; or it is nearly one flat colour. Small accents only when the subject names them, few and each big enough to read at a glance.',
   'NO BAKED LIGHTING: the colour changes belong to the ground itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). No writing anywhere.',
 ].join('\n');
 
@@ -112,7 +112,7 @@ export const FLAT_ISOMETRIC: StyleProfile = {
     negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'drop shadow', 'perspective horizon', 'dense leaf carpet', 'grass blades', 'fine high-contrast noise', 'dark gaps between shapes', 'photo texture'],
   },
   groundNegatives: [
-    'hard edges', 'outlines', 'noise', 'speckle', 'photo texture', 'brush strokes', 'painterly',
+    'outlines', 'noise', 'speckle', 'photo texture', 'brush strokes', 'painterly',
     'cast shadow', 'highlights', 'glow', 'vignette', 'pure black', 'neon', 'perspective', 'horizon', 'text', 'watermark', 'border',
   ],
   // Water is a tile too, painted apart from ground so the shore reads (docs/ground-and-water.md).
@@ -127,7 +127,7 @@ export const FLAT_ISOMETRIC: StyleProfile = {
   },
   // One big ground picture repeats only every few tiles (docs/ground-and-water.md, Breaking up the repeat).
   wideGround: [
-    'A large stretch of ground seen from high above: its soft areas are broad and unevenly spread, some much bigger than others, and the tiny accent marks are few and far apart.',
+    'A large stretch of ground seen from high above: its shapes are unevenly spread, some much bigger than others.',
   ].join('\n'),
   patches: {
     framing: [

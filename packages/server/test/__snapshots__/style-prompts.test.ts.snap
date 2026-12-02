@@ -167,14 +167,14 @@ Avoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading,
 
 exports[`every prompt the game paints with > sprites and ground tiles 2`] = `
 "Stylised luminous dark-fantasy game art ("Twilight Mythic"), light-neutral, painted as a flat surface seen straight from above.
-Soft calm ground: its colour drifts gently between two or three close shades in large soft-edged areas that blend into each other, like moss seen from high above. The only crisp shapes are a few tiny accent marks.
+Calm ground in flat colour shapes with crisp clean edges and no outlines, like the rest of the game. Its shapes follow one natural structure of the place, such as wind ripples, cracks or combed swathes, in very different sizes that flow and overlap, never a lattice of same-sized pieces; or it is nearly one flat colour. Small accents only when the subject names them, few and each big enough to read at a glance.
 NO BAKED LIGHTING: the colour changes belong to the ground itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). No writing anywhere.
 A ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge, with no border, frame or horizon.
 It is the stage creatures stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.
 Even lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.
 Biome: Whispering Woods. Palette leans on its key colours; light tint and mood of Whispering Woods.
 Subject: Mossy ground (tile). Most recognisable feature: soft moss. Body and shape: mossy forest floor. Colours: main sage green. Mood: calm.
-Avoid: hard edges, outlines, noise, speckle, photo texture, brush strokes, painterly, cast shadow, highlights, glow, vignette, pure black, neon, perspective, horizon, text, watermark, border."
+Avoid: outlines, noise, speckle, photo texture, brush strokes, painterly, cast shadow, highlights, glow, vignette, pure black, neon, perspective, horizon, text, watermark, border."
 `;
 
 exports[`every prompt the game paints with > walkers standing and walking, every way > stand back-left 1`] = `

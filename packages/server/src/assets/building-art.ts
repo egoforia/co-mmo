@@ -177,9 +177,10 @@ export async function processBuildingArt(job: BuildingArtJob, raw: Buffer, outDi
   const png = await sharp(raw).png().toBuffer();
   let out: Buffer;
   if (job.kind === 'tile') {
-    // The middle of the picture, made to wrap, then shrunk to game size.
+    // The middle of the picture, made to wrap, then shrunk to game size. A ground-rules floor is painted
+    // edge to edge in a few big shapes, so it keeps the whole picture: its middle quarter cut them through.
     const { width = 0, height = 0 } = await sharp(png).metadata();
-    const crop = await sharp(png)
+    const crop = job.groundColour ? png : await sharp(png)
       .extract({ left: Math.round(width / 4), top: Math.round(height / 4), width: Math.round(width / 2), height: Math.round(height / 2) })
       .png()
       .toBuffer();

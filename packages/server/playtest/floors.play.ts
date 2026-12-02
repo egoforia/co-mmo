@@ -14,6 +14,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { buildFloors, collides, generateRegion, newCharacter, regionDef, type Stairway } from '@co-mmo/shared';
 import { account, app } from '../test/helpers.ts';
 import { giveFloors, goLive, playWorld } from './harness.ts';
+import { tileOnScreen } from './screen.ts';
 import { holdKey } from './keys.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -65,9 +66,11 @@ describe('floors', () => {
     await context.addInitScript((t) => localStorage.setItem('co-mmo.token', t), token);
     await page.goto(`${world.base}/`);
     await page.waitForSelector('#game canvas', { timeout: 20_000 });
-    await page.waitForTimeout(1500);
-    const canvas = (await page.locator('#game canvas').boundingBox())!;
-    const centre = { x: canvas.x + canvas.width / 2, y: canvas.y + canvas.height / 2 };
+    // On a busy runner the land can take a while to show: wait for it, not a fixed time.
+    await page.waitForFunction(() => {
+      const scene = (window as unknown as { scene?: { shown?: boolean; me?: { body?: unknown } } }).scene;
+      return Boolean(scene?.shown && scene.me?.body);
+    }, undefined, { timeout: 30_000 });
     const floor = () => app!.world.home.position(id)?.floor ?? 0;
 
     // The shop we stand in, selected, gets its floors from the inspector.
@@ -75,7 +78,8 @@ describe('floors', () => {
     await page.waitForSelector('#editor:not([hidden]) .editor-rail');
     // These changes are for everyone at once, not drafts.
     await goLive(page);
-    await giveFloors(page, centre, 1, 1);
+    // The tile we stand on, wherever the camera put it.
+    await giveFloors(page, await tileOnScreen(page, start.x, start.y), 1, 1);
     await expect.poll(() => world.store.worldEdits('sanctum').edits.length, { timeout: 10_000 }).toBe(1);
     // The same stairs, besides the names the land gives them (world-edits/names.ts).
     const unnamed = (list: Stairway[]) => list.map(({ id: _, ...s }) => s);

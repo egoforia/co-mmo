@@ -18,7 +18,6 @@
     "packages/client/src/world-scene/atmosphere.ts": 434,
     "packages/client/src/world-scene/avatars.ts": 478,
     "packages/client/src/world-scene/regions.ts": 581,
-    "packages/server/src/admin.ts": 1233,
     "packages/server/src/api-log.ts": 622,
     "packages/server/src/app.ts": 519,
     "packages/server/src/art-studio.ts": 710,

@@ -32,6 +32,7 @@ import {
   when,
 } from './state.ts';
 import { guideTilesHtml, pickedTiles } from './guide-tiles.ts';
+import { defaultsHtml, wireReferenceDefaults } from './reference-defaults.ts';
 
 /** What one recipe sent, step by step; with `other`, prompt lines that differ from it are marked. */
 export function recipeHtml(recipe: Recipe | undefined, other?: Recipe, planned = false): string {
@@ -89,6 +90,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
     <header><h2>${esc(review.title)}</h2><button type="button" class="quiet" data-close aria-label="Close">✕</button></header>
     <div class="dialog-body">
       <p class="note">This is everything that will be sent to the AI model${many ? 's' : ''}. Nothing is painted until you approve it.</p>
+      ${review.unused ? `<p class="ref-warning">⚠ ${esc(review.unused)}</p>` : ''}
       ${ask.what === 'view' ? sourcesHtml(ask) : ''}
       ${review.references ? referencesHtml(review) : ''}
       ${ask.what === 'paint' ? guideTilesHtml(review) : ''}
@@ -136,6 +138,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       void openReview(withRefs(cur), takesNote, note);
     });
   }
+  wireReferenceDefaults(d, ask, review, (next) => void openReview(next, takesNote, note));
   const refPicker = d.querySelector<HTMLSelectElement>('.ref-picker');
   refPicker?.addEventListener('change', () => {
     const id = refPicker.value;
@@ -330,12 +333,14 @@ export function referencesHtml(review: Review): string {
         <label><strong>Reference Images</strong> <small>(${currentRefs.length})</small></label>
         <span class="note">Guide character design, palette, and style. Choose a specific version when multiple exist.</span>
       </div>
+      ${defaultsHtml(review)}
       <div class="ref-chips">
         ${currentRefs.length ? currentRefs.map((ref, idx) => `
           <div class="ref-chip" data-ref-id="${esc(ref.id)}">
             ${ref.url ? `<img src="${esc(ref.url)}" alt="" class="ref-chip-img">` : '<span class="ph">?</span>'}
             <div class="ref-chip-body">
               <span class="ref-chip-name" title="${esc(ref.name)}">${esc(ref.name)}</span>
+              ${ref.warning ? `<span class="ref-warning" title="${esc(ref.warning)}">⚠ ${esc(ref.warning)}</span>` : ''}
               ${ref.availableVersions && ref.availableVersions.length > 1 ? `
                 <select class="ref-version-select" data-ref-index="${idx}" title="Select reference version">
                   ${ref.availableVersions.map((v) => `

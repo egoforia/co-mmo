@@ -608,6 +608,31 @@ export const SHOTS: Shot[] = [
     mustSee: ['the review dialog for the herb rack', 'a tile picker saying the guide shows 3 × 1 tiles, not its own 2 × 1, with a button back to its own footprint', 'the prompt names 3 tiles and the last picture sent is the footprint guide'],
   },
   {
+    name: 'art-studio-review-references',
+    hideUi: true,
+    about: "The paint review for the sea cave rock face with its references changed: warnings on a reference the game never shows and on an earlier version, and a button to make these its default references.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await page.fill('.dock-left input[name=search]', 'rock face');
+      await page.click('.asset-list button[data-asset="sea-cave-rock-face"]');
+      // The shot server has no image model, so the review is answered as the server shapes it (reference-choice.ts).
+      await page.route('**/api/admin/art/review', (route) => route.fulfill({ json: {
+        title: 'Paint Sea cave rock face again', estimateUsd: 0.039, fingerprint: 'shot-refs',
+        parts: [{ name: 'Sea cave rock face', recipe: { at: 0, steps: [{ label: 'Sea cave rock face', media: 'picture', provider: 'gemini', model: 'gemini-3.1-flash-image', prompt: 'Subject: Sea cave rock face (tile).', pictures: [], settings: ['1:1', '1K'], usd: 0.039 }] } }],
+        references: [
+          { id: 'sea-cave-wall', assetId: 'sea-cave-wall', versionId: 'current', name: 'Sea cave rock', url: '/art/sea-cave-wall.png' },
+          { id: 'sea-cave-floor@v1', assetId: 'sea-cave-floor', versionId: 'v1', name: 'Sea cave floor (v1)', url: '/art/sea-cave-floor.png', warning: 'This is an earlier version. The game shows the current one.' },
+          { id: 'shore-sunken-galleon-floor', assetId: 'shore-sunken-galleon-floor', versionId: 'current', name: 'The Sunken Galleon floor', url: '/art/shore-sunken-galleon-floor.png', warning: 'The game never shows this picture: The Sunken Galleon is drawn with galleon-deck instead.' },
+        ],
+        referenceDefaults: { saved: false, isDefault: false },
+      } }));
+      await page.click('.dock-right [data-art-review]');
+      await page.waitForSelector('.ref-defaults');
+    },
+    mustSee: ['the review dialog lists three reference pictures', 'the second and third say why the game does not show them', 'a note that the references were changed for this painting only, with a button to make them its default references'],
+  },
+  {
     name: 'art-studio-paint-pick',
     about: "The Paint workspace's Items page with a picture's card clicked: it is outlined and the Inspector shows it.",
     page: '/art-studio.html#art/items',

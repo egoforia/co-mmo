@@ -255,6 +255,22 @@ The world's atmosphere (`packages/server/src/assets/atmosphere-art.ts`) is seven
 - `npm run atmosphere-art` paints the missing ones (or `--only <id>`), retries once with the reason, and ships each at its game size with a manifest entry. It runs through the art tools' meter. `--process-only` cuts them again from the kept originals for free.
 - A layer whose picture is missing is not drawn. Foot shadows draw as one layer per surface (the ground, a room's floor, a storey's floor), so they batch instead of costing a shader switch each.
 
+## 9c. Reference Pictures for Repaints
+
+A repaint in the Art Studio sends the reference pictures its recipe names
+(the kit asset's `references`, plus the picture itself). The review lists
+them; the Owner can add, drop or pick another version of each for that
+painting, and **Make these its default references** saves them, so every
+later repaint of that picture starts from them (kept in the database,
+`art-studio/reference-choice.ts`); **Back to its usual references** drops
+the saved ones.
+
+The review warns about a picture players never see, so a repaint is not
+steered by it: a reference, or the picture being painted, that the game
+does not show (a building's floor or wall drawn with kit tiles instead, a
+building look no land has, a biome no land is), and an earlier or first
+shipped version of a picture the game now shows newer.
+
 ## 10. Image Models and Providers
 
 Pictures are painted by Google AI Studio (Gemini image models) or by any

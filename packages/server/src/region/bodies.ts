@@ -31,6 +31,17 @@ export class Bodies {
     private readonly s: RegionState,
   ) {}
 
+  /** How far the nearest body with something left on it lies, within reach; undefined when none is. */
+  lootReach(p: PlayerState): number | undefined {
+    let best: number | undefined;
+    for (const b of this.s.bodies) {
+      if (b.floor !== p.floor || !b.loot.length) continue;
+      const d = Math.hypot(b.x - p.x, b.y - p.y);
+      if (d <= SEARCH_RANGE && (best === undefined || d < best)) best = d;
+    }
+    return best;
+  }
+
   /**
    * Opens the loot window of the nearest body in reach with something on it;
    * false when there is none. An empty body only gets a word, so E still acts

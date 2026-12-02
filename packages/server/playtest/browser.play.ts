@@ -12,6 +12,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium, type Browser, type Page } from 'playwright';
 import { app } from '../test/helpers.ts';
 import { playWorld } from './harness.ts';
+import { holdKey } from './keys.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const clientDir = resolve(root, 'packages/client/dist');
@@ -69,9 +70,8 @@ describe('the robot plays in a browser', () => {
     const before = { ...app!.world.regionOf(id)!.position(id)! };
     await page.locator('#game canvas').click();
     // A browser without a graphics card draws few frames a second, so hold the key a while.
-    await page.keyboard.down('ArrowLeft');
-    await expect.poll(() => app!.world.regionOf(id)!.position(id)!.x, { timeout: 20_000, message: 'walking left with the arrow key moves the player' }).toBeLessThan(before.x - 1.5);
-    await page.keyboard.up('ArrowLeft');
+    const walked = await holdKey(page, 'ArrowLeft', () => app!.world.regionOf(id)!.position(id)!.x < before.x - 1.5, 20_000);
+    expect(walked, 'walking left with the arrow key moves the player').toBe(true);
 
     // Pray with G, wish, and grant it from the card.
     await page.keyboard.press('g');
@@ -88,7 +88,9 @@ describe('the robot plays in a browser', () => {
     // The bag shows the wished lantern.
     await page.keyboard.press('i');
     await page.waitForSelector('#inventory:not([hidden])');
-    expect.soft(await page.textContent('#inventory'), 'the bag shows the lantern').toMatch(/lantern/i);
+    // The bag shows pictures; each slot names its item for screen readers.
+    const labels = await page.locator('#inventory [aria-label]').evaluateAll((els) => els.map((e) => e.getAttribute('aria-label')).join(' | '));
+    expect.soft(labels, 'the bag shows the lantern').toMatch(/lantern/i);
     await page.screenshot({ path: resolve(shots, 'bag.png') });
     await page.keyboard.press('Escape');
 
@@ -107,16 +109,15 @@ describe('the robot plays in a browser', () => {
       await gods.screenshot({ path: resolve(shots, `gods-view-${tab}.png`), fullPage: true });
     }
 
-    // The Art tab lists the building kit's looks, each with a button to paint its sheet.
-    await gods.click('nav [data-tab="art"]');
-    await gods.click('a[href="#art/looks"]');
+    // The Art Studio (God's View's Art tab moved there) lists the building kit's looks, each with a button to paint its sheet.
+    await gods.goto(`${world.base}/art-studio.html#art/looks`);
     await gods.waitForSelector('.look', { timeout: 15_000 });
     expect.soft(await gods.textContent('.looks'), 'the building looks list the castle\'s stone').toMatch(/castle/i);
     expect.soft(await gods.locator('.look [data-art-review]').count(), 'each look has a paint button').toBeGreaterThan(3);
     await gods.screenshot({ path: resolve(shots, 'gods-view-art-looks.png'), fullPage: true });
 
-    // The Buildings page lists every building with how it stands, and furniture footprints to change.
-    await gods.click('a[href="#art/buildings"]');
+    // Its Buildings page lists every building with how it stands, and furniture footprints to change.
+    await gods.goto(`${world.base}/art-studio.html#art/buildings`);
     await gods.waitForSelector('.building', { timeout: 15_000 });
     expect.soft(await gods.textContent('.buildings'), 'the buildings list the Arcanum').toMatch(/Arcanum/);
     expect.soft(await gods.locator('form.footprint').count(), 'furniture footprints can be changed').toBeGreaterThan(3);

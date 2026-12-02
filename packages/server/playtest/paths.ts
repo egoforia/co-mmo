@@ -21,9 +21,10 @@ export function openTile(map: RegionMap, tx: number, ty: number): boolean {
 /**
  * Tile centres from `from` to the nearest open tile whose centre is within
  * `near` tiles of `to` (the tile holding `to` when `near` is 0), or undefined
- * when no such tile can be reached.
+ * when no such tile can be reached. `taken` holds tiles (y * width + x) others
+ * stand on, to walk around.
  */
-export function findPath(map: RegionMap, from: Point, to: Point, near = 0): Point[] | undefined {
+export function findPath(map: RegionMap, from: Point, to: Point, near = 0, taken?: Set<number>): Point[] | undefined {
   const w = map.width;
   const start = Math.floor(from.y) * w + Math.floor(from.x);
   const goal = (tx: number, ty: number) =>
@@ -40,7 +41,7 @@ export function findPath(map: RegionMap, from: Point, to: Point, near = 0): Poin
       const nx = tx + dx;
       const ny = ty + dy;
       const next = ny * w + nx;
-      if (!openTile(map, nx, ny) || came[next] !== -1) continue;
+      if (!openTile(map, nx, ny) || came[next] !== -1 || taken?.has(next)) continue;
       if (dx && dy && !(openTile(map, tx + dx, ty) && openTile(map, tx, ty + dy))) continue;
       came[next] = at;
       queue.push(next);

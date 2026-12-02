@@ -97,9 +97,9 @@ describe('edit mode', () => {
 
     // The free camera pans with D; the character stays where they stand.
     const before = await where(page);
-    await page.keyboard.down('d');
     // Headless drawing runs few frames a second: hold the key a while.
-    await page.waitForTimeout(2000);
+    await page.keyboard.down('d');
+    await expect.poll(async () => (await where(page)).view.x - before.view.x, { timeout: 10_000 }).toBeGreaterThan(50).catch(() => undefined);
     await page.keyboard.up('d');
     const after = await where(page);
     expect.soft(after.view.x - before.view.x, 'the camera panned east').toBeGreaterThan(50);

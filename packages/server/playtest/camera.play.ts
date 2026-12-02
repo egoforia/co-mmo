@@ -12,6 +12,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { buildingKit, collides, generateRegion, newCharacter, regionDef } from '@co-mmo/shared';
 import { account, app } from '../test/helpers.ts';
 import { playWorld } from './harness.ts';
+import { holdKey } from './keys.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const clientDir = resolve(root, 'packages/client/dist');
@@ -33,9 +34,7 @@ afterAll(async () => {
 
 /** Holds a key until the player stands where `done` says, or a while has passed. */
 async function walk(page: Page, key: string, done: () => boolean, ms = 15_000): Promise<void> {
-  await page.keyboard.down(key);
-  await expect.poll(done, { timeout: ms }).toBe(true).catch(() => undefined);
-  await page.keyboard.up(key);
+  await holdKey(page, key, done, ms);
 }
 
 describe('the isometric camera', () => {
@@ -55,7 +54,8 @@ describe('the isometric camera', () => {
     expect(buildingKit.kitHouse(shop), 'the Arcanum is a kit house').toBeDefined();
     const { id, token } = account(world.store, 'Robo');
     // On the lane that runs west from the doorstep, far enough off to see the house from outside.
-    const start = { x: shop.door.x - 8, y: shop.door.y + 3 };
+    // The middle of that tile: players stand on tile middles, and a corner would be settled half a tile off.
+    const start = { x: shop.door.x - 8 + 0.5, y: shop.door.y + 3 + 0.5 };
     expect(collides(map, start.x, start.y), 'the lane is open').toBe(false);
     world.store.savePosition(id, start.x, start.y, 'sanctum', newCharacter());
     await context.addInitScript((t) => localStorage.setItem('co-mmo.token', t), token);

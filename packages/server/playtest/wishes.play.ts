@@ -5,7 +5,7 @@
 // into the wished land.
 
 import { describe, expect, it } from 'vitest';
-import { itemCount, type ContentEntry, type ContentMessage, type ServerMessage } from '@co-mmo/shared';
+import { copiesOf, copyBase, type ContentEntry, type ContentMessage, type ServerMessage } from '@co-mmo/shared';
 import type { Bot } from './bot.ts';
 import { unreachable } from './checks.ts';
 import { playWorld } from './harness.ts';
@@ -39,9 +39,14 @@ describe('the robot makes wishes', () => {
     const lanternEntry = lantern && (await granted(bot, lantern.card.title, since));
     expect.soft(lanternEntry, 'the lantern was granted').toBeDefined();
     if (lanternEntry) {
-      expect.soft(itemCount(bot.character, lanternEntry.id), 'the lantern is in the bag').toBe(1);
+      // Wished gear arrives as a piece of its own (a copy, docs/crafting.md), under its own id.
+      const pieces = () => copiesOf(bot.character.inventory, lanternEntry.id);
+      const inBag = (m: ServerMessage) => m.t === 'character' && copiesOf(m.character.inventory, lanternEntry.id).length > 0;
+      if (!pieces().length) await bot.waitFor(inBag, { since, what: 'the lantern in the bag' }).catch(() => undefined);
+      expect.soft(pieces().length, 'the lantern is in the bag').toBe(1);
       expect.soft(await painted(bot, lanternEntry.id, since), 'the lantern is painted').toBe(true);
-      await bot.ask({ t: 'equip', item: lanternEntry.id }, (m) => m.t === 'character' && Object.values(m.character.equipment).includes(lanternEntry.id), 'the lantern to be worn');
+      const piece = pieces()[0];
+      if (piece) await bot.ask({ t: 'equip', item: piece }, (m) => m.t === 'character' && Object.values(m.character.equipment).some((id) => id && copyBase(id) === lanternEntry.id), 'the lantern to be worn');
     }
 
     // A creature: three appear nearby, and one can be fought and looted.

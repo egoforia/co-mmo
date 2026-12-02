@@ -229,7 +229,9 @@ prompt builders; never write style sentences anywhere else.
 set its tiles live in `world/map.ts`; what the layouts share (gates, building
 sizes, `placer`, `creatures`) in `world/layout-kit.ts`. Floors, world edits,
 places and home lands import those two, never `world.ts`, which imports them
-(so no import cycle); `world.ts` re-exports both for everyone else. `places.ts` adds the launch lands' great places (temple,
+(so no import cycle); `world.ts` re-exports both for everyone else. The
+launch lands' own layouts are `world/sanctum.ts` and `world/layouts.ts` (Woods,
+Shore, Desert, wished lands), and `world/glades.ts` cuts trails to every glade. `places.ts` adds the launch lands' great places (temple,
 caves, castle, palaces, tomb and wonders, joined by roads and bridges) and
 `lands.ts` their creatures, treasures, people and quests. Every picture
 they need is a description: buildings in `land-buildings.ts`, the rest in

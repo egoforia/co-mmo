@@ -44,8 +44,7 @@
     "packages/shared/src/home-lands/frostpeak.ts": 645,
     "packages/shared/src/kit.ts": 420,
     "packages/shared/src/rpg.ts": 568,
-    "packages/shared/src/workshop.ts": 583,
-    "packages/shared/src/world.ts": 689
+    "packages/shared/src/workshop.ts": 583
   },
   "cycles": [
     "packages/client/src/art-studio/canvas.ts",

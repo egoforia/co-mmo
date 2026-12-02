@@ -3,7 +3,7 @@
 // leaves the world for everyone and comes back when it wakes.
 
 import { describe, expect, it } from 'vitest';
-import { itemCount, type ContentMessage, type ServerMessage } from '@co-mmo/shared';
+import { copyBase, type Character, type ContentMessage, type ServerMessage } from '@co-mmo/shared';
 import { api } from '../test/helpers.ts';
 import { playWorld } from './harness.ts';
 
@@ -26,7 +26,13 @@ describe('the robot plays with wishes switched off and on', () => {
     const silver = ring && (await entry(ring.card.title, since));
     expect(goats && silver, 'both wishes were granted').toBeTruthy();
     if (!goats || !silver) return;
-    await owner.ask({ t: 'equip', item: silver.id }, (m) => m.t === 'character' && Object.values(m.character.equipment).includes(silver.id), 'the ring to be worn');
+    // Wished gear arrives as a piece of its own (a copy, docs/crafting.md), under its own id.
+    const isRing = (id: string | null | undefined) => !!id && copyBase(id) === silver.id;
+    const worn = (c: Character) => Object.values(c.equipment).some(isRing);
+    const inBag = (c: Character) => c.inventory.filter((s) => isRing(s.item));
+    const ringPiece = () => inBag(owner.character)[0]?.item ?? silver.id;
+    if (!inBag(owner.character).length) await owner.waitFor((m) => m.t === 'character' && inBag(m.character).length > 0, { since, what: 'the ring in the bag' }).catch(() => undefined);
+    await owner.ask({ t: 'equip', item: ringPiece() }, (m) => m.t === 'character' && worn(m.character), 'the ring to be worn');
 
     const goatsSeen = async () => {
       await player.tick();
@@ -39,16 +45,16 @@ describe('the robot plays with wishes switched off and on', () => {
     expect.soft((await admin(goats.id, 'off')).status, 'the goats can be switched off').toBe(200);
     await expect.poll(goatsSeen, { timeout: 5000, message: 'switched-off goats leave the world' }).toBe(0);
     expect.soft((await admin(silver.id, 'off')).status, 'the ring can be switched off').toBe(200);
-    await expect.poll(async () => (await owner.tick(), Object.values(owner.character.equipment).includes(silver.id)), { timeout: 5000, message: 'a sleeping ring is taken off' }).toBe(false);
-    expect.soft(itemCount(owner.character, silver.id), 'the sleeping ring stays in the bag').toBe(1);
-    const sleeping = await owner.ask({ t: 'equip', item: silver.id }, (m) => m.t === 'notice' || (m.t === 'character' && Object.values(m.character.equipment).includes(silver.id)), 'an answer to wearing a sleeping ring').catch(() => null);
+    await expect.poll(async () => (await owner.tick(), worn(owner.character)), { timeout: 5000, message: 'a sleeping ring is taken off' }).toBe(false);
+    expect.soft(inBag(owner.character).length, 'the sleeping ring stays in the bag').toBe(1);
+    const sleeping = await owner.ask({ t: 'equip', item: ringPiece() }, (m) => m.t === 'notice' || (m.t === 'character' && worn(m.character)), 'an answer to wearing a sleeping ring').catch(() => null);
     expect.soft(sleeping?.t, 'a sleeping ring cannot be worn').not.toBe('character');
 
     // On again: the goats come back and the ring can be worn.
     expect.soft((await admin(goats.id, 'on')).status, 'the goats can be switched on').toBe(200);
     await expect.poll(goatsSeen, { timeout: 5000, message: 'the goats come back' }).toBeGreaterThan(0);
     expect.soft((await admin(silver.id, 'on')).status, 'the ring can be switched on').toBe(200);
-    await owner.ask({ t: 'equip', item: silver.id }, (m) => m.t === 'character' && Object.values(m.character.equipment).includes(silver.id), 'the woken ring to be worn');
+    await owner.ask({ t: 'equip', item: ringPiece() }, (m) => m.t === 'character' && worn(m.character), 'the woken ring to be worn');
 
     // Undo: the goats are gone for good, and stay gone.
     expect.soft((await admin(goats.id, 'undo')).status, 'the goats can be undone').toBe(200);

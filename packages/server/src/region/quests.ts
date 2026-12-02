@@ -53,6 +53,9 @@ export class Quests {
         npc = n;
       }
     }
+    // A body with loot closer than the person wins: E beside a fallen foe searches it, even in a busy town.
+    const loot = this.looting.lootReach(p);
+    if (npc && loot !== undefined && loot < best && this.looting.search(p)) return;
     if (npc) this.s.credit(npc.id, p, 'talk');
     if (!npc && this.looting.search(p)) return;
     if (!npc && this.gather(p)) return;

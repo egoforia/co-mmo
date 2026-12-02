@@ -979,11 +979,12 @@ export class Region {
         const view = thinOut({ players, creatures, bodies, npcs }, p, this.s.tickCount + p.phase, farEvery);
         p.crowd = crowdOf(view, farEvery);
         const marks = allMarks.filter(near);
+        // The character first: a level gained this tick raises health past the old maximum.
+        this.s.flush(p);
         p.conn.send({
           t: 'snapshot', tick: this.s.tickCount, ack: p.ack, x: p.x, y: p.y, ...(p.floor ? { floor: p.floor } : {}), ...(p.to ? { to: p.to } : {}), hp: Math.ceil(p.character.hp), energy: Math.floor(p.character.energy), ...fallenFor(this.fallen.secondsLeft(p, now)), ...statusesFor(p, now),
           players: view.players, creatures: view.creatures, bodies: view.bodies, npcs: view.npcs, ...(view.kept.length ? { kept: view.kept } : {}), ...(marks.length ? { marks } : {}), online,
         });
-        this.s.flush(p);
       }
     });
 

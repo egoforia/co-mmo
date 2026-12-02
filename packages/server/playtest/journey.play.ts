@@ -3,7 +3,7 @@
 // fights, loots bodies, learns a power and uses it, and trades at a shop.
 
 import { describe, expect, it } from 'vitest';
-import { QUESTS, goldOf, itemCount, type Character } from '@co-mmo/shared';
+import { QUESTS, SHOPS, goldOf, itemCount, type Character } from '@co-mmo/shared';
 import type { Bot, FightResult } from './bot.ts';
 import { playWorld } from './harness.ts';
 
@@ -45,7 +45,10 @@ describe('the robot plays the first quests', () => {
 
     // Old Bramble, in her cottage in the Woods.
     expect(await bot.travelTo('woods')).toBe(true);
+    let since = bot.mark();
     const bramble = await bot.talkTo('old-bramble');
+    // The finished quest comes with the region's next send of the character, just after her words.
+    await bot.waitFor((m) => m.t === 'character' && Boolean(quest(m.character, 'meet-bramble')?.done), { since, what: 'the first quest to be done' }).catch(() => undefined);
     expect.soft(bramble?.text, 'Old Bramble thanks the pilgrim').toContain(QUESTS['meet-bramble']!.thanks);
     expect.soft(quest(bot.character, 'meet-bramble')?.done, 'the first quest is done').toBe(true);
     expect.soft(bramble?.offer?.quest, 'Old Bramble offers the next quest').toBe('mushroom-trouble');
@@ -57,7 +60,9 @@ describe('the robot plays the first quests', () => {
     expect.soft(mushrooms.won, 'mushrooms defeated').toBeGreaterThanOrEqual(4);
     expect.soft(bot.character.xp + bot.character.level * 1000, 'fighting earns XP').toBeGreaterThan(xp);
     expect.soft(quest(bot.character, 'mushroom-trouble')?.count, 'the quest counts the mushrooms').toBeGreaterThanOrEqual(4);
+    since = bot.mark();
     const thanks = await bot.talkTo('old-bramble');
+    await bot.waitFor((m) => m.t === 'character' && m.character.abilities.includes('power-strike'), { since, what: 'Power Strike to be learned' }).catch(() => undefined);
     expect.soft(thanks?.text, 'Old Bramble thanks them for the mushrooms').toContain(QUESTS['mushroom-trouble']!.thanks);
     expect.soft(bot.character.abilities, 'Power Strike is learned').toContain('power-strike');
 
@@ -84,7 +89,7 @@ describe('the robot plays the first quests', () => {
     const marina = await bot.talkTo('marina');
     expect.soft(marina?.shop, 'Marina keeps a shop').toBe(true);
     const tonics = itemCount(bot.character, 'tonic');
-    if (goldOf(bot.character) >= 8) {
+    if (goldOf(bot.character) >= SHOPS.marina!.sells.find((o) => o.item === 'tonic')!.price) {
       await bot.ask({ t: 'shop', action: 'buy', npc: 'marina', id: 'tonic' }, (m) => m.t === 'character' && itemCount(m.character, 'tonic') === tonics + 1, 'a Tonic to be bought');
     }
     const caps = itemCount(bot.character, 'mushroom-cap');

@@ -201,7 +201,8 @@ export class Bot {
       if (stuck || (typeof target === 'function' && Date.now() - route.plannedAt > 1000)) {
         if (stuck && ++replans > 3) return fail(`stuck at (${fmt(p)}), ${d.toFixed(1)} tiles away.`);
         if (stuck) lastProgress = Date.now();
-        if (!this.plan(route)) return fail(`no way there from (${fmt(p)}).`);
+        // Someone may stand in the way (a tile holds one body): stuck, plan around everyone.
+        if (!this.plan(route, stuck)) return fail(`no way there from (${fmt(p)}).`);
       }
       this.stepAlong(route);
     }
@@ -455,15 +456,28 @@ export class Bot {
     for (let i = 0; i < 20 && this.pending.length; i++) await this.tick();
   }
 
-  private plan(route: Route): boolean {
+  private plan(route: Route, aroundOthers = false): boolean {
     const to = route.target();
     route.plannedAt = Date.now();
     if (!to) return false;
-    const path = findPath(this.map, this.at, to, route.near);
+    const path = (aroundOthers && findPath(this.map, this.at, to, route.near, this.takenTiles())) || findPath(this.map, this.at, to, route.near);
     if (!path) return false;
     route.path = path;
     route.i = 0;
     return true;
+  }
+
+  /** Tiles other players, creatures and people stand on (or are stepping between). */
+  private takenTiles(): Set<number> {
+    const taken = new Set<number>();
+    const s = this.snapshot;
+    if (!s) return taken;
+    const floor = this.at.floor ?? 0;
+    for (const o of [...s.players.filter((pl) => pl.id !== this.you.id), ...s.creatures, ...s.npcs]) {
+      if ((o.floor ?? 0) !== floor) continue;
+      for (const dx of [-0.49, 0.49]) for (const dy of [-0.49, 0.49]) taken.add(Math.floor(o.y + dy) * this.map.width + Math.floor(o.x + dx));
+    }
+    return taken;
   }
 
   /** Sends one step toward the route's next waypoint. */

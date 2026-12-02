@@ -137,12 +137,20 @@ function staleDocPaths() {
   const docs = [join(root, 'CLAUDE.md'), ...readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md')).map((f) => join(root, 'docs', f))];
   const skills = join(root, '.claude/skills');
   if (existsSync(skills)) for (const s of readdirSync(skills)) if (existsSync(join(skills, s, 'SKILL.md'))) docs.push(join(skills, s, 'SKILL.md'));
+  // Judged against git, not the disk: CI checks out a lean copy, and build
+  // output (packages/client/dist) is ignored by git but named on purpose.
+  const tracked = execFileSync('git', ['ls-files'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 }).split('\n');
+  const known = new Set(tracked);
+  for (const f of tracked) for (let i = f.indexOf('/'); i > 0; i = f.indexOf('/', i + 1)) known.add(f.slice(0, i));
+  const ignored = (path) => {
+    try { execFileSync('git', ['check-ignore', '-q', '--no-index', path], { cwd: root }); return true; } catch { return false; }
+  };
   const stale = new Set();
   for (const doc of docs) {
     for (const m of readFileSync(doc, 'utf8').matchAll(/`(packages\/[^`\s]+)`/g)) {
-      const path = m[1].replace(/[:#].*$/, '').replace(/[.,]$/, '');
-      if (/[*<>{}$]/.test(path)) continue;
-      if (!existsSync(join(root, path))) stale.add(`${relative(root, doc)}: ${path}`);
+      const path = m[1].replace(/[:#].*$/, '').replace(/[.,]$/, '').replace(/\/$/, '');
+      if (/[*<>{}$]|\.\.\./.test(m[1])) continue;
+      if (!known.has(path) && !ignored(path) && !ignored(`${path}/`)) stale.add(`${relative(root, doc)}: ${path}`);
     }
   }
   return [...stale].sort();

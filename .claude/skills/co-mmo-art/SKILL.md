@@ -71,6 +71,10 @@ Where things are:
   darker than its biome's ground. Water tiles set `water: true` so they get
   the profile's `water` words. `npm run surfaces` measures every biome's pair
   for free; a kit tile painted too busy is painted once more, told why.
+- Moving water, lava and fire (the Owner, 2026-12-02): the game slides and
+  fades painted pictures for big surfaces, and fire gets short painted frame
+  strips; video stays on hold. The ground never moves. Rules in
+  `docs/ground-and-water.md`, Moving pictures.
 - Things that stand on tiles (set pieces, props with a footprint, furniture)
   are painted, in an isometric style, standing on exactly their footprint
   (`artFootprint` in shared, `footprintWords` in `assets/style.ts`) and sized

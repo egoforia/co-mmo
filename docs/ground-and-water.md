@@ -114,5 +114,37 @@ On 2026-12-02 the shipped tiles measured:
   or painted overlay patches scattered by the game, would hide it further.
 - **Shoreline pieces.** Painted edge strips where water meets ground (a dark
   wet rim, a few stones), placed by the game from the tile map.
-- **Moving water.** Water is a still picture; a slow drift of its glints would
-  help it read as water.
+- **Moving pictures.** Water, lava and fire are still pictures today; how
+  they will move is decided below.
+
+## Moving pictures
+
+Decided by the Owner on 2026-12-02: water and lava move by the game sliding
+and fading their painted pictures, and fire gets a short painted frame strip.
+Sliding and fading a painted picture counts as art from the image model: it
+moves painted pixels and draws nothing new, like the weather layers
+(`docs/art-pipeline.md`, Atmosphere). Video stays on hold. Not built yet.
+
+| Way | What moves | Cost | For |
+| --- | --- | --- | --- |
+| The game moves painted pictures | The water tile drifts slowly under a second copy of itself; painted glint sprites fade in and out; lamp light flickers (as today) | Free | Water, lava, cloud sea, fire's light |
+| Painted frame strips | The image model paints a short loop on one sheet, like a walk strip (fire 6 frames, lava bubbles 4) | About $0.04-0.12 a sheet, reviewed before paying | Fire, torches, braziers, small magic |
+
+Rules for anything that moves:
+
+1. **The ground never moves.** Only water, lava, fire and effects do.
+2. **Big surfaces move slowly and a little.** Water drifts about one tile
+   every 8 to 12 seconds; only glints blink. A fight on a lakeshore must not
+   feel busy.
+3. **Small hot things move fast.** Fire at 8 to 12 frames a second, its
+   outline steady so it never pops.
+4. **Loops close.** The last frame leads into the first; a drifting tile
+   repeats seamlessly in space and time.
+5. **Light and picture move together.** A torch's frames and its light's
+   flicker share one beat.
+6. **Never brighter than the still.** Motion adds no glow the still picture
+   does not have.
+7. **Cheap to draw.** One shared texture and timer per kind, never a sprite
+   per tile; paused off screen. A reduced-motion setting stills it all.
+8. **Watched before shown.** Every moving picture is reviewed in motion with a
+   checklist (seams, popping, loop jump, outline wobble), as walks are.

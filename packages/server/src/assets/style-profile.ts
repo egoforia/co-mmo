@@ -83,7 +83,7 @@ export const FLAT_ISOMETRIC: StyleProfile = {
       'Not a block, diamond, island or platform: no sides, thickness, border, frame or horizon.',
       'It is the stage creatures stand on, not a subject: calm and low in contrast, every shape within a few close shades of one mid-dark colour, with no near-black gaps or outlines between shapes.',
       'Built from three to six big soft faceted patches, each about a quarter to a third of the tile across, in two or three close tones, plus at most a handful of small accent marks; never a carpet of hundreds of leaves, blades, pebbles or specks.',
-      'Even lighting, no single landmark or centre point, and edges that run on seamlessly into copies of itself on all four sides.',
+      'Even lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.',
     ].join('\n'),
     negatives: ['isometric block', 'diamond shape', 'floating island', 'tile sides', 'drop shadow', 'perspective horizon', 'dense leaf carpet', 'grass blades', 'fine high-contrast noise', 'dark gaps between shapes', 'photo texture'],
   },
@@ -91,7 +91,7 @@ export const FLAT_ISOMETRIC: StyleProfile = {
   water: {
     framing: [
       'A water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.',
-      'No shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point; it runs on seamlessly into copies of itself on all four sides.',
+      'No shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.',
       'Built from a few broad flat faceted wave planes, each about a quarter of the tile across, in two or three close shades of one colour, plus at most a few small crisp glints of the accent colour.',
       'Clearly lighter or darker than the land of its biome and a different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
     ].join('\n'),

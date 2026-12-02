@@ -1,0 +1,27 @@
+# Checks the workflow files themselves with actionlint (docs/ci.md,
+# Security): wrong expressions, unknown inputs, untrusted text spliced into a
+# shell command. Runs only when .github/ changes.
+name: Workflows
+
+on:
+  pull_request:
+    paths:
+      - '.github/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  actionlint:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      # shellcheck is left off for now: the long report steps would need a
+      # cleanup pass first (docs/ci.md, debt plan).
+      - uses: docker://rhysd/actionlint:1.7.7
+        with:
+          args: -color -shellcheck=

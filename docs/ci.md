@@ -97,3 +97,18 @@ the pull request: the Owner decides.
 
 It measures the server and the network, not the browser: a slower frame in
 the client doesn't show here (the nightly playtests run the browser).
+
+### Security
+
+- **CodeQL** (`codeql.yml`): GitHub's code scanning on pull requests to main,
+  on main, and weekly. It looks for player input reaching a file path, a
+  query, a shell command or HTML. Findings show under the Security tab and on
+  the pull request. Tests, benches and the playtester are left out. Free while
+  the repository is public; a private one needs GitHub's paid Code Security.
+- **actionlint** (`workflows.yml`): checks workflow files when `.github/`
+  changes. Shell checks inside steps are off until the long report steps are
+  cleaned up.
+- **Dependabot** (`.github/dependabot.yml`): one grouped pull request a week
+  for npm packages (dev tools, game) and one for GitHub Actions. Security fixes
+  arrive on their own once Dependabot security updates are on in Settings.
+  Its pull requests go through the same checks as anyone's.

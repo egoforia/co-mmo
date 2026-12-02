@@ -1,0 +1,27 @@
+# Keeps dependencies and the actions the workflows use up to date (docs/ci.md,
+# Security). One grouped pull request a week per kind, so the Owner reviews a
+# handful, not dozens. Security fixes come on their own as soon as an advisory
+# is published (Settings > Code security > Dependabot security updates).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 3
+    groups:
+      dev-tools:
+        dependency-type: development
+        update-types: [minor, patch]
+      game:
+        dependency-type: production
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ['*']

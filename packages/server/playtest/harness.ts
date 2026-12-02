@@ -322,7 +322,14 @@ export async function warmUpSceneLighting(
     },
     { minFrames, consecutiveStableFrames },
     { timeout: timeoutMs },
-  );
+  ).catch(async (err: unknown) => {
+    // Say what the frames looked like, so a timeout shows whether they were too dark or never stopped changing.
+    const seen = await page.evaluate(() => {
+      const mon = (window as any).__playtestFrameMonitor;
+      return mon ? { frames: mon.frameCount - mon.startFrame, stableRun: mon.stableRun, canvasLum: mon.canvasLum, litLum: mon.litLum, pixelDiffPct: mon.pixelDiffPct, floor: (window as any).scene?.floor } : null;
+    }).catch(() => null);
+    throw new Error(`The scene never settled (want luminance >= ${minLuminance}, change < ${maxDiffPct}%): ${JSON.stringify(seen)}`, { cause: err });
+  });
 
   return (await handle.jsonValue()) as FrameStabilityStats;
 }

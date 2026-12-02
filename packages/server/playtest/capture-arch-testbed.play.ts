@@ -101,6 +101,13 @@ function filterShots(shots: ShotSpec[], filterRaw: string | undefined): ShotSpec
   });
 }
 
+
+/**
+ * The least a high-noon frame's centre may weigh (0-255). The Twilight Mythic
+ * ground is deep green (about 32 at noon in a headless browser), so this only
+ * tells a lit frame from night or the dark void, not pastel daylight.
+ */
+const NOON_LUMINANCE = 24;
 describe('clean-room architectural testbed captures', () => {
   it('captures all 25 clean-room combinations in arch-testbed', async () => {
     // High noon daylight at 12:00:00 (phase 0.5), 24-hour cycle, zero darkness, clear skies
@@ -143,7 +150,7 @@ describe('clean-room architectural testbed captures', () => {
     const warmStats = await warmUpSceneLighting(page, {
       minFrames: 4,
       consecutiveStableFrames: 1,
-      minLuminance: 120,
+      minLuminance: NOON_LUMINANCE,
       maxDiffPct: 1.0,
       timeoutMs: 45_000,
     });
@@ -167,13 +174,13 @@ describe('clean-room architectural testbed captures', () => {
         {
           minFrames: 2,
           consecutiveStableFrames: 1,
-          minLuminance: 120,
+          minLuminance: NOON_LUMINANCE,
           maxDiffPct: 1.0,
           timeoutMs: 30_000,
         },
       );
       const effectiveLum = s.floor >= 0 ? stats.canvasLum : stats.litLum;
-      expect(effectiveLum, `${s.id} should meet high-noon daylight luminance >= 120`).toBeGreaterThanOrEqual(120);
+      expect(effectiveLum, `${s.id} should meet high-noon daylight luminance >= ${NOON_LUMINANCE}`).toBeGreaterThanOrEqual(NOON_LUMINANCE);
       expect(stats.pixelDiffPct, `${s.id} frame pixel diff should be < 1%`).toBeLessThan(1.0);
 
       await page.screenshot({ path: shotPath, timeout: 60_000 });

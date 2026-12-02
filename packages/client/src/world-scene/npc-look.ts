@@ -1,6 +1,6 @@
 // A person's (NPC's) name tag and height, kept up to date from each snapshot.
 // A person stands as tall as their picture was painted until a size is chosen
-// for that picture in the Art Studio (creature-size.ts npcSize); then they are
+// for them in the Art Studio (creature-size.ts npcSize); then they are
 // fitted to that size's height, as monsters are, and back again when undone.
 
 import type Phaser from 'phaser';
@@ -15,7 +15,7 @@ export function makeNpc(scene: Phaser.Scene, metrics: FigureMetricsCache, n: Npc
   return a;
 }
 
-/** Names a person in view (asleep or not) and stands them at their picture's chosen size, if any. */
+/** Names a person in view (asleep or not) and stands them at their chosen size, if any. */
 export function npcLook(scene: Phaser.Scene, metrics: FigureMetricsCache, a: Avatar | undefined, n: NpcState): void {
   if (!a) return;
   a.label.setText(n.asleep ? `${n.name} (asleep)` : n.name);

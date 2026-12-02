@@ -447,7 +447,7 @@ export interface BodyState {
   race?: RaceId;
 }
 
-/** A person of the town (an NPC), where they are strolling now; `size` once one is chosen for their picture (creature-size.ts npcSize), else as painted. */
+/** A person of the town (an NPC), where they are strolling now; `size` once one is chosen for them (creature-size.ts npcSize), else as painted. */
 export interface NpcState {
   id: string;
   name: string;

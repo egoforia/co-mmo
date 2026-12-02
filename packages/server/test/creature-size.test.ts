@@ -40,34 +40,40 @@ describe("a monster's size", () => {
 });
 
 describe("a person's size", () => {
-  it('is chosen in the Art Studio for everyone drawn with one picture, shown to browsers, and undone', async () => {
+  it('is chosen in the Art Studio for one person, shown to browsers, and undone', async () => {
     const { store, base } = await start();
     const owner = account(store, 'Mara', 'owner');
     const player = account(store, 'Pell');
-    const pilgrim = (asset = 'sanctum-pilgrim') => npcView({ id: 'n1', name: 'Sister Amala', asset, x: 1, y: 1 });
-    const studio = async (id: string) => (await api(base, '/api/admin/art/assets', owner.token)).body.assets.find((a: any) => a.id === id);
+    const amala = () => npcView({ id: 'sister-amala', name: 'Sister Amala', asset: 'sanctum-pilgrim', x: 1, y: 1 });
+    const paul = () => npcView({ id: 'brother-paul', name: 'Brother Paul', asset: 'sanctum-pilgrim', x: 1, y: 1 });
+    const pilgrims = async () => (await api(base, '/api/admin/art/assets', owner.token)).body.assets.find((a: any) => a.id === 'sanctum-pilgrim').sizes;
 
-    expect(npcSize('sanctum-pilgrim')).toBeUndefined();
-    expect(pilgrim().size).toBeUndefined();
-    expect((await studio('sanctum-pilgrim'))?.sizes).toEqual([{ npc: 'sanctum-pilgrim', name: expect.any(String) }]);
+    expect(npcSize('sister-amala')).toBeUndefined();
+    expect(amala().size).toBeUndefined();
+    // Everyone drawn as a pilgrim is listed on their own, none sized yet.
+    expect(await pilgrims()).toEqual(expect.arrayContaining([{ npc: 'sister-amala', name: 'Sister Amala' }, { npc: 'brother-paul', name: 'Brother Paul' }]));
 
-    expect((await api(base, '/api/admin/npc-size/sanctum-pilgrim', player.token, 'PUT', { size: 'high' })).status).toBe(403);
-    expect((await api(base, '/api/admin/npc-size/sanctum-pilgrim', owner.token, 'PUT', { size: 'huge' })).body.message).toMatch(/Choose one of the sizes/);
+    expect((await api(base, '/api/admin/npc-size/sister-amala', player.token, 'PUT', { size: 'high' })).status).toBe(403);
+    expect((await api(base, '/api/admin/npc-size/sister-amala', owner.token, 'PUT', { size: 'huge' })).body.message).toMatch(/Choose one of the sizes/);
 
-    const set = await api(base, '/api/admin/npc-size/sanctum-pilgrim', owner.token, 'PUT', { size: 'high', name: 'Pilgrim' });
+    const set = await api(base, '/api/admin/npc-size/sister-amala', owner.token, 'PUT', { size: 'high', name: 'Sister Amala', art: 'sanctum-pilgrim' });
     expect(set.status).toBe(200);
-    expect(store.contentById(set.body.id)).toMatchObject({ godsView: true, definition: { kind: 'size', npc: 'sanctum-pilgrim', size: 'high', description: 'Every person drawn as Pilgrim stands tall.' } });
-    expect(pilgrim().size).toBe('high');
-    // Only the people drawn with that picture.
-    expect(pilgrim('zephyr-falcon').size).toBeUndefined();
-    expect((await studio('sanctum-pilgrim')).sizes[0]).toMatchObject({ npc: 'sanctum-pilgrim', size: 'high' });
+    expect(store.contentById(set.body.id)).toMatchObject({ godsView: true, definition: { kind: 'size', npc: 'sister-amala', art: 'sanctum-pilgrim', size: 'high', description: 'Sister Amala stands tall.' } });
+    expect(amala().size).toBe('high');
+    // Only her: others drawn with the same picture keep theirs.
+    expect(paul().size).toBeUndefined();
+    expect(await pilgrims()).toEqual(expect.arrayContaining([{ npc: 'sister-amala', name: 'Sister Amala', size: 'high' }, { npc: 'brother-paul', name: 'Brother Paul' }]));
 
     expect((await api(base, `/api/admin/content/${set.body.id}/rollback`, owner.token, 'POST')).status).toBe(200);
-    expect(pilgrim().size).toBeUndefined();
+    expect(amala().size).toBeUndefined();
   });
 
   it("lists a monster picture's kinds with their sizes for the Studio", () => {
-    expect(studioSizes(CREATURES['thorn-wolf']!.art, 'Thorn Wolf', 'monsters')).toContainEqual({ creature: 'thorn-wolf', name: 'Thorn Wolf', size: 'medium', own: 'medium' });
-    expect(studioSizes('desert-sand-wyrm', 'Sand Wyrm', 'monsters').map((s) => s.creature)).toEqual(expect.arrayContaining(['sand-wyrm']));
+    expect(studioSizes(CREATURES['thorn-wolf']!.art, 'monsters')).toContainEqual({ creature: 'thorn-wolf', name: 'Thorn Wolf', size: 'medium', own: 'medium' });
+    expect(studioSizes('desert-sand-wyrm', 'monsters').map((s) => s.creature)).toEqual(expect.arrayContaining(['sand-wyrm']));
+  });
+
+  it('lists nobody for a picture no person is drawn with', () => {
+    expect(studioSizes('sanctum-pilgrim', 'characters', [{ id: 'x', name: 'X', asset: 'tide-lutran', x: 0, y: 0 }])).toEqual([]);
   });
 });

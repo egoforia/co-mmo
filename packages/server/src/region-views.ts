@@ -54,8 +54,8 @@ export function bodyView(b: { id: string; kind: string; def: Pick<CreatureDef, '
   return { id: b.id, kind: b.kind, asset: b.def.art, name: b.def.name, x: round(b.x), y: round(b.y), ...floorOf(b.floor), loot, ...owner };
 }
 
-/** A person of the region, with the size chosen for its picture when there is one. */
+/** A person of the region, with the size chosen for them when there is one. */
 export function npcView(n: { id: string; name: string; asset: string; x: number; y: number; floor?: number; asleep?: boolean }): NpcState {
-  const size = npcSize(n.asset);
+  const size = npcSize(n.id);
   return { id: n.id, name: n.name, asset: n.asset, x: round(n.x), y: round(n.y), ...floorOf(n.floor), ...(n.asleep ? { asleep: true } : {}), ...(size ? { size } : {}) };
 }

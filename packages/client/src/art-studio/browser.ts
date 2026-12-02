@@ -28,12 +28,12 @@ export interface StudioAsset {
   sizes?: StudioSize[];
 }
 
-/** One size the Studio can choose: a monster kind drawn with the picture, or the people drawn with it (server art-studio/assets.ts). */
+/** One size the Studio can choose: a monster kind drawn with the picture, or one person drawn with it (server art-studio/assets.ts). */
 export interface StudioSize {
   creature?: string;
   npc?: string;
   name: string;
-  /** Its size now; none for people never sized, who stand as painted. */
+  /** Its size now; none for a person never sized, who stands as painted. */
   size?: CreatureSizeTier;
   /** The size a monster kind comes with. */
   own?: CreatureSizeTier;

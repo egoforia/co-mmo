@@ -1,8 +1,8 @@
 // The Inspector's Size section for a walker: how tall every monster of a
-// kind drawn with the picture stands, or every person (NPC) drawn with it,
-// in the five heights of creature-size.ts. A monster's size is the same
-// choice as God's View's Loot tab; a person's stands as painted until one is
-// chosen. Each save is a content entry, seen by players at once and undone
+// kind drawn with the picture stands, or each person (NPC) drawn with it, one
+// by one, in the five heights of creature-size.ts. A monster's size is the
+// same choice as God's View's Loot tab; a person stands as painted until a
+// size is chosen for them. Each save is a content entry, seen by players at once and undone
 // in God's View like any wish.
 
 import { CHARACTER_HEIGHT, CREATURE_HEIGHTS, SIZE_TIERS, SIZE_WORDS } from '@co-mmo/shared';
@@ -23,14 +23,14 @@ export function sizePanelHtml(a: StudioAsset): string {
   if (!a.sizes?.length) return '';
   const npc = a.sizes.some((s) => s.npc);
   const note = npc
-    ? `Every person (NPC) drawn with this picture stands this tall. Players always stand a player's height (${CHARACTER_HEIGHT} px).`
+    ? `Each person (NPC) drawn with this picture has a height of their own. Players always stand a player's height (${CHARACTER_HEIGHT} px).`
     : 'Every monster of this kind stands this tall, wherever it lives; its body grows wider and reaches further with it. The same choice is in God\'s View, Loot.';
   const rows = a.sizes.map((s) => {
     const who = s.creature ? `data-creature="${escapeHtml(s.creature)}"` : `data-npc="${escapeHtml(s.npc ?? a.id)}"`;
     return `
       <div class="size-row">
         <label>${escapeHtml(s.name)} <select name="size">${choicesHtml(s)}</select></label>
-        <button type="button" data-size-save ${who} data-name="${escapeHtml(s.name)}">Save size</button>
+        <button type="button" data-size-save ${who} data-name="${escapeHtml(s.name)}" data-art="${escapeHtml(a.id)}">Save size</button>
       </div>`;
   }).join('');
   return `
@@ -47,12 +47,12 @@ export function sizeClick(target: HTMLElement, ctx: ArtContext): boolean {
   if (!button) return false;
   const size = button.closest('.size-row')?.querySelector('select')?.value;
   if (!size) return ctx.toast('Pick a size first.'), true;
-  const { creature, npc, name } = button.dataset;
+  const { creature, npc, name, art } = button.dataset;
   const path = creature ? `creature-size/${encodeURIComponent(creature)}` : `npc-size/${encodeURIComponent(npc ?? '')}`;
   button.disabled = true;
-  void ctx.api(path, 'PUT', { size, name }).then(
+  void ctx.api(path, 'PUT', { size, name, art }).then(
     () => {
-      ctx.toast(creature ? 'Saved. Every one of them stands this size now.' : 'Saved. Everyone drawn with this picture stands this size now.');
+      ctx.toast(creature ? 'Saved. Every one of them stands this size now.' : `Saved. ${name ?? 'They'} stands this size now.`);
       ctx.rerender(true);
     },
     (err: Error) => {

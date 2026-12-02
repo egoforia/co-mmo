@@ -536,7 +536,7 @@ export const SHOTS: Shot[] = [
   },
   {
     name: 'art-studio-size',
-    about: "The AI Art Studio with the Thorn Wolf picked: the Inspector's Size section, where every monster of a kind, or every person drawn with a picture, is made taller or smaller.",
+    about: "The AI Art Studio with the Thorn Wolf picked: the Inspector's Size section, where every monster of a kind, or each person on their own, is made taller or smaller.",
     page: '/art-studio.html',
     ready: '.asset-list button',
     open: async (page) => {
@@ -547,6 +547,20 @@ export const SHOTS: Shot[] = [
       await page.evaluate(() => document.querySelector('.size-panel')?.scrollIntoView({ block: 'center' }));
     },
     mustSee: ['the Inspector shows the Thorn Wolf', 'a Size section with a Thorn Wolf picker on "Medium (a player’s height), 168 px (its own)" and a Save size button', 'words saying every monster of this kind stands this tall'],
+  },
+  {
+    name: 'art-studio-size-people',
+    about: "The AI Art Studio with the pilgrim picture picked: the Inspector's Size section lists each person drawn with it, each with a height of their own.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await page.click('.asset-chips [data-group="characters"]');
+      await page.fill('.dock-left input[name=search]', 'pilgrim');
+      await page.click('.asset-list button[data-asset="sanctum-pilgrim"]');
+      await page.waitForSelector('.dock-right .size-panel [data-npc="sister-amala"]');
+      await page.evaluate(() => document.querySelector('.size-panel')?.scrollIntoView({ block: 'start' }));
+    },
+    mustSee: ['a Size section naming each pilgrim (Sister Amala, Brother Paul and the others) on their own row', 'each picker on "As painted (not chosen yet)" with a Save size button', "words saying players always stand a player's height"],
   },
   {
     name: 'art-studio-review-tiles',

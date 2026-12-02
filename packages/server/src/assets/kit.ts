@@ -68,9 +68,12 @@ export const BIOME_KIT: KitAsset[] = [
   // Whispering Woods
   {
     id: 'woods-path', name: 'Forest path', kind: 'tile', biome: 'whispering-woods',
-    silhouetteHook: 'packed dark forest peat and sunken slate flagstones worn smooth, with damp fallen leaves', body: 'flat bare ground, low-value dark mineral and peat earth, no edges',
-    materials: ['dark peat earth', 'sunken slate', 'fallen leaves'], colors: { main: 'deep umber-charcoal earth (#2d2622)', secondary: 'mossy pine-slate (#243832)', accent: 'sparse russet and teal-spore leaves' },
-    details: ['sunken dark pebbles', 'scattered damp leaves'], mood: 'hushed, ancient, trodden',
+    // Was painted pale and busy (lightness 91, pebbles and leaves); repainted by the ground rules (docs/ground-and-water.md).
+    silhouetteHook: 'an old trodden forest path of packed dark peat earth, worn smooth by centuries of feet, split by a few long thin dry cracks, like dried mud',
+    body: 'flat packed earth seen from high above, deliberately low in detail and with nothing lying on it: one flat earth colour split by only a few long thin cracks into large plates of very different sizes; large empty calm areas; no small shapes',
+    materials: ['packed peat earth'],
+    colors: { main: 'dark trodden umber earth (#4a4038)', secondary: 'a barely different dry umber (#453c35), almost the same lightness' },
+    details: ['very low contrast: the whole picture stays within the two colours given; the cracks are only a shade darker than the earth', 'as plain and calm as a flat wet sand shore, but old and worn'], mood: 'hushed, ancient, trodden, a little ominous',
   },
   {
     id: 'woods-pool', name: 'Dark forest pool water', kind: 'tile', biome: 'whispering-woods',

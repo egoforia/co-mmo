@@ -5,27 +5,25 @@
     "name": "Forest path",
     "kind": "tile",
     "biome": "whispering-woods",
-    "silhouetteHook": "packed warm brown earth worn smooth by footsteps, with fallen leaves scattered evenly",
-    "body": "flat bare ground, no roots, stones or edges",
+    "silhouetteHook": "an old trodden forest path of packed dark peat earth, worn smooth by centuries of feet, split by a few long thin dry cracks, like dried mud",
+    "body": "flat packed earth seen from high above, deliberately low in detail and with nothing lying on it: one flat earth colour split by only a few long thin cracks into large plates of very different sizes; large empty calm areas; no small shapes",
     "materials": [
-      "packed earth",
-      "fallen leaves"
+      "packed peat earth"
     ],
     "colors": {
-      "main": "dark muted umber brown in deep forest shade",
-      "secondary": "mossy dark brown",
-      "accent": "a few teal-green and russet leaves"
+      "main": "dark trodden umber earth (#4a4038)",
+      "secondary": "a barely different dry umber (#453c35), almost the same lightness"
     },
     "details": [
-      "tiny pebbles",
-      "scattered small leaves"
+      "very low contrast: the whole picture stays within the two colours given; the cracks are only a shade darker than the earth",
+      "as plain and calm as a flat wet sand shore, but old and worn"
     ],
-    "mood": "quiet, well trodden"
+    "mood": "hushed, ancient, trodden, a little ominous"
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Whispering Woods. Palette leans on its key colours; light tint and mood of Whispering Woods.\nSubject: Forest path (tile). Most recognisable feature: packed warm brown earth worn smooth by footsteps, with fallen leaves scattered evenly. Body and shape: flat bare ground, no roots, stones or edges. Materials: packed earth, fallen leaves. Colours: main dark muted umber brown in deep forest shade, secondary mossy dark brown, small accent of a few teal-green and russet leaves. Details: tiny pebbles; scattered small leaves. Mood: quiet, well trodden.\nAvoid: photorealistic, 3D render, anime cel shading, vector art, flat design, thick black outlines, pure black, pure white, harsh contrast, neon, lens flare, blur, noise, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.",
+  "prompt": "Stylised luminous dark-fantasy game art (\"Twilight Mythic\"), light-neutral, painted as a flat surface seen straight from above.\nCalm ground in flat colour shapes with crisp clean edges and no outlines, like the rest of the game. Its shapes follow one natural structure of the place, such as wind ripples, cracks or combed swathes, in very different sizes that flow and overlap, never a lattice of same-sized pieces; or it is nearly one flat colour. Small accents only when the subject names them, few and each big enough to read at a glance.\nNO BAKED LIGHTING: the colour changes belong to the ground itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). No writing anywhere.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge, with no border, frame or horizon.\nIt is the stage creatures stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.\nEven lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.\nBiome: Whispering Woods. Palette leans on its key colours and the mood of Whispering Woods; keep this ground's own darkness.\nSubject: Forest path (tile). Most recognisable feature: an old trodden forest path of packed dark peat earth, worn smooth by centuries of feet, split by a few long thin dry cracks, like dried mud. Body and shape: flat packed earth seen from high above, deliberately low in detail and with nothing lying on it: one flat earth colour split by only a few long thin cracks into large plates of very different sizes; large empty calm areas; no small shapes. Materials: packed peat earth. Colours: main dark trodden umber earth (#4a4038), secondary a barely different dry umber (#453c35), almost the same lightness. Details: very low contrast: the whole picture stays within the two colours given; the cracks are only a shade darker than the earth; as plain and calm as a flat wet sand shore, but old and worn. Mood: hushed, ancient, trodden, a little ominous.\nDarkness: a dark ground, about 25% of the way from black to white, as dark as its main colour #4a4038; the lightest shapes stay close to it. Keep it this dark whatever the light or mood of its biome.\nAvoid: outlines, noise, speckle, photo texture, brush strokes, painterly, cast shadow, highlights, glow, vignette, pure black, neon, perspective, horizon, text, watermark, border.",
   "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
-  "styleVersion": 2,
-  "mimeType": "image/png",
-  "createdAt": "2026-10-14T23:30:01.788Z"
+  "model": "gemini-3.1-flash-lite-image",
+  "styleVersion": 3,
+  "mimeType": "image/jpeg",
+  "createdAt": "2026-12-02T20:54:48.356Z"
 }

@@ -83,9 +83,11 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
   },
   'murkmire-swamp': {
     ground: {
-      silhouetteHook: 'black peat mud with dark lily-root mats and damp moss', body: 'flat low-value wet ground, patches spread evenly',
-      materials: ['peat mud', 'dark moss', 'reeds'], colors: { main: 'blackened peat-olive (#262e1e)', secondary: 'charcoal bog-brown (#241f18)', accent: 'witchlight green moss specks (#8ad95c)' },
-      details: ['dark slick puddles', 'skeletal reed shoots'], mood: 'hushed, eerie, damp',
+      // Was a lattice of same-sized clumps (grain 9); repainted by the ground rules (docs/ground-and-water.md).
+      silhouetteHook: 'black sucking peat mud of a haunted bog at dusk, with a few long streaks of wetter mud that all flow roughly the same way, like the ripples of a dune',
+      body: 'flat bog mud seen from high above, deliberately low in detail and with nothing lying on it: one flat dark mud colour with only five to seven wetter streaks across the whole picture, of very different lengths and widths, with ragged ends; large empty calm areas between them; no small shapes',
+      materials: ['peat mud'], colors: { main: 'dark peat-olive mud (#30352a)', secondary: 'a barely different wet olive-black (#2b3026), almost the same lightness' },
+      details: ['very low contrast: the whole picture stays within the two colours given, so the streaks are only just visible', 'as plain and calm as a flat wet sand shore, but foul and still'], mood: 'hushed, eerie, damp, oppressive',
     },
     water: { name: 'Swamp water', silhouetteHook: 'abyssal bog-black teal water dotted with dark lily pads and faint witchlight bubbles', colors: { main: 'abyssal bog-teal (#152826)', secondary: 'peat-black (#1a1814)', accent: 'pale witchlight green bubbles (#9ce06c)' }, details: ['dark lily pads spread evenly'], mood: 'eerie, still' },
     trees: [

@@ -256,6 +256,14 @@ export const SHOTS: Shot[] = [
     mustSee: ['the terrace edge has a low parapet and a cliff skirt below it', 'nothing from the floor below pokes through'],
   },
   {
+    name: 'frostpeak-sunken-drafts',
+    hideUi: true,
+    about: 'One floor down in the Sunken Drafts mine under Frostpeak: its slate floor under the player.',
+    region: 'frostpeak',
+    at: () => ({ x: 44, y: 87, floor: -1 }),
+    mustSee: ['the floor reads as flat cracked slate, calm and quieter than the player', 'no blocks with sides and no repeating pattern between floor tiles'],
+  },
+  {
     name: 'mushroom-hollow-noon',
     about: 'Mushroom Hollow at its arrival point.',
     region: 'mushroom-hollow',

@@ -306,7 +306,12 @@ export const LAND_BUILDING_STYLES: Record<string, BuildingStyle> = {
     exterior:
       'a cavernous mine entrance carved into the sheer mountain bedrock: rough-hewn stone arches reinforced with heavy cedar timbers, ' +
       'iron rail tracks leading into the deep whistling subterranean darkness, and flickering oil lanterns',
-    floor: 'chiseled silver-veined permafrost and dark slate flagstones, slick with mountain moisture and cold to the touch',
+    // Was painted tilted, blocks with sides (spread 11.3); repainted by the ground rules (docs/ground-and-water.md).
+    groundFloor: true,
+    floor: 'its mine floor. Most recognisable feature: dark slate bedrock worn flat and smooth, split by a few long thin frost cracks into large plates of very different sizes. ' +
+      'Body and shape: perfectly flat, seen from straight above, deliberately low in detail and with nothing lying on it and no raised edges; large empty calm areas between the cracks. ' +
+      'Colours: main dark cold slate (#3a4048), secondary a barely different damp slate (#40464f), cracks of frosted grey (#2f343b) only a shade darker; the whole picture stays within these three colours. ' +
+      'Mood: cold, deep, buried, ancient',
     wall: 'the top of a rough-hewn subterranean wall of living mountain rock banded with raw silver ore and glacial ice',
     door: 'a low arched doorway framed by heavy squared timbers with iron reinforcement brackets',
     furniture: {

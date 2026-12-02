@@ -460,7 +460,7 @@ describe('the Art tab', () => {
     const anchors = await tmp();
     await mkdir(join(anchors, 'raw'), { recursive: true });
     await writeFile(join(anchors, 'raw', 'desert-scarab.png'), await figure(300, 300, 150, 280));
-    const { base, store, artDir } = await start({ shippedArt: await shippedManifest(await tmp()), anchorDir: anchors, painter: figurePainter(), video: clips, frames });
+    const { base, store } = await start({ shippedArt: await shippedManifest(await tmp()), anchorDir: anchors, painter: figurePainter(), video: clips, frames });
     const owner = account(store, 'Ego', 'owner');
     expect((await ask(base, owner.token, 'view', { walker: 'desert-scarab', direction: 'front-left' })).status).toBe(202);
     await app!.art.idle();

@@ -49,14 +49,16 @@ reported by the nightly run instead, so they don't block unrelated work.
 `node scripts/quality-guard.mjs` checks CLAUDE.md's code rules. It is a
 ratchet: debt that was already there is recorded in
 `scripts/quality-baseline.json` and may not get worse, and new code follows
-the rule.
+the rule. Unused locals and parameters are left to TypeScript itself:
+`tsconfig.base.json` turns on `noUnusedLocals`, `noUnusedParameters`,
+`noImplicitReturns`, `noImplicitOverride` and `noFallthroughCasesInSwitch`, so
+`npm run typecheck` fails on them.
 
 | Rule | New code | Code in the baseline |
 | --- | --- | --- |
 | File size | Source files stay under 400 lines | May grow 20 lines past the baseline, then must be split |
 | Import cycles | No file may join a cycle | Files already in a cycle stay listed until it's broken |
 | Layers | `shared` never imports `server` or `client`; they never import each other | No exceptions |
-| Unused locals and parameters (tsc) | None | Per file, may not grow |
 | `any` types, `console.log` | None | Per file, may not grow |
 | Paths in docs | Every `packages/...` path in docs, CLAUDE.md and skills exists | Known stale ones listed |
 

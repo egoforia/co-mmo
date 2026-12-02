@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { CHARACTER_HEIGHT, CREATURE_HEIGHTS, ISO_WAYS, TURNTABLE_WAYS } from '@co-mmo/shared';
-import { cutFigures, feetCentre, isolateFigure, normalizeWalk } from '../src/assets/walk-frames.ts';
+import { CHARACTER_HEIGHT, CREATURE_HEIGHTS, TURNTABLE_WAYS } from '@co-mmo/shared';
+import { isolateFigure, normalizeWalk } from '../src/assets/walk-frames.ts';
 import { waysFromSheet } from '../src/assets/walk-video.ts';
 
 const MAGENTA = '#FF00FF';

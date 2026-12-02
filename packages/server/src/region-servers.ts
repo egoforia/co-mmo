@@ -1,6 +1,6 @@
 import type { ContentEntry, RegionDef } from '@co-mmo/shared';
 import { Requests, type Bus } from './bus.ts';
-import { GATEWAY, serverChannel, type Placement, type RegionHandle, type ServerLoad, type ToGateway, type ToServer, type WorldState } from './region-link.ts';
+import { GATEWAY, serverChannel, type Placement, type RegionHandle, type ServerLoad, type ToGateway, type ToServer } from './region-link.ts';
 import type { SlowTickBuffer } from './debug/slow-tick-buffer.ts';
 import type { Cell, Ghosts } from './region.ts';
 import { InputBatch, RemoteRegion } from './remote-region.ts';

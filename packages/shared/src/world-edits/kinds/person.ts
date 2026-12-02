@@ -3,7 +3,7 @@ import { SHOPS, type ShopDef } from '../../kit.ts';
 import { ABILITIES, ITEMS, NPC_GREETINGS, npcName } from '../../rpg.ts';
 import { DEFAULT_ROUTINE, type Routine, type RoutineStep } from '../../routines.ts';
 import type { DayPart } from '../../sky.ts';
-import { isBlocking, type NpcPlacement, type RegionMap } from '../../world/map.ts';
+import { isBlocking, type NpcPlacement } from '../../world/map.ts';
 import type { EditKind, FieldValue } from '../kind.ts';
 import { OFF_EDGE, floorOf, inside, tileOn } from '../tiles.ts';
 import { PERSON_TEXT } from '../types.ts';

@@ -319,7 +319,7 @@ function layout(map: RegionMap, c: number): void {
   const f4Central = addStorey(map, { x: 36, y: 84, width: 14, height: 8 }, 4, eyrie.style, undefined, true);
   const f4North = addStorey(map, { x: 36, y: 36, width: 14, height: 23 }, 4, eyrie.style, undefined, true);
   const f4TunnelN = addStorey(map, { x: 36, y: 59, width: 14, height: 25 }, 4, eyrie.style, undefined, true);
-  const f4South = addStorey(map, { x: 34, y: 122, width: 12, height: 8 }, 4, eyrie.style, undefined, true);
+  addStorey(map, { x: 34, y: 122, width: 12, height: 8 }, 4, eyrie.style, undefined, true);
 
   connectVertical(map, 4, f4North, f4TunnelN, 42);
   connectVertical(map, 4, f4TunnelN, f4Central, 42);

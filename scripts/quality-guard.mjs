@@ -16,8 +16,8 @@
 // - cycles: no file may join an import cycle it isn't in today.
 // - layers: shared never imports server or client; server and client never
 //   import each other.
-// - unused: no file gets more unused locals or parameters (tsc --noUnusedLocals
-//   --noUnusedParameters) than its baseline.
+// (Unused locals and parameters are no longer counted here: tsconfig.base.json
+// turns on noUnusedLocals and noUnusedParameters, so `npm run typecheck` fails on any.)
 // - any / console: no file gets more `any` types or `console.log` calls.
 // - doc paths: every `packages/...` path that docs, CLAUDE.md and skills name
 //   exists, apart from the stale ones in the baseline.
@@ -113,25 +113,6 @@ export function looseCounts(text) {
   };
 }
 
-/** Unused locals and parameters per file, from tsc with those checks on. */
-function unusedByFile() {
-  const counts = {};
-  for (const p of PACKAGES) {
-    let out = '';
-    try {
-      out = execFileSync(process.execPath, [join(root, 'node_modules/typescript/bin/tsc'), '-p', `packages/${p}`, '--noUnusedLocals', '--noUnusedParameters', '--pretty', 'false'], { cwd: root, encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
-    } catch (err) {
-      out = `${err.stdout ?? ''}`;
-    }
-    for (const m of out.matchAll(/^(.+?)\(\d+,\d+\): error TS(6133|6192|6196|6198|6199|6205)/gm)) {
-      const file = relative(root, resolve(root, m[1]));
-      if (!file.includes('/src/')) continue;
-      counts[file] = (counts[file] ?? 0) + 1;
-    }
-  }
-  return counts;
-}
-
 /** `packages/...` paths named in docs, CLAUDE.md and skills that don't exist (patterns skipped). */
 function staleDocPaths() {
   const docs = [join(root, 'CLAUDE.md'), ...readdirSync(join(root, 'docs')).filter((f) => f.endsWith('.md')).map((f) => join(root, 'docs', f))];
@@ -172,7 +153,7 @@ export function measure() {
     if (loose.console) consoleLogs[f] = loose.console;
     layers.push(...layerBreaks(f, text));
   }
-  return { lines, cycles: filesInCycles(graph), layers, unused: unusedByFile(), any, console: consoleLogs, docPaths: staleDocPaths() };
+  return { lines, cycles: filesInCycles(graph), layers, any, console: consoleLogs, docPaths: staleDocPaths() };
 }
 
 /** Compares a measurement with the baseline; returns the problems in plain words. */
@@ -187,7 +168,7 @@ export function compare(now, base) {
   const joined = now.cycles.filter((f) => !oldCycles.has(f));
   if (joined.length) problems.push(`These files joined an import cycle: ${joined.join(', ')}. Move what both sides need into a module both can import.`);
   problems.push(...now.layers);
-  const counted = [['unused', 'unused locals or parameters'], ['any', '`any` types'], ['console', 'console.log calls']];
+  const counted = [['any', '`any` types'], ['console', 'console.log calls']];
   for (const [key, what] of counted) {
     for (const [f, n] of Object.entries(now[key])) {
       const was = base[key]?.[f] ?? 0;
@@ -202,7 +183,7 @@ export function compare(now, base) {
 /** Numbers that went down since the baseline, so --update can lock them in. */
 export function improvements(now, base) {
   let better = 0;
-  for (const key of ['lines', 'unused', 'any', 'console']) {
+  for (const key of ['lines', 'any', 'console']) {
     for (const [f, was] of Object.entries(base[key] ?? {})) if ((now[key][f] ?? 0) < was) better++;
   }
   better += (base.cycles ?? []).filter((f) => !now.cycles.includes(f)).length;
@@ -223,7 +204,6 @@ function main() {
   const total = (o) => Object.values(o).reduce((a, b) => a + b, 0);
   console.log(`Files over ${NEW_FILE_LINES} lines: ${Object.keys(now.lines).length} (baseline ${Object.keys(base.lines).length})`);
   console.log(`Files in import cycles: ${now.cycles.length} (baseline ${base.cycles.length})`);
-  console.log(`Unused locals/parameters: ${total(now.unused)} (baseline ${total(base.unused)})`);
   console.log(`any types: ${total(now.any)} (baseline ${total(base.any)}); console.log calls: ${total(now.console)} (baseline ${total(base.console)})`);
   console.log(`Stale paths in docs: ${now.docPaths.length} (baseline ${base.docPaths.length})`);
   const problems = compare(now, base);

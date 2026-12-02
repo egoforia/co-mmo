@@ -13,7 +13,6 @@ import {
 import {
   type ArtItem,
   type ArtReferenceInfo,
-  type ArtReferenceVersion,
   type Ask,
   MEDIA,
   type Recipe,
@@ -21,7 +20,7 @@ import {
   type Review,
   SOURCE,
   type Shown,
-   type SoundItem,
+  type SoundItem,
   WAYS,
   type WalkerView,
   artState,

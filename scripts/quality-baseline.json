@@ -16,7 +16,7 @@
     "packages/client/src/workshop-ui.ts": 431,
     "packages/client/src/world-scene.ts": 1050,
     "packages/client/src/world-scene/atmosphere.ts": 434,
-    "packages/client/src/world-scene/avatars.ts": 478,
+    "packages/client/src/world-scene/avatars.ts": 471,
     "packages/client/src/world-scene/regions.ts": 587,
     "packages/server/src/admin.ts": 1232,
     "packages/server/src/api-log.ts": 622,

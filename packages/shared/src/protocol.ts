@@ -9,7 +9,7 @@ import type { DraftView } from './workshop.ts';
 import { isMakeCount, type MakeCount } from './crafting/making.ts';
 import type { RegionDef } from './world.ts';
 import type { SkyConfig, Weather } from './sky.ts';
-import { BAG_SLOTS, EQUIP_SLOTS, MAX_STACK, MOST_STASH_SLOTS, isStat, type Character, type EquipSlot, type InventorySlot, type Stats } from './rpg.ts';
+import { BAG_SLOTS, EQUIP_SLOTS, MOST_STASH_SLOTS, isStat, type Character, type EquipSlot, type InventorySlot, type Stats } from './rpg.ts';
 import type { DamageType } from './weapons.ts';
 import type { StatusId, StatusView } from './rpg/statuses.ts';
 import type { GaugeId } from './rpg/gauges.ts';

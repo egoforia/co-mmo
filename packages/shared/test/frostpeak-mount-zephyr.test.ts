@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDING_STYLES, Tile, WORLD_REGIONS, buildingKit, collides, floorChecks, generateRegion, glowOf, stairwayAt, storeyAt } from '../src/index.ts';
+import { BUILDING_STYLES, Tile, WORLD_REGIONS, buildingKit, collides, floorChecks, generateRegion, glowOf } from '../src/index.ts';
 import { FROSTPEAK } from '../src/home-lands/frostpeak.ts';
 
 const { KIT_LOOKS } = buildingKit;

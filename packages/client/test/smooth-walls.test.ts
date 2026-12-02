@@ -67,7 +67,6 @@ describe('smooth connecting walls autotiling and storey awareness', () => {
   it('detects adjacent walls in touching storeys and avoids redundant divider faces', () => {
     // Storey A from x: 0..9 (wall at x=9), Storey B from x: 10..15 (wall at x=10)
     const storeyA = { x: 0, y: 0, width: 10, height: 10 };
-    const storeyB = { x: 10, y: 0, width: 6, height: 10 };
 
     const getTile = (wx: number, wy: number) => {
       if (wx === 9 && wy === 5) return Tile.Wall;

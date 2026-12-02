@@ -99,8 +99,6 @@ import {
   floorDepthOffset,
   floorLift,
   setDepthShade,
-  overlaps,
-  within,
 } from './world-scene/types.ts';
 
 import { FreeCamera } from './world-scene/free-camera.ts';
@@ -633,7 +631,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => window.removeEventListener('keydown', tab));
   }
 
-  update(_time: number, deltaMs: number): void {
+  override update(_time: number, deltaMs: number): void {
     const predictor = this.predictor;
     if (!predictor) return;
     const sky = this.sky.tint(deltaMs);

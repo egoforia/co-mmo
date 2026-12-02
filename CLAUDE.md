@@ -33,8 +33,9 @@ Read the matching skill or guide before making changes:
   `assets/buildings` and `assets/beastfolk` are left out. A test that reads one
   must list it in `packages/server/test/real-art.txt`, or it fails only in CI.
 - `node scripts/quality-guard.mjs` must pass (CI runs it): a new source file stays
-  under 400 lines, and no file may join an import cycle or gain unused code,
-  `any` or `console.log` past `scripts/quality-baseline.json`. Never raise the
+  under 400 lines, and no file may join an import cycle or gain `any` or
+  `console.log` past `scripts/quality-baseline.json` (unused code already fails
+  `npm run typecheck`). Never raise the
   baseline to get green; when numbers go down, `--update` locks them in.
 - `npm run lint` must pass: ESLint with type information (unawaited promises,
   promises where a value belongs, `==`). Old problems sit in

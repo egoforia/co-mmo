@@ -100,7 +100,7 @@ export class LitPipeline extends Phaser.Renderer.WebGL.Pipelines.LightPipeline {
     super({ game, name, fragShader: FRAG } as Phaser.Types.Renderer.WebGL.WebGLPipelineConfig);
   }
 
-  onRender(scene: Phaser.Scene, camera: Phaser.Cameras.Scene2D.Camera): void {
+  override onRender(scene: Phaser.Scene, camera: Phaser.Cameras.Scene2D.Camera): void {
     super.onRender(scene, camera);
     if (!this.lightsActive) return;
     const { dir, color } = sky.sun;
@@ -113,7 +113,7 @@ export class LitPipeline extends Phaser.Renderer.WebGL.Pipelines.LightPipeline {
 
   // Light2D turns normal maps with their picture but does not mirror them, so
   // a picture shown flipped would be lit from the wrong side.
-  setGameObject(gameObject: Phaser.GameObjects.GameObject, frame?: Phaser.Textures.Frame): number {
+  override setGameObject(gameObject: Phaser.GameObjects.GameObject, frame?: Phaser.Textures.Frame): number {
     const unit = super.setGameObject(gameObject, frame);
     const flip = (gameObject as Phaser.GameObjects.Image).flipX ? -1 : 1;
     if (flip !== this.flip) {

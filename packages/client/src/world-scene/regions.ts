@@ -6,7 +6,6 @@ import {
   fitOf,
   piecePicture,
   Tile,
-  ITEMS,
   SPOTS,
   SPOT_STATES,
   WINDOW_LIGHT,
@@ -201,11 +200,6 @@ export function drawRegion(scene: Phaser.Scene, map: RegionMap, layout: string, 
     const floorRows = hasWall ? inside.map((row) => row.map((t) => (t === Tile.Wall ? Tile.Floor : t))) : inside;
     const floor = groundLayer(scene, floorRows, ox + b.x, oy + b.y, roomFloorDepth(ox + b.x, oy + b.y, 0), registerKitTileset(scene, b.style, b.art)).setData('shell', true);
     tilemaps.push(floor.tilemap);
-  const neighbourTile = (wx: number, wy: number, floor: number): Tile | undefined => {
-    const s = storeyAt(map, wx, wy, floor);
-    if (!s) return undefined;
-    return s.tiles[(wy - s.y) * s.width + (wx - s.x)] as Tile;
-  };
 
   // Modular buildings stand as a full-height closed shell from afar and cut low on South/East walls when approached.
   const closedUpper = map.storeys.filter((s) => s.floor > 0 && !s.open && overlaps(s, b)).sort((a, s) => a.floor - s.floor);

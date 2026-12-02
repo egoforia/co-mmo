@@ -88,8 +88,12 @@ async function holdSpace(scenario: string, link: Link): Promise<CombatResult> {
   s.map.safe = [];
   const p = s.players.get(me);
   const c = s.creatures.find((x: any) => x.respawnAt === null && (x.width ?? 1) === 1 && !x.floor);
-  c.def = { ...c.def, behavior: 'wander', notice: 0, damage: 0, active: 'always' };
-  Object.assign(c, { x: Math.floor(p.x) + 1.5, y: Math.floor(p.y) + 0.5, floor: 0, rest: 1e9, hp: 1e9 });
+  // It never moves (speed 0): one that wandered or, once struck, stepped round to fight from another
+  // side left every later swing striking empty air, from 0 to 77% of them between runs.
+  c.def = { ...c.def, behavior: 'wander', notice: 0, damage: 0, active: 'always', speed: 0 };
+  // The arrival point is a tile corner: stand in the middle of the tile, so the tile ahead is plain.
+  Object.assign(p, { x: Math.floor(p.x) + 0.5, y: Math.floor(p.y) + 0.5 });
+  Object.assign(c, { x: Math.floor(p.x) + 1.5, y: Math.floor(p.y) + 0.5, floor: 0, pace: 0, hp: 1e9 });
   c.home = { x: c.x, y: c.y, floor: 0 };
   delete c.to;
   // Facing it: a blow lands only on the tile ahead (tiles/facing.ts).

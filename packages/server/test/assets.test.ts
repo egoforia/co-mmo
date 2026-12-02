@@ -1,3 +1,4 @@
+import { shippedIds } from '../src/assets/ground-patches.ts';
 import { readFile } from 'node:fs/promises';
 import { describe, expect, it } from 'vitest';
 import { BIOMES, BUILDING_STYLES, CREATURE_HEIGHTS, ECHO_ART, EFFECT_ARTS, HALLOWED_ART, HAWK_SKILL, ISO_WAYS, RACES, RACE_IDS, SAND_DOUBLE_ART, SPIRIT_HAWK_ART, STATUSES, TILE_MARKER_ART, TRAP_ART, buildingArtIds, statusArt, walkArt, walkStandArt, type ArtManifest, type BiomeId, type StatusId } from '@co-mmo/shared';
@@ -123,7 +124,7 @@ describe('wished art requests', () => {
     const shipped = JSON.parse(await readFile(new URL('../../client/public/art/manifest.json', import.meta.url), 'utf8')) as ArtManifest;
     const expected = new Set<string>([
       ...ANCHORS.map((a) => a.id),
-      ...BIOME_KIT.map((a) => a.id),
+      ...BIOME_KIT.flatMap((a) => shippedIds(a)),
       ...kitPieces().map((a) => a.id),
       ...(Object.keys(BIOMES) as BiomeId[]).flatMap((b) => wildKit(b).map((a) => a.id)),
       ...Object.values(BUILDING_STYLES).flatMap(buildingArtIds),

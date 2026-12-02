@@ -22,11 +22,19 @@ await server.start();
 console.info(`Region server ${server.id} is waiting for regions from the game server.`);
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, async () => {
+  process.on(signal, () => void shutDown());
+}
+
+/** Says goodbye and stops; a step that fails still lets the process end, with a non-zero code. */
+async function shutDown(): Promise<void> {
+  try {
     // Saying goodbye lets the game server take the regions back at once.
     await server.stop();
     await bus.close();
     redis.disconnect();
     process.exit(0);
-  });
+  } catch (err) {
+    console.error('Stopping the region server did not finish cleanly:', (err as Error).message);
+    process.exit(1);
+  }
 }

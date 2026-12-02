@@ -65,10 +65,10 @@ describe('quitting mid-fight', () => {
     expect(quits[0]).toMatchObject({ id: 'a', regionId: 'desert' });
   });
 
-  it('coming back before it is over takes up the fight where they stand', () => {
+  it('coming back before it is over takes up the fight where they stand', async () => {
     const { world, desert, clock } = inFight();
     const at = desert.position('a')!;
-    world.leave('a');
+    await world.leave('a');
     clock.now += 1000;
     world.tick();
     const conn = fakeConn();

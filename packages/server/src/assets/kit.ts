@@ -24,17 +24,19 @@ const OPEN_WATER = 'flat open water seen from directly above, as if cut from the
 export const BIOME_KIT: KitAsset[] = [
   // The Sanctum
   {
-    id: 'sanctum-meadow', name: 'Sanctum meadow', kind: 'tile', biome: 'sanctum',
-    silhouetteHook: 'deep twilight pine-moss turf with dark clover patches and sparse dusk-rose and ember-gold flower specks',
-    body: 'flat square-on low-value turf, small faceted moss and short grass tufts spread evenly',
-    materials: ['dark moss', 'twilight turf', 'clover'],
-    colors: { main: 'deep pine-slate green (#253833)', secondary: 'muted forest moss (#334a3e)', accent: 'tiny dusk-rose (#b84a58) and warm ember-gold specks' },
-    details: ['dark three-leaf clover', 'sparse tiny ember-rose buds'], mood: 'hushed, sacred, nocturnal',
+    id: 'sanctum-meadow', name: 'Sanctum meadow', kind: 'tile', biome: 'sanctum', span: 4,
+    // One natural structure with crisp flat shapes, as the grounds that work (desert ripples, Frostpeak cracks): faceted
+    // patches came out as cobbles in a grid, soft colour as fog (docs/ground-and-water.md).
+    silhouetteHook: 'an ancient, sombre sacred heath at dusk: mostly one flat dark pine-slate grass, with a few long wind-flattened swathes of dry withered grass that all lean roughly the same way, like the gentle ripples of a dune',
+    body: 'flat old heath seen from high above, deliberately low in detail and with nothing lying on it: one flat dark field with only six to eight swathes across the whole picture, of very different lengths and widths, curving at slightly different angles, with ragged torn ends, each barely a shade apart from the field; large empty calm areas between them; no small shapes, no single blades',
+    materials: ['withered heath grass'],
+    colors: { main: 'dark pine-slate green (#2f3f37)', secondary: 'a barely different dry olive-slate (#36413a), almost the same lightness as the field' },
+    details: ['very low contrast: the whole picture stays within the two colours given, which differ by only about three percent in lightness, so the swathes are only just visible', 'as plain and calm as a desert of gentle dune ripples or a flat wet sand shore, but solemn and worn'], mood: 'ancient, hushed, solemn, a little melancholic',
   },
   {
     id: 'sanctum-pond', name: 'Sanctum pond water', kind: 'tile', biome: 'sanctum',
     silhouetteHook: 'deep abyssal indigo-slate sacred water with subtle faceted ripples and tiny floating ember petals',
-    body: OPEN_WATER, centerCrop: 0.5,
+    body: OPEN_WATER, centerCrop: 0.5, water: true,
     materials: ['sacred dark water'],
     colors: { main: 'deep abyssal indigo-teal (#1b2a3b)', secondary: 'dark slate-blue (#263b4f)', accent: 'sparse cyan wishstuff glints and dusk-rose petals' },
     details: ['even low-contrast faceted ripple planes', 'a few tiny dusk-rose petals'], mood: 'still, solemn, sacred',
@@ -72,7 +74,7 @@ export const BIOME_KIT: KitAsset[] = [
   },
   {
     id: 'woods-pool', name: 'Dark forest pool water', kind: 'tile', biome: 'whispering-woods',
-    silhouetteHook: 'abyssal pine-teal forest water with subtle faceted ripples and firefly glints', body: OPEN_WATER, centerCrop: 0.5,
+    silhouetteHook: 'abyssal pine-teal forest water with subtle faceted ripples and firefly glints', body: OPEN_WATER, centerCrop: 0.5, water: true,
     materials: ['dark forest water'], colors: { main: 'abyssal pine-teal (#182e2d)', secondary: 'deep slate-blue (#1f3640)', accent: 'warm amber firefly glints' },
     details: ['even low-contrast faceted ripples', 'faint canopy reflections'], mood: 'hushed, mysterious',
   },
@@ -97,7 +99,7 @@ export const BIOME_KIT: KitAsset[] = [
   // Sunlit Shore
   {
     id: 'shore-sea', name: 'Shallow sea water', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'deep nocturnal teal-indigo sea water with bioluminescent cyan ripple glints', body: OPEN_WATER, centerCrop: 0.5,
+    silhouetteHook: 'deep nocturnal teal-indigo sea water with bioluminescent cyan ripple glints', body: OPEN_WATER, centerCrop: 0.5, water: true,
     materials: ['abyssal sea water'], colors: { main: 'deep abyssal teal (#183b4a)', secondary: 'midnight ocean slate (#1f2d42)', accent: 'bioluminescent cyan glints (#5ef2e4)' },
     details: ['even low-contrast faceted wave planes'], mood: 'nocturnal, oceanic, luminous',
   },
@@ -122,7 +124,7 @@ export const BIOME_KIT: KitAsset[] = [
   // Mirage Desert
   {
     id: 'desert-oasis', name: 'Oasis water', kind: 'tile', biome: 'mirage-desert',
-    silhouetteHook: 'deep obsidian-jade oasis water with turquoise soul-fire shimmer', body: OPEN_WATER, centerCrop: 0.5,
+    silhouetteHook: 'deep obsidian-jade oasis water with turquoise soul-fire shimmer', body: OPEN_WATER, centerCrop: 0.5, water: true,
     materials: ['sacred oasis water'], colors: { main: 'deep obsidian-jade (#183d3b)', secondary: 'abyssal teal (#142d33)', accent: 'turquoise soul-fire and tarnished gold glints (#4de8d2)' },
     details: ['even low-contrast faceted ripple planes'], mood: 'hushed, sacred, nocturnal',
   },

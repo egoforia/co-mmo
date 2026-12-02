@@ -125,6 +125,7 @@ export class WishPainter {
   /**
    * Paints a granted wish's art when a provider is set and the budget allows:
    * one picture for an item, creature or person, one per item for a rule.
+   * The job never fails: `track` logs what went wrong, so callers may leave it.
    */
   paint(record: ContentRecord, force = false, prompts: Record<string, string> = {}, only?: string): Promise<void> | undefined {
     if (!record.definition || record.status !== 'granted' || record.definition.kind === 'recipe' || record.definition.kind === 'loot' || record.definition.kind === 'size' || record.definition.kind === 'fit' || record.definition.kind === 'calling' || record.definition.kind === 'skill') return undefined;
@@ -139,7 +140,7 @@ export class WishPainter {
       : [{ id: record.id, def }];
     const chosen = pictures.filter((p) => (only ? p.id === only : force || !hasArt(record, p.id)));
     const handles = chosen.map((p) => this.queueArt(p.id, p.def.name, force, provider));
-    const job = (async () => {
+    const job = this.track((async () => {
       for (const [i, picture] of chosen.entries()) {
         const handle = handles[i];
         if (!force && this.budget.state().paused) {
@@ -162,8 +163,7 @@ export class WishPainter {
           : { art: url, usd: current.usd + usd, artPrompts });
         if (updated) this.news.broadcast(updated);
       }
-    })().finally(() => this.painting.delete(job));
-    this.painting.add(job);
+    })());
     return this.keep({ record, force, only, prompts }, job);
   }
 
@@ -183,7 +183,7 @@ export class WishPainter {
   /** Paints a wish's pictures again after a restart cut their painting short. */
   resumePaint(request: Extract<PaintRequest, { kind: 'wish' }>): void {
     const record = this.store.contentById(request.record);
-    if (record) this.paint(record, request.force, request.prompts, request.only);
+    if (record) void this.paint(record, request.force, request.prompts, request.only);
   }
 
   /** Keeps a wish's painting until it is done, so a restart asks for it again. */
@@ -436,7 +436,7 @@ export class WishPainter {
   paintMissing(): void {
     if (this.budget.state().paused) return;
     for (const record of this.store.content) {
-      if (standing(record) && record.definition) this.paint(record);
+      if (standing(record) && record.definition) void this.paint(record);
     }
   }
 }

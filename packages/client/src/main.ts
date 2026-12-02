@@ -24,6 +24,7 @@ import { PerfOverlay } from './perf-overlay.ts';
 import { FallenUi } from './fallen-ui.ts';
 import { GaugeUi } from './gauge-ui.ts';
 import { LIT, LIT_FIGURE, LitFigurePipeline, LitPipeline } from './lit-pipeline.ts';
+import { handler } from './async-handler.ts';
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -80,7 +81,7 @@ async function showInvite(code: string): Promise<void> {
     </form>`);
   const form = panel.querySelector<HTMLFormElement>('#accept-form')!;
   wireCallingPicker(form);
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', handler(async (event) => {
     event.preventDefault();
     const field = (id: string) => panel.querySelector<HTMLInputElement | HTMLTextAreaElement>(`#${id}`)!.value;
     const adult = panel.querySelector<HTMLInputElement>('#adult')!.checked;
@@ -94,7 +95,7 @@ async function showInvite(code: string): Promise<void> {
     } catch (err) {
       error.textContent = (err as Error).message;
     }
-  });
+  }));
 }
 
 /** This tab already chose a character: a reload or reconnect goes straight back in. */
@@ -535,7 +536,7 @@ function play(token: string): void {
       });
     }
     setHud(name, 1, region);
-    onInviteClick(async () => {
+    onInviteClick(handler(async () => {
       try {
         const url = await createInvite(token);
         await navigator.clipboard?.writeText(url).catch(() => undefined);
@@ -543,7 +544,7 @@ function play(token: string): void {
       } catch (err) {
         toast((err as Error).message);
       }
-    });
+    }));
   }
 }
 
@@ -557,4 +558,6 @@ function characterSound(before: Character, after: Character): SoundId | undefine
   return undefined;
 }
 
-boot();
+boot().catch((err: unknown) => {
+  showPanel(`<h1>co-MMO</h1><p>The game could not start: ${escapeHtml((err as Error).message)}</p><p>Check your connection and reload the page.</p>`);
+});

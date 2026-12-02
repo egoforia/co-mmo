@@ -27,7 +27,7 @@ import { FIT_GROUPS, FitDraft, SCALE_GROUPS, fitFromFields, fitPanelHtml } from 
 import { HITBOX_GROUPS, alikeAssets, hitboxPanelHtml, saveTiles } from './hitbox-tool.ts';
 import { LIGHT_GROUPS, lightButton, lightFromFields, lightPanelHtml } from './light-tool.ts';
 import { showPane, wireDocks } from './docks.ts';
-import { inspectorHtml } from './inspector.ts';
+import { inspectorClick, inspectorHtml } from './inspector.ts';
 import { studioKey, typingIn } from './keys.ts';
 import { stripHtml } from './strip.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
@@ -80,7 +80,7 @@ export class StudioShell {
       const tab = (e.target as HTMLElement).closest<HTMLElement>('[data-pane-tab]');
       if (tab) showPane(this.frame, tab.dataset.paneTab as 'assets' | 'page' | 'inspector');
     });
-    $('dock-right').addEventListener('click', (e) => this.versionClick(e.target as HTMLElement));
+    $('dock-right').addEventListener('click', (e) => inspectorClick(e.target as HTMLElement, this.context) || this.versionClick(e.target as HTMLElement));
     $('dock-right').addEventListener('input', (e) => {
       const input = e.target as HTMLInputElement;
       if (input.type === 'range') input.closest<HTMLElement>('.compare')?.style.setProperty('--cut', `${input.value}%`);

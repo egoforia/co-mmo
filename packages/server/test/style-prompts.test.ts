@@ -20,6 +20,11 @@ const MOSS: AssetDescription = {
   body: 'mossy forest floor', colors: { main: 'sage green' }, mood: 'calm',
 };
 
+const POOL: AssetDescription = {
+  name: 'Forest pool', kind: 'tile', biome: 'whispering-woods', water: true, silhouetteHook: 'still dark water',
+  body: 'open water', colors: { main: 'deep teal' }, mood: 'hushed',
+};
+
 const STONES: AssetDescription = {
   name: 'Ring of standing stones', kind: 'set-piece', biome: 'sanctum', silhouetteHook: 'a broken ring of tall stones',
   body: 'weathered standing stones in a ring', colors: { main: 'grey stone' }, mood: 'ancient',
@@ -29,6 +34,10 @@ describe('every prompt the game paints with', () => {
   it('sprites and ground tiles', () => {
     expect(buildPrompt(LANTERN)).toMatchSnapshot();
     expect(buildPrompt(MOSS)).toMatchSnapshot();
+  });
+
+  it('water tiles', () => {
+    expect(buildPrompt(POOL)).toMatchSnapshot();
   });
 
   it('a set piece standing on its tiles', () => {

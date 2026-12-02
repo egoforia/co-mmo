@@ -43,14 +43,18 @@ const PROP_LOOKS: Record<string, Look> = {
 export const GALLEON_KIT: KitAsset[] = [
   {
     id: 'galleon-deck', name: 'Galleon deck planks', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'old waterlogged ship deck planks running left to right, with dark wet sand in the gaps', body: 'flat wooden deck seen from above, planks spread evenly',
-    materials: ['old wood', 'sand', 'iron nails'], colors: { main: 'dark salt-stained umber wood (#4a3e34)', secondary: 'wet basalt sand (#2e3238)', accent: 'rusty nail heads' },
-    details: ['nail heads', 'sand in the gaps'], mood: 'abandoned, salty',
+    // Repainted by the ground rules (docs/ground-and-water.md): the first deck measured spread 21.5, grain 6.6.
+    silhouetteHook: 'long waterlogged deck planks all running left to right, of different lengths with staggered ends, joined by thin seams of wet black sand',
+    body: 'flat deck seen straight from above, deliberately low in detail and with nothing lying on it: only four or five planks across the picture, each one flat colour with no grain lines, knots, nails or barnacles',
+    materials: ['old wood', 'wet sand'],
+    // Darker and sea-green tinted on the Owner's word (2026-12-02): the first repaint (mean 66) felt less gloomy than the old deck (56).
+    colors: { main: 'dark drowned oak with a faint cold sea-green tint (#2e3532)', secondary: 'a barely different wet oak (#333b37), seams of wet black sand (#222827) only a shade darker' },
+    details: ['the whole picture stays within these three colours', 'a very dark deck, as dark as wet charcoal at night: the lightest plank is still deep and shadowy, about a quarter of the way from black to white', 'dim and cold, never warm brown, never bright or sunlit, whatever the biome'], mood: 'drowned, cold, gloomy, ancient',
   },
   {
     id: 'galleon-hull', name: 'Galleon hull', kind: 'tile', biome: 'sunlit-shore',
     silhouetteHook: 'the top of a thick dark wooden ship hull with iron bolts, barnacles and seaweed', body: 'flat wooden surface seen from above, boards spread evenly',
-    materials: ['dark wood', 'iron bolts', 'barnacles'], colors: { main: 'dark tarred wood brown', secondary: 'slate shadow', accent: 'kelp green' },
+    materials: ['dark wood', 'iron bolts', 'barnacles'], colors: { main: 'dark tarred wood (#2a2c3a)', secondary: 'a darker slate shadow (#212331)', accent: 'kelp green' },
     details: ['iron bolts', 'barnacles'], mood: 'rugged, ancient',
   },
   {

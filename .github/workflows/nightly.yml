@@ -2,7 +2,8 @@
 # for every pull request. The test suite runs three times to catch tests that
 # fail only now and then, the robot playtester plays the real game (robots and
 # a browser, fake AI, nothing paid), and npm audit looks for advisories
-# published since the dependencies last changed. When anything fails, one
+# published since the dependencies last changed, and the performance gate
+# compares main with main a day earlier. When anything fails, one
 # issue for the Owner says what (kept open and commented on each night until
 # all pass, then closed). Run it by hand from the Actions tab.
 name: Nightly
@@ -111,8 +112,33 @@ jobs:
           node-version: 24
       - run: npm audit --audit-level=high
 
+  # The performance gate on main against main a day earlier: slow drift that no
+  # single pull request showed. Skipped when nothing merged in the last day.
+  yesterday:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      base: ${{ steps.find.outputs.base }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout: scripts
+      - id: find
+        run: |
+          base=$(git rev-list -1 --before='24 hours ago' HEAD)
+          if [ -n "$base" ] && [ "$base" != "$(git rev-parse HEAD)" ]; then echo "base=$base" >> "$GITHUB_OUTPUT"; else echo "Nothing merged in the last day."; fi
+
+  perf:
+    needs: yesterday
+    if: needs.yesterday.outputs.base != ''
+    uses: ./.github/workflows/perf.yml
+    with:
+      base: ${{ needs.yesterday.outputs.base }}
+
   report:
-    needs: [flakes, playtest, audit]
+    needs: [flakes, playtest, audit, perf]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 5
@@ -126,6 +152,7 @@ jobs:
       FLAKES: ${{ needs.flakes.result }}
       PLAYTEST: ${{ needs.playtest.result }}
       AUDIT: ${{ needs.audit.result }}
+      PERF: ${{ needs.perf.result }}
     steps:
       - name: Tell the Owner
         run: |
@@ -136,6 +163,8 @@ jobs:
           - The robot playtest failed ($PLAYTEST). Screenshots are kept with the run."
           [ "$AUDIT" = "success" ] || what="$what
           - npm audit found a high or critical advisory ($AUDIT). \`npm audit fix\` usually fixes it."
+          [ "$PERF" = "success" ] || [ "$PERF" = "skipped" ] || what="$what
+          - The performance gate found main slower than a day ago ($PERF). The run's summary has the table."
           open=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number,title --jq "map(select(.title == env.TITLE)) | .[0].number // empty")
           if [ -z "$what" ]; then
             [ -z "$open" ] || gh issue close "$open" --comment "Everything passed tonight. [See the run]($RUN_URL)."

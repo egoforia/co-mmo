@@ -16,6 +16,12 @@ export interface StyleProfile {
   keyColor: { r: number; g: number; b: number; hex: string };
   /** How every painting looks, sent first. */
   base: string;
+  /** The same look for flat surfaces seen straight from above (ground, water, ground patches), with no camera angle in its words. */
+  surfaceBase: string;
+  /** The style for ground textures: soft colour areas, no facets or seams. */
+  groundBase: string;
+  /** The whole avoid list for ground textures, in place of the shared one. */
+  groundNegatives: string[];
   /** Things no picture may look like. */
   negatives: string[];
   /** Where the camera stands for sprites and buildings, in words (the game's projection). */
@@ -26,8 +32,14 @@ export interface StyleProfile {
   sprite: { framing: string; negatives: string[] };
   /** How a seamless ground tile is framed. */
   tile: { framing: string; negatives: string[] };
+  /** How a seamless water tile (lakes, seas, lava) is framed. */
+  water: { framing: string; negatives: string[] };
+  /** Added to a ground tile's framing when one picture covers {span} by {span} game tiles ({cells} in all). */
+  wideGround: string;
+  /** How a sheet of {count} flat ground patches is framed, {cols} columns by {rows} rows on the key colour. */
+  patches: { framing: string; negatives: string[] };
   /** Building insides: their own style, tile framing and furniture framing, and whether they are turned into pixel art after painting. */
-  interior: { style: string; tileFraming: string; spriteFraming: string; pixelArt: boolean };
+  interior: { style: string; tileFraming: string; spriteFraming: string; pixelArt: boolean; /** A floor painted by the ground rules. */ floorFraming: string };
   /** The opening words of a walk clip prompt. */
   animation: string;
   /** What the style check's judge is told the game is, and what belonging to its look means. */
@@ -42,20 +54,36 @@ const MAGENTA = { r: 255, g: 0, b: 255, hex: '#FF00FF' };
 const ISO_VIEW = 'classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright';
 
 /** House style text of Style Bible v4 ("Twilight Mythic"): lineless carved low-poly facets painted unlit in dark-mineral values and lit by the game. */
-const FLAT_BASE = [
-  'Stylised low-poly luminous dark-fantasy isometric game art ("Twilight Mythic"), light-neutral.',
+const STYLE_LINES = [
   'Carved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.',
   'NO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).',
   '60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.',
+];
+const FLAT_BASE = ['Stylised low-poly luminous dark-fantasy isometric game art ("Twilight Mythic"), light-neutral.', ...STYLE_LINES].join('\n');
+/** The same style for flat textures seen straight from above (ground, water, ground patches): no camera angle in its words. */
+const SURFACE_BASE = ['Stylised low-poly luminous dark-fantasy game art ("Twilight Mythic"), light-neutral, painted as a flat surface seen straight from above.', ...STYLE_LINES].join('\n');
+
+/**
+ * The style for ground seen straight from above (docs/ground-and-water.md):
+ * ground is the stage, so its crisp flat shapes follow one natural structure
+ * (ripples, cracks, swathes) rather than carved facets with bevel seams,
+ * which repeated into grids and cobbles. No mineral words, which turned turf into stone.
+ */
+const GROUND_BASE = [
+  'Stylised luminous dark-fantasy game art ("Twilight Mythic"), light-neutral, painted as a flat surface seen straight from above.',
+  'Calm ground in flat colour shapes with crisp clean edges and no outlines, like the rest of the game. Its shapes follow one natural structure of the place, such as wind ripples, cracks or combed swathes, in very different sizes that flow and overlap, never a lattice of same-sized pieces; or it is nearly one flat colour. Small accents only when the subject names them, few and each big enough to read at a glance.',
+  'NO BAKED LIGHTING: the colour changes belong to the ground itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). No writing anywhere.',
 ].join('\n');
 
 /** The isometric camera's style (Style Bible v4 — "Twilight Mythic"): carved low-poly dark-mythic facets, painted unlit and lit by the game. */
 export const FLAT_ISOMETRIC: StyleProfile = {
   id: 'flat-isometric',
   name: 'Twilight Mythic low-poly isometric',
-  version: 2,
+  version: 3,
   keyColor: MAGENTA,
   base: FLAT_BASE,
+  surfaceBase: SURFACE_BASE,
+  groundBase: GROUND_BASE,
   negatives: [
     'photorealistic', 'painterly', 'watercolour', 'brush strokes', 'anime cel shading', 'outlines', 'thick black outlines',
     'shading', 'cast shadow', 'drop shadow', 'highlights', 'gradients', 'glow', 'texture', 'noise',
@@ -74,13 +102,41 @@ export const FLAT_ISOMETRIC: StyleProfile = {
     negatives: ['background scenery', 'floor', 'floor tile or deck under it', 'base plate', 'platform', 'ground shadow', 'cast shadow', 'gradient background'],
   },
   // Ground is painted as square textures; the game turns the tiled plane into diamonds.
+  // Ground is the stage, not a subject (docs/ground-and-water.md): few big calm shapes, never a carpet of fine detail.
   tile: {
     framing: [
-      'A ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.',
-      'Not a block, diamond, island or platform: no sides, thickness, border, frame or horizon.',
-      'Even lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.',
+      'A ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge, with no border, frame or horizon.',
+      'It is the stage creatures stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.',
+      'Even lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.',
     ].join('\n'),
-    negatives: ['isometric block', 'diamond shape', 'floating island', 'tile sides', 'drop shadow', 'perspective horizon'],
+    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'drop shadow', 'perspective horizon', 'dense leaf carpet', 'grass blades', 'fine high-contrast noise', 'dark gaps between shapes', 'photo texture'],
+  },
+  groundNegatives: [
+    'outlines', 'noise', 'speckle', 'photo texture', 'brush strokes', 'painterly',
+    'cast shadow', 'highlights', 'glow', 'vignette', 'pure black', 'neon', 'perspective', 'horizon', 'text', 'watermark', 'border',
+  ],
+  // Water is a tile too, painted apart from ground so the shore reads (docs/ground-and-water.md).
+  water: {
+    framing: [
+      'A water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.',
+      'No shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.',
+      'Built from a few broad flat faceted wave planes, each about a quarter of the tile across, in two or three close shades of one colour, plus at most a few small crisp glints of the accent colour.',
+      'Clearly lighter or darker than the land of its biome and a different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
+    ].join('\n'),
+    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise'],
+  },
+  // One big ground picture repeats only every few tiles (docs/ground-and-water.md, Breaking up the repeat).
+  wideGround: [
+    'A large stretch of ground seen from high above: its shapes are unevenly spread, some much bigger than others.',
+  ].join('\n'),
+  patches: {
+    framing: [
+      `A sheet of {count} separate small flat ground patches seen straight from above, laid out in a grid of {cols} columns and {rows} rows, each patch alone in the middle of its cell with wide empty margin around it.`,
+      `Background: one flat solid pure magenta (${MAGENTA.hex}) filling everything around the patches, with no floor, gradient, glow or shadow on it. No magenta anywhere in a patch.`,
+      'Each patch is perfectly flat, like shapes cut from paper and laid on the ground: no rim, edge, side, base, thickness or shadow, never a disc, plate, token or coin. It is a loose irregular cluster of a few flat faceted shapes, wider than tall, about as big as one game tile, with a broken uneven outline.',
+      'Its outer shapes are the same colour as the ground it lies on, so it melts into the land; only its middle shows the patch\'s own colours, a shade or two apart.',
+    ].join('\n'),
+    negatives: ['perspective', 'tilted view', 'raised disc', 'rim', 'thickness', 'sides', 'token', 'coin', 'standing objects', 'cast shadow', 'drop shadow', 'square tiles', 'circles', 'frames', 'grid lines', 'labels'],
   },
   interior: {
     // Insides follow the outside look (Style Bible v4); the game lights them with their own lamps and braziers.
@@ -96,6 +152,11 @@ export const FLAT_ISOMETRIC: StyleProfile = {
       'Fire and light have crisp faceted cores with no glow or halo spilling outside the object.',
     ].join('\n'),
     pixelArt: false,
+    floorFraming: [
+      'A floor texture seen straight from above, filling the entire square frame edge to edge, with no border, frame, wall, perspective or horizon.',
+      'It is the stage people and furniture stand on, not a subject: calm and low in contrast, within a few close shades of one mid-dark colour.',
+      'Even lighting and no single landmark or centre point, so it repeats seamlessly on all four edges.',
+    ].join('\n'),
   },
   animation: 'Stylised low-poly dark-fantasy isometric beastfolk animation: carved flat-faceted shapes in unlit twilight-mineral colours that stay constant across every frame.',
   judge: {

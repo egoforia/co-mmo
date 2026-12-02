@@ -222,7 +222,7 @@ export async function recordHeapSnapshotToFile(filePath: string): Promise<number
 
   return new Promise<number>((resolve, reject) => {
     session.post('HeapProfiler.takeHeapSnapshot', (err: Error | null) => {
-      writeStream.end(async () => {
+      const finish = async () => {
         session.disconnect();
         if (err) {
           await fs.promises.unlink(tmpPath).catch(() => {});
@@ -237,6 +237,9 @@ export async function recordHeapSnapshotToFile(filePath: string): Promise<number
             reject(e);
           }
         }
+      };
+      writeStream.end(() => {
+        finish().catch(reject);
       });
     });
   });

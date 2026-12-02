@@ -694,6 +694,15 @@
   cursor: default;
 }
 
+/* A walker's Size (art-studio/size-tool.ts). */
+.size-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  margin: 6px 0;
+}
+
 /* Auto-centre for a group (art-studio/centre-page.ts). */
 .centre-table {
   width: 100%;

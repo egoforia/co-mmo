@@ -2,6 +2,7 @@
 
 import { escapeHtml } from '../ui.ts';
 import { api, rerender, toast, usd, view, when, type Entry, type Handled, type Tab } from './core.ts';
+import { handler } from '../async-handler.ts';
 
 async function wishes(): Promise<string> {
   const { content } = await api<{ content: Entry[] }>('content');
@@ -183,14 +184,14 @@ function artPrompts(e: Entry): string {
 let polling = 0;
 function pollDrafting(): void {
   clearInterval(polling);
-  polling = window.setInterval(async () => {
+  polling = window.setInterval(handler(async () => {
     if (view.tab !== 'wishes') return clearInterval(polling);
     const { content } = await api<{ content: Entry[] }>('content').catch(() => ({ content: [] as Entry[] }));
     if (!content.some((e) => e.draft?.state === 'drafting')) {
       clearInterval(polling);
       rerender();
     }
-  }, 2000);
+  }), 2000);
 }
 
 async function click(t: HTMLButtonElement): Promise<Handled> {

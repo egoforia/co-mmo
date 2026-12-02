@@ -2,6 +2,7 @@ import { MAX_LOOK_LENGTH } from '@co-mmo/shared';
 import { accountInfo, describeLook, emailSignIn, linkUrl, setEmail, signInOptions, signOut, type AccountInfo } from './api.ts';
 import type { PerfOverlay } from './perf-overlay.ts';
 import { escapeHtml, showPanel } from './ui.ts';
+import { handler } from './async-handler.ts';
 
 const PROVIDER_NAME = { google: 'Google', github: 'GitHub' } as const;
 
@@ -24,7 +25,7 @@ export async function showSignIn(message = ''): Promise<void> {
     </form>`);
   const form = panel.querySelector<HTMLFormElement>('#signin-form')!;
   const note = panel.querySelector<HTMLElement>('#signin-message')!;
-  form.addEventListener('submit', async (event) => {
+  form.addEventListener('submit', handler(async (event) => {
     event.preventDefault();
     note.className = 'error';
     note.textContent = '';
@@ -35,7 +36,7 @@ export async function showSignIn(message = ''): Promise<void> {
     } catch (err) {
       note.textContent = (err as Error).message;
     }
-  });
+  }));
 }
 
 /** The Account window: sign-in email, linked Google and GitHub, your look, switching character, signing out, and for Stewards and the Owner the performance overlay. */
@@ -67,7 +68,7 @@ export class AccountWindow {
       this.render(await accountInfo(this.token));
     } catch (err) {
       this.el.innerHTML = `<h2>Account <button type="button" class="close" aria-label="Close">×</button></h2><p>${escapeHtml((err as Error).message)}</p>`;
-      this.el.querySelector('.close')!.addEventListener('click', () => this.toggle(false));
+      this.el.querySelector('.close')!.addEventListener('click', handler(() => this.toggle(false)));
     }
   }
 
@@ -104,16 +105,16 @@ export class AccountWindow {
       note.textContent = text;
       note.className = error ? 'error' : 'note';
     };
-    this.el.querySelector('.close')!.addEventListener('click', () => this.toggle(false));
-    this.el.querySelector('#look-send')?.addEventListener('click', async () => {
+    this.el.querySelector('.close')!.addEventListener('click', handler(() => this.toggle(false)));
+    this.el.querySelector('#look-send')?.addEventListener('click', handler(async () => {
       try {
         say(await describeLook(this.token, this.el.querySelector<HTMLTextAreaElement>('#look-words')!.value));
         this.el.querySelector('#look-words')?.setAttribute('disabled', '');
       } catch (err) {
         say((err as Error).message, true);
       }
-    });
-    this.el.querySelector<HTMLFormElement>('#email-form')!.addEventListener('submit', async (event) => {
+    }));
+    this.el.querySelector<HTMLFormElement>('#email-form')!.addEventListener('submit', handler(async (event) => {
       event.preventDefault();
       try {
         say(await setEmail(this.token, this.el.querySelector<HTMLInputElement>('#email-input')!.value));
@@ -121,15 +122,15 @@ export class AccountWindow {
       } catch (err) {
         say((err as Error).message, true);
       }
-    });
+    }));
     for (const button of this.el.querySelectorAll<HTMLButtonElement>('[data-link]')) {
-      button.addEventListener('click', async () => {
+      button.addEventListener('click', handler(async () => {
         try {
           location.href = await linkUrl(this.token, button.dataset.link as 'google' | 'github');
         } catch (err) {
           say((err as Error).message, true);
         }
-      });
+      }));
     }
     this.el.querySelector<HTMLButtonElement>('#perf-overlay')?.addEventListener('click', (event) => {
       const overlay = this.perf?.();
@@ -141,9 +142,9 @@ export class AccountWindow {
     this.el.querySelector('#switch-character')!.addEventListener('click', () => {
       location.href = '/?characters';
     });
-    this.el.querySelector('#sign-out')!.addEventListener('click', async () => {
+    this.el.querySelector('#sign-out')!.addEventListener('click', handler(async () => {
       await signOut(this.token);
       location.href = '/';
-    });
+    }));
   }
 }

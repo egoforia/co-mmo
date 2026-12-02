@@ -1,4 +1,4 @@
-import { BAG_SLOTS, CREATURES, ITEMS, RARITIES, REGION_WISH_COST, bonusText, regionDef, ruleItemId, standing, wishArtKey, type Character, type ContentEntry } from '@co-mmo/shared';
+import { BAG_SLOTS, CREATURES, ITEMS, RARITIES, REGION_WISH_COST, bonusText, regionDef, ruleItemId, sizeArt, standing, wishArtKey, type Character, type ContentEntry } from '@co-mmo/shared';
 import { escapeHtml } from './ui.ts';
 import { artSrc, contentEntries } from './wished.ts';
 import { LORE_CHAPTERS } from './bible/lore.ts';
@@ -34,7 +34,8 @@ function pictureKey(e: ContentEntry): string {
   // A region is shown by the first creature that lives there.
   if (def?.kind === 'region') return regionDef(e.id)?.wild?.creatures[0]?.asset ?? 'sanctum-shrine';
   // Loot is shown by the creature that drops it.
-  if (def?.kind === 'loot' || def?.kind === 'size') return CREATURES[def.creature]?.art ?? 'woods-mushroom';
+  if (def?.kind === 'loot') return CREATURES[def.creature]?.art ?? 'woods-mushroom';
+  if (def?.kind === 'size') return sizeArt(def);
   // A fit is shown by the picture it moves.
   if (def?.kind === 'fit') return def.fit.asset;
   const first = def?.kind === 'rule' ? Object.keys(def.items)[0] : undefined;

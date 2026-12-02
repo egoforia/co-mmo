@@ -77,9 +77,11 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   // Whispering Woods
   {
     id: 'woods-moss', name: 'Mossy forest floor', kind: 'tile', biome: 'whispering-woods',
-    silhouetteHook: 'deep pine-slate forest moss interlaced with dark roots and damp fallen leaves', body: 'flat low-value ground, evenly spread faceted moss',
-    materials: ['pine moss', 'dark roots', 'fallen leaves'], colors: { main: 'deep pine-teal (#1e3b36)', secondary: 'charcoal-umber bark (#332620)', accent: 'sparse warm amber spore specks' },
-    details: ['small dark ferns', 'damp russet leaves'], mood: 'hushed, folkloric',
+    // Was pale and evenly speckled (lightness 71); repainted by the ground rules (docs/ground-and-water.md).
+    silhouetteHook: 'a deep old carpet of dark forest moss lying in a few broad overlapping cushions of very different sizes, their crisp edges only a shade darker, under a dense canopy at dusk',
+    body: 'flat mossy ground seen from high above, deliberately low in detail and with nothing lying on it: one flat dark moss colour shaped into only six to eight broad cushions across the whole picture; large empty calm areas inside each; no small shapes',
+    materials: ['forest moss'], colors: { main: 'deep pine-teal moss (#24423b)', secondary: 'a barely different darker pine moss (#203c35), almost the same lightness' },
+    details: ['very low contrast: the whole picture stays within the two colours given, so the cushions are only just visible', 'as plain and calm as a flat wet sand shore, but old and hushed'], mood: 'hushed, ancient, folkloric, a little ominous',
   },
   {
     id: 'woods-tree-house', name: 'Hollow tree house', kind: 'set-piece', biome: 'whispering-woods',

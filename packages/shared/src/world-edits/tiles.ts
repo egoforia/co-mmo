@@ -1,5 +1,5 @@
 import { setOn } from '../floors.ts';
-import { Tile, isBlocking, pieceBox, set, tileAt, type Building, type Landmark, type RegionMap, type TileBox } from '../world.ts';
+import { Tile, isBlocking, pieceBox, set, tileAt, type Building, type Landmark, type RegionMap, type TileBox } from '../world/map.ts';
 import { thingById } from './names.ts';
 import type { EditPlace, TilePoint } from './types.ts';
 

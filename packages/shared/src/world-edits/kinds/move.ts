@@ -1,5 +1,5 @@
 import { blockOn } from '../../floors.ts';
-import { Tile, set } from '../../world.ts';
+import { Tile, set } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, built, clearUnder, floorOf, footprint, inside, landmarkAt, landmarkFor, movable, tileOf, tileOn } from '../tiles.ts';
 

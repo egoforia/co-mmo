@@ -1,7 +1,7 @@
 import { TUNE_LEVELS } from '../../creature-tune.ts';
 import { BEHAVIORS, BREAK_OFFS, ITEMS, type Behavior, type BreakOff } from '../../rpg.ts';
 import type { Active } from '../../sky.ts';
-import type { CreatureSpawn, RegionMap } from '../../world.ts';
+import type { CreatureSpawn, RegionMap } from '../../world/map.ts';
 import type { EditField, FieldValue } from '../kind.ts';
 import type { TilePoint } from '../types.ts';
 

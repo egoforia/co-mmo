@@ -1,5 +1,5 @@
 import { addStairs, addStorey, blockOn, setOn } from './floors.ts';
-import { Tile, type Building, type RegionMap, type TileArt } from './world.ts';
+import { Tile, type Building, type RegionMap, type TileArt } from './world/map.ts';
 
 // A building put together from a kit's pieces, floor by floor, from plans of
 // letters the size of its walls (the sea cave, the sunken galleon). Each

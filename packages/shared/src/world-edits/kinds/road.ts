@@ -1,4 +1,4 @@
-import { road } from '../../world.ts';
+import { road } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, inside } from '../tiles.ts';
 

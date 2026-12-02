@@ -1,6 +1,6 @@
 import { BUILDING_STYLES, buildingArt } from '../../buildings.ts';
 import { WALL_HEIGHTS, WALL_SIDES, standWall, takeDownWall, wallOn, type WallHeight, type WallSide } from '../../edge-walls.ts';
-import { storeyAt } from '../../world.ts';
+import { storeyAt } from '../../world/map.ts';
 import type { EditKind, FieldValue, Outline } from '../kind.ts';
 import { OFF_EDGE, floorOf, inside } from '../tiles.ts';
 import { MAX_STROKE, type TilePoint } from '../types.ts';

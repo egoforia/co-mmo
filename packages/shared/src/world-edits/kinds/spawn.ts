@@ -1,5 +1,5 @@
 import { hashString, rand2 } from '../../random.ts';
-import { isBlocking } from '../../world.ts';
+import { isBlocking } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, floorOf, inside, tileOn } from '../tiles.ts';
 import { MAX_SPAWN, type TilePoint } from '../types.ts';

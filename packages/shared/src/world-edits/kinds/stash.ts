@@ -1,7 +1,7 @@
 import { blockOn } from '../../floors.ts';
 import { STASH_CHEST } from '../../rpg/stash.ts';
 import { isSafe } from '../../safe-areas.ts';
-import type { Landmark } from '../../world.ts';
+import type { Landmark } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, floorOf, inside, open, pieceTiles, tileOn } from '../tiles.ts';
 

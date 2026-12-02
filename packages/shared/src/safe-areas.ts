@@ -1,4 +1,4 @@
-import type { RegionMap, SafeArea } from './world.ts';
+import type { RegionMap, SafeArea } from './world/map.ts';
 
 // Safe areas (combat decisions, step 5): round places where no player can
 // hurt another, and monsters give up the chase at the edge. Every land has

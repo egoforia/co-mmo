@@ -4,7 +4,7 @@ import { CREATURES, ITEMS, NPC_GREETINGS, NPC_NAMES, QUESTS } from './rpg.ts';
 import { FROSTPEAK } from './home-lands/frostpeak.ts';
 import { MUSHROOM_HOLLOW } from './home-lands/mushroom-hollow.ts';
 import type { HomeLand } from './home-lands/types.ts';
-import type { RegionMap } from './world.ts';
+import type { RegionMap } from './world/map.ts';
 
 export type { HomeLand } from './home-lands/types.ts';
 

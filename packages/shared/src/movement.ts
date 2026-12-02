@@ -1,7 +1,7 @@
 import { PLAYER_RADIUS, PLAYER_SPEED, TICK_SECONDS } from './constants.ts';
 import { touchesEdgeWall } from './edge-walls.ts';
 import { roomFor, type Among } from './hit-boxes.ts';
-import { OPPOSITE, isBlocking, tileAt, type RegionMap, type Side } from './world.ts';
+import { OPPOSITE, isBlocking, tileAt, type RegionMap, type Side } from './world/map.ts';
 
 export interface Vec2 {
   x: number;

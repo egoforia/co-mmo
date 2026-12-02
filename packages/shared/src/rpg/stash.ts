@@ -5,7 +5,7 @@
 // browser shows the result. Re-exported from rpg.ts.
 
 import { ITEMS, MAX_STACK, type InventorySlot } from '../rpg.ts';
-import type { Landmark } from '../world.ts';
+import type { Landmark } from '../world/map.ts';
 import { GOLD } from './bag.ts';
 
 /** Slots a stash holds unless the Owner sets another number (egoforia, 2026-11-26). */

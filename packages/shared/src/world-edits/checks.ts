@@ -1,6 +1,6 @@
 import { wallBetween } from '../edge-walls.ts';
 import { floorChecks, floorName, otherEnd, stairwayAt } from '../floors.ts';
-import { isBlocking, tileAt, type RegionMap } from '../world.ts';
+import { isBlocking, tileAt, type RegionMap } from '../world/map.ts';
 import { kitProblems } from './kinds/kit.ts';
 
 // The editor's checks panel: what is wrong with a land as it now stands, in

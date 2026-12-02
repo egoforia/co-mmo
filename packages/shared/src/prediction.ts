@@ -2,7 +2,7 @@ import { walkOn, type Placed } from './floors.ts';
 import { PERSON_RADIUS, bodyList, creatureRadius, type Among, type HitBody } from './hit-boxes.ts';
 import type { CreatureState } from './protocol.ts';
 import type { Vec2 } from './movement.ts';
-import type { RegionMap } from './world.ts';
+import type { RegionMap } from './world/map.ts';
 import { SIZE_TILES, type TileSpot } from './tiles/grid.ts';
 
 export interface PendingInput {

@@ -1,6 +1,6 @@
 import { PLAYER_SPEED, TICK_SECONDS } from '../constants.ts';
 import { stoppedBy, type Among } from '../hit-boxes.ts';
-import type { RegionMap } from '../world.ts';
+import type { RegionMap } from '../world/map.ts';
 import { anchorNear, isDiagonal, spotMiddle, stepped, wayOf, type StepWay, type TileSpot } from './grid.ts';
 import { canStep, openTile } from './steps.ts';
 

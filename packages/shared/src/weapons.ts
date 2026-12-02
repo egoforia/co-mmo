@@ -3,7 +3,9 @@
 // Slower families scale harder, so damage per second evens out.
 
 import { CALLINGS, type CallingId } from './classes.ts';
-import { ITEMS, RARITIES, type Character, type CreatureDef, type ItemDef, type Rarity, type Stats } from './rpg.ts';
+import type { CreatureDef } from './rpg.ts';
+import { RARITIES, type Character, type Rarity, type Stats } from './rpg/character.ts';
+import { ITEMS, type ItemDef } from './rpg/items.ts';
 
 /** The fourteen weapon families. */
 export type WeaponFamily =

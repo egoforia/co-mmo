@@ -1,5 +1,5 @@
 import { rand2, valueNoise } from '../../random.ts';
-import { Tile, set } from '../../world.ts';
+import { Tile, set } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, inside, tileOf } from '../tiles.ts';
 import { MAX_CLEAR_RADIUS } from '../types.ts';

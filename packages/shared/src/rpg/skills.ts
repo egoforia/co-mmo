@@ -5,7 +5,8 @@
 
 import { CALLINGS, type CallingId } from '../classes.ts';
 import { SLEEPING_ABILITIES } from '../mods.ts';
-import { ABILITIES, type Character } from '../rpg.ts';
+import type { Character } from './character.ts';
+import { ABILITIES } from './abilities.ts';
 import { REPLACES, SKILLS_BY_CALLING } from '../skills/index.ts';
 
 /** Keys on the hotbar: 1 to 6. */
@@ -112,4 +113,12 @@ export function replacedWords(c: Character, ability: string): string | undefined
   const skill = c.calling && REPLACES[c.calling]?.[ability];
   if (!skill || !ABILITIES[skill]) return undefined;
   return `As a ${CALLINGS[c.calling!].name}, your own ${ABILITIES[skill].name} takes the place of ${ABILITIES[ability]?.name ?? 'that'}.`;
+}
+
+/** Learns an ability, putting it on the first free key; false when it is unknown or already known. */
+export function learnAbility(c: Character, id: string): boolean {
+  if (!ABILITIES[id] || c.abilities.includes(id)) return false;
+  c.abilities.push(id);
+  slotSkill(c, id);
+  return true;
 }

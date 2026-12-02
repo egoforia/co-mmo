@@ -1,4 +1,4 @@
-import { Tile, set, type Building, type RegionMap } from '../../world.ts';
+import { Tile, set, type Building, type RegionMap } from '../../world/map.ts';
 import type { TileRect } from '../../floors.ts';
 import { takeAwayRamp } from '../../floors/ramps.ts';
 import type { EditKind } from '../kind.ts';

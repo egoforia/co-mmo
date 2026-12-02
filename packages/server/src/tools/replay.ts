@@ -104,7 +104,7 @@ export async function replayTrace(trace: ReplayTrace, options: ReplayOptions = {
 }
 
 function printUsage(): void {
-  console.log(`
+  console.info(`
 co-MMO Headless Record & Replay Tool
 
 Usage:
@@ -183,9 +183,9 @@ async function main(): Promise<void> {
   }
 
   if (!quiet) {
-    console.log(`Replaying trace: Region "${trace.header.regionId}" | Version ${trace.header.version} | Seed ${trace.header.seed} | ${trace.ticks.length} ticks`);
-    if (verify) console.log('Verification: ENABLED (verifying snapshot hashes and departures per tick)');
-    if (maxTick !== undefined) console.log(`Stopping at tick: ${maxTick}`);
+    console.info(`Replaying trace: Region "${trace.header.regionId}" | Version ${trace.header.version} | Seed ${trace.header.seed} | ${trace.ticks.length} ticks`);
+    if (verify) console.info('Verification: ENABLED (verifying snapshot hashes and departures per tick)');
+    if (maxTick !== undefined) console.info(`Stopping at tick: ${maxTick}`);
   }
 
   let rl: ReturnType<typeof createInterface> | undefined;
@@ -208,9 +208,9 @@ async function main(): Promise<void> {
       if (step) {
         const players = reg.allPlayers().map((p) => `${p.info.name} (HP: ${p.character.hp.toFixed(1)})`).join(', ');
         const creatures = reg.allCreatures().map((c) => `${c.def.name} (HP: ${c.hp.toFixed(1)}, Aggro: ${c.aggro ?? 'none'})`).join(', ');
-        console.log(`\n[Tick ${event.tick}] Clock: ${event.clock} | Inputs: ${event.inputs.length} | Hash: ${event.snapshotHash ?? 'none'}`);
-        if (players) console.log(`  Players:   ${players}`);
-        if (creatures) console.log(`  Creatures: ${creatures}`);
+        console.info(`\n[Tick ${event.tick}] Clock: ${event.clock} | Inputs: ${event.inputs.length} | Hash: ${event.snapshotHash ?? 'none'}`);
+        if (players) console.info(`  Players:   ${players}`);
+        if (creatures) console.info(`  Creatures: ${creatures}`);
         await promptEnter();
       }
     },
@@ -227,7 +227,7 @@ async function main(): Promise<void> {
   }
 
   if (!quiet) {
-    console.log(`\n✓ Replay completed successfully: ${result.ticks} ticks replayed in ${result.durationMs.toFixed(1)} ms.`);
+    console.info(`\n✓ Replay completed successfully: ${result.ticks} ticks replayed in ${result.durationMs.toFixed(1)} ms.`);
   }
 
   process.exit(0);

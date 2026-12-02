@@ -1,4 +1,4 @@
-import type { Building, Landmark, RegionMap } from '../world.ts';
+import type { Building, Landmark, RegionMap } from '../world/map.ts';
 import type { Stairway, Storey } from '../floors.ts';
 
 // Everything that stands on a land has a name, so an edit can point at the

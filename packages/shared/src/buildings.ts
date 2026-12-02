@@ -37,6 +37,12 @@ export interface BuildingStyle {
   exterior: string;
   /** Floor, wall top and doorway threshold inside, seen from above. */
   floor: string;
+  /**
+   * Paint the floor by the ground rules (docs/ground-and-water.md): one calm
+   * structure, explicitly low detail, close colour codes, no small objects;
+   * `floor` is then its whole subject.
+   */
+  groundFloor?: boolean;
   wall: string;
   door: string;
   furniture: Record<string, FurnitureStyle>;

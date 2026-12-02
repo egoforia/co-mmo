@@ -6,12 +6,10 @@ import {
   ProfilerManager,
   deleteProfile,
   getProfileFile,
-  getProfilerConfig,
   listProfiles,
   pruneProfiles,
   recordCpuProfile,
   recordHeapSnapshotToFile,
-  recordProfileLocally,
 } from '../src/debug/profiler-session.ts';
 import { account, api, start } from './helpers.ts';
 

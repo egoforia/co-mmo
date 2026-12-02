@@ -24,6 +24,7 @@ import { serversTab } from './gods-view/servers.ts';
 import { combatLogTab } from './gods-view/combat-log.ts';
 import { combatTab } from './gods-view/combat.ts';
 import { updatesTab } from './gods-view/updates.ts';
+import { handler } from './async-handler.ts';
 
 const main = document.getElementById('main')!;
 
@@ -135,7 +136,7 @@ async function render(): Promise<void> {
 
 // --- Actions: each goes to the tabs in turn until one handles it ---------------
 
-main.addEventListener('click', async (e) => {
+main.addEventListener('click', handler(async (e) => {
   if (view.tab === 'loot' && lootClick(e.target as HTMLElement, artContext)) return;
   const t = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
   if (!t) return;
@@ -149,9 +150,9 @@ main.addEventListener('click', async (e) => {
   } catch (err) {
     toast((err as Error).message);
   }
-});
+}));
 
-main.addEventListener('submit', async (e) => {
+main.addEventListener('submit', handler(async (e) => {
   e.preventDefault();
   const form = e.target as HTMLFormElement;
   if (lootSubmit(form, artContext)) return;
@@ -167,7 +168,7 @@ main.addEventListener('submit', async (e) => {
   } catch (err) {
     toast((err as Error).message);
   }
-});
+}));
 
 main.addEventListener('change', (e) => {
   for (const tab of TABS) if (tab.change?.(e.target as HTMLElement)) return;

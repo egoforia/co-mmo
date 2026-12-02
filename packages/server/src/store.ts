@@ -237,7 +237,7 @@ export class Store {
         store.data.spend = store.data.spend.filter((s) => s.at >= keptSpendFrom(Date.now()));
         store.data.journal = store.data.journal.slice(-MAX_JOURNAL);
         await backend.save(store.data, logs);
-        console.log(`Brought the world in ${importFrom} (${plural(store.data.accounts.length, 'player')}, ${plural(store.data.content.length, 'wish', 'wishes')}) into Postgres. The file is left as it was.`);
+        console.info(`Brought the world in ${importFrom} (${plural(store.data.accounts.length, 'player')}, ${plural(store.data.content.length, 'wish', 'wishes')}) into Postgres. The file is left as it was.`);
       }
     }
     return store;

@@ -4,7 +4,7 @@ import { anchorNear, spotMiddle, type TileSpot } from './tiles/grid.ts';
 import { openTile } from './tiles/steps.ts';
 import { walkTiles } from './tiles/walker.ts';
 import type { Among } from './hit-boxes.ts';
-import { Tile, block, blockedTiles, isBlocking, pieceBox, set, storeyAt, tileAt, type RegionMap, type TileArt } from './world.ts';
+import { Tile, block, blockedTiles, isBlocking, pieceBox, set, storeyAt, tileAt, type RegionMap, type TileArt } from './world/map.ts';
 
 // Floors above and below the ground. The ground is floor 0; a building's
 // upper floors are 1, 2... and the floors under it -1, -2... Each floor off

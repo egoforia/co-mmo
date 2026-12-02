@@ -5,12 +5,10 @@ import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import {
   ABILITIES,
-  CREATURES,
   TICK_SECONDS,
   collides,
   newCharacter,
   regionDef,
-  type AbilityDef,
   type PlayerInfo,
   type ServerMessage,
 } from '@co-mmo/shared';
@@ -19,8 +17,7 @@ import { mulberry32 } from '../src/debug/prng.ts';
 import { RegionRecorder } from '../src/debug/region-recorder.ts';
 import { replayTrace } from '../src/tools/replay.ts';
 import { World } from '../src/world.ts';
-import { handleAdmin, type AdminContext } from '../src/admin.ts';
-import type { IncomingMessage, ServerResponse } from 'node:http';
+import { handleAdmin } from '../src/admin.ts';
 
 function fakeConn() {
   const messages: ServerMessage[] = [];
@@ -38,24 +35,6 @@ const taught: string[] = [];
 afterEach(() => {
   for (const id of taught.splice(0)) delete ABILITIES[id];
 });
-
-function ability(effect: AbilityDef['effect'], more: Partial<AbilityDef> = {}): string {
-  const id = `test-replay-${effect}-${taught.length}`;
-  ABILITIES[id] = {
-    name: `Test ${effect}`,
-    description: 'For replay testing.',
-    effect,
-    energy: 0,
-    cooldown: 0,
-    range: 5,
-    base: 3,
-    stat: 'might',
-    factor: 0,
-    ...more,
-  };
-  taught.push(id);
-  return id;
-}
 
 function openGround(region: Region): { x: number; y: number } {
   const start = region.position('p1')!;

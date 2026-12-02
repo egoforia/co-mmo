@@ -27,7 +27,6 @@ import {
   type BodyState,
   type CreatureSizeTier,
   type CreatureState,
-  type NpcState,
   type RaceId,
 } from '@co-mmo/shared';
 import { dropLight, litFigure, makeLight, placeLight } from '../lights.ts';
@@ -273,12 +272,6 @@ export function makeBody(scene: Phaser.Scene, metrics: FigureMetricsCache, b: Bo
   a.height = creatureHeight(b.kind);
   fitFigure(scene, metrics, a, a.body.texture.key, true);
   a.body.setOrigin(0.5, 0.5).setAngle(90).setAlpha(0.75);
-  return a;
-}
-
-export function makeNpc(scene: Phaser.Scene, metrics: FigureMetricsCache, n: NpcState): Avatar {
-  const a = makeAvatar(scene, metrics, n.asset, n.name, false, 'sanctum-pilgrim');
-  a.label.setColor('#bfe0f2');
   return a;
 }
 

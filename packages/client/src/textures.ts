@@ -10,11 +10,11 @@ import {
   type BiomeLook,
   type BuildingPart,
   type RegionDef,
-  type Stairway,
   type Storey,
   type TileArt,
 } from '@co-mmo/shared';
 import { reliefFrom } from './normal-maps.ts';
+import { CELL_BASE, drawCellNeighbourhood, groundSpan, noteBigGround } from './ground-cells.ts';
 
 // Every picture in the world is art painted by the image model: the approved
 // anchors, the biome kit and building art. Nothing here is drawn in code; a
@@ -56,6 +56,9 @@ export function registerTileset(scene: Phaser.Scene, def: RegionDef): string {
   const key = `tileset-${def.id}-${[look.ground, look.path, look.water].map((id) => (scene.textures.exists(id) ? 1 : 0)).join('')}`;
   if (scene.textures.exists(key)) return key;
   const ground = loaded(scene, look.ground, sanctum.ground);
+  // A ground picture covering several tiles each way puts each of its cells in a slot of its own.
+  const span = groundSpan(scene, ground);
+  if (span > 1 && ground) noteBigGround(key, ground, span);
   return tileStrip(scene, key, {
     [Tile.Ground]: ground,
     [Tile.Path]: loaded(scene, look.path, sanctum.path),
@@ -66,7 +69,7 @@ export function registerTileset(scene: Phaser.Scene, def: RegionDef): string {
     // One painted plank bridge serves every land; a road's own tile until it is painted.
     [Tile.Bridge]: loaded(scene, BRIDGE_ART, look.path, sanctum.path),
     ...buildingTiles(scene, FALLBACK_BUILDING_STYLE),
-  });
+  }, span > 1 && ground ? { art: ground, span } : undefined);
 }
 
 /** A strip with a building style's floor, wall and door tiles in their Tile slots. */
@@ -202,21 +205,31 @@ function buildingTiles(scene: Phaser.Scene, style: string): Partial<Record<Tile,
   return { [Tile.Floor]: part('floor'), [Tile.Wall]: part('wall'), [Tile.Door]: part('door') };
 }
 
-/** Copies art tiles into one strip texture, each extruded so filtered tiles never show seams. */
-function tileStrip(scene: Phaser.Scene, key: string, sources: Partial<Record<Tile, string>>): string {
+/**
+ * Copies art tiles into one strip texture, each extruded so filtered tiles
+ * never show seams. A big ground picture's cells follow the Tile slots, from
+ * CELL_BASE on, row by row.
+ */
+function tileStrip(scene: Phaser.Scene, key: string, sources: Partial<Record<Tile, string>>, big?: { art: string; span: number }): string {
   const step = T + TILE_MARGIN * 2;
   const canvas = document.createElement('canvas');
-  canvas.width = step * (Math.max(...TILE_ORDER) + 1);
+  canvas.width = step * (big ? CELL_BASE + big.span * big.span : Math.max(...TILE_ORDER) + 1);
   canvas.height = step;
   const ctx = canvas.getContext('2d')!;
   // Pixel art stays crisp when the art is scaled to the tile.
   ctx.imageSmoothingEnabled = false;
+  const slots: [number, string, number, number][] = [];
   for (const tile of TILE_ORDER) {
     const art = sources[tile];
-    if (!art) continue;
+    if (art) slots.push([tile, art, 0, 0]);
+  }
+  for (let c = 0; big && c < big.span * big.span; c++) slots.push([CELL_BASE + c, big.art, (c % big.span) * T, Math.floor(c / big.span) * T]);
+  for (const [slot, art, sx, sy] of slots) {
     const source = scene.textures.get(art).getSourceImage() as CanvasImageSource;
-    const x = tile * step;
-    ctx.drawImage(source, x + TILE_MARGIN, TILE_MARGIN, T, T);
+    const x = slot * step;
+    // A tile picture is drawn whole at the tile's size; a big ground picture gives one cell (the first, in the Tile slots).
+    if (art === big?.art) ctx.drawImage(source, sx, sy, T, T, x + TILE_MARGIN, TILE_MARGIN, T, T);
+    else ctx.drawImage(source, x + TILE_MARGIN, TILE_MARGIN, T, T);
     // Extrude the edges so linear filtering samples matching colours.
     ctx.drawImage(canvas, x + TILE_MARGIN, TILE_MARGIN, T, 1, x + TILE_MARGIN, 0, T, TILE_MARGIN);
     ctx.drawImage(canvas, x + TILE_MARGIN, TILE_MARGIN + T - 1, T, 1, x + TILE_MARGIN, T + TILE_MARGIN, T, TILE_MARGIN);
@@ -267,8 +280,11 @@ export function registerDiamondTileset(scene: Phaser.Scene, square: string, widt
   const fill = Math.ceil(T / 2 + DIAMOND_PAD * T * (1 / width + 1 / height)) + 2;
   for (let k = 0; k < slots; k++) {
     tctx.clearRect(0, 0, tiled.width, tiled.height);
-    for (let j = 0; j < 3; j++) {
-      for (let i = 0; i < 3; i++) tctx.drawImage(source, k * step + TILE_MARGIN, TILE_MARGIN, T, T, i * T, j * T, T, T);
+    // A big ground picture's cell runs on into its own neighbours; any other tile into copies of itself.
+    if (!drawCellNeighbourhood(scene, tctx, square, k)) {
+      for (let j = 0; j < 3; j++) {
+        for (let i = 0; i < 3; i++) tctx.drawImage(source, k * step + TILE_MARGIN, TILE_MARGIN, T, T, i * T, j * T, T, T);
+      }
     }
     for (const [out, grow] of [[art, DIAMOND_BLEED], [shape, fill]] as const) {
       // Drawn in a slot of its own first, whose edges keep it out of its neighbours' slots.

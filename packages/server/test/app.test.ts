@@ -85,7 +85,7 @@ describe('invites and sign-in', () => {
 
 describe('game connection', () => {
   it('lets two players see each other move and chat', async () => {
-    const { store, base, ws } = await start();
+    const { store, ws } = await start();
     const a = store.acceptInvite(store.createInvite(null).code, 'Mara', 'sanctum');
     const b = store.acceptInvite(store.createInvite(null).code, 'Ilya', 'sanctum');
 

@@ -1,6 +1,6 @@
 import { takeDownWall } from '../edge-walls.ts';
 import { collides } from '../movement.ts';
-import { Tile, isBlocking, tileAt, type RegionMap } from '../world.ts';
+import { Tile, isBlocking, tileAt, type RegionMap } from '../world/map.ts';
 import { floorName, setOn, stairwayAt, type Heading, type Stairway } from '../floors.ts';
 
 // Ramps: a new kind of stairs. A ramp's tiles exist only on the lower floor,

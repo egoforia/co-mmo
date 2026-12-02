@@ -76,7 +76,6 @@ export class WorldEditor {
       ...(r.def.workshop ? { workshop: true } : {}),
     }));
     const chosenId = regionId && this.world.region(regionId) ? regionId : (regions[0]?.id ?? 'sanctum');
-    const reg = this.world.region(chosenId);
     const log = this.log(chosenId);
     return {
       regions,

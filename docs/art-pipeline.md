@@ -13,6 +13,7 @@ All characters and creatures in co-MMO adhere to strict visual conventions (`FLA
 - **Lighting:** **Unlit flat shading (NO LIGHTING).** Every material facet uses a single flat base color with no specular highlights, no cast shadows, no gradients, and no ambient glow. Facets are delineated only by subtle seam boundaries.
 - **Palette:** Soft, muted warm pastels (sand, terracotta, dusty rose, sage green, teal, cream, brass).
 - **Camera:** Orthographic isometric 3/4 turntable projection (`ISOMETRIC`).
+- **Ground and water tiles:** follow `docs/ground-and-water.md` (calm big shapes, water apart from its ground).
 - **Background:** Solid pure flat magenta (`#FF00FF`) for lossless chroma-keying (characters/creatures ONLY; environmental & architectural wall/floor textures must be 100% full-bleed seamless tiles without magenta backgrounds, see `docs/buildings-and-walls.md`). Models paint "magenta" a little differently (lighter, pinker, graded or grainy), so the cut (`assets/postprocess/key-cut.ts`) never needs the exact colour: it fits the backdrop from the picture's border as a smooth colour field, compares pixels with it in CIELAB with a tolerance set by the border's own unevenness, and un-mixes rim pixels into subject colour plus alpha. Spill cleanup follows the backdrop it found when that is one saturated hue, and magenta otherwise.
 
 ### Canonical Height Standards (Players vs. Creature Size Tiers)
@@ -25,7 +26,7 @@ All characters and creatures in co-MMO adhere to strict visual conventions (`FLA
   | **`medium`** | `168px` | `1.00×` | Humanoids, beastfolk, thorn wolves, deckhands |
   | **`high`** | `224px` | `~1.33×` | Large guardians, bark golems, mounted foes |
   | **`colossal`** | `320px` | `~1.90×` | World bosses, ancient wyrms, towering colossi |
-- **In the game,** a creature's picture is fitted to its kind's size whatever height it was painted at, and the Owner or a Steward can choose another size for every monster of a kind in God's View (Monsters tab). The size also sets how wide its body is and how far it reaches (`creature-size.ts`).
+- **In the game,** a creature's picture is fitted to its kind's size whatever height it was painted at, and the Owner or a Steward can choose another size for every monster of a kind in God's View (Loot tab) or in the Art Studio's Inspector (Size). Each person (NPC) stands as painted until a size is chosen for them in the Art Studio, one by one, and players always stand 168px. The size also sets how wide its body is and how far it reaches (`creature-size.ts`).
 
 ### The Four Canonical Isometric Facings
 Characters never use 2D horizontal mirroring. Every character is modeled/painted across all four distinct isometric directions:

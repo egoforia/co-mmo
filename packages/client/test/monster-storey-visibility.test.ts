@@ -13,7 +13,7 @@ describe('monster and storey visibility across floors', () => {
     buildings?: Partial<VisibleBuilding>[];
     floorVisibility?: boolean[];
   }): VisibleRegion {
-    const storeys: Storey[] = (options?.storeys ?? []).map((s, i) => ({
+    const storeys: Storey[] = (options?.storeys ?? []).map((s) => ({
       floor: s.floor ?? 1,
       x: s.x ?? 96,
       y: s.y ?? 154,

@@ -1,4 +1,4 @@
-import type { RegionMap } from '../world.ts';
+import type { RegionMap } from '../world/map.ts';
 import { DIAGONAL_COST, STEP_WAYS, isDiagonal, stepped, type StepWay, type TileSpot } from './grid.ts';
 import { canStep } from './steps.ts';
 

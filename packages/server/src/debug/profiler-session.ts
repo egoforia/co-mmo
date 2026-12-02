@@ -177,10 +177,10 @@ export async function recordCpuProfile(durationSeconds: number): Promise<string>
 
   await new Promise((resolve) => setTimeout(resolve, durationSeconds * 1000));
 
-  const profile = await new Promise<any>((resolve, reject) => {
-    session.post('Profiler.stop', (err: Error | null, res: any) => {
+  const profile = await new Promise<inspector.Profiler.Profile>((resolve, reject) => {
+    session.post('Profiler.stop', (err: Error | null, res: inspector.Profiler.StopReturnType) => {
       if (err) reject(err);
-      else resolve(res?.profile);
+      else resolve(res.profile);
     });
   });
 
@@ -222,7 +222,7 @@ export async function recordHeapSnapshotToFile(filePath: string): Promise<number
 
   return new Promise<number>((resolve, reject) => {
     session.post('HeapProfiler.takeHeapSnapshot', (err: Error | null) => {
-      writeStream.end(async () => {
+      const finish = async () => {
         session.disconnect();
         if (err) {
           await fs.promises.unlink(tmpPath).catch(() => {});
@@ -237,6 +237,9 @@ export async function recordHeapSnapshotToFile(filePath: string): Promise<number
             reject(e);
           }
         }
+      };
+      writeStream.end(() => {
+        finish().catch(reject);
       });
     });
   });
@@ -266,6 +269,13 @@ export async function recordProfileLocally(
 /**
  * Manages active profiling requests, file persistence, and remote region server profiling.
  */
+/** Why a profile could not start, for the admin API to answer with. */
+export class ProfilerError extends Error {
+  constructor(readonly code: 'already_recording' | 'no_server', message: string) {
+    super(message);
+  }
+}
+
 export class ProfilerManager {
   private activeRecording?: ActiveProfileRecording & { watchdog?: NodeJS.Timeout };
 
@@ -305,9 +315,7 @@ export class ProfilerManager {
     regionServers?: RegionServers,
   ): Promise<ActiveProfileRecording> {
     if (this.activeRecording) {
-      const err = new Error('A profile is already being recorded.');
-      (err as any).code = 'already_recording';
-      throw err;
+      throw new ProfilerError('already_recording', 'A profile is already being recorded.');
     }
 
     const host = options.host || 'gateway';
@@ -346,9 +354,7 @@ export class ProfilerManager {
 
     // Remote region server
     if (!regionServers || !regionServers.list().some((s) => s.id === host)) {
-      const err = new Error('That region server is not running.');
-      (err as any).code = 'no_server';
-      throw err;
+      throw new ProfilerError('no_server', 'That region server is not running.');
     }
 
     // Safety watchdog: clear recording state if region server never finishes

@@ -112,6 +112,17 @@ export interface BiomeLook {
   /** Trees, palms or cacti. */
   trees: string[];
   rocks: string[];
+  /**
+   * Small flat ground patches (worn earth, a moss clump, fallen petals) the
+   * game scatters on the ground by seed, so a big area never reads as one
+   * repeating picture (docs/ground-and-water.md). Missing ones are skipped.
+   */
+  patches?: string[];
+}
+
+/** The ids of a ground's `count` flat patches, cut from one painted sheet (`<ground>-patches`). */
+export function patchIds(ground: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => `${ground}-patch-${i + 1}`);
 }
 
 /** The launch biomes' kits, painted with the approved anchors (packages/server/src/assets/kit.ts). */

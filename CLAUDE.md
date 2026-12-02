@@ -12,7 +12,7 @@ Read the matching skill or guide before making changes:
 | Topic | File |
 | --- | --- |
 | Adding/splitting modules & swappable contracts | `.claude/skills/co-mmo-module/SKILL.md`, `docs/architecture.md` |
-| Art, sound, isometric camera, building kit & walks | `.claude/skills/co-mmo-art/SKILL.md`, `docs/art-pipeline.md`, `docs/buildings-and-walls.md` |
+| Art, sound, isometric camera, building kit & walks | `.claude/skills/co-mmo-art/SKILL.md`, `docs/art-pipeline.md`, `docs/buildings-and-walls.md`, `docs/ground-and-water.md` |
 | Player-, Steward- & Owner-facing text and God dialogue | `.claude/skills/co-mmo-player-words/SKILL.md` |
 | Running the game, Scale mode & robot playtests | `.claude/skills/co-mmo-run/SKILL.md`, `docs/playtest.md`, `docs/scale.md` |
 | Screenshots: taking, comparing and reviewing them (`/shots`) | `.claude/skills/co-mmo-shots/SKILL.md`, `docs/screenshots.md` |
@@ -33,8 +33,9 @@ Read the matching skill or guide before making changes:
   `assets/buildings` and `assets/beastfolk` are left out. A test that reads one
   must list it in `packages/server/test/real-art.txt`, or it fails only in CI.
 - `node scripts/quality-guard.mjs` must pass (CI runs it): a new source file stays
-  under 400 lines, and no file may join an import cycle or gain unused code,
-  `any` or `console.log` past `scripts/quality-baseline.json`. Never raise the
+  under 400 lines, and no file may join an import cycle or gain `any` or
+  `console.log` past `scripts/quality-baseline.json` (unused code already fails
+  `npm run typecheck`). Never raise the
   baseline to get green; when numbers go down, `--update` locks them in.
 - `npm run lint` must pass: ESLint with type information (unawaited promises,
   promises where a value belongs, `==`). Old problems sit in

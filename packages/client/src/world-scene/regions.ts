@@ -6,7 +6,6 @@ import {
   fitOf,
   piecePicture,
   Tile,
-  ITEMS,
   SPOTS,
   SPOT_STATES,
   WINDOW_LIGHT,
@@ -65,6 +64,7 @@ import {
   within,
 } from './types.ts';
 import { groundLayer, ownLooks, rockWalls, wallFaceKey } from './walls.ts';
+import { groundCells, layPatch, stripSpan } from '../ground-cells.ts';
 import { addContactShadow } from './atmosphere.ts';
 import { markScenery } from './park.ts';
 
@@ -89,9 +89,13 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
   const { map } = region;
   const ox = map.def.at.x * map.width;
   const oy = map.def.at.y * map.height;
-  const rows = region.ground.slice(y0, y0 + CHUNK).map((row) => row.slice(x0, x0 + CHUNK));
+  const look = biomeLook(map.def.biome);
+  const tileset = registerTileset(scene, map.def);
+  // A ground picture covering several tiles: each tile shows its own cell of it (ground-cells.ts).
+  const span = stripSpan(tileset);
+  const rows = groundCells(region.ground.slice(y0, y0 + CHUNK).map((row) => row.slice(x0, x0 + CHUNK)), span, ox + x0, oy + y0, look.path === look.ground);
   const groundDelta = Math.max(0, currentFloor);
-  const layer = groundLayer(scene, rows, ox + x0, oy + y0, GROUND_DEPTH, registerTileset(scene, map.def)).setVisible(currentFloor >= 0);
+  const layer = groundLayer(scene, rows, ox + x0, oy + y0, GROUND_DEPTH, tileset).setVisible(currentFloor >= 0);
   setDepthShade(layer, groundDelta);
   const tilemap = layer.tilemap;
   const objects: Phaser.GameObjects.GameObject[] = [];
@@ -99,6 +103,11 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
   for (let y = y0; y < Math.min(y0 + CHUNK, map.height); y++) {
     for (let x = x0; x < Math.min(x0 + CHUNK, map.width); x++) {
       const tile = map.tiles[y * map.width + x];
+      const patch = tile === Tile.Ground && region.ground[y]?.[x] === Tile.Ground ? layPatch(scene, look.patches ?? [], ox + x, oy + y) : undefined;
+      if (patch) {
+        setDepthShade(patch, groundDelta);
+        objects.push(patch.setVisible(currentFloor >= 0));
+      }
       if (tile !== Tile.Tree && tile !== Tile.Rock) continue;
       const variant = Math.floor(rand2(x, y, 5) * 3);
       const key = propTexture(scene, biome, tile === Tile.Tree ? 'tree' : 'rock', variant);
@@ -167,7 +176,7 @@ export function drawRegion(scene: Phaser.Scene, map: RegionMap, layout: string, 
   const tilemaps: Phaser.Tilemaps.Tilemap[] = [];
   const kit = new Set<string>();
   const look = biomeLook(map.def.biome);
-  for (const id of [look.ground, look.path, look.water, ...look.trees, ...look.rocks]) kit.add(id);
+  for (const id of [look.ground, look.path, look.water, ...look.trees, ...look.rocks, ...(look.patches ?? [])]) kit.add(id);
   const data: number[][] = [];
   for (let y = 0; y < map.height; y++) {
     data.push(Array.from(map.tiles.subarray(y * map.width, (y + 1) * map.width)));
@@ -191,11 +200,6 @@ export function drawRegion(scene: Phaser.Scene, map: RegionMap, layout: string, 
     const floorRows = hasWall ? inside.map((row) => row.map((t) => (t === Tile.Wall ? Tile.Floor : t))) : inside;
     const floor = groundLayer(scene, floorRows, ox + b.x, oy + b.y, roomFloorDepth(ox + b.x, oy + b.y, 0), registerKitTileset(scene, b.style, b.art)).setData('shell', true);
     tilemaps.push(floor.tilemap);
-  const neighbourTile = (wx: number, wy: number, floor: number): Tile | undefined => {
-    const s = storeyAt(map, wx, wy, floor);
-    if (!s) return undefined;
-    return s.tiles[(wy - s.y) * s.width + (wx - s.x)] as Tile;
-  };
 
   // Modular buildings stand as a full-height closed shell from afar and cut low on South/East walls when approached.
   const closedUpper = map.storeys.filter((s) => s.floor > 0 && !s.open && overlaps(s, b)).sort((a, s) => a.floor - s.floor);

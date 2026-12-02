@@ -49,15 +49,17 @@ reported by the nightly run instead, so they don't block unrelated work.
 `node scripts/quality-guard.mjs` checks CLAUDE.md's code rules. It is a
 ratchet: debt that was already there is recorded in
 `scripts/quality-baseline.json` and may not get worse, and new code follows
-the rule.
+the rule. Unused locals and parameters are left to TypeScript itself:
+`tsconfig.base.json` turns on `noUnusedLocals`, `noUnusedParameters`,
+`noImplicitReturns`, `noImplicitOverride` and `noFallthroughCasesInSwitch`, so
+`npm run typecheck` fails on them.
 
 | Rule | New code | Code in the baseline |
 | --- | --- | --- |
 | File size | Source files stay under 400 lines | May grow 20 lines past the baseline, then must be split |
 | Import cycles | No file may join a cycle | Files already in a cycle stay listed until it's broken |
 | Layers | `shared` never imports `server` or `client`; they never import each other | No exceptions |
-| Unused locals and parameters (tsc) | None | Per file, may not grow |
-| `any` types, `console.log` | None | Per file, may not grow |
+| `any` types, `console.log` | None (`console.log` is for debugging; messages meant for whoever runs the server or a tool use `console.info`, `console.warn` or `console.error`) | Per file, may not grow |
 | Paths in docs | Every `packages/...` path in docs, CLAUDE.md and skills exists | Known stale ones listed |
 
 When a number goes down, run `node scripts/quality-guard.mjs --update` to
@@ -76,25 +78,35 @@ source and tests. The rules are few and aimed at bugs type checks miss:
   error nobody sees).
 - `await-thenable`, and `eqeqeq` (`==` only for `null`).
 
-The 40 problems already in the code when lint arrived are recorded in
-`eslint-suppressions.json`. New code may not add any. When you fix one, run
-`npx eslint --prune-suppressions` so the file shrinks with it; ESLint fails on
-suppressions nothing needs any more.
+The 40 problems already in the code when lint arrived were recorded in
+`eslint-suppressions.json` and have all been fixed, so the file is empty. New
+code may not add any. Async work handed to an event listener or a timer goes
+through `handler()` (`packages/client/src/async-handler.ts`), so a failure is
+reported instead of vanishing; a promise left on purpose is marked `void`.
 
 ### Performance gate
 
-`.github/workflows/perf.yml` runs on pull requests that change shared code or
-the server's game loop (not art, God, wishes or tools). It runs the network
+`.github/workflows/perf.yml` runs on pull requests that change what the bench
+can measure: the network and snapshots, the tick loop and regions, movement,
+creatures and combat (its `paths` list them). Other changes skip it, since the
+bench would only show its own noise; start it by hand from the Actions tab when
+in doubt. Nightly, it also compares main with main a day earlier, so slow drift
+no single pull request showed still opens the nightly issue. It runs the network
 and combat benches (docs/playtest.md, The network bench) on main and then on
 the pull request, on the same machine, and `node scripts/perf-gate.mjs`
 compares them. The table lands in the run's summary.
 
-It fails when, in any scenario, bytes on the wire grow more than 15%,
-snapshots a second drop more than 5%, a tick takes 30% (and 1.5 ms) longer,
-or the server starts skipping snapshots. Answer times and the combat bench's
-missed swings wobble too much from run to run to fail on; they are reported,
-with a warning when they look much worse. When a cost is worth it, say why in
-the pull request: the Owner decides.
+It fails when, in any scenario, bytes on the wire grow more than 25% (and
+0.5 KB/s), snapshots a second drop more than 10% (and 1 a second), a tick
+takes 30% (and 1.5 ms) longer,
+or the server starts skipping snapshots, or two or more of the combat bench's
+13 held swings miss (its creature stands still, so all of them land on main).
+Answer times wobble too much from run to run to fail on; they are reported,
+with a warning when they look much worse. A shared CI machine can be slow for
+a minute, so when a measure looks worse the benches run a second round (main,
+then the pull request) and it fails only if both rounds found it worse
+(`--rounds 2`). When a cost is worth it, say why in the pull request: the
+Owner decides.
 
 It measures the server and the network, not the browser: a slower frame in
 the client doesn't show here (the nightly playtests run the browser).
@@ -107,8 +119,8 @@ the client doesn't show here (the nightly playtests run the browser).
   the pull request. Tests, benches and the playtester are left out. Free while
   the repository is public; a private one needs GitHub's paid Code Security.
 - **actionlint** (`workflows.yml`): checks workflow files when `.github/`
-  changes. Shell checks inside steps are off until the long report steps are
-  cleaned up.
+  changes, with shellcheck on every `run:` step (quoting, word splitting,
+  unset variables).
 - **Dependabot** (`.github/dependabot.yml`): one grouped pull request a week
   for npm packages (dev tools, game) and one for GitHub Actions. Security fixes
   arrive on their own once Dependabot security updates are on in Settings.

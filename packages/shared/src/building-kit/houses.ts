@@ -1,6 +1,6 @@
 import { BUILDING_STYLES } from '../buildings.ts';
 import { hashString } from '../random.ts';
-import type { Building } from '../world.ts';
+import type { Building } from '../world/map.ts';
 import { KIT_LOOKS } from './looks.ts';
 import type { Corner } from './crown.ts';
 import type { Side } from './sizes.ts';

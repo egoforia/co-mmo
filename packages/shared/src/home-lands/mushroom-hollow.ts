@@ -1,7 +1,8 @@
 import type { CreatureDef, ItemDef, QuestDef } from '../rpg.ts';
 import { levelledCreature } from '../lands.ts';
 import { rand2, valueNoise } from '../random.ts';
-import { WOODS_WEST_GATE, Tile, creatures, disc, road, scatter, type RegionMap } from '../world.ts';
+import { WOODS_WEST_GATE, creatures } from '../world/layout-kit.ts';
+import { Tile, disc, road, scatter, type RegionMap } from '../world/map.ts';
 import type { HomeLand } from './types.ts';
 import { toolOffers } from '../crafts.ts';
 

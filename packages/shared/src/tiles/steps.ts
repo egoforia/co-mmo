@@ -1,5 +1,5 @@
 import { wallOn, type WallSide } from '../edge-walls.ts';
-import { isBlocking, tileAt, type RegionMap } from '../world.ts';
+import { isBlocking, tileAt, type RegionMap } from '../world/map.ts';
 import { DIAGONAL_COST, isDiagonal, squareTiles, stepped, type StepWay, type TileSpot } from './grid.ts';
 
 // Whether a body may take a step, and how long it takes. The land decides

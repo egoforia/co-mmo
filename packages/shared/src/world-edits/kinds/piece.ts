@@ -1,6 +1,6 @@
 import { setPiece, setPieces } from '../../sea-cave-kit.ts';
 import { blockOn } from '../../floors.ts';
-import type { Landmark } from '../../world.ts';
+import type { Landmark } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, floorOf, inside, open, pieceTiles, tileOn } from '../tiles.ts';
 

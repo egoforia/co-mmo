@@ -22,7 +22,7 @@ import {
   type ServerMessage,
 } from '@co-mmo/shared';
 import type { Bodies } from './bodies.ts';
-import { TILE_NAMES } from '../region.ts';
+import { TILE_NAMES } from './types.ts';
 import { greetingNow, type Townsperson } from '../townsfolk.ts';
 import { learnedWords, mentorWords } from './paths/words.ts';
 import type { PlayerState, RegionState } from './state.ts';

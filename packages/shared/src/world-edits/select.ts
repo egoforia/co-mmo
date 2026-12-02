@@ -8,7 +8,7 @@ import { rampLook, rampWords } from '../floors/ramps.ts';
 import { setPiece } from '../sea-cave-kit.ts';
 import { WALL_HEIGHTS, wallOn, type EdgeWall, type WallSide } from '../edge-walls.ts';
 import { isKitHouse, wallLookAt, wallTileOwner } from '../wall-looks.ts';
-import { Tile, storeyAt, type Landmark, type RegionMap } from '../world.ts';
+import { Tile, storeyAt, type Landmark, type RegionMap } from '../world/map.ts';
 import type { Outline } from './kind.ts';
 import { sideOutline } from './kinds/wall.ts';
 import { buildingAt, footprint, landmarkAt, tileOn } from './tiles.ts';

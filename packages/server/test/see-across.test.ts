@@ -68,7 +68,7 @@ describe('seeing across region edges', () => {
     expect(lastSnapshot(watcher)!.players.some((p) => p.id === 'm')).toBe(false);
   });
 
-  it('shows nobody far from the edge, and sends no edges while nobody is near them', () => {
+  it('shows nobody far from the edge, and sends no edges while nobody is near them', async () => {
     const world = new World();
     const watcher = fakeConn();
     world.join(info('w'), watcher, { regionId: 'sanctum', x: null, y: null }, newCharacter());
@@ -78,7 +78,7 @@ describe('seeing across region edges', () => {
     expect(lastSnapshot(watcher)!.players).toEqual([]);
     // Only regions beside someone show their edges: the Sanctum and the Woods have each other.
     expect(world.state().borders!.sort()).toEqual(['desert', 'frostpeak', 'mushroom-hollow', 'sanctum', 'shore', 'woods']);
-    world.leave('w');
+    await world.leave('w');
     // The Woods' neighbours, corners too (the Desert and Frostpeak touch it at a corner).
     expect(world.state().borders!.sort()).toEqual(['desert', 'frostpeak', 'mushroom-hollow', 'sanctum']);
   });

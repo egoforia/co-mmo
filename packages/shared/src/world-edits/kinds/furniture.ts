@@ -1,6 +1,6 @@
 import { BUILDING_STYLES, furnitureArt } from '../../buildings.ts';
 import { blockOn } from '../../floors.ts';
-import type { Landmark } from '../../world.ts';
+import type { Landmark } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { floorOf } from '../tiles.ts';
 import { MAX_FOOTPRINT } from '../types.ts';

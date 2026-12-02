@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
-import { ISO_WAYS, TURNTABLE_WAYS, heldBehind, type IsoWay } from '@co-mmo/shared';
+import { TURNTABLE_WAYS, heldBehind, type IsoWay } from '@co-mmo/shared';
 import { removeKeyBackground, removeKeySpill } from './postprocess.ts';
 import { countFigures, cutFigures, type Box } from './walk-frames.ts';
 import { KEY_COLOR } from './style.ts';

@@ -1,5 +1,6 @@
 import type { BiomeId } from './biomes.ts';
-import { block, building, creatures, disc, placer, road, Tile, type RegionMap } from './world.ts';
+import { placer, creatures } from './world/layout-kit.ts';
+import { block, building, disc, road, Tile, type RegionMap } from './world/map.ts';
 import { SEA_CAVE_SIZE, buildSeaCave, seaCaveBuilt } from './sea-cave.ts';
 import { layGalleon } from './galleon.ts';
 

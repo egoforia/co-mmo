@@ -1,7 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  ABILITIES,
-  CREATURES,
   newCharacter,
   regionDef,
   type PlayerInfo,
@@ -9,7 +7,6 @@ import {
 } from '@co-mmo/shared';
 import { Region, type Connection } from '../src/region.ts';
 import { addThreat } from '../src/threat.ts';
-import { inspectEntity } from '../src/region/inspect.ts';
 
 function fakeConn(): Connection & { messages: ServerMessage[] } {
   const messages: ServerMessage[] = [];

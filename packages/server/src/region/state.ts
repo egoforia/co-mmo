@@ -20,7 +20,7 @@ import { DEFAULT_COMBAT_RULES, type CombatRules,
   type ServerMessage,
   type Status,
 } from '@co-mmo/shared';
-import type { Connection, RegionHooks } from '../region.ts';
+import type { Connection, RegionHooks } from './types.ts';
 import type { Creature } from '../creature-brain.ts';
 import type { GaugeState } from './gauges.ts';
 import { levelWords } from './paths/words.ts';

@@ -1,5 +1,5 @@
 import { BUILDING_STYLES } from '../../buildings.ts';
-import { building } from '../../world.ts';
+import { building } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { footprint, inside, overlaps } from '../tiles.ts';
 import { HOUSE_FLOOR, KIT_HOUSE_FLOORS, houseCorner } from '../types.ts';

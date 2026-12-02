@@ -95,7 +95,7 @@ export class Granting {
     };
     this.store.addContent(record);
     this.news.broadcast(record);
-    this.painter.paint(record);
+    void this.painter.paint(record);
     return record;
   }
 
@@ -127,7 +127,7 @@ export class Granting {
     };
     this.store.addContent(record);
     this.news.broadcast(record);
-    this.painter.paint(record);
+    void this.painter.paint(record);
     return record;
   }
 
@@ -346,7 +346,7 @@ export class Granting {
     this.world.broadcast({ t: 'system', text: `✦ The God granted ${record.wisher.name}'s wish: ${def.name}. ${def.howTo}`, at: this.now() });
     this.world.sendTo(record.wisher.id, { t: 'god', say: `Your wish "${record.title}" is now part of the world. ${def.howTo}` });
     this.rules.greet(record.id);
-    this.painter.paint(record);
+    void this.painter.paint(record);
     return { record };
   }
 
@@ -375,7 +375,7 @@ export class Granting {
       if (!this.world.addRegion(land)) return console.error(`Region ${record.id} could not be placed: its square is taken.`);
       const moved = this.store.updateContent(record.id, { cell });
       if (moved) applyContent(publicEntry(moved));
-      console.log(`Region ${record.id} moved to (${cell.x}, ${cell.y}): a shipped land stands on its old square.`);
+      console.info(`Region ${record.id} moved to (${cell.x}, ${cell.y}): a shipped land stands on its old square.`);
       return;
     }
     if (!def || !record.placements) return;

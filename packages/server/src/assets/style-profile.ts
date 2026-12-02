@@ -26,6 +26,8 @@ export interface StyleProfile {
   sprite: { framing: string; negatives: string[] };
   /** How a seamless ground tile is framed. */
   tile: { framing: string; negatives: string[] };
+  /** How a seamless water tile (lakes, seas, lava) is framed. */
+  water: { framing: string; negatives: string[] };
   /** Building insides: their own style, tile framing and furniture framing, and whether they are turned into pixel art after painting. */
   interior: { style: string; tileFraming: string; spriteFraming: string; pixelArt: boolean };
   /** The opening words of a walk clip prompt. */
@@ -53,7 +55,7 @@ const FLAT_BASE = [
 export const FLAT_ISOMETRIC: StyleProfile = {
   id: 'flat-isometric',
   name: 'Twilight Mythic low-poly isometric',
-  version: 2,
+  version: 3,
   keyColor: MAGENTA,
   base: FLAT_BASE,
   negatives: [
@@ -74,13 +76,26 @@ export const FLAT_ISOMETRIC: StyleProfile = {
     negatives: ['background scenery', 'floor', 'floor tile or deck under it', 'base plate', 'platform', 'ground shadow', 'cast shadow', 'gradient background'],
   },
   // Ground is painted as square textures; the game turns the tiled plane into diamonds.
+  // Ground is the stage, not a subject (docs/ground-and-water.md): few big calm shapes, never a carpet of fine detail.
   tile: {
     framing: [
       'A ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.',
       'Not a block, diamond, island or platform: no sides, thickness, border, frame or horizon.',
-      'Even lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.',
+      'It is the stage creatures stand on, not a subject: calm and low in contrast, every shape within a few close shades of one mid-dark colour, with no near-black gaps or outlines between shapes.',
+      'Built from three to six big soft faceted patches, each about a quarter to a third of the tile across, in two or three close tones, plus at most a handful of small accent marks; never a carpet of hundreds of leaves, blades, pebbles or specks.',
+      'Even lighting, no single landmark or centre point, and edges that run on seamlessly into copies of itself on all four sides.',
     ].join('\n'),
-    negatives: ['isometric block', 'diamond shape', 'floating island', 'tile sides', 'drop shadow', 'perspective horizon'],
+    negatives: ['isometric block', 'diamond shape', 'floating island', 'tile sides', 'drop shadow', 'perspective horizon', 'dense leaf carpet', 'grass blades', 'fine high-contrast noise', 'dark gaps between shapes', 'photo texture'],
+  },
+  // Water is a tile too, painted apart from ground so the shore reads (docs/ground-and-water.md).
+  water: {
+    framing: [
+      'A water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.',
+      'No shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point; it runs on seamlessly into copies of itself on all four sides.',
+      'Built from a few broad flat faceted wave planes, each about a quarter of the tile across, in two or three close shades of one colour, plus at most a few small crisp glints of the accent colour.',
+      'Clearly lighter or darker than the land of its biome and a different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
+    ].join('\n'),
+    negatives: ['isometric block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise'],
   },
   interior: {
     // Insides follow the outside look (Style Bible v4); the game lights them with their own lamps and braziers.

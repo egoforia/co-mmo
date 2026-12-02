@@ -1,0 +1,118 @@
+# Ground and water
+
+How the ground and water a land is laid with are painted, and how to tell a
+good one from a bad one. These rules sit under the Style Bible's look
+(`FLAT_ISOMETRIC` in `packages/server/src/assets/style-profile.ts`); its
+`tile` and `water` words carry them into every prompt, and
+`assets/surface-check.ts` measures them for free.
+
+## Why: the Sanctum meadow
+
+The first Sanctum meadow (`sanctum-meadow`) was a carpet of hundreds of tiny
+leaves, each drawn with a near-black gap around it. In the game, shrunk onto a
+diamond under a walking mushroom, it turned into dark green fizz: the
+creature's outline and the yellow tile marker sank into it, it looked like a
+photo next to the carved, flat-faceted characters, and with one even dark
+green and no big shapes the repeat showed everywhere. Measured at game size it
+had a spread of 20 and a grain of 11; calm tiles sit near 6 and 2.
+
+Part of the cause was our own words: the old tile framing asked for "small
+details spread evenly with no clumps, patches or single large feature", which
+is a recipe for fine noise. The framing now asks for the opposite.
+
+## Ground
+
+Ground is the stage, not a subject. Characters, loot, the tile marker and
+skill effects must read on it at a glance.
+
+1. **Calm values.** Every shape within a few close shades of one mid-dark
+   colour. No near-black gaps or outlines between shapes.
+2. **Big shapes, sized to the tile.** Three to six soft faceted patches per
+   tile, each about a quarter to a third of the tile across, in two or three
+   close tones. Then at most a handful of small accents (a bud, a pebble, a
+   spore speck) in the biome's accent colour. Never a carpet of leaves, blades,
+   pebbles or specks: at 128 pixels a leaf is two pixels and reads as noise.
+3. **The same look as everything else.** Carved flat facets meeting at bevel
+   seams, as the characters are; no photo texture, no painterly grass.
+4. **Quieter than what stands on it.** Lower contrast and lower saturation
+   than the characters and creatures of its biome.
+5. **Dark, but not black.** Average lightness about 45 to 95 (0 to 255), never
+   above 115 (`TILE_MAX_LIGHTNESS`): the game's lamps and sky light it, and
+   pale ground drowns lamplight. Nothing near pure black, so night still shows
+   its shapes.
+6. **Repeats without showing it.** No landmark, centre point or strong
+   diagonal; edges run on into copies of itself (the pipeline also joins the
+   edges, `makeSeamless`). A grid or net pattern (lines that meet at the
+   edges) shows the tile grid at once, so avoid regular lattices.
+7. **Not blank either.** A tile with no shapes at all (spread under about 3)
+   reads as an empty colour, not a place. Keep the few big patches.
+
+A path (`path` in a biome's look) follows the same rules and differs from its
+ground by value or hue enough to be followed by eye.
+
+## Water
+
+Water must read as "not walkable" at a glance, by day and by night.
+
+1. **Readable.** Clearly lighter or darker than the ground of its biome (at
+   least 12 apart in average lightness, `WATER_MIN_STEP`) and a different hue.
+   Lava reads by being far brighter than its basalt.
+2. **Surface.** A few broad flat faceted wave planes, each about a quarter of
+   the tile across, in two or three close shades of one colour, with at most a
+   few small crisp glints of the accent colour. No reflections of sky, trees or
+   sun, no foam, no ripple rings, swirls or centre point.
+3. **Edges and shorelines.** A water tile is open water only, as if cut from the
+   middle of a large lake: it never paints its own bank or shore. The model
+   frames water as a pool anyway, so the kit keeps only the middle half
+   (`centerCrop: 0.5`), which also doubles the size of its shapes. Today the
+   shore is simply where a water diamond meets a ground diamond, so the shore
+   is only as clear as rule 1 makes it.
+4. **Repeats.** The same as ground: no landmark, no regular lattice, broad
+   shapes. Water covers big areas, so it is held to the same busy limits.
+5. **Day and night.** Paint it unlit like everything else; the game's sky and
+   lamps colour it. Keep the main colour above near-black so it does not turn
+   into a hole at night, and let the few accent glints (cyan wishstuff,
+   bioluminescence, embers) be what catches the eye after dark.
+
+## The checks
+
+`assets/surface-check.ts` measures a texture at game size (one 128-pixel tile,
+the middle half for water):
+
+- **spread**: standard deviation of lightness, how strong its big
+  light-and-dark shapes are. At most 14 (`SURFACE_MAX_SPREAD`).
+- **grain**: average lightness step between neighbouring pixels, how much fine
+  noise it has. At most 7 (`SURFACE_MAX_GRAIN`).
+- **shore step**: average lightness of water against its biome's ground, at
+  least 12 apart.
+
+When a biome kit tile is painted (`paintKitAsset`, used by wished regions and
+Art Studio repaints), a tile that is too pale or too busy is painted once more,
+told why, as the pale check already did. `npm run surfaces` prints every
+biome's ground and water against these numbers, for free; `-- --dir <dir>`
+reads repainted pictures first.
+
+On 2026-12-02 the shipped tiles measured:
+
+| Biome | Ground | Water | Breaks |
+| --- | --- | --- | --- |
+| Sanctum | meadow: spread 20, grain 11 | pond: 5, 1 | ground busy; shore 6 apart |
+| Verdant Meadows | 17, 5 | 8, 2 | ground contrast; shore 6 apart |
+| Whispering Woods | moss: 6, 2 | pool: 2, 1 | shore 4 apart |
+| Mushroom Hollow | 7, 4 | 7, 1 | none |
+| Sunlit Shore | sand: 1, 0 | sea: 1, 1 | none (both nearly blank) |
+| Frostpeak | 13, 4 | 26, 3 | water contrast (bright ice) |
+| Ember Wastes | 11, 4 | lava: 25, 13 | lava busy; shore 2 apart |
+| Mirage Desert | dunes: 3, 1 | oasis: 0, 0 | none (both nearly blank) |
+| Murkmire Swamp | 15, 9 | 6, 1 | ground busy; shore 11 apart |
+| Sky Ruins | 29, 11 | 6, 1 | ground busy (bright lattice) |
+
+## Not built yet
+
+- **Variants.** Each biome has one ground, one path and one water picture, so
+  the repeat can only be hidden by the picture itself. Two or three variants,
+  or painted overlay patches scattered by the game, would hide it further.
+- **Shoreline pieces.** Painted edge strips where water meets ground (a dark
+  wet rim, a few stones), placed by the game from the tile map.
+- **Moving water.** Water is a still picture; a slow drift of its glints would
+  help it read as water.

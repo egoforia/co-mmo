@@ -65,6 +65,12 @@ Where things are:
   `WALLED_STYLES` (caves, Old Bramble's tree); `kit-houses.test.ts` checks it
   (`docs/buildings-and-walls.md`, Wished buildings).
 - Scenery: the biome kit (`assets/kit.ts`, `assets/wild-kit.ts`).
+- Ground and water tiles follow `docs/ground-and-water.md`: ground is a calm
+  stage of three to six big faceted patches in close shades, never a carpet
+  of fine detail; water is open water only (no shore), clearly lighter or
+  darker than its biome's ground. Water tiles set `water: true` so they get
+  the profile's `water` words. `npm run surfaces` measures every biome's pair
+  for free; a kit tile painted too busy is painted once more, told why.
 - Things that stand on tiles (set pieces, props with a footprint, furniture)
   are painted, in an isometric style, standing on exactly their footprint
   (`artFootprint` in shared, `footprintWords` in `assets/style.ts`) and sized

@@ -10,6 +10,7 @@
     "balance": "tsx src/tools/balance.ts",
     "game-art": "tsx src/tools/build-game-art.ts",
     "building-art": "tsx src/tools/paint-buildings.ts",
+    "surfaces": "tsx src/tools/surface-report.ts",
     "atmosphere-art": "tsx src/tools/paint-atmosphere.ts",
     "region-server": "tsx src/region-main.ts"
   },

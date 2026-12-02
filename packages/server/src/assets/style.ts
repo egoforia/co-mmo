@@ -10,9 +10,11 @@ export const BASE_PROMPT = STYLE.base;
 export const KEY_COLOR = STYLE.keyColor;
 export const SPRITE_FRAMING = STYLE.sprite.framing;
 export const TILE_FRAMING = STYLE.tile.framing;
+export const WATER_FRAMING = STYLE.water.framing;
 export const NEGATIVE_PROMPT = STYLE.negatives;
 const SPRITE_NEGATIVE = STYLE.sprite.negatives;
 const TILE_NEGATIVE = STYLE.tile.negatives;
+const WATER_NEGATIVE = STYLE.water.negatives;
 
 /** A prop is scenery the biome is built from: trees, palms, cacti, rocks. An effect is a flash of action, such as a sword slash. */
 export type AssetKind = 'player' | 'npc' | 'monster' | 'item' | 'set-piece' | 'prop' | 'tile' | 'effect';
@@ -44,6 +46,8 @@ export interface AssetDescription {
   extra?: Record<string, string>;
   /** Words on how it is seen and framed, in place of its kind's (a wall face seen from the front, not ground from above). */
   framing?: string;
+  /** A tile that is water (a lake, sea or lava), framed by the water rules instead of the ground's. */
+  water?: boolean;
 }
 
 /**
@@ -73,7 +77,8 @@ export const FOOTPRINT_GUIDE_WORDS = "The last image is a footprint guide: on ma
 /** Builds the full text prompt: base style, biome signatures, subject, the tiles it stands on, things to avoid. */
 export function buildPrompt(d: AssetDescription, footprint?: Footprint): string {
   const tile = d.kind === 'tile';
-  const lines = [BASE_PROMPT, d.framing ?? (tile ? TILE_FRAMING : SPRITE_FRAMING)];
+  const water = tile && d.water === true;
+  const lines = [BASE_PROMPT, d.framing ?? (water ? WATER_FRAMING : tile ? TILE_FRAMING : SPRITE_FRAMING)];
   if (d.biome !== 'any') {
     const b = BIOMES[d.biome];
     lines.push(`Biome: ${b.name}. Palette leans on its key colours; light tint and mood of ${b.name}.`);
@@ -91,6 +96,6 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
   ].filter(Boolean);
   lines.push(`Subject: ${subject.join(' ')}`);
   if (footprint) lines.push(footprintWords(footprint));
-  lines.push(`Avoid: ${[...NEGATIVE_PROMPT, ...(tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);
+  lines.push(`Avoid: ${[...NEGATIVE_PROMPT, ...(water ? WATER_NEGATIVE : tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);
   return lines.join('\n');
 }

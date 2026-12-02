@@ -25,16 +25,17 @@ export const BIOME_KIT: KitAsset[] = [
   // The Sanctum
   {
     id: 'sanctum-meadow', name: 'Sanctum meadow', kind: 'tile', biome: 'sanctum',
-    silhouetteHook: 'deep twilight pine-moss turf with dark clover patches and sparse dusk-rose and ember-gold flower specks',
-    body: 'flat square-on low-value turf, small faceted moss and short grass tufts spread evenly',
-    materials: ['dark moss', 'twilight turf', 'clover'],
-    colors: { main: 'deep pine-slate green (#253833)', secondary: 'muted forest moss (#334a3e)', accent: 'tiny dusk-rose (#b84a58) and warm ember-gold specks' },
-    details: ['dark three-leaf clover', 'sparse tiny ember-rose buds'], mood: 'hushed, sacred, nocturnal',
+    // Repainted to the ground rules (docs/ground-and-water.md): the first one was a carpet of tiny leaves that hid creatures.
+    silhouetteHook: 'soft twilight pine-moss turf in a few broad faceted patches of two close greens, with a rare tiny dusk-rose bud',
+    body: 'flat square-on turf made of four or five large low faceted moss patches meeting at soft bevel seams, no single leaves, clover or grass blades drawn',
+    materials: ['dark moss', 'twilight turf'],
+    colors: { main: 'twilight pine-moss green (#34493e)', secondary: 'muted forest moss (#3d5244)', accent: 'two or three tiny dusk-rose (#b84a58) buds' },
+    details: ['one or two slightly lighter worn patches', 'two or three tiny dusk-rose buds'], mood: 'hushed, sacred, calm',
   },
   {
     id: 'sanctum-pond', name: 'Sanctum pond water', kind: 'tile', biome: 'sanctum',
     silhouetteHook: 'deep abyssal indigo-slate sacred water with subtle faceted ripples and tiny floating ember petals',
-    body: OPEN_WATER, centerCrop: 0.5,
+    body: OPEN_WATER, centerCrop: 0.5, water: true,
     materials: ['sacred dark water'],
     colors: { main: 'deep abyssal indigo-teal (#1b2a3b)', secondary: 'dark slate-blue (#263b4f)', accent: 'sparse cyan wishstuff glints and dusk-rose petals' },
     details: ['even low-contrast faceted ripple planes', 'a few tiny dusk-rose petals'], mood: 'still, solemn, sacred',
@@ -72,7 +73,7 @@ export const BIOME_KIT: KitAsset[] = [
   },
   {
     id: 'woods-pool', name: 'Dark forest pool water', kind: 'tile', biome: 'whispering-woods',
-    silhouetteHook: 'abyssal pine-teal forest water with subtle faceted ripples and firefly glints', body: OPEN_WATER, centerCrop: 0.5,
+    silhouetteHook: 'abyssal pine-teal forest water with subtle faceted ripples and firefly glints', body: OPEN_WATER, centerCrop: 0.5, water: true,
     materials: ['dark forest water'], colors: { main: 'abyssal pine-teal (#182e2d)', secondary: 'deep slate-blue (#1f3640)', accent: 'warm amber firefly glints' },
     details: ['even low-contrast faceted ripples', 'faint canopy reflections'], mood: 'hushed, mysterious',
   },
@@ -97,7 +98,7 @@ export const BIOME_KIT: KitAsset[] = [
   // Sunlit Shore
   {
     id: 'shore-sea', name: 'Shallow sea water', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'deep nocturnal teal-indigo sea water with bioluminescent cyan ripple glints', body: OPEN_WATER, centerCrop: 0.5,
+    silhouetteHook: 'deep nocturnal teal-indigo sea water with bioluminescent cyan ripple glints', body: OPEN_WATER, centerCrop: 0.5, water: true,
     materials: ['abyssal sea water'], colors: { main: 'deep abyssal teal (#183b4a)', secondary: 'midnight ocean slate (#1f2d42)', accent: 'bioluminescent cyan glints (#5ef2e4)' },
     details: ['even low-contrast faceted wave planes'], mood: 'nocturnal, oceanic, luminous',
   },
@@ -122,7 +123,7 @@ export const BIOME_KIT: KitAsset[] = [
   // Mirage Desert
   {
     id: 'desert-oasis', name: 'Oasis water', kind: 'tile', biome: 'mirage-desert',
-    silhouetteHook: 'deep obsidian-jade oasis water with turquoise soul-fire shimmer', body: OPEN_WATER, centerCrop: 0.5,
+    silhouetteHook: 'deep obsidian-jade oasis water with turquoise soul-fire shimmer', body: OPEN_WATER, centerCrop: 0.5, water: true,
     materials: ['sacred oasis water'], colors: { main: 'deep obsidian-jade (#183d3b)', secondary: 'abyssal teal (#142d33)', accent: 'turquoise soul-fire and tarnished gold glints (#4de8d2)' },
     details: ['even low-contrast faceted ripple planes'], mood: 'hushed, sacred, nocturnal',
   },

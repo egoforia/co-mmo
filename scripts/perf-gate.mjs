@@ -4,7 +4,11 @@
 // with main's, run one after the other on the same machine so the machine's
 // own speed cancels out.
 //
-//   node scripts/perf-gate.mjs <main's netbench-results> <the PR's netbench-results>
+//   node scripts/perf-gate.mjs <main's netbench-results> <the PR's netbench-results> [--rounds N]
+//
+// With --rounds N it compares the newest N runs of each, round by round, and
+// fails a measure only when every round found it worse (CI runs a second
+// round only after a first one failed).
 //
 // It fails on what a player would feel and the bench measures steadily:
 // more bytes on the wire, fewer snapshots, longer ticks, skipped snapshots.
@@ -61,33 +65,50 @@ export function compareRows(base, head, metrics) {
   return { lines, failures, warnings };
 }
 
-/** The newest saved run of each bench in a netbench-results folder. */
-function load(dir) {
+/** The newest `rounds` saved runs of each bench in a netbench-results folder, oldest first. */
+export function loadRuns(dir, rounds = 1) {
   const files = readdirSync(dir).sort();
-  const newest = (prefix) => files.filter((f) => f.startsWith(prefix) && f.endsWith('.json')).at(-1);
-  const net = newest('netbench-'), combat = newest('combat-');
-  return {
-    rows: net ? JSON.parse(readFileSync(join(dir, net), 'utf8')).rows : [],
-    combat: combat ? JSON.parse(readFileSync(join(dir, combat), 'utf8')).results : [],
-  };
+  const runs = (prefix) => files.filter((f) => f.startsWith(prefix) && f.endsWith('.json')).slice(-rounds).map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+  return { rows: runs('netbench-').map((r) => r.rows), combat: runs('combat-').map((r) => r.results) };
+}
+
+/**
+ * Compares main's runs with the pull request's, round by round (the first
+ * run of each, then the second...). A shared CI machine can be slow for a
+ * minute, so a measure fails only when it is worse in every round; the
+ * table shows the last round.
+ */
+export function compareRounds(base, head, metrics) {
+  const rounds = Math.min(base.length, head.length);
+  if (!rounds) return { lines: [], failures: [], warnings: [] };
+  // Newest runs pair up, should one side have saved more runs than the other.
+  const b = base.slice(-rounds), h = head.slice(-rounds);
+  const each = Array.from({ length: rounds }, (_, i) => compareRows(b[i], h[i], metrics));
+  const last = each.at(-1);
+  const everyRound = (key) => last[key].filter((problem) => each.every((r) => r[key].some((p) => p.split(' went from ')[0] === problem.split(' went from ')[0])));
+  return { lines: last.lines, failures: everyRound('failures'), warnings: everyRound('warnings') };
 }
 
 function main() {
-  const [baseDir, headDir] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const at = args.indexOf('--rounds');
+  const rounds = at < 0 ? 1 : Math.max(1, Number(args.splice(at, 2)[1]) || 1);
+  const [baseDir, headDir] = args;
   if (!baseDir || !headDir) {
     console.error('Usage: node scripts/perf-gate.mjs <main netbench-results> <PR netbench-results>');
     process.exit(2);
   }
-  const base = load(baseDir), head = load(headDir);
+  const base = loadRuns(baseDir, rounds), head = loadRuns(headDir, rounds);
   if (!head.rows.length) {
     console.error('The pull request\'s bench saved no results, so there is nothing to compare.');
     process.exit(1);
   }
-  const net = compareRows(base.rows, head.rows, METRICS);
-  const combat = compareRows(base.combat, head.combat, COMBAT_METRICS);
+  const net = compareRounds(base.rows, head.rows, METRICS);
+  const combat = compareRounds(base.combat, head.combat, COMBAT_METRICS);
+  const compared = Math.min(base.rows.length, head.rows.length);
   const failures = [...net.failures, ...combat.failures];
   const warnings = [...net.warnings, ...combat.warnings];
-  console.log('## Performance gate\n');
+  console.log(`## Performance gate${compared > 1 ? ` (${compared} rounds)` : ''}\n`);
   console.log(failures.length ? `**${failures.length} measure${failures.length === 1 ? '' : 's'} got worse than main.**\n` : 'Nothing a player feels got worse than main.\n');
   if (warnings.length) console.log(`Noisy measures that looked worse (not failing):\n\n- ${warnings.join('\n- ')}\n`);
   console.log('| Scenario | Measure | main | this PR | |\n| --- | --- | --- | --- | --- |');

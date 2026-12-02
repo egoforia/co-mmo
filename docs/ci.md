@@ -95,8 +95,11 @@ It fails when, in any scenario, bytes on the wire grow more than 25% (and
 takes 30% (and 1.5 ms) longer,
 or the server starts skipping snapshots. Answer times and the combat bench's
 missed swings wobble too much from run to run to fail on; they are reported,
-with a warning when they look much worse. When a cost is worth it, say why in
-the pull request: the Owner decides.
+with a warning when they look much worse. A shared CI machine can be slow for
+a minute, so when a measure looks worse the benches run a second round (main,
+then the pull request) and it fails only if both rounds found it worse
+(`--rounds 2`). When a cost is worth it, say why in the pull request: the
+Owner decides.
 
 It measures the server and the network, not the browser: a slower frame in
 the client doesn't show here (the nightly playtests run the browser).

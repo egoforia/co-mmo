@@ -54,3 +54,34 @@ describe('ground and water checks', () => {
     }
   });
 });
+
+describe('ground painted over several tiles, and its patches', () => {
+  it('asks a big ground picture for many patches in even tones, and only when it spans several tiles', async () => {
+    const { BIOME_KIT } = await import('../src/assets/kit.ts');
+    const meadow = BIOME_KIT.find((a) => a.id === 'sanctum-meadow')!;
+    expect(meadow.span).toBe(4);
+    expect(buildPrompt(meadow)).toContain('covers 4 by 4 game tiles');
+    expect(buildPrompt({ ...meadow, span: undefined })).not.toContain('game tiles of ground');
+  });
+
+  it('frames a patch sheet on magenta in its grid, apart from the ground and water words', async () => {
+    const { BIOME_KIT } = await import('../src/assets/kit.ts');
+    const sheet = BIOME_KIT.find((a) => a.patches)!;
+    const prompt = buildPrompt(sheet);
+    expect(prompt).toContain('A sheet of 6 separate small flat ground patches');
+    expect(prompt).toContain('3 columns and 2 rows');
+    expect(prompt).not.toContain(TILE_FRAMING);
+  });
+
+  it('cuts a patch sheet into one see-through patch per painted cell, each one tile', async () => {
+    const { cutPatches, PATCH_SIZE } = await import('../src/assets/ground-patches.ts');
+    const green = await sharp({ create: { width: 120, height: 60, channels: 3, background: '#34493e' } }).png().toBuffer();
+    const sheet = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#ff00ff' } })
+      .composite([{ input: green, left: 90, top: 120 }, { input: green, left: 390, top: 120 }, { input: green, left: 690, top: 420 }])
+      .png().toBuffer();
+    const patches = await cutPatches(sheet, { cols: 3, rows: 2 });
+    expect(patches).toHaveLength(3);
+    const { width, height, hasAlpha } = await sharp(patches[0]!).metadata();
+    expect([width, height, hasAlpha]).toEqual([PATCH_SIZE, PATCH_SIZE, true]);
+  });
+});

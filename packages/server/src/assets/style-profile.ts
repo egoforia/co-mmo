@@ -28,6 +28,10 @@ export interface StyleProfile {
   tile: { framing: string; negatives: string[] };
   /** How a seamless water tile (lakes, seas, lava) is framed. */
   water: { framing: string; negatives: string[] };
+  /** Added to a ground tile's framing when one picture covers {span} by {span} game tiles ({cells} in all). */
+  wideGround: string;
+  /** How a sheet of {count} flat ground patches is framed, {cols} columns by {rows} rows on the key colour. */
+  patches: { framing: string; negatives: string[] };
   /** Building insides: their own style, tile framing and furniture framing, and whether they are turned into pixel art after painting. */
   interior: { style: string; tileFraming: string; spriteFraming: string; pixelArt: boolean };
   /** The opening words of a walk clip prompt. */
@@ -96,6 +100,20 @@ export const FLAT_ISOMETRIC: StyleProfile = {
       'Clearly lighter or darker than the land of its biome and a different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
     ].join('\n'),
     negatives: ['isometric block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise'],
+  },
+  // One big ground picture repeats only every few tiles (docs/ground-and-water.md, Breaking up the repeat).
+  wideGround: [
+    'This one picture covers {span} by {span} game tiles of ground ({cells} tiles), so paint {span} times as many patches across it as one tile would hold: about {patchesLow} to {patchesHigh} big soft faceted patches in all, each about a twelfth to a sixteenth of the picture across.',
+    'All patches share the same two or three close tones, evenly mixed, so no single patch, row or column is darker or lighter than the rest.',
+  ].join('\n'),
+  patches: {
+    framing: [
+      `A sheet of {count} separate small flat ground patches seen from directly above, laid out in a grid of {cols} columns and {rows} rows, each patch alone in the middle of its cell with wide empty margin around it.`,
+      `Background: one flat solid pure magenta (${MAGENTA.hex}) filling everything around the patches, with no floor, gradient, glow or shadow on it. No magenta anywhere in a patch.`,
+      'Each patch is a loose irregular cluster of a few flat faceted shapes, wider than tall, about as big as one game tile, with a broken uneven outline (never a square, circle or frame), lying flat on the ground with no thickness, side or shadow.',
+      'Every patch is in the same few close colours as the ground it lies on, only a shade or two apart, so it reads as part of the land, not a sticker.',
+    ].join('\n'),
+    negatives: ['isometric view', 'perspective', 'thickness', 'sides', 'standing objects', 'cast shadow', 'drop shadow', 'square tiles', 'circles', 'frames', 'grid lines', 'labels'],
   },
   interior: {
     // Insides follow the outside look (Style Bible v4); the game lights them with their own lamps and braziers.

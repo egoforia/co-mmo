@@ -292,7 +292,7 @@ export async function paintKitAsset(
   let image = await provider.generate({ prompt, references, labels });
   // A ground or water texture painted too pale or too busy is painted once more, told why.
   if (asset.kind === 'tile') {
-    const why = (await tileChecks(image.data)).why ?? busyReason(await surfaceStats(image.data, asset.centerCrop));
+    const why = (await tileChecks(image.data)).why ?? busyReason(await surfaceStats(image.data, asset.centerCrop, asset.span));
     if (why) image = await provider.generate({ prompt: `${prompt}\n${retryNote(why)}`, references, labels });
   }
   // The untouched picture is kept, so it can be processed again for free.
@@ -310,8 +310,10 @@ export async function processKitAsset(asset: KitAsset, raw: Buffer, outDir: stri
   let view: ArtEntry['view'];
   if (asset.kind === 'tile') {
     const cropped = asset.centerCrop ? await cropCenter(png, asset.centerCrop) : png;
-    out = await sharp(await makeSeamless(cropped)).resize(128, 128, { fit: 'cover', kernel: 'lanczos3' }).png().toBuffer();
-    size = { width: 128, height: 128 };
+    // A ground painted over several tiles each way keeps that many tiles' pixels (docs/ground-and-water.md).
+    const side = 128 * (asset.span ?? 1);
+    out = await sharp(await makeSeamless(cropped)).resize(side, side, { fit: 'cover', kernel: 'lanczos3' }).png().toBuffer();
+    size = { width: side, height: side };
   } else {
     const { png: keyed } = await removeKeyBackground(png, undefined, { holes: true });
     // Painted standing on its tiles, it is sized to them, not to its old box.

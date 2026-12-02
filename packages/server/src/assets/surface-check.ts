@@ -33,8 +33,13 @@ export interface SurfaceStats {
   grain: number;
 }
 
-/** Measures a texture as the game shows it; `centerCrop` keeps only that central share first, as the kit does for water. */
-export async function surfaceStats(png: Buffer, centerCrop?: number): Promise<SurfaceStats> {
+/**
+ * Measures a texture as the game shows it; `centerCrop` keeps only that
+ * central share first, as the kit does for water, and `span` is how many
+ * tiles each way one picture covers (measured at that many tiles' pixels).
+ */
+export async function surfaceStats(png: Buffer, centerCrop?: number, span = 1): Promise<SurfaceStats> {
+  const side = GAME_TILE * span;
   let img = sharp(png).removeAlpha();
   if (centerCrop) {
     const { width = 0, height = 0 } = await sharp(png).metadata();
@@ -42,8 +47,8 @@ export async function surfaceStats(png: Buffer, centerCrop?: number): Promise<Su
     const h = Math.round(height * centerCrop);
     img = img.extract({ left: Math.round((width - w) / 2), top: Math.round((height - h) / 2), width: w, height: h });
   }
-  const { data } = await img.resize(GAME_TILE, GAME_TILE, { fit: 'cover', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
-  const n = GAME_TILE * GAME_TILE;
+  const { data } = await img.resize(side, side, { fit: 'cover', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
+  const n = side * side;
   const light = new Float32Array(n);
   for (let i = 0; i < n; i++) light[i] = 0.299 * data[i * 3]! + 0.587 * data[i * 3 + 1]! + 0.114 * data[i * 3 + 2]!;
   let sum = 0;
@@ -52,14 +57,14 @@ export async function surfaceStats(png: Buffer, centerCrop?: number): Promise<Su
   let square = 0;
   for (const v of light) square += (v - mean) ** 2;
   let steps = 0;
-  for (let y = 0; y < GAME_TILE; y++) {
-    for (let x = 0; x < GAME_TILE; x++) {
-      const v = light[y * GAME_TILE + x]!;
-      if (x + 1 < GAME_TILE) steps += Math.abs(v - light[y * GAME_TILE + x + 1]!);
-      if (y + 1 < GAME_TILE) steps += Math.abs(v - light[(y + 1) * GAME_TILE + x]!);
+  for (let y = 0; y < side; y++) {
+    for (let x = 0; x < side; x++) {
+      const v = light[y * side + x]!;
+      if (x + 1 < side) steps += Math.abs(v - light[y * side + x + 1]!);
+      if (y + 1 < side) steps += Math.abs(v - light[(y + 1) * side + x]!);
     }
   }
-  return { mean, spread: Math.sqrt(square / n), grain: steps / (2 * GAME_TILE * (GAME_TILE - 1)) };
+  return { mean, spread: Math.sqrt(square / n), grain: steps / (2 * side * (side - 1)) };
 }
 
 /** Why a ground or water texture is too busy to put creatures on, or undefined when it is calm enough. */

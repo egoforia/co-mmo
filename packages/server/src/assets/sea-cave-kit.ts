@@ -93,7 +93,12 @@ export function seaCaveBox(id: string): { width: number; height: number } | unde
   return piece.footprint.width > 1 ? { width: 192, height: 160 } : { width: 128, height: 192 };
 }
 
-/** Every scenery piece the Art tab lists: the biome kit, the home lands' kits, the ramps, and the sea cave's and the galleon's while their wishes are on. */
+/**
+ * Every scenery piece the Art tab lists: the biome kit, the home lands' kits,
+ * the ramps, and the sea cave's and the galleon's while their wishes are on.
+ * Ground patch sheets are left out: one sheet becomes several pictures, so
+ * they are painted with `npm run anchors -- --only <id>` (docs/ground-and-water.md).
+ */
 export function kitPieces(): KitAsset[] {
-  return [...BIOME_KIT, ...homeLandKit(), ...(modOn(SEA_CAVE_MOD) ? SEA_CAVE_KIT : []), ...galleonPieces(), ...RAMP_KIT];
+  return [...BIOME_KIT.filter((a) => !a.patches), ...homeLandKit(), ...(modOn(SEA_CAVE_MOD) ? SEA_CAVE_KIT : []), ...galleonPieces(), ...RAMP_KIT];
 }

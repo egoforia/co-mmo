@@ -131,9 +131,13 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npx vitest run --coverage --exclude packages/server/test/balance.test.ts
+      # Coverage slows every test down, so some pass their time limits on a
+      # small runner; the check job is what says whether tests pass. Here a
+      # failing test only means its file's numbers are missing.
+      - name: Run the tests with coverage
+        continue-on-error: true
+        run: npx vitest run --coverage --coverage.reportOnFailure --testTimeout=60000 --hookTimeout=60000 --exclude packages/server/test/balance.test.ts
       - name: Report coverage of the changed files
-        if: success() || failure()
         env:
           BASE_REF: ${{ github.base_ref }}
         run: node scripts/coverage-report.mjs --base "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"

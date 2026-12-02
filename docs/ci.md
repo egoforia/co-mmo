@@ -139,6 +139,8 @@ On pull requests the `coverage` job runs the tests with coverage
 `node scripts/coverage-report.mjs` puts a table of the changed game source
 files and their line coverage in the run's summary. A changed file under 50%
 gets a warning on the pull request. It never fails the checks: coverage is a
-hint for review, not a gate. On main today the tests run 63% of the game's
+hint for review, not a gate. Coverage slows every test, so on a small runner
+a slow test may run out of time there; the `check` job is what says whether
+tests pass, and a test failing here only leaves its numbers out. On main today the tests run 63% of the game's
 lines and 56% of its branches. The balance test is left out of this job (it
 runs past its time limit under coverage, and the `check` job runs it).

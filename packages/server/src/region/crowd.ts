@@ -1,5 +1,5 @@
 import { BodyGrid, PERSON_RADIUS, SIZE_TILES, bodyOf, creatureRadius, creatureSize, type Among, type Bodies, type BodyKind, type HitBody, type RegionMap } from '@co-mmo/shared';
-import type { Ghosts } from '../region.ts';
+import type { Ghosts } from './types.ts';
 import { findSpots } from '../walkers.ts';
 import type { Creature } from '../creature-brain.ts';
 import type { PlayerState, RegionState } from './state.ts';

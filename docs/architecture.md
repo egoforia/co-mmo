@@ -68,7 +68,8 @@ performance overlay the host running a player's region.
 **HTTP and the socket.** `http.ts` (JSON, files, bearer tokens),
 `account-routes.ts`, `character-routes.ts` and `store-roster.ts` (several
 characters on one account, `docs/characters.md`), `stash.ts` (the account's
-shared stash, `docs/stash.md`), `auth.ts`, `admin.ts` (God's View API; `art-buildings.ts` lists
+shared stash, `docs/stash.md`), `auth.ts`, `admin.ts` (God's View API: a thin facade asking route groups in `admin/` in turn,
+`debug`, `wishes`, `people`, `ai`, `art` and `servers`, sharing `admin/types.ts`; `art-buildings.ts` lists
 every building for the Art tab's Buildings page), `art-files.ts`
 (table of painted-art URLs), `game-socket.ts` (the player WebSocket).
 
@@ -85,7 +86,11 @@ gauge: what fills, empties and spends it, sent as a `gauge` message),
 Calling, for what a skill does beyond its effect's data, and the `Paths`
 hooks combat and the minds ask for passives, timed hits and Hidden),
 `minds.ts` (runs the creatures and NPCs below each tick), `kit.ts` (gear, items, crafting, shops),
-`quests.ts` (talking and quests), `bodies.ts` (loot) and `chat.ts`,
+`quests.ts` (talking and quests), `bodies.ts` (loot), `chat.ts`,
+`types.ts` (the shapes the world and region servers share: `Connection`, `Cell`,
+`Ghosts`, `Carry`, `Departure`), `snapshots.ts` (each player's snapshot and what
+borders show), `upkeep.ts` (regen, leaving by an edge, freeing the wedged),
+`sky-news.ts` (sky and weather words) and `replay-state.ts` (replay traces' start),
 `region-views.ts` (what players see of each thing: the one shape both
 snapshots and split-region borders send), `region/beyond.ts` (what stands
 near a region's edges, moved onto each neighbour's corner, so players see
@@ -224,7 +229,9 @@ prompt builders; never write style sentences anywhere else.
 set its tiles live in `world/map.ts`; what the layouts share (gates, building
 sizes, `placer`, `creatures`) in `world/layout-kit.ts`. Floors, world edits,
 places and home lands import those two, never `world.ts`, which imports them
-(so no import cycle); `world.ts` re-exports both for everyone else. `places.ts` adds the launch lands' great places (temple,
+(so no import cycle); `world.ts` re-exports both for everyone else. The
+launch lands' own layouts are `world/sanctum.ts` and `world/layouts.ts` (Woods,
+Shore, Desert, wished lands), and `world/glades.ts` cuts trails to every glade. `places.ts` adds the launch lands' great places (temple,
 caves, castle, palaces, tomb and wonders, joined by roads and bridges) and
 `lands.ts` their creatures, treasures, people and quests. Every picture
 they need is a description: buildings in `land-buildings.ts`, the rest in

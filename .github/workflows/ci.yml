@@ -102,6 +102,46 @@ jobs:
         if: success() || failure()
         run: npm run lint
 
+  # Which lines of the changed game code the tests run (scripts/coverage-report.mjs).
+  # A hint for review, never a gate: it only warns, and its own trouble never
+  # fails the workflow. The balance test is left out: under coverage it runs
+  # past its time limit, and the check job runs it anyway.
+  coverage:
+    if: github.event_name == 'pull_request'
+    continue-on-error: true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/anchors/raw/*.png
+            !/assets/buildings/**/*.png
+            !/assets/buildings/**/*.mp4
+            !/assets/beastfolk/**/*.png
+            !/assets/beastfolk/**/*.mp4
+      - name: Fetch the paintings the tests read
+        run: git sparse-checkout add --stdin < packages/server/test/real-art.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # Coverage slows every test down, so some pass their time limits on a
+      # small runner; the check job is what says whether tests pass. Here a
+      # failing test only means its file's numbers are missing.
+      - name: Run the tests with coverage
+        continue-on-error: true
+        run: npx vitest run --coverage --coverage.reportOnFailure --testTimeout=60000 --hookTimeout=60000 --exclude packages/server/test/balance.test.ts
+      - name: Report coverage of the changed files
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: node scripts/coverage-report.mjs --base "origin/$BASE_REF" >> "$GITHUB_STEP_SUMMARY"
+
   wish-guard:
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'wish/')
     runs-on: ubuntu-latest

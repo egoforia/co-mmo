@@ -25,6 +25,7 @@ file or directory".
 | `build` | `npm run build`, the client download budget, and `npm audit --audit-level=high` when dependencies change | See below. |
 | `quality` | `node scripts/quality-guard.mjs` against `scripts/quality-baseline.json`, then `npm run lint` | See below. |
 | `bench` (perf.yml) | Pull requests touching the game loop, network or combat: `npm run netbench` on main and the PR, compared by `scripts/perf-gate.mjs` | See below. |
+| `coverage` | Pull requests: tests with coverage, then `scripts/coverage-report.mjs` on the changed files | Never fails; warns on changed files under 50% of lines |
 | `wish-guard` | Wish branches only: size and protected files (`scripts/wish-guard.mjs`) | Make the wish smaller, or ask the Owner to allow core changes. |
 
 ### Client download budget
@@ -130,3 +131,16 @@ When anything fails, one issue titled "Nightly checks failed on main" says
 what, gets a comment each night it still fails, and closes itself when all
 pass. Screenshot comparison (`npm run shots -- --compare`) stays on pull
 requests, where it has a main to compare with.
+
+### Coverage
+
+On pull requests the `coverage` job runs the tests with coverage
+(`npx vitest run --coverage`, about 3 minutes, beside the other jobs) and
+`node scripts/coverage-report.mjs` puts a table of the changed game source
+files and their line coverage in the run's summary. A changed file under 50%
+gets a warning on the pull request. It never fails the checks: coverage is a
+hint for review, not a gate. Coverage slows every test, so on a small runner
+a slow test may run out of time there; the `check` job is what says whether
+tests pass, and a test failing here only leaves its numbers out. On main today the tests run 63% of the game's
+lines and 56% of its branches. The balance test is left out of this job (it
+runs past its time limit under coverage, and the `check` job runs it).

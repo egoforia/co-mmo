@@ -119,8 +119,8 @@ the client doesn't show here (the nightly playtests run the browser).
   the pull request. Tests, benches and the playtester are left out. Free while
   the repository is public; a private one needs GitHub's paid Code Security.
 - **actionlint** (`workflows.yml`): checks workflow files when `.github/`
-  changes. Shell checks inside steps are off until the long report steps are
-  cleaned up.
+  changes, with shellcheck on every `run:` step (quoting, word splitting,
+  unset variables).
 - **Dependabot** (`.github/dependabot.yml`): one grouped pull request a week
   for npm packages (dev tools, game) and one for GitHub Actions. Security fixes
   arrive on their own once Dependabot security updates are on in Settings.

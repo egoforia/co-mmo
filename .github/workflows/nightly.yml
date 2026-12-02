@@ -79,10 +79,14 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run build
       - name: Robots play
-        run: npm run playtest -- --reporter=default --reporter=github-actions $(grep -L "from 'playwright'" packages/server/playtest/*.play.ts)
+        run: |
+          mapfile -t robots < <(grep -L "from 'playwright'" packages/server/playtest/*.play.ts)
+          npm run playtest -- --reporter=default --reporter=github-actions "${robots[@]}"
       - name: Browsers play
         if: success() || failure()
-        run: npm run playtest -- --no-file-parallelism --reporter=default --reporter=github-actions $(grep -l "from 'playwright'" packages/server/playtest/*.play.ts)
+        run: |
+          mapfile -t browsers < <(grep -l "from 'playwright'" packages/server/playtest/*.play.ts)
+          npm run playtest -- --no-file-parallelism --reporter=default --reporter=github-actions "${browsers[@]}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:

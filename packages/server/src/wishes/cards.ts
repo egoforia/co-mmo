@@ -272,7 +272,7 @@ export class WishCards {
           : def.kind === 'calling' ? `It is done. ${def.calling ? 'Your free points are back for you to place: open your bag (I) to place them.' : 'Your new people will be painted soon.'}`
             : def.kind === 'loot' ? `It is done. Defeat a ${CREATURES[def.creature]?.name ?? 'creature'} and press E beside its body to see.`
             : 'It is done. Look around you.');
-    if (!open.sample) this.painter.paint(record);
+    if (!open.sample) void this.painter.paint(record);
     else void this.painter.track(this.painter.useSample(record, open.sample).then((used) => (used ? undefined : this.painter.paint(record))));
   }
 

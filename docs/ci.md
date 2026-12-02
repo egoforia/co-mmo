@@ -76,10 +76,11 @@ source and tests. The rules are few and aimed at bugs type checks miss:
   error nobody sees).
 - `await-thenable`, and `eqeqeq` (`==` only for `null`).
 
-The 40 problems already in the code when lint arrived are recorded in
-`eslint-suppressions.json`. New code may not add any. When you fix one, run
-`npx eslint --prune-suppressions` so the file shrinks with it; ESLint fails on
-suppressions nothing needs any more.
+The 40 problems already in the code when lint arrived were recorded in
+`eslint-suppressions.json` and have all been fixed, so the file is empty. New
+code may not add any. Async work handed to an event listener or a timer goes
+through `handler()` (`packages/client/src/async-handler.ts`), so a failure is
+reported instead of vanishing; a promise left on purpose is marked `void`.
 
 ### Performance gate
 

@@ -110,14 +110,22 @@ app.server.listen(port, () => {
 });
 
 for (const signal of ['SIGINT', 'SIGTERM'] as const) {
-  process.on(signal, async () => {
-    console.log('Saving and shutting down...');
+  process.on(signal, () => void shutDown());
+}
+
+/** Saves and stops; a step that fails still lets the process end, with a non-zero code. */
+async function shutDown(): Promise<void> {
+  console.log('Saving and shutting down...');
+  try {
     await app.close();
     await store.close();
     await regionBus?.close();
     await ledger?.close();
     process.exit(0);
-  });
+  } catch (err) {
+    console.error('Shutting down did not finish cleanly:', (err as Error).message);
+    process.exit(1);
+  }
 }
 
 /** A positive number from the environment, or `fallback` (with a warning) when it is missing or not one. */

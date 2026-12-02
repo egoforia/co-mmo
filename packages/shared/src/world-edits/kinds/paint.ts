@@ -1,4 +1,4 @@
-import { Tile, set, type RegionMap } from '../../world.ts';
+import { Tile, set, type RegionMap } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, built, inside, tileOf } from '../tiles.ts';
 import { MAX_STROKE, PAINT_NAMES, PAINT_TILES, type PaintTile, type TilePoint } from '../types.ts';

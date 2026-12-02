@@ -1,7 +1,8 @@
 import type { CreatureDef, ItemDef, QuestDef } from '../rpg.ts';
 import { levelledCreature } from '../lands.ts';
 import { rand2, valueNoise } from '../random.ts';
-import { CATHEDRAL_SIZE, SANCTUM_NORTH_GATE, Tile, building, creatures, disc, placer, road, scatter, type RegionMap } from '../world.ts';
+import { CATHEDRAL_SIZE, SANCTUM_NORTH_GATE, placer, creatures } from '../world/layout-kit.ts';
+import { Tile, building, disc, road, scatter, type RegionMap } from '../world/map.ts';
 import { addStairs, addStorey, setOn } from '../floors.ts';
 import type { HomeLand } from './types.ts';
 import { toolOffers } from '../crafts.ts';

@@ -216,7 +216,11 @@ maps), `paint-requests.ts` (resume after restart). `assets/style.ts` names the a
 prompt builders; never write style sentences anywhere else.
 
 **The lands.** Shared `world.ts` lays out each region from its definition
-(256 tiles a side), `places.ts` adds the launch lands' great places (temple,
+(256 tiles a side). What a laid-out map is and the small tools that read and
+set its tiles live in `world/map.ts`; what the layouts share (gates, building
+sizes, `placer`, `creatures`) in `world/layout-kit.ts`. Floors, world edits,
+places and home lands import those two, never `world.ts`, which imports them
+(so no import cycle); `world.ts` re-exports both for everyone else. `places.ts` adds the launch lands' great places (temple,
 caves, castle, palaces, tomb and wonders, joined by roads and bridges) and
 `lands.ts` their creatures, treasures, people and quests. Every picture
 they need is a description: buildings in `land-buildings.ts`, the rest in

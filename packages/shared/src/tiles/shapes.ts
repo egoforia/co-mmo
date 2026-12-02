@@ -1,4 +1,4 @@
-import type { RegionMap } from '../world.ts';
+import type { RegionMap } from '../world/map.ts';
 import { wayOf, type TileSpot } from './grid.ts';
 import { clearLine, tilesFor } from './sight.ts';
 

@@ -1,5 +1,5 @@
 import type { Weather } from '../../sky.ts';
-import { isBlocking } from '../../world.ts';
+import { isBlocking } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, inside, tileOf } from '../tiles.ts';
 

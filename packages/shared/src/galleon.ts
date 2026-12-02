@@ -1,6 +1,6 @@
 import { buildFromPlans, planFloorName, type CaveFloor, type KitPlans } from './kit-floors.ts';
 import { engineModId, modOn } from './mods.ts';
-import { building, road, type RegionMap, type TileArt } from './world.ts';
+import { building, road, type RegionMap, type TileArt } from './world/map.ts';
 
 // The Sunken Galleon Dungeon (wish #273): a huge castaway galleon run aground
 // and half buried in the sand of the Sunlit Shore, its bow to the sea. Its

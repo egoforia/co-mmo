@@ -1,6 +1,6 @@
 import { BUILDING_STYLES, buildingArt } from '../../buildings.ts';
 import { WALL_HEIGHTS, WALL_SIDES, wallOn, type EdgeWall, type WallHeight, type WallSide } from '../../edge-walls.ts';
-import type { RegionMap } from '../../world.ts';
+import type { RegionMap } from '../../world/map.ts';
 import { isKitHouse, setWallLook, wallTileOwner } from '../../wall-looks.ts';
 import type { EditKind, FieldValue } from '../kind.ts';
 import { floorOf } from '../tiles.ts';

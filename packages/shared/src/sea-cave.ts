@@ -1,7 +1,7 @@
 import { buildFromPlans, planFloorName, type CaveFloor, type KitPlans } from './kit-floors.ts';
 import { SEA_CAVE_MOD, SEA_CAVE_PIECES } from './sea-cave-kit.ts';
 import { modOn } from './mods.ts';
-import type { Building, RegionMap, TileArt } from './world.ts';
+import type { Building, RegionMap, TileArt } from './world/map.ts';
 
 // The Smugglers' Sea Cave built from its Art Kit (wish #75) instead of one
 // painted outside picture: the ground floor where the sea comes in, three

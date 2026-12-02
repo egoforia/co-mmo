@@ -1,5 +1,5 @@
 import { wallBetween } from '../edge-walls.ts';
-import { Tile, tileAt, type RegionMap } from '../world.ts';
+import { Tile, tileAt, type RegionMap } from '../world/map.ts';
 import { tilesApart, type TileSpot } from './grid.ts';
 
 // Reach and sight on tiles (docs/combat.md, Rules): how many tiles a weapon

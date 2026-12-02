@@ -97,8 +97,9 @@ compares them. The table lands in the run's summary.
 It fails when, in any scenario, bytes on the wire grow more than 25% (and
 0.5 KB/s), snapshots a second drop more than 10% (and 1 a second), a tick
 takes 30% (and 1.5 ms) longer,
-or the server starts skipping snapshots. Answer times and the combat bench's
-missed swings wobble too much from run to run to fail on; they are reported,
+or the server starts skipping snapshots, or two or more of the combat bench's
+13 held swings miss (its creature stands still, so all of them land on main).
+Answer times wobble too much from run to run to fail on; they are reported,
 with a warning when they look much worse. A shared CI machine can be slow for
 a minute, so when a measure looks worse the benches run a second round (main,
 then the pull request) and it fails only if both rounds found it worse

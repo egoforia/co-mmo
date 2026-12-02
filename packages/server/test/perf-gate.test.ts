@@ -26,10 +26,13 @@ describe('performance gate', () => {
     expect(warnings).toEqual(['40 players: step answered p95 ms went from 130 to 400.']);
   });
 
-  it('never fails on the combat bench, whose 13 swings wobble a lot', () => {
-    const { failures, warnings } = compareRows([{ scenario: 'combat, mobile', emptyPct: 0 }], [{ scenario: 'combat, mobile', emptyPct: 77 }], COMBAT_METRICS);
-    expect(failures).toEqual([]);
-    expect(warnings).toHaveLength(1);
+  it('fails on two or more missed swings, and only warns on slower answers', () => {
+    const missed = (emptyPct: number) => compareRows([{ scenario: 'combat, mobile', emptyPct: 0 }], [{ scenario: 'combat, mobile', emptyPct }], COMBAT_METRICS).failures;
+    expect(missed(8)).toEqual([]); // one swing
+    expect(missed(15)).toEqual(['combat, mobile: empty swings % went from 0 to 15.']);
+    const slow = compareRows([{ scenario: 'combat, mobile', answeredP95: 320 }], [{ scenario: 'combat, mobile', answeredP95: 500 }], COMBAT_METRICS);
+    expect(slow.failures).toEqual([]);
+    expect(slow.warnings).toHaveLength(1);
   });
 
   it('fails a measure only when every round found it worse', () => {

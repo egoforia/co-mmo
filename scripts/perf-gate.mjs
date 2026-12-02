@@ -35,9 +35,13 @@ export const METRICS = [
   { key: 'gapP95', label: 'gap p95 ms', worse: 'up', ratio: 0.25, abs: 20, fail: false },
 ];
 
-/** Combat bench: 13 swings a line, so one missed swing moves empty % by 8 points. */
+/**
+ * Combat bench: 13 swings a line, so one missed swing moves empty % by 8
+ * points. The bench's creature stands still, so every swing lands on main:
+ * two or more missed is a held strike that broke.
+ */
 export const COMBAT_METRICS = [
-  { key: 'emptyPct', label: 'empty swings %', worse: 'up', ratio: 0, abs: 25, fail: false },
+  { key: 'emptyPct', label: 'empty swings %', worse: 'up', ratio: 0, abs: 10, fail: true },
   { key: 'answeredP95', label: 'strike answered p95 ms', worse: 'up', ratio: 0.25, abs: 40, fail: false },
 ];
 

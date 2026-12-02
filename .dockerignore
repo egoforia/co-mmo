@@ -3,3 +3,7 @@ node_modules
 packages/client/dist
 data
 .git
+.env
+.env.*
+packages/*/test
+**/test-results

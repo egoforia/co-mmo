@@ -228,7 +228,8 @@ the reason, when the machine has uncommitted changes, local commits, or is
 on another branch. This needs `npm run dev`, which runs `scripts/dev.mjs` to
 do the restart (`npm run dev:raw` runs the game without it).
 
-Production-style, on one port:
+Production-style, on one port (to put it online for friends, see
+[docs/hosting.md](docs/hosting.md)):
 
 ```sh
 npm run build

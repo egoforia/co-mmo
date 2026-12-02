@@ -6,7 +6,8 @@ import { resolve } from 'node:path';
 import { BIOMES, BUILDING_STYLES, type BiomeId } from '@co-mmo/shared';
 import { KeptDoc } from '../kept-doc.ts';
 import type { Kept } from '../kept.ts';
-import type { ArtReferenceInfo, ArtReview, LandView } from './types.ts';
+import type { KitAsset } from '../assets/kit.ts';
+import { ArtRequestError, withSelf, type ArtReferenceDefaults, type ArtReferenceInfo, type ArtReview, type LandView } from './types.ts';
 
 /** The Owner's own default references, by picture id; kept in the database. */
 export class ReferenceDefaults {
@@ -78,30 +79,67 @@ export function versionWarning(ref: ArtReferenceInfo): string | undefined {
   return 'This is an earlier version. The game shows the current one.';
 }
 
-/**
- * Adds to a paint review: a warning on the picture itself and on each
- * reference the game does not show, and whether its references are its
- * defaults (the Owner's saved ones, or its recipe's).
- */
-export function annotateReview(
-  review: ArtReview,
-  asset: string,
-  sent: string[] | undefined,
-  /** The picture's default references, when it keeps any (scenery, characters and items). */
-  defaults: { saved?: string[]; recipe: string[] } | undefined,
-  use: (id: string) => string | undefined,
-): ArtReview {
-  const references = review.references?.map((ref) => {
+/** The references with a warning on each the game does not show, or whose chosen version it does not show. */
+export function warnReferences(refs: ArtReferenceInfo[], use: (id: string) => string | undefined): ArtReferenceInfo[] {
+  return refs.map((ref) => {
     const warning = versionWarning(ref) ?? (ref.assetId ? use(ref.assetId) : undefined);
     return warning ? { ...ref, warning } : ref;
   });
-  const same = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
-  const mine = defaults?.saved ?? defaults?.recipe ?? [];
+}
+
+/** Adds to a paint review a warning on the picture itself and on each reference the game does not show. */
+export function annotateReview(review: ArtReview, asset: string, use: (id: string) => string | undefined): ArtReview {
   const unused = use(asset);
   return {
     ...review,
-    ...(references ? { references } : {}),
+    ...(review.references ? { references: warnReferences(review.references, use) } : {}),
     ...(unused ? { unused } : {}),
-    ...(defaults ? { referenceDefaults: { saved: Boolean(defaults.saved), isDefault: same(sent ?? mine, mine) } } : {}),
   };
+}
+
+/** The Art Studio's reference choices: the Owner's saved defaults, and which pictures the game shows. */
+export class ReferenceChoice {
+  private readonly saved: ReferenceDefaults;
+
+  constructor(
+    kept: Kept | undefined,
+    artDir: string,
+    private readonly lands: () => LandView[],
+    private readonly kitOf: (id: string) => KitAsset | undefined,
+    /** How references are shown to the Owner (review.ts referenceInfos). */
+    private readonly infos: (refs: string[]) => Promise<ArtReferenceInfo[]>,
+  ) {
+    this.saved = new ReferenceDefaults(kept, artDir);
+  }
+
+  /** The Owner's saved default references for a picture, if any. */
+  savedFor(asset: string): Promise<string[] | undefined> {
+    return this.saved.get(asset);
+  }
+
+  /** Why the game never shows a picture, or nothing when it does. */
+  use(): (id: string) => string | undefined {
+    const lands = this.lands();
+    return lands.length ? pictureUse(lands, (id) => this.kitOf(id)?.biome) : () => undefined;
+  }
+
+  /** A picture's default references (or `preview`'s, tried before saving), each with a warning when the game does not show it. */
+  async defaults(asset: string, preview?: string[]): Promise<ArtReferenceDefaults> {
+    const usual = withSelf(this.kit(asset)).references ?? [];
+    const saved = await this.saved.get(asset);
+    const references = warnReferences(await this.infos(preview ?? saved ?? usual), this.use());
+    return { references, saved: Boolean(saved), usual, ...(saved ? { savedRefs: saved } : {}) };
+  }
+
+  /** Saves the references a picture's repaints start from; none puts back the ones its recipe names. */
+  async save(asset: string, references: string[] | undefined): Promise<void> {
+    this.kit(asset);
+    await this.saved.set(asset, references);
+  }
+
+  private kit(asset: string): KitAsset {
+    const kit = this.kitOf(asset);
+    if (!kit) throw new ArtRequestError('Only scenery, characters and items keep default references.');
+    return kit;
+  }
 }

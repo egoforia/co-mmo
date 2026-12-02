@@ -200,8 +200,6 @@ export interface Review {
   tiles?: { shown: { width: number; height: number }; footprint: { width: number; height: number } };
   /** Why the game never shows the picture being painted. */
   unused?: string;
-  /** Whether the Owner saved default references for it, and whether the ones shown are its defaults. */
-  referenceDefaults?: { saved: boolean; isDefault: boolean };
 }
 
 /** The questions the hand finder asks: one for a look's own picture, which faces us, and one per way of facing. */

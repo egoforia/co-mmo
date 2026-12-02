@@ -607,10 +607,15 @@ export async function handleAdmin(
         });
         return json(res, 201, ref), true;
       }
+      if (route === 'art/reference-defaults' && method === 'GET') {
+        const params = new URL(req.url ?? '', 'http://x').searchParams;
+        const preview = params.has('refs') ? (params.get('refs') ?? '').split(',').filter(Boolean) : undefined;
+        return json(res, 200, await ctx.art.references.defaults(params.get('asset') ?? '', preview)), true;
+      }
       if (route === 'art/reference-defaults' && method === 'POST') {
         // The references a picture's repaints start from; none puts back its recipe's.
         const refs = Array.isArray(body?.references) ? (body.references as unknown[]).map(String) : undefined;
-        await ctx.art.saveReferenceDefaults(String(body?.asset ?? ''), refs);
+        await ctx.art.references.save(String(body?.asset ?? ''), refs);
         return json(res, 200, { ok: true }), true;
       }
       if (route === 'art/review' && method === 'POST') {

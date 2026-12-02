@@ -32,7 +32,6 @@ import {
   when,
 } from './state.ts';
 import { guideTilesHtml, pickedTiles } from './guide-tiles.ts';
-import { defaultsHtml, wireReferenceDefaults } from './reference-defaults.ts';
 
 /** What one recipe sent, step by step; with `other`, prompt lines that differ from it are marked. */
 export function recipeHtml(recipe: Recipe | undefined, other?: Recipe, planned = false): string {
@@ -138,7 +137,6 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       void openReview(withRefs(cur), takesNote, note);
     });
   }
-  wireReferenceDefaults(d, ask, review, (next) => void openReview(next, takesNote, note));
   const refPicker = d.querySelector<HTMLSelectElement>('.ref-picker');
   refPicker?.addEventListener('change', () => {
     const id = refPicker.value;
@@ -333,7 +331,6 @@ export function referencesHtml(review: Review): string {
         <label><strong>Reference Images</strong> <small>(${currentRefs.length})</small></label>
         <span class="note">Guide character design, palette, and style. Choose a specific version when multiple exist.</span>
       </div>
-      ${defaultsHtml(review)}
       <div class="ref-chips">
         ${currentRefs.length ? currentRefs.map((ref, idx) => `
           <div class="ref-chip" data-ref-id="${esc(ref.id)}">

@@ -258,14 +258,15 @@ The world's atmosphere (`packages/server/src/assets/atmosphere-art.ts`) is seven
 ## 9c. Reference Pictures for Repaints
 
 A repaint in the Art Studio sends the reference pictures its recipe names
-(the kit asset's `references`, plus the picture itself). The review lists
-them; the Owner can add, drop or pick another version of each for that
-painting, and **Make these its default references** saves them, so every
-later repaint of that picture starts from them (kept in the database,
-`art-studio/reference-choice.ts`); **Back to its usual references** drops
-the saved ones.
+(the kit asset's `references`, plus the picture itself), or the ones the
+Owner saved for it. The Inspector's **Reference pictures** section shows a
+selected picture's defaults: add, drop or pick another version of each,
+then **Save as its defaults** (kept in the database,
+`art-studio/reference-choice.ts`, client `art-studio/reference-tool.ts`);
+**Back to its usual references** drops the saved ones. A single repaint's
+review can still change them for that painting only.
 
-The review warns about a picture players never see, so a repaint is not
+The Inspector and the review warn about a picture players never see, so a repaint is not
 steered by it: a reference, or the picture being painted, that the game
 does not show (a building's floor or wall drawn with kit tiles instead, a
 building look no land has, a biome no land is), and an earlier or first

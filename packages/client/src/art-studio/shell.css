@@ -727,3 +727,10 @@
 /* A page's picture cards select their asset when clicked (shell.ts pickCard). */
 #main [data-asset-card], #main .walker[data-walker] { cursor: pointer; }
 #main [data-picked] { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* The Inspector's Reference pictures (reference-tool.ts). */
+.refs-list { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; }
+.refs-row { display: grid; grid-template-columns: 40px 1fr auto; gap: 8px; align-items: start; }
+.refs-row img, .refs-row .ph { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
+.refs-row div { display: grid; gap: 2px; min-width: 0; font-size: 0.85rem; }
+.refs-row select, .refs-add { max-width: 100%; font-size: 0.8rem; }

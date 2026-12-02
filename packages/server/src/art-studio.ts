@@ -30,8 +30,8 @@ import { studioAssets, type StudioAsset } from './art-studio/assets.ts';
 import { measureBase, type BaseMeasure } from './art-studio/auto-fit.ts';
 import { judgeBase } from './assets/feet.ts';
 import { ArtCatalog } from './art-studio/catalog.ts';
-import { normalAsk, reviewAsk, sheetAsk } from './art-studio/review.ts';
-import { annotateReview, pictureUse, ReferenceDefaults } from './art-studio/reference-choice.ts';
+import { normalAsk, referenceInfos, reviewAsk, sheetAsk } from './art-studio/review.ts';
+import { annotateReview, ReferenceChoice } from './art-studio/reference-choice.ts';
 import { UpNextQueue } from './art-studio/up-next-queue.ts';
 import {
   type ArtAsk,
@@ -104,7 +104,8 @@ export class ArtStudio {
     musicModel: string | null;
   } | null = null;
   private cachedAt = 0;
-  private readonly referenceDefaults: ReferenceDefaults;
+  /** The Owner's default references and which pictures the game shows (the Inspector's Reference pictures). */
+  readonly references: ReferenceChoice;
   private catalogPromise: Promise<NonNullable<ArtStudio['cachedCatalog']>> | null = null;
 
   constructor(private readonly options: ArtStudioOptions) {
@@ -116,7 +117,7 @@ export class ArtStudio {
     this.history = new ArtHistory(options.artDir, options.recipes);
     this.catalog = new ArtCatalog(options, this.history, this.redoneDir, () => this.manifest());
     this.upNext = new UpNextQueue(options.artDir, options.store.kept);
-    this.referenceDefaults = new ReferenceDefaults(options.store.kept, options.artDir);
+    this.references = new ReferenceChoice(options.store.kept, options.artDir, () => options.lands?.() ?? [], (id) => this.catalog.kitAsset(id), (refs) => referenceInfos(refs, options, this.catalog));
     this.director = new ArtDirector({
       artDir: options.artDir,
       kept: options.store.kept,
@@ -230,18 +231,9 @@ export class ArtStudio {
   async review(ask: ArtAsk): Promise<ArtReview> {
     if (ask.kind !== 'paint') return reviewAsk(ask, this.options, this.catalog, this.redoneDir);
     // A repaint sends the Owner's saved default references unless the review picked others.
-    const saved = await this.referenceDefaults.get(ask.asset);
+    const saved = await this.references.savedFor(ask.asset);
     const review = await reviewAsk({ ...ask, ...(ask.references ?? saved ? { references: ask.references ?? saved } : {}) }, this.options, this.catalog, this.redoneDir);
-    const kit = this.catalog.kitAsset(ask.asset);
-    const lands = this.options.lands?.() ?? [];
-    const use = pictureUse(lands, (id) => this.catalog.kitAsset(id)?.biome);
-    return annotateReview(review, ask.asset, ask.references, kit ? { ...(saved ? { saved } : {}), recipe: withSelf(kit).references ?? [] } : undefined, lands.length ? use : () => undefined);
-  }
-
-  /** Saves the references a picture's repaints start from; none puts back the ones its recipe names. */
-  async saveReferenceDefaults(asset: string, references: string[] | undefined): Promise<void> {
-    if (!this.catalog.kitAsset(asset)) throw new ArtRequestError('Only scenery, characters and items keep default references.');
-    await this.referenceDefaults.set(asset, references);
+    return annotateReview(review, ask.asset, this.references.use());
   }
 
   /** Refuses a request unless the Owner approved exactly what it will send now. */
@@ -330,7 +322,7 @@ export class ArtStudio {
    */
   async repaint(asset: string, note = '', references?: string[], tiles?: Footprint): Promise<{ estimateUsd: number }> {
     this.refuseWhenSpent();
-    references ??= await this.referenceDefaults.get(asset);
+    references ??= await this.references.savedFor(asset);
     note = note.trim().slice(0, 1000);
     const [wishId, pictureId] = asset.includes(':') ? asset.split(':', 2) : [];
     const building = Object.values(BUILDING_STYLES).some((s) => asset.startsWith(`${s.id}-`));

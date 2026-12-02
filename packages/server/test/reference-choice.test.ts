@@ -37,20 +37,15 @@ describe('reference choice', () => {
     expect(versionWarning({ id: 'a@v1', name: 'A', versionId: 'v1' })).toMatch(/earlier version/);
   });
 
-  it('marks a review with its warnings and whether its references are the defaults', () => {
+  it('marks a review with its warnings', () => {
     const review: ArtReview = {
       title: 't', parts: [], estimateUsd: 0, fingerprint: 'f',
-      references: [{ id: 'murkmire-swamp-ground', assetId: 'murkmire-swamp-ground', versionId: 'current', name: 'Mud' }, { id: 'shore-sand@v2', assetId: 'shore-sand', versionId: 'v2', name: 'Sand' }],
+      references: [{ id: 'murkmire-swamp-ground', assetId: 'murkmire-swamp-ground', versionId: 'current', name: 'Mud' }, { id: 'shore-sand@v2', assetId: 'shore-sand', versionId: 'v2', name: 'Sand' }, { id: 'shore-sand', assetId: 'shore-sand', versionId: 'current', name: 'Sand' }],
     };
-    const use = pictureUse(lands, biomeOf);
-    const recipe = ['murkmire-swamp-ground', 'shore-sand@v2'];
-    const marked = annotateReview(review, 'shore-sunken-galleon-floor', undefined, { recipe }, use);
+    const marked = annotateReview(review, 'shore-sunken-galleon-floor', pictureUse(lands, biomeOf));
     expect(marked.unused).toMatch(/galleon-deck/);
-    expect(marked.references!.map((r) => r.warning)).toEqual([expect.stringMatching(/Murkmire/), expect.stringMatching(/earlier version/)]);
-    expect(marked.referenceDefaults).toEqual({ saved: false, isDefault: true });
-    expect(annotateReview(review, 'x', ['shore-sand'], { recipe }, use).referenceDefaults).toEqual({ saved: false, isDefault: false });
-    expect(annotateReview(review, 'x', ['shore-sand'], { saved: ['shore-sand'], recipe }, use).referenceDefaults).toEqual({ saved: true, isDefault: true });
-    expect(annotateReview(review, 'x', undefined, undefined, use).referenceDefaults).toBeUndefined();
+    expect(marked.references!.map((r) => r.warning)).toEqual([expect.stringMatching(/Murkmire/), expect.stringMatching(/earlier version/), undefined]);
+    expect(annotateReview(review, 'shore-sand', pictureUse(lands, biomeOf)).unused).toBeUndefined();
   });
 
   it('keeps the Owner’s defaults until they are put back', async () => {
@@ -71,19 +66,21 @@ describe('reference choice', () => {
       const { base, store } = await start({ shippedArt: shipped, anchorDir });
       const owner = account(store, 'Ego', 'owner');
       const review = async () => (await api(base, '/api/admin/art/review', owner.token, 'POST', { what: 'paint', asset: 'sea-cave-rock-face' })).body;
-      const usual = await review();
-      expect(usual.references.map((r: { id: string }) => r.id)).toEqual(['sea-cave-wall', 'sea-cave-floor', 'sea-cave-planks', 'sea-cave-rock-face']);
-      expect(usual.referenceDefaults).toEqual({ saved: false, isDefault: true });
+      const defaults = async () => (await api(base, '/api/admin/art/reference-defaults?asset=sea-cave-rock-face', owner.token)).body;
+      const ids = (refs: { id: string }[]) => refs.map((r) => r.id);
+      const usual = ['sea-cave-wall', 'sea-cave-floor', 'sea-cave-planks', 'sea-cave-rock-face'];
+      expect(ids((await review()).references)).toEqual(usual);
+      expect(await defaults()).toMatchObject({ saved: false, usual, references: usual.map((id) => ({ id })) });
 
       const save = (references: string[] | null) => api(base, '/api/admin/art/reference-defaults', owner.token, 'POST', { asset: 'sea-cave-rock-face', references });
       expect((await save(['sea-cave-floor', 'sea-cave-rock-face'])).status).toBe(200);
-      const mine = await review();
-      expect(mine.references.map((r: { id: string }) => r.id)).toEqual(['sea-cave-floor', 'sea-cave-rock-face']);
-      expect(mine.referenceDefaults).toEqual({ saved: true, isDefault: true });
+      expect(ids((await review()).references)).toEqual(['sea-cave-floor', 'sea-cave-rock-face']);
+      expect(await defaults()).toMatchObject({ saved: true, references: [{ id: 'sea-cave-floor' }, { id: 'sea-cave-rock-face' }] });
 
       await save(null);
-      expect((await review()).referenceDefaults).toEqual({ saved: false, isDefault: true });
+      expect(ids((await review()).references)).toEqual(usual);
       expect((await api(base, '/api/admin/art/reference-defaults', owner.token, 'POST', { asset: 'sanctum-inn-floor', references: [] })).body.message).toMatch(/Only scenery/);
+      expect((await api(base, '/api/admin/art/reference-defaults?asset=sanctum-inn-floor', owner.token)).body.message).toMatch(/Only scenery/);
     } finally {
       await stop();
     }

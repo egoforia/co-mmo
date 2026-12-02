@@ -610,7 +610,7 @@ export const SHOTS: Shot[] = [
   {
     name: 'art-studio-review-references',
     hideUi: true,
-    about: "The paint review for the sea cave rock face with its references changed: warnings on a reference the game never shows and on an earlier version, and a button to make these its default references.",
+    about: "The paint review for the sea cave rock face with its references changed: warnings on a reference the game never shows and on an earlier version.",
     page: '/art-studio.html',
     ready: '.asset-list button',
     open: async (page) => {
@@ -625,12 +625,26 @@ export const SHOTS: Shot[] = [
           { id: 'sea-cave-floor@v1', assetId: 'sea-cave-floor', versionId: 'v1', name: 'Sea cave floor (v1)', url: '/art/sea-cave-floor.png', warning: 'This is an earlier version. The game shows the current one.' },
           { id: 'shore-sunken-galleon-floor', assetId: 'shore-sunken-galleon-floor', versionId: 'current', name: 'The Sunken Galleon floor', url: '/art/shore-sunken-galleon-floor.png', warning: 'The game never shows this picture: The Sunken Galleon is drawn with galleon-deck instead.' },
         ],
-        referenceDefaults: { saved: false, isDefault: false },
       } }));
       await page.click('.dock-right [data-art-review]');
-      await page.waitForSelector('.ref-defaults');
+      await page.waitForSelector('.review-references .ref-warning');
     },
-    mustSee: ['the review dialog lists three reference pictures', 'the second and third say why the game does not show them', 'a note that the references were changed for this painting only, with a button to make them its default references'],
+    mustSee: ['the review dialog lists three reference pictures', 'the second and third say why the game does not show them'],
+  },
+  {
+    name: 'art-studio-references',
+    about: "The Inspector's Reference pictures for the sea cave rock face, with the Sunken Galleon's floor added but not saved yet.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await page.fill('.dock-left input[name=search]', 'rock face');
+      await page.click('.asset-list button[data-asset="sea-cave-rock-face"]');
+      await page.waitForSelector('.refs-panel .refs-list');
+      await page.selectOption('.refs-panel .refs-add', 'shore-sunken-galleon-floor');
+      await page.waitForSelector('.refs-panel [data-refs-save]');
+      await page.locator('.refs-panel').scrollIntoViewIfNeeded();
+    },
+    mustSee: ['a Reference pictures section in the Inspector listing the sea cave rock, floor, planks and rock face, then the Sunken Galleon floor', 'the galleon floor says the game never shows it, drawn with galleon-deck instead', 'a note that it is not saved yet, with Save as its defaults and Undo changes buttons'],
   },
   {
     name: 'art-studio-paint-pick',

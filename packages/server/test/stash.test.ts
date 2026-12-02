@@ -62,6 +62,10 @@ describe('the shared stash', () => {
     // Another character on the account takes the coins out.
     const ilya = (await api(base, '/api/characters', mara.token, 'POST', { name: 'Ilya', race: 'ursine', calling: 'warden' })).body.id as string;
     const second = await joined(ws, mara.token);
+    // A new character is handed their people's tools just after the welcome.
+    // Wait for that notice, or it can arrive after stash() clears the inbox
+    // and be read as the stash's answer.
+    await second.waitFor((m) => m.t === 'notice' && m.text.startsWith("Your people's tools"));
     expect(app!.world.has(ilya)).toBe(true);
     const out = await stash(second, { action: 'out', index: 1 });
     expect(out).toMatchObject({ slots: [{ item: 'tonic', qty: 2 }] });

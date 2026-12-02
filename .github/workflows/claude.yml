@@ -52,7 +52,7 @@ jobs:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           claude_args: |
             --max-turns 80
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(npm test),Bash(npm run typecheck),Bash(npx vitest run:*),Bash(node scripts/wish-guard.mjs:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*)"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(npm test),Bash(npm run typecheck),Bash(npx vitest run:*),Bash(node scripts/wish-guard.mjs:*),Bash(node scripts/quality-guard.mjs),Bash(git status:*),Bash(git diff:*),Bash(git log:*)"
             --append-system-prompt "Follow CLAUDE.md. Never change files under .github/, never merge, and never push to main."
 
       # Counts this run in the game's budget: on a wish's pull request (branch

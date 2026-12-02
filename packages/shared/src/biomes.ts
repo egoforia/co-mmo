@@ -127,7 +127,7 @@ export function patchIds(ground: string, count: number): string[] {
 
 /** The launch biomes' kits, painted with the approved anchors (packages/server/src/assets/kit.ts). */
 const LAUNCH_LOOKS: Partial<Record<BiomeId, BiomeLook>> = {
-  sanctum: { ground: 'sanctum-meadow', path: 'sanctum-flagstones', water: 'sanctum-pond', trees: ['sanctum-blossom-tree-a', 'sanctum-blossom-tree-b'], rocks: ['sanctum-rock'], patches: patchIds('sanctum-meadow', 6) },
+  sanctum: { ground: 'sanctum-meadow', path: 'sanctum-flagstones', water: 'sanctum-pond', trees: ['sanctum-blossom-tree-a', 'sanctum-blossom-tree-b'], rocks: ['sanctum-rock'] },
   'whispering-woods': { ground: 'woods-moss', path: 'woods-path', water: 'woods-pool', trees: ['woods-tree-a', 'woods-tree-b'], rocks: ['woods-rock'] },
   'sunlit-shore': { ground: 'shore-sand', path: 'shore-sand', water: 'shore-sea', trees: ['shore-palm-a', 'shore-palm-b'], rocks: ['shore-rock'] },
   'mirage-desert': { ground: 'desert-dunes', path: 'desert-dunes', water: 'desert-oasis', trees: ['desert-cactus-a', 'desert-cactus-b'], rocks: ['desert-rock'] },

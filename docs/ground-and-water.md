@@ -28,13 +28,20 @@ skill effects must read on it at a glance.
 
 1. **Calm values.** Every shape within a few close shades of one mid-dark
    colour. No near-black gaps or outlines between shapes.
-2. **Big shapes, sized to the tile.** Three to six soft faceted patches per
-   tile, each about a quarter to a third of the tile across, in two or three
-   close tones. Then at most a handful of small accents (a bud, a pebble, a
-   spore speck) in the biome's accent colour. Never a carpet of leaves, blades,
-   pebbles or specks: at 128 pixels a leaf is two pixels and reads as noise.
-3. **The same look as everything else.** Carved flat facets meeting at bevel
-   seams, as the characters are; no photo texture, no painterly grass.
+2. **Soft colour, not facets.** Ground drifts gently between two or three
+   close shades in large soft-edged areas that blend into each other, like
+   moss seen from high above. Then a few tiny crisp accents (a bud, a pebble,
+   a spore speck) in the biome's accent colour. Never a carpet of leaves,
+   blades, pebbles or specks: at 128 pixels a leaf is two pixels and reads as
+   noise.
+3. **Its own style line, no stone words.** Ground does not get the carved
+   facets and bevel seams of characters and props (Owner's art director call,
+   2026-12-02): faceted turf came out as cobbles in a grid three times, while
+   the soft woods moss never hid a creature. The colour changes belong to the
+   ground, not to light (no lit side, shadow or glow); no photo texture,
+   brush strokes or painterly grass. The prompt names no tile counts and no
+   mineral materials, and sends a calm shipped ground (woods moss) as its
+   reference picture. Water, building floors and walls stay faceted.
 4. **Quieter than what stands on it.** Lower contrast and lower saturation
    than the characters and creatures of its biome.
 5. **Dark, but not black.** Average lightness about 45 to 95 (0 to 255), never

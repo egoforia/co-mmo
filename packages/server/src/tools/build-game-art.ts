@@ -60,6 +60,8 @@ for (const file of (await readdir(anchorDir)).filter((f) => f.endsWith('.json'))
   const recipe = JSON.parse(await readFile(resolve(anchorDir, file), 'utf8'));
   const id: string = recipe.id;
   const kind: string = recipe.description.kind;
+  // A patch sheet is shipped as its patches, each with a recipe of its own.
+  if (recipe.description.patches) continue;
   const png = await readFile(resolve(anchorDir, `${id}.png`));
 
   if (kind === 'tile') {
@@ -69,9 +71,8 @@ for (const file of (await readdir(anchorDir)).filter((f) => f.endsWith('.json'))
     manifest[id] = entry(id, kind, size, size);
     continue;
   }
-  // A patch sheet is shipped as its patches, each cut and fitted to a tile already.
+  // A ground patch, cut and fitted to a tile already.
   if (kind === 'decal') {
-    if (recipe.description.patches) continue;
     await writeFile(resolve(outDir, `${id}.png`), png);
     manifest[id] = entry(id, kind, 128, 128);
     continue;

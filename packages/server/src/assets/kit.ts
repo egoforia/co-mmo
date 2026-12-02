@@ -24,22 +24,13 @@ const OPEN_WATER = 'flat open water seen from directly above, as if cut from the
 export const BIOME_KIT: KitAsset[] = [
   // The Sanctum
   {
-    id: 'sanctum-meadow', name: 'Sanctum meadow', kind: 'tile', biome: 'sanctum', span: 4,
-    // Repainted to the ground rules (docs/ground-and-water.md): the first one was a carpet of tiny leaves that hid creatures.
-    silhouetteHook: 'soft twilight pine-moss turf in broad faceted patches of two close, fairly saturated greens, with a rare tiny dusk-rose bud',
-    body: 'flat square-on turf made of large low faceted moss patches meeting at soft bevel seams, no single leaves, clover or grass blades drawn',
-    materials: ['dark moss', 'twilight turf'],
-    colors: { main: 'twilight pine-moss green (#34493e)', secondary: 'muted forest moss (#3d5244)', accent: 'very sparse tiny dusk-rose (#b84a58) buds' },
-    details: ['softer rounder turf facets, not flat stone plates', 'a tiny dusk-rose bud here and there, about one for every two tiles'], mood: 'hushed, sacred, calm',
-  },
-  {
-    // Scattered over the meadow by the game, so the big ground never reads as one picture repeating.
-    id: 'sanctum-meadow-patches', name: 'Sanctum meadow patches', kind: 'decal', biome: 'sanctum', patches: { cols: 3, rows: 2 },
-    silhouetteHook: 'six different small patches that lie on twilight pine-moss turf: a worn bare-earth scuff, a denser moss clump, a scatter of fallen dusk-rose petals, a few flat sunken slate pebbles, a clover tuft, a ring of tiny pale bone-white mushrooms',
-    body: 'each patch a flat loose cluster of a few faceted shapes, about one ground tile wide, wider than tall',
-    materials: ['moss', 'earth', 'petals', 'slate pebbles'],
-    colors: { main: 'twilight pine-moss green (#34493e) and muted forest moss (#3d5244)', secondary: 'smoked umber earth (#3e3530) and slate (#3f4657)', accent: 'a little dusk-rose (#b84a58) and bone-ivory (#d6cbb5)' },
-    details: ['one patch per cell, all six different', 'every patch only a shade or two apart from the turf'], mood: 'hushed, sacred, calm',
+    id: 'sanctum-meadow', name: 'Sanctum meadow', kind: 'tile', biome: 'sanctum', span: 4, references: ['woods-moss'],
+    // Ground is soft colour, not facets (docs/ground-and-water.md): faceted turf kept coming out as cobbles in a grid.
+    silhouetteHook: 'calm twilight pine-moss turf whose green drifts softly between two close shades, with a sparse sprinkle of tiny dusk-rose buds',
+    body: 'flat turf seen from high above, in soft-edged areas of slightly lighter and darker moss blending into each other; no single leaves, clover or grass blades drawn',
+    materials: ['moss', 'turf'],
+    colors: { main: 'twilight pine-moss green (#34493e)', secondary: 'muted forest moss (#3d5244)', accent: 'very sparse tiny dusk-rose (#b84a58) buds and a few fallen pine needles' },
+    details: ['as calm and even as the reference picture of forest moss, in these greens', 'no spot that stands out, so it repeats without being noticed'], mood: 'hushed, sacred, calm',
   },
   {
     id: 'sanctum-pond', name: 'Sanctum pond water', kind: 'tile', biome: 'sanctum',

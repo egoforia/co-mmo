@@ -56,17 +56,18 @@ describe('ground and water checks', () => {
 });
 
 describe('ground painted over several tiles, and its patches', () => {
-  it('asks a big ground picture for many patches in even tones, and only when it spans several tiles', async () => {
+  it('asks a big ground picture for broad soft areas, with no stone words, and only when it spans several tiles', async () => {
     const { BIOME_KIT } = await import('../src/assets/kit.ts');
     const meadow = BIOME_KIT.find((a) => a.id === 'sanctum-meadow')!;
     expect(meadow.span).toBe(4);
-    expect(buildPrompt(meadow)).toContain('covers 4 by 4 game tiles');
-    expect(buildPrompt({ ...meadow, span: undefined })).not.toContain('game tiles of ground');
+    const prompt = buildPrompt(meadow);
+    expect(prompt).toContain('A large stretch of ground');
+    for (const stone of ['obsidian', 'bevel', 'basalt', 'grid']) expect(prompt).not.toContain(stone);
+    expect(buildPrompt({ ...meadow, span: undefined })).not.toContain('A large stretch of ground');
   });
 
   it('frames a patch sheet on magenta in its grid, apart from the ground and water words', async () => {
-    const { BIOME_KIT } = await import('../src/assets/kit.ts');
-    const sheet = BIOME_KIT.find((a) => a.patches)!;
+    const sheet = { id: 'test-patches', name: 'Test patches', kind: 'decal' as const, biome: 'sanctum' as const, patches: { cols: 3, rows: 2 }, silhouetteHook: 'petals', body: 'loose', colors: { main: 'green' }, mood: 'calm' };
     const prompt = buildPrompt(sheet);
     expect(prompt).toContain('A sheet of 6 separate small flat ground patches');
     expect(prompt).toContain('3 columns and 2 rows');

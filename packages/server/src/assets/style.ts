@@ -84,7 +84,10 @@ export const FOOTPRINT_GUIDE_WORDS = "The last image is a footprint guide: on ma
 export function buildPrompt(d: AssetDescription, footprint?: Footprint): string {
   const tile = d.kind === 'tile';
   const water = tile && d.water === true;
-  const lines = [BASE_PROMPT, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? WATER_FRAMING : tile ? TILE_FRAMING : SPRITE_FRAMING)];
+  // Flat surfaces seen straight from above get no camera angle in their words (docs/ground-and-water.md).
+  const surface = tile || Boolean(d.patches);
+  const ground = tile && !water;
+  const lines = [ground ? STYLE.groundBase : surface ? STYLE.surfaceBase : BASE_PROMPT, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? WATER_FRAMING : tile ? TILE_FRAMING : SPRITE_FRAMING)];
   if (tile && !water && d.span && d.span > 1) lines.push(wideGroundWords(d.span));
   if (d.biome !== 'any') {
     const b = BIOMES[d.biome];
@@ -103,7 +106,8 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
   ].filter(Boolean);
   lines.push(`Subject: ${subject.join(' ')}`);
   if (footprint) lines.push(footprintWords(footprint));
-  lines.push(`Avoid: ${[...NEGATIVE_PROMPT, ...(d.patches ? STYLE.patches.negatives : water ? WATER_NEGATIVE : tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);
+  if (ground) lines.push(`Avoid: ${STYLE.groundNegatives.join(', ')}.`);
+  else lines.push(`Avoid: ${[...NEGATIVE_PROMPT.filter((w) => !surface || w !== 'top-down view'), ...(d.patches ? STYLE.patches.negatives : water ? WATER_NEGATIVE : tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);
   return lines.join('\n');
 }
 

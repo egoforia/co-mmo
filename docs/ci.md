@@ -23,7 +23,7 @@ file or directory".
 | --- | --- | --- |
 | `check` | `npm run typecheck`, `npm test` | Fix the code or the test; never skip or loosen a test to get green. |
 | `build` | `npm run build`, the client download budget, and `npm audit --audit-level=high` when dependencies change | See below. |
-| `quality` | `node scripts/quality-guard.mjs` against `scripts/quality-baseline.json` | See below. |
+| `quality` | `node scripts/quality-guard.mjs` against `scripts/quality-baseline.json`, then `npm run lint` | See below. |
 | `wish-guard` | Wish branches only: size and protected files (`scripts/wish-guard.mjs`) | Make the wish smaller, or ask the Owner to allow core changes. |
 
 ### Client download budget
@@ -61,3 +61,20 @@ the rule.
 When a number goes down, run `node scripts/quality-guard.mjs --update` to
 lock it in. Never raise the baseline to get a change through; wish branches
 can't change it at all (the wish guard treats it as core).
+
+### Lint
+
+`npm run lint` runs ESLint with type information (`eslint.config.mjs`) on
+source and tests. The rules are few and aimed at bugs type checks miss:
+
+- `no-floating-promises`: a promise nobody awaits or catches loses its error
+  (a save that silently fails, an unhandled rejection that stops the server).
+- `no-misused-promises`: a promise passed where a plain value or a callback
+  returning nothing is expected (`if (promise)`, an async event handler whose
+  error nobody sees).
+- `await-thenable`, and `eqeqeq` (`==` only for `null`).
+
+The 40 problems already in the code when lint arrived are recorded in
+`eslint-suppressions.json`. New code may not add any. When you fix one, run
+`npx eslint --prune-suppressions` so the file shrinks with it; ESLint fails on
+suppressions nothing needs any more.

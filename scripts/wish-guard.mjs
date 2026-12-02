@@ -54,7 +54,7 @@ export const CORE = [
   { pattern: /^packages\/server\/playtest\/(?!.*\.play\.ts$)/, what: 'the robot playtester' },
   { pattern: /^vitest(\.playtest)?\.config\.ts$/, what: 'how the tests run' },
   // A wish meets the quality bar; it never moves the bar.
-  { pattern: /^scripts\/(quality-baseline|bundle-budget)\.json$/, what: 'the quality baseline and the client download budget' },
+  { pattern: /^(scripts\/(quality-baseline|bundle-budget)\.json|eslint\.config\.mjs|eslint-suppressions\.json)$/, what: 'the quality baseline, lint rules and the client download budget' },
 ];
 
 const UNCOUNTED = /(^|\/)package-lock\.json$/;

@@ -78,7 +78,8 @@ jobs:
 
   # The quality guard (scripts/quality-guard.mjs): file sizes, import cycles,
   # layers, unused code, `any` and console.log may not get worse than
-  # scripts/quality-baseline.json. Needs code only.
+  # scripts/quality-baseline.json. Then lint (eslint.config.mjs), whose old
+  # problems are in eslint-suppressions.json. Needs code only.
   quality:
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -97,6 +98,9 @@ jobs:
       - run: npm ci
       - name: Check the quality guard
         run: node scripts/quality-guard.mjs
+      - name: Lint with type information
+        if: success() || failure()
+        run: npm run lint
 
   wish-guard:
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'wish/')

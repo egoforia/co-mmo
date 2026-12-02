@@ -36,6 +36,9 @@ Read the matching skill or guide before making changes:
   under 400 lines, and no file may join an import cycle or gain unused code,
   `any` or `console.log` past `scripts/quality-baseline.json`. Never raise the
   baseline to get green; when numbers go down, `--update` locks them in.
+- `npm run lint` must pass: ESLint with type information (unawaited promises,
+  promises where a value belongs, `==`). Old problems sit in
+  `eslint-suppressions.json`; fix new ones, never add suppressions.
 - A wish branch (`wish/<issue>`) must also pass
   `node scripts/wish-guard.mjs --base origin/main`: a size limit, and files a
   wish may not change unless the Owner's approval allows core changes.

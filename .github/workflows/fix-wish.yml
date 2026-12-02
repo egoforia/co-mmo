@@ -161,13 +161,13 @@ jobs:
             1. Read CLAUDE.md, then the failure, then the code and tests it involves. See what the branch changed with `git diff origin/main...HEAD`.
             2. Find the root cause. Decide whether the wish's change broke it, or whether the test or check itself is wrong (for example a race in a test that only shows under load). "Flaky" is not a cause: find why.
             3. Fix the cause with the smallest change: the wish's code when it broke something, the test when the test is wrong. Never skip, disable or loosen a test just to make it pass.
-            4. Run `npm run typecheck`, `npm test`, `node scripts/quality-guard.mjs` and `node scripts/wish-guard.mjs --base origin/main ${{ steps.wish.outputs.core }}` (after committing). Fix what fails. Stop after three rounds that still fail.
+            4. Run `npm run typecheck`, `npm test`, `node scripts/quality-guard.mjs`, `npm run lint` and `node scripts/wish-guard.mjs --base origin/main ${{ steps.wish.outputs.core }}` (after committing). Fix what fails. Stop after three rounds that still fail.
             5. Commit with a message saying what was wrong and what you changed, and push with `git push origin ${{ env.BRANCH }}`.
                Never push to main, never merge, never open a new pull request, and never change files under .github/.
             6. Answer result "fixed" when you pushed a fix, otherwise "not-fixed". In "cause" say in one or two plain sentences what was wrong and whether the wish's change or the test was at fault; in "changes" say what you changed.
           claude_args: |
             --max-turns 100
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(npm test),Bash(npm run typecheck),Bash(npx vitest run:*),Bash(node scripts/wish-guard.mjs:*),Bash(node scripts/quality-guard.mjs),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin ${{ env.BRANCH }})"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(npm test),Bash(npm run typecheck),Bash(npx vitest run:*),Bash(node scripts/wish-guard.mjs:*),Bash(node scripts/quality-guard.mjs),Bash(npm run lint),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git add:*),Bash(git commit:*),Bash(git push origin ${{ env.BRANCH }})"
             --json-schema '{"type":"object","properties":{"result":{"type":"string","enum":["fixed","not-fixed"]},"cause":{"type":"string"},"changes":{"type":"string"}},"required":["result","cause"]}'
 
       - name: Read the agent's answer

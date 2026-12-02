@@ -227,6 +227,19 @@ Currently, several early NPCs still speak in a breezy pastoral register (*"Those
 ![Approved Tarnished-Brass Reliquary HUD & Aged Smoked-Vellum World Bible](./art-research/dark-fantasy/concepts/chosen-ui-reliquary-hud-and-bible.png)
 *Approved UI Prototype — **Left:** `#hud`, `#stats`, `#inventory` satchel, Item Card, `#quests`, `#chat`, and `#keys` unified in deep `#12111a` obsidian-vellum with `#8f7242` tarnished-brass borders & corner filigree ticks, carved serif headers (`Cinzel`/`Georgia`), and crisp sans/mono stats & chat. **Right:** `#bible` restyled from bright `#f3e6c8` to **aged smoked vellum** with charred-oak outer binding and oxblood chapter titles.*
 
+### 4.6 Ground, Water & Moving Pictures (Approved 2026-12-02)
+
+**Ground is the stage, not a subject.** The first v4 `sanctum-meadow` was a carpet of tiny leaves with near-black gaps: at game size it turned into dark fizz that swallowed creatures and the tile marker. Part of the cause was the old tile framing itself ("small details spread evenly with no clumps or patches"). Full rules, checks and today's measurements: [`docs/ground-and-water.md`](./ground-and-water.md).
+
+![Sanctum meadow, old (left) and test repaint (right), with a Spore Puff standing on it](./art-research/dark-fantasy/concepts/ground-meadow-old-vs-new.jpg)
+*Sanctum meadow, old (left, spread 20, grain 11) and the 2026-12-02 test repaint (right, spread 9, grain 1.5). The repaint is calm, but its one darker patch per tile lines up into columns when repeated: variants or a more even repaint are still needed.*
+
+| Surface | Approved Rule | Free Check (`surface-check.ts`, at 128 px game size) |
+| :--- | :--- | :--- |
+| **Ground** | Calm close shades of one mid-dark colour ($L \in [45, 95]$), no near-black gaps; 3–6 big soft faceted patches per tile (each ¼–⅓ of the tile) plus a handful of accents; same carved facets as characters; quieter than what stands on it; no landmark or lattice; not blank. | spread ≤ 14, grain ≤ 7, mean $L \le 115$; a kit tile that fails is painted once more, told why |
+| **Water** | Clearly lighter or darker than its biome's ground and a different hue; a few broad faceted wave planes, sparse accent glints; open water only, never its own bank (kit keeps the middle half); main colour above near-black so it never becomes a hole at night; glints carry it after dark. Lava reads by being far brighter than its basalt. | same busy limits; water ≥ 12 $L$ apart from its ground (`npm run surfaces`) |
+| **Moving pictures** | Water and lava move by the game sliding and fading their painted pictures (slow drift, about one tile per 8–12 s; glints fade); fire gets short painted frame strips (6 frames, 8–12 fps); video stays on hold. The ground never moves; loops close; light and flame share one beat; motion adds no glow; one shared texture per kind, paused off screen, a reduced-motion setting stills it. Not built yet. | reviewed in motion with a checklist (seams, popping, loop jump, outline wobble) |
+
 ---
 
 ## 5. Music & Sound Direction ("Acoustic Twilight Mythic")
@@ -351,6 +364,9 @@ Following the section-by-section design review (`/grill-me`, 2026-11-28), **Styl
 | **11** | **Music & Sound**<br/>*"Acoustic Twilight Mythic"* | Evolve `MUSIC_STYLE`, `MUSIC`, `EFFECT_STYLE`, and `SOUND_EFFECTS` in `sounds.ts` to intimate modal chamber music (`30s` `-20 LUFS` seamless `LOOP_BLEND = 2s` loops) and tactile iron/stone/bell/crystal foley (`-16 LUFS`). | *Section 5 Audio Spec* |
 | **12** | **AI Art Consistency**<br/>*6-Layer Art-Guide & Zero-Human Gate* | Enforce concise slot budgets, `promptExpansion: false`, Zero-Human Beastfolk-only species law, v4 reference anchors (`wish-art.ts` / `held-anchors.ts`), 2:1 `footprint-guide.ts` + `feet.ts` hull checks, and v4 `style-check.ts` pixel + judge gates. | *Section 6 Pipeline Spec* |
 | **13** | **Asset Production**<br/>*Hybrid Free-First + `.env` Fallback* | Use the free IDE `image-generator` subagent first, with Owner-approved fallback to the configured `.env` image provider (~`\$0.047`/pic) whenever the IDE subagent hits its 3-hour quota limit. | *Workflow Policy* |
+| **14** | **Ground**<br/>*Calm Stage, Big Shapes* | 3–6 big soft faceted patches per tile in close shades ($L \in [45, 95]$), a few accents, no near-black gaps, leaf carpets or lattices; spread ≤ 14 and grain ≤ 7 at game size (`surface-check.ts`). | ![Meadow old vs new](./art-research/dark-fantasy/concepts/ground-meadow-old-vs-new.jpg) |
+| **15** | **Water**<br/>*Reads Apart From the Land* | Open water only (no bank), broad faceted wave planes and sparse glints, ≥ 12 $L$ apart from its biome's ground and a different hue, never near-black. | *Section 4.6* |
+| **16** | **Moving Pictures**<br/>*Slide Painted Pictures + Fire Strips* | The game drifts and fades painted water/lava and glints; fire gets short painted frame strips; video on hold; ground never moves. | *Section 4.6* |
 
 ### 7.2 Four-PR Execution Roadmap
 

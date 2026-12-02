@@ -1,7 +1,8 @@
 # Ground and water
 
 How the ground and water a land is laid with are painted, and how to tell a
-good one from a bad one. These rules sit under the Style Bible's look
+good one from a bad one. These rules are part of Style Bible v4 ("Twilight Mythic",
+`docs/dark-fantasy-art-style-research.md`, section 4.6) and sit under its look
 (`FLAT_ISOMETRIC` in `packages/server/src/assets/style-profile.ts`); its
 `tile` and `water` words carry them into every prompt, and
 `assets/surface-check.ts` measures them for free.

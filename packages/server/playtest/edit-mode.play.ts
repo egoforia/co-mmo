@@ -15,6 +15,7 @@ import { chromium, type Browser, type Page } from 'playwright';
 import { newCharacter } from '@co-mmo/shared';
 import { account } from '../test/helpers.ts';
 import { playWorld } from './harness.ts';
+import { holdKey } from './keys.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
 const clientDir = resolve(root, 'packages/client/dist');
@@ -97,10 +98,8 @@ describe('edit mode', () => {
 
     // The free camera pans with D; the character stays where they stand.
     const before = await where(page);
-    await page.keyboard.down('d');
     // Headless drawing runs few frames a second: hold the key a while.
-    await page.waitForTimeout(2000);
-    await page.keyboard.up('d');
+    await holdKey(page, 'd', async () => (await where(page)).view.x - before.view.x > 50, 10_000);
     const after = await where(page);
     expect.soft(after.view.x - before.view.x, 'the camera panned east').toBeGreaterThan(50);
     expect.soft(after.me, 'the character did not move').toEqual(before.me);

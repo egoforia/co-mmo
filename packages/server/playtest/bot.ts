@@ -278,8 +278,7 @@ export class Bot {
       if (Math.hypot(last.x - p.x, last.y - p.y) <= attackReach(this.character) * 0.9) {
         if (Date.now() - this.lastAttack >= attackCooldown(this.character) * 1000 + 30) {
           this.lastAttack = Date.now();
-          // A blow lands only on the tile ahead (tiles/facing.ts): press towards it first, which only turns us when it stands there.
-          this.input(Math.sign(Math.floor(last.x) - Math.floor(p.x)), Math.sign(Math.floor(last.y) - Math.floor(p.y)));
+          this.face(last);
           this.send({ t: 'attack' });
         }
         continue;
@@ -443,6 +442,16 @@ export class Bot {
       this.waiters.add(poll);
       poll();
     });
+  }
+
+  /**
+   * Turns towards the tile at `to`: a blow lands only on the tile ahead
+   * (tiles/facing.ts), and pressing towards a tile someone stands on only
+   * turns us to face it.
+   */
+  face(to: Point): void {
+    const p = this.at;
+    this.input(Math.sign(Math.floor(to.x) - Math.floor(p.x)), Math.sign(Math.floor(to.y) - Math.floor(p.y)));
   }
 
   private input(dx: number, dy: number): void {

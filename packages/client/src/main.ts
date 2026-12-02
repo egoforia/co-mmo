@@ -513,6 +513,10 @@ function play(token: string): void {
       render: { maxLights: 16 },
       pipeline: { [LIT]: LitPipeline, [LIT_FIGURE]: LitFigurePipeline } as unknown as Phaser.Types.Core.PipelineConfig,
       scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
+      // Phaser keeps a frame slower than 5 a second at a sixtieth of a second, so the
+      // world ran in slow motion on a machine that slow (walking at a twentieth of its
+      // pace). Down to 2 frames a second, time runs as it does on the server.
+      fps: { min: 2, panicMax: 0 },
       scene,
     });
     (window as any).game = game;

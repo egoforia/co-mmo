@@ -78,6 +78,10 @@ describe('the robot plays the first quests', () => {
           await bot.walkTo(() => bot.snapshot?.creatures.find((c) => c.id === target.id), { near: 1.2, what: 'a mushroom', quiet: true });
           // A slow server may still be applying the last steps; strike from where it has us.
           await bot.caughtUp();
+          // Like any blow, a Power Strike lands on the tile ahead: turn to the mushroom first.
+          const now = bot.snapshot?.creatures.find((c) => c.id === target.id);
+          if (now) bot.face(now);
+          await bot.caughtUp();
           struck = await bot.ask({ t: 'ability', ability: 'power-strike', target: target.id }, (m) => (m.t === 'hit' && m.ability === 'power-strike') || m.t === 'notice', 'Power Strike to land').catch(() => null);
         }
         expect.soft(struck?.t === 'hit' ? 'hit' : struck, 'Power Strike lands').toBe('hit');

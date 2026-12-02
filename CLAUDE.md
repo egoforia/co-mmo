@@ -32,6 +32,10 @@ Read the matching skill or guide before making changes:
 - CI checks out a lean copy: painted pictures and clips under `assets/anchors/raw`,
   `assets/buildings` and `assets/beastfolk` are left out. A test that reads one
   must list it in `packages/server/test/real-art.txt`, or it fails only in CI.
+- `node scripts/quality-guard.mjs` must pass (CI runs it): a new source file stays
+  under 400 lines, and no file may join an import cycle or gain unused code,
+  `any` or `console.log` past `scripts/quality-baseline.json`. Never raise the
+  baseline to get green; when numbers go down, `--update` locks them in.
 - A wish branch (`wish/<issue>`) must also pass
   `node scripts/wish-guard.mjs --base origin/main`: a size limit, and files a
   wish may not change unless the Owner's approval allows core changes.

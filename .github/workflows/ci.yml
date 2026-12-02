@@ -76,6 +76,28 @@ jobs:
             npm audit --audit-level=high
           fi
 
+  # The quality guard (scripts/quality-guard.mjs): file sizes, import cycles,
+  # layers, unused code, `any` and console.log may not get worse than
+  # scripts/quality-baseline.json. Needs code only.
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          filter: blob:none
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/assets/
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Check the quality guard
+        run: node scripts/quality-guard.mjs
+
   wish-guard:
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'wish/')
     runs-on: ubuntu-latest

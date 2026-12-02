@@ -94,7 +94,7 @@ jobs:
             1. Read CLAUDE.md, then the code the wish touches.
             2. Decide whether the wish fits one reviewable change (scripts/wish-guard.mjs holds the size limit and the files a wish may not touch; the issue says whether the Owner allowed core changes). If it does not fit, change nothing and answer result "too-big" with 2 to 5 steps, each a plain sentence that could be its own wish.
             3. Otherwise, you are on the branch ${{ env.BRANCH }}. Write the change with tests, following the code around it.
-            4. Run `npm run typecheck` and `npm test`. Fix what fails. Stop after three rounds of fixes that still fail and answer result "failed" with the reason in one or two plain sentences.
+            4. Run `npm run typecheck`, `npm test` and `node scripts/quality-guard.mjs`. Fix what fails (never by raising scripts/quality-baseline.json). Stop after three rounds of fixes that still fail and answer result "failed" with the reason in one or two plain sentences.
             5. Run `node scripts/wish-guard.mjs --base origin/main ${{ steps.wish.outputs.core }}` after committing. Fix what it reports, or answer "too-big" if the wish cannot fit.
             6. Commit with a message saying what players will see, push with `git push -u origin ${{ env.BRANCH }}`, and open the pull request with
                `gh pr create --base main --head ${{ env.BRANCH }} --title "Wish: <the wish title>" --body-file .wish/pr.md`.
@@ -103,7 +103,7 @@ jobs:
             7. Answer result "opened" with the pull request's URL.
           claude_args: |
             --max-turns 150
-            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(npm test),Bash(npm run typecheck),Bash(npx vitest run:*),Bash(node scripts/wish-guard.mjs:*),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push -u origin ${{ env.BRANCH }}),Bash(gh pr create:*)"
+            --allowedTools "Read,Write,Edit,MultiEdit,Glob,Grep,LS,Bash(npm test),Bash(npm run typecheck),Bash(npx vitest run:*),Bash(node scripts/wish-guard.mjs:*),Bash(node scripts/quality-guard.mjs),Bash(git status:*),Bash(git diff:*),Bash(git log:*),Bash(git add:*),Bash(git commit:*),Bash(git push -u origin ${{ env.BRANCH }}),Bash(gh pr create:*)"
             --json-schema '{"type":"object","properties":{"result":{"type":"string","enum":["opened","too-big","failed"]},"pr_url":{"type":"string"},"steps":{"type":"array","items":{"type":"string"}},"reason":{"type":"string"}},"required":["result"]}'
 
       - name: Read the agent's answer

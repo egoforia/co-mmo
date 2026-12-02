@@ -53,6 +53,8 @@ export const CORE = [
   // A wish may add a playtest (a new .play.ts file), not change how the robot judges the game.
   { pattern: /^packages\/server\/playtest\/(?!.*\.play\.ts$)/, what: 'the robot playtester' },
   { pattern: /^vitest(\.playtest)?\.config\.ts$/, what: 'how the tests run' },
+  // A wish meets the quality bar; it never moves the bar.
+  { pattern: /^scripts\/(quality-baseline|bundle-budget)\.json$/, what: 'the quality baseline and the client download budget' },
 ];
 
 const UNCOUNTED = /(^|\/)package-lock\.json$/;

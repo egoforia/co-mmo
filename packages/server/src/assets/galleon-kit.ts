@@ -49,7 +49,7 @@ export const GALLEON_KIT: KitAsset[] = [
     materials: ['old wood', 'wet sand'],
     // Darker and sea-green tinted on the Owner's word (2026-12-02): the first repaint (mean 66) felt less gloomy than the old deck (56).
     colors: { main: 'dark drowned oak with a faint cold sea-green tint (#2e3532)', secondary: 'a barely different wet oak (#333b37), seams of wet black sand (#222827) only a shade darker' },
-    details: ['the whole picture stays within these three colours', 'as dark as wood long under the sea, dim and cold, never warm brown'], mood: 'drowned, cold, gloomy, ancient',
+    details: ['the whole picture stays within these three colours', 'a very dark deck, as dark as wet charcoal at night: the lightest plank is still deep and shadowy, about a quarter of the way from black to white', 'dim and cold, never warm brown, never bright or sunlit, whatever the biome'], mood: 'drowned, cold, gloomy, ancient',
   },
   {
     id: 'galleon-hull', name: 'Galleon hull', kind: 'tile', biome: 'sunlit-shore',

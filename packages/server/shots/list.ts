@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
 import { EDIT_KINDS, type Footprint, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
 import { groundCheck, groundInfo } from '../src/art-studio/ground-check.ts';
+import { BIOME_KIT } from '../src/assets/kit.ts';
 import { GUIDE_LABEL, footprintGuide } from '../src/assets/footprint-guide.ts';
 import { footprintWords } from '../src/assets/style.ts';
 
@@ -89,6 +90,24 @@ const openApiLog = async (page: Page) => {
 };
 
 /** The middle of a building's floor, for shots inside it (moved to the nearest free tile if furniture stands there). */
+/**
+ * The shot server has no shipped-art manifest to read pictures from, so a
+ * ground's checks are measured here on its game copy, and it and `painted`
+ * are shown painted, as they are in the game; the page is loaded again.
+ */
+const showGround = async (page: Page, id: string, painted: string[]) => {
+  const png = await readFile(fileURLToPath(new URL(`../../client/public/art/${id}.png`, import.meta.url)));
+  const checks = await groundCheck(groundInfo(id, BIOME_KIT.find((k) => k.id === id))!, png, 'current');
+  await page.route('**/api/admin/art/ground-check*', (route) => route.fulfill({ json: checks }));
+  const shown = new Set([id, ...painted]);
+  await page.route('**/api/admin/art/assets*', async (route) => {
+    const got = (await (await route.fetch()).json()) as { assets: { id: string; status: string; thumb?: string }[] };
+    await route.fulfill({ json: { ...got, assets: got.assets.map((a) => (shown.has(a.id) ? { ...a, status: 'painted', thumb: `/art/${a.id}.png` } : a)) } });
+  });
+  await page.reload();
+  await page.waitForSelector('.asset-list button');
+};
+
 const inside = (style: string, floor = 0) => (map: RegionMap): Spot => {
   const b = map.buildings.find((x) => x.style === style);
   if (!b) throw new Error(`There is no ${style} here.`);
@@ -655,23 +674,28 @@ export const SHOTS: Shot[] = [
     page: '/art-studio.html',
     ready: '.asset-list button',
     open: async (page) => {
-      // The shot server has no shipped-art manifest to read pictures from, so the checks are measured here on the game copy.
-      const png = await readFile(fileURLToPath(new URL('../../client/public/art/woods-cave-floor.png', import.meta.url)));
-      const checks = await groundCheck(groundInfo('woods-cave-floor', undefined)!, png, 'current');
-      await page.route('**/api/admin/art/ground-check*', (route) => route.fulfill({ json: checks }));
-      // ...and shows it painted, as it is in the game.
-      await page.route('**/api/admin/art/assets*', async (route) => {
-        const got = (await (await route.fetch()).json()) as { assets: { id: string; status: string; thumb?: string }[] };
-        await route.fulfill({ json: { ...got, assets: got.assets.map((a) => (a.id === 'woods-cave-floor' ? { ...a, status: 'painted', thumb: '/art/woods-cave-floor.png' } : a)) } });
-      });
-      await page.reload();
-      await page.waitForSelector('.asset-list button');
+      await showGround(page, 'woods-cave-floor', []);
       await page.fill('.dock-left input[name=search]', 'woods cave floor');
       await page.click('.asset-list button[data-asset="woods-cave-floor"]');
       await page.waitForSelector('.ground-panel .ground-checks');
       await page.locator('.ground-panel').scrollIntoViewIfNeeded();
     },
     mustSee: ['a Ground checks section in the Inspector with a tick or cross on each check and what it measured', 'Edges meet fails with a tip on what to change', 'a line saying how many free checks fail'],
+  },
+  {
+    name: 'art-studio-ground-repeat',
+    about: "The Ground checks' repeat preview opened large: the woods path laid tile after tile as players see it, with a band of woods moss and a pool.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await showGround(page, 'woods-path', ['woods-moss', 'woods-pool']);
+      await page.fill('.dock-left input[name=search]', 'woods path');
+      await page.click('.asset-list button[data-asset="woods-path"]');
+      await page.click('.ground-panel [data-repeat-open]');
+      await page.waitForSelector('.repeat-dialog .repeat-patch');
+      await page.waitForFunction(() => [...document.images].every((i) => i.complete));
+    },
+    mustSee: ['a dialog titled with the woods path, repeated', 'diamond tiles of the dark path, a band of green moss across it and a pool of water in one corner', 'buttons for As players see it, Small screen and Close up', 'a legend naming each picture'],
   },
   {
     name: 'art-studio-paint-pick',

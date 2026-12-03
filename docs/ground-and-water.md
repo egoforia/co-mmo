@@ -141,6 +141,9 @@ The Art Studio's Inspector shows every check for a selected ground, water or
 building floor (`art-studio/ground-check.ts`, `GET art/ground-check`), each
 with what it measured and what to change in its words when it fails, and the
 same checks on the earlier version picked in the Versions dock. They are free.
+Under them, the picture is laid tile after tile as the game lays it, beside its
+land's other ground (a band) and water (a pool); See it repeated opens it large
+with the players' zooms and its versions (`art-studio/repeat-preview.ts`).
 
 ## Not built yet
 

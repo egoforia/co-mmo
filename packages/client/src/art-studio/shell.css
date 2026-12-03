@@ -734,3 +734,26 @@
 .refs-row img, .refs-row .ph { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
 .refs-row div { display: grid; gap: 2px; min-width: 0; font-size: 0.85rem; }
 .refs-row select, .refs-add { max-width: 100%; font-size: 0.8rem; }
+
+/* The Inspector's Ground checks (ground-tool.ts). */
+.ground-checks { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: 0.85rem; }
+.ground-checks li { display: grid; grid-template-columns: 1.2em 1fr; gap: 6px; align-items: start; }
+.ground-checks div { display: grid; gap: 2px; min-width: 0; }
+.ground-checks .ok { color: var(--good); }
+.ground-checks .bad { color: var(--bad); }
+.ground-checks small { opacity: 0.8; }
+.ground-checks .tip { font-size: 0.8rem; opacity: 0.9; }
+
+/* The repeat preview (repeat-preview.ts): the picture laid on a square plane, turned and squashed into the game's diamonds. */
+.repeat-view { position: relative; overflow: hidden; max-width: 100%; margin: 0 auto; background: var(--panel, #0000); }
+.repeat-plane { position: absolute; left: 50%; top: 50%; transform: scaleY(0.5) rotate(45deg); }
+.repeat-patch { position: absolute; background-repeat: repeat; image-rendering: auto; }
+.repeat-legend { list-style: none; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 6px 0; padding: 0; font-size: 0.8rem; opacity: 0.85; }
+.repeat-small { display: grid; gap: 4px; margin-bottom: 8px; }
+.repeat-dialog { width: min(1100px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 12px 18px; background: var(--bg); color: var(--ink); border: 1px solid var(--gold); }
+.repeat-dialog::backdrop { background: rgba(10, 8, 20, 0.75); }
+.repeat-dialog header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.repeat-dialog header h2 { margin: 0; }
+.repeat-dialog .repeat-view { max-width: 100%; max-height: calc(100vh - 260px); }
+.repeat-pick { display: flex; flex-wrap: wrap; gap: 6px; }
+.repeat-pick button[aria-pressed="false"] { background: transparent; color: var(--ink); border: 1px solid var(--edge); }

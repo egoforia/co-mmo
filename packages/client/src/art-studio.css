@@ -1198,3 +1198,11 @@ button.queue-add-btn.staged {
   gap: 6px 10px;
   margin: 4px 0 8px;
 }
+
+/* The paint review's Ground words (art-ui/ground-words.ts). */
+.ground-words { margin: 10px 0; padding: 8px 12px; border: 1px solid var(--edge); border-radius: 6px; }
+.ground-words summary { cursor: pointer; }
+.ground-field { display: flex; gap: 6px; align-items: center; }
+.ground-field input:not([type="color"]), .ground-field textarea { flex: 1; }
+.ground-field input[type="color"] { width: 36px; height: 30px; padding: 0; border: 1px solid var(--edge); background: none; }
+.ground-warnings { margin: 6px 0; padding-left: 18px; color: var(--bad); font-size: 0.9rem; }

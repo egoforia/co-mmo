@@ -32,6 +32,8 @@ import { judgeBase } from './assets/feet.ts';
 import { ArtCatalog } from './art-studio/catalog.ts';
 import { normalAsk, referenceInfos, reviewAsk, sheetAsk } from './art-studio/review.ts';
 import { annotateReview, ReferenceChoice } from './art-studio/reference-choice.ts';
+import { checkGround, type GroundCheck } from './art-studio/ground-check.ts';
+import { GroundWordsChoice } from './art-studio/ground-words.ts';
 import { UpNextQueue } from './art-studio/up-next-queue.ts';
 import {
   type ArtAsk,
@@ -106,6 +108,8 @@ export class ArtStudio {
   private cachedAt = 0;
   /** The Owner's default references and which pictures the game shows (the Inspector's Reference pictures). */
   readonly references: ReferenceChoice;
+  /** A plain ground's own words, changed in the paint review (art-studio/ground-words.ts). */
+  readonly groundWords: GroundWordsChoice;
   private catalogPromise: Promise<NonNullable<ArtStudio['cachedCatalog']>> | null = null;
 
   constructor(private readonly options: ArtStudioOptions) {
@@ -117,6 +121,7 @@ export class ArtStudio {
     this.history = new ArtHistory(options.artDir, options.recipes);
     this.catalog = new ArtCatalog(options, this.history, this.redoneDir, () => this.manifest());
     this.upNext = new UpNextQueue(options.artDir, options.store.kept);
+    this.groundWords = new GroundWordsChoice(options.store.kept, options.artDir, this.catalog, options.readArt);
     this.references = new ReferenceChoice(options.store.kept, options.artDir, () => options.lands?.() ?? [], (id) => this.catalog.kitAsset(id), (refs) => referenceInfos(refs, options, this.catalog));
     this.director = new ArtDirector({
       artDir: options.artDir,
@@ -189,6 +194,11 @@ export class ArtStudio {
     return out;
   }
 
+  /** The Inspector's free Ground checks on a ground's game copy or an earlier version (art-studio/ground-check.ts); undefined for other pictures. */
+  groundCheck(asset: string, version = 'current'): Promise<GroundCheck | undefined> {
+    return checkGround(asset, version, this.catalog, this.options.readArt);
+  }
+
   /** Everything the Art tab shows. */
   async overview(): Promise<{
     imageModel: string | null;
@@ -232,8 +242,8 @@ export class ArtStudio {
     if (ask.kind !== 'paint') return reviewAsk(ask, this.options, this.catalog, this.redoneDir);
     // A repaint sends the Owner's saved default references unless the review picked others.
     const saved = await this.references.savedFor(ask.asset);
-    const review = await reviewAsk({ ...ask, ...(ask.references ?? saved ? { references: ask.references ?? saved } : {}) }, this.options, this.catalog, this.redoneDir);
-    return annotateReview(review, ask.asset, this.references.use());
+    const [review, ground] = await Promise.all([this.groundWords.ready.then(() => reviewAsk({ ...ask, ...(ask.references ?? saved ? { references: ask.references ?? saved } : {}) }, this.options, this.catalog, this.redoneDir)), this.groundWords.view(ask.asset)]);
+    return { ...annotateReview(review, ask.asset, this.references.use()), ...(ground ? { ground } : {}) };
   }
 
   /** Refuses a request unless the Owner approved exactly what it will send now. */

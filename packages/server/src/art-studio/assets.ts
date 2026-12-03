@@ -32,6 +32,8 @@ export interface StudioAsset {
   place: { tab: string; page?: string; walker?: string; asset?: string };
   /** For a walker: the sizes that can be chosen for it (studioSizes). */
   sizes?: StudioSize[];
+  /** True for a ground, water or building floor, which the Inspector's Ground checks measure (ground-check.ts). */
+  surface?: true;
 }
 
 /** One size the Studio can choose: a monster kind drawn with the picture, or one person drawn with it. */
@@ -123,8 +125,9 @@ export function studioAssets(o: { items: ArtItem[]; walkers: WalkerView[]; sound
     const status = item.source !== 'missing' ? 'painted' : item.standIn ? 'stand-in' : 'missing';
     const footprint = group === 'pieces' ? feet.get(item.id) : undefined;
     const thumb = item.url ?? item.standIn?.url;
+    const surface = item.kind === 'tile' || Boolean(BUILDING_STYLES[/^(.+)-floor$/.exec(item.id)?.[1] ?? '']);
     list.push({
-      id: item.id, name: item.name, group, status,
+      id: item.id, name: item.name, group, status, ...(surface ? { surface: true as const } : {}),
       ...(item.biome ? { land: item.biome } : {}), ...(footprint ? { footprint } : {}), ...(thumb ? { thumb } : {}),
       place: { tab: item.place.tab, page: item.place.page, asset: item.id },
     });

@@ -25,6 +25,8 @@ import {
   type PicturedWish,
 } from '@co-mmo/shared';
 import type { ArtHistory } from '../art-history.ts';
+import type { GroundWords } from '@co-mmo/shared';
+import { plainGround, withWords } from './ground-words.ts';
 import { buildingPlace, landName, shippedPlace, wishedPlace, type ArtPlace } from '../art-places.ts';
 import type { Recipe } from '../art-recipes.ts';
 import { ANCHORS } from '../assets/anchors.ts';
@@ -313,8 +315,18 @@ export class ArtCatalog {
     return from;
   }
 
-  /** A shipped scenery piece, character, item or effect that can be painted again. */
+  /** The Owner's own words for plain grounds, by picture id (ground-words.ts), laid over their recipes'. */
+  readonly groundWords = new Map<string, GroundWords>();
+
+  /** A shipped scenery piece, character, item or effect that can be painted again, with the Owner's ground words when it has some. */
   kitAsset(asset: string): KitAsset | undefined {
+    const kit = this.shippedKit(asset);
+    const words = this.groundWords.get(asset);
+    return kit && words && plainGround(kit) ? withWords(kit, words) : kit;
+  }
+
+  /** A shipped scenery piece, character, item or effect as its recipe describes it. */
+  shippedKit(asset: string): KitAsset | undefined {
     return [...kitPieces().filter(repaintableKit), ...ANCHORS].find((a) => a.id === asset) as KitAsset | undefined;
   }
 

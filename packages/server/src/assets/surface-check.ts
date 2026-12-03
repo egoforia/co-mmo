@@ -80,3 +80,65 @@ export function shorelineReason(ground: SurfaceStats, water: SurfaceStats): stri
   if (step >= WATER_MIN_STEP) return undefined;
   return `the water is almost as light as the ground beside it (${Math.floor(step)} apart, at least ${WATER_MIN_STEP} needed), so the shore is hard to see, above all at night`;
 }
+
+/**
+ * How visibly a texture repeats once laid tile after tile. Set from the game
+ * copies on 2026-12-03: the grounds the Owner liked sit near blotch 0.3 to 4,
+ * the cut-wrong Sunken Drafts floor measured 6; the woods cave floor shows a
+ * seam of 14 where its edges meet.
+ */
+export const REPEAT_MAX_BLOTCH = 5.5;
+export const REPEAT_MAX_SEAM = 4;
+export const REPEAT_MAX_EDGE = 5;
+
+/** What repeating one ground or water texture measures, on lightness 0 to 255. */
+export interface RepeatStats {
+  /** Spread of the picture shrunk to 8 × 8: big light or dark patches that show as a grid when tiled. */
+  blotch: number;
+  /** Average lightness jump where the picture meets its own copy, right to left and bottom to top. */
+  seam: number;
+  /** How much darker (below zero) or lighter (above) its edges are than its middle. */
+  edge: number;
+}
+
+async function lightness(png: Buffer, side: number): Promise<Float32Array> {
+  const { data } = await sharp(png).removeAlpha().resize(side, side, { fit: 'cover', kernel: 'lanczos3' }).raw().toBuffer({ resolveWithObject: true });
+  const light = new Float32Array(side * side);
+  for (let i = 0; i < light.length; i++) light[i] = 0.299 * data[i * 3]! + 0.587 * data[i * 3 + 1]! + 0.114 * data[i * 3 + 2]!;
+  return light;
+}
+
+/** Measures how a game copy repeats, at the size the game shows it (`span` tiles each way). */
+export async function repeatStats(png: Buffer, span = 1): Promise<RepeatStats> {
+  const side = GAME_TILE * span;
+  const light = await lightness(png, side);
+  let seam = 0;
+  for (let i = 0; i < side; i++) {
+    seam += Math.abs(light[i * side]! - light[i * side + side - 1]!);
+    seam += Math.abs(light[i]! - light[(side - 1) * side + i]!);
+  }
+  let edge = 0;
+  let edges = 0;
+  let middle = 0;
+  let middles = 0;
+  const band = side / 8;
+  for (let y = 0; y < side; y++) {
+    for (let x = 0; x < side; x++) {
+      const inset = Math.min(x, y, side - 1 - x, side - 1 - y);
+      if (inset < band) (edge += light[y * side + x]!), edges++;
+      else if (inset >= side / 4) (middle += light[y * side + x]!), middles++;
+    }
+  }
+  const small = await lightness(png, 8);
+  const mean = small.reduce((a, v) => a + v, 0) / small.length;
+  const blotch = Math.sqrt(small.reduce((a, v) => a + (v - mean) ** 2, 0) / small.length);
+  return { blotch, seam: seam / (2 * side), edge: edge / edges - middle / middles };
+}
+
+/** Why a texture shows a grid when it repeats, or undefined when it lies smoothly. */
+export function repeatReason(stats: RepeatStats): string | undefined {
+  if (stats.seam > REPEAT_MAX_SEAM) return 'its edges do not meet: a line shows where each copy joins the next';
+  if (Math.abs(stats.edge) > REPEAT_MAX_EDGE) return `its edges are ${stats.edge < 0 ? 'darker' : 'lighter'} than its middle, so every tile shows as a square`;
+  if (stats.blotch > REPEAT_MAX_BLOTCH) return 'it has a big light or dark patch that shows again on every tile';
+  return undefined;
+}

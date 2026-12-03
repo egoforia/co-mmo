@@ -1,5 +1,4 @@
 import type { AssetDescription } from './style.ts';
-import { GROUND_PATCH_KIT } from './ground-patch-kit.ts';
 
 /**
  * The biome kit: the trees, rocks and water each launch biome is built from,
@@ -158,5 +157,4 @@ export const BIOME_KIT: KitAsset[] = [
     colors: { main: 'warm white', secondary: 'pale gold', accent: 'soft sky blue sparkles' },
     mood: 'swift, sharp',
   },
-  ...GROUND_PATCH_KIT,
 ];

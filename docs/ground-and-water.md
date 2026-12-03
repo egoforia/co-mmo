@@ -125,6 +125,23 @@ On 2026-12-02 the shipped tiles measured:
 | Murkmire Swamp | 15, 9 | 6, 1 | ground busy; shore 11 apart |
 | Sky Ruins | 29, 11 | 6, 1 | ground busy (bright lattice) |
 
+### Repeat checks and the Studio's Ground checks
+
+`repeatStats` measures how a game copy lies when repeated tile after tile:
+
+- **seam**: average lightness jump where the picture meets its own copy. At
+  most 4 (`REPEAT_MAX_SEAM`); the woods cave floor shows 14.
+- **edge**: how much darker or lighter its rim is than its middle. At most 5
+  (`REPEAT_MAX_EDGE`).
+- **blotch**: spread of the picture shrunk to 8 × 8, a big patch that shows
+  again on every tile. At most 5.5 (`REPEAT_MAX_BLOTCH`); the Sunken Drafts
+  floor cut from the middle of its painting measured 6, the liked grounds 0.3 to 4.
+
+The Art Studio's Inspector shows every check for a selected ground, water or
+building floor (`art-studio/ground-check.ts`, `GET art/ground-check`), each
+with what it measured and what to change in its words when it fails, and the
+same checks on the earlier version picked in the Versions dock. They are free.
+
 ## Not built yet
 
 - **Variants.** Each biome has one ground, one path and one water picture, so

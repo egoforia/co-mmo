@@ -32,6 +32,7 @@ import { judgeBase } from './assets/feet.ts';
 import { ArtCatalog } from './art-studio/catalog.ts';
 import { normalAsk, referenceInfos, reviewAsk, sheetAsk } from './art-studio/review.ts';
 import { annotateReview, ReferenceChoice } from './art-studio/reference-choice.ts';
+import { checkGround, type GroundCheck } from './art-studio/ground-check.ts';
 import { UpNextQueue } from './art-studio/up-next-queue.ts';
 import {
   type ArtAsk,
@@ -187,6 +188,11 @@ export class ArtStudio {
       out[asset] = m ? { ...m, ...(footprint ? { verdict: judgeBase(m.feet, footprint) } : {}) } : { why: 'It has no see-through edges to find its foot from.' };
     }
     return out;
+  }
+
+  /** The Inspector's free Ground checks on a ground's game copy or an earlier version (art-studio/ground-check.ts); undefined for other pictures. */
+  groundCheck(asset: string, version = 'current'): Promise<GroundCheck | undefined> {
+    return checkGround(asset, version, this.catalog, this.options.readArt);
   }
 
   /** Everything the Art tab shows. */

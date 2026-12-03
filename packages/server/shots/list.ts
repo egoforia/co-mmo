@@ -4,8 +4,11 @@
 // these show; keep names stable, because comparisons pair shots by name.
 // docs/screenshots.md explains the process; `/shots` runs it.
 
+import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
 import { EDIT_KINDS, type Footprint, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
+import { groundCheck, groundInfo } from '../src/art-studio/ground-check.ts';
 import { GUIDE_LABEL, footprintGuide } from '../src/assets/footprint-guide.ts';
 import { footprintWords } from '../src/assets/style.ts';
 
@@ -645,6 +648,30 @@ export const SHOTS: Shot[] = [
       await page.locator('.refs-panel').scrollIntoViewIfNeeded();
     },
     mustSee: ['a Reference pictures section in the Inspector listing the sea cave rock, floor, planks and rock face, then the Sunken Galleon floor', 'the galleon floor says the game never shows it, drawn with galleon-deck instead', 'a note that it is not saved yet, with Save as its defaults and Undo changes buttons'],
+  },
+  {
+    name: 'art-studio-ground-checks',
+    about: "The Inspector's Ground checks for the woods cave floor, a building floor whose edges do not meet when it repeats.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      // The shot server has no shipped-art manifest to read pictures from, so the checks are measured here on the game copy.
+      const png = await readFile(fileURLToPath(new URL('../../client/public/art/woods-cave-floor.png', import.meta.url)));
+      const checks = await groundCheck(groundInfo('woods-cave-floor', undefined)!, png, 'current');
+      await page.route('**/api/admin/art/ground-check*', (route) => route.fulfill({ json: checks }));
+      // ...and shows it painted, as it is in the game.
+      await page.route('**/api/admin/art/assets*', async (route) => {
+        const got = (await (await route.fetch()).json()) as { assets: { id: string; status: string; thumb?: string }[] };
+        await route.fulfill({ json: { ...got, assets: got.assets.map((a) => (a.id === 'woods-cave-floor' ? { ...a, status: 'painted', thumb: '/art/woods-cave-floor.png' } : a)) } });
+      });
+      await page.reload();
+      await page.waitForSelector('.asset-list button');
+      await page.fill('.dock-left input[name=search]', 'woods cave floor');
+      await page.click('.asset-list button[data-asset="woods-cave-floor"]');
+      await page.waitForSelector('.ground-panel .ground-checks');
+      await page.locator('.ground-panel').scrollIntoViewIfNeeded();
+    },
+    mustSee: ['a Ground checks section in the Inspector with a tick or cross on each check and what it measured', 'Edges meet fails with a tip on what to change', 'a line saying how many free checks fail'],
   },
   {
     name: 'art-studio-paint-pick',

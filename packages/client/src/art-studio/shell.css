@@ -734,3 +734,12 @@
 .refs-row img, .refs-row .ph { width: 40px; height: 40px; object-fit: cover; border-radius: 4px; }
 .refs-row div { display: grid; gap: 2px; min-width: 0; font-size: 0.85rem; }
 .refs-row select, .refs-add { max-width: 100%; font-size: 0.8rem; }
+
+/* The Inspector's Ground checks (ground-tool.ts). */
+.ground-checks { list-style: none; margin: 0 0 8px; padding: 0; display: grid; gap: 6px; font-size: 0.85rem; }
+.ground-checks li { display: grid; grid-template-columns: 1.2em 1fr; gap: 6px; align-items: start; }
+.ground-checks div { display: grid; gap: 2px; min-width: 0; }
+.ground-checks .ok { color: var(--good); }
+.ground-checks .bad { color: var(--bad); }
+.ground-checks small { opacity: 0.8; }
+.ground-checks .tip { font-size: 0.8rem; opacity: 0.9; }

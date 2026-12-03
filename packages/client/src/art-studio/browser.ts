@@ -26,6 +26,8 @@ export interface StudioAsset {
   place: { tab: string; page?: string; walker?: string; asset?: string };
   /** For a walker: the sizes the Inspector can choose (size-tool.ts). */
   sizes?: StudioSize[];
+  /** A ground, water or building floor, measured by the Inspector's Ground checks (ground-tool.ts). */
+  surface?: true;
 }
 
 /** One size the Studio can choose: a monster kind drawn with the picture, or one person drawn with it (server art-studio/assets.ts). */

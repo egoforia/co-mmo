@@ -84,6 +84,11 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
         const preview = params.has('refs') ? (params.get('refs') ?? '').split(',').filter(Boolean) : undefined;
         return json(res, 200, await ctx.art.references.defaults(params.get('asset') ?? '', preview)), true;
       }
+      if (route === 'art/ground-check' && method === 'GET') {
+        // The free ground checks for the Studio Inspector; nothing for a picture that is no ground.
+        const params = new URL(req.url ?? '', 'http://x').searchParams;
+        return json(res, 200, (await ctx.art.groundCheck(params.get('asset') ?? '', params.get('version') ?? undefined)) ?? { none: true }), true;
+      }
       if (route === 'art/reference-defaults' && method === 'POST') {
         // The references a picture's repaints start from; none puts back its recipe's.
         const refs = Array.isArray(body?.references) ? (body.references as unknown[]).map(String) : undefined;

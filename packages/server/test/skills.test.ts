@@ -199,6 +199,61 @@ describe('each Calling spends its gauge', () => {
     expect(tolleNow.hp).toBe(Math.round(maxHp(tolleNow) * 0.25));
     expect(notices(t.conn)).toContain('You raised Tolle.');
   });
+
+  it('Warden: Shield Bash stuns only half a second without a shield', () => {
+    const t = setup('warden', 8);
+    // Tough enough to stand through the blow and show its Stun.
+    const foe = (t.region as unknown as { s: { creatures: { id: string; hp: number }[] } }).s.creatures.find((c) => c.id === t.foe)!;
+    foe.hp = 1_000;
+    t.near();
+    t.use('shield-bash', t.foe);
+    expect(of(t.conn, 'hit').at(-1)).toMatchObject({ target: t.foe, ability: 'shield-bash' });
+    t.tick(0.3);
+    expect(t.region.statusesOf(t.foe).map((s) => s.id)).toContain('stunned');
+    t.tick(0.4);
+    expect(t.region.statusesOf(t.foe).map((s) => s.id)).not.toContain('stunned');
+  });
+
+  it('Warden: Hold the Line guards the friends beside you', () => {
+    const t = setup('warden', 8);
+    const tolle = fakeConn();
+    t.region.join(info('b', 'Tolle'), tolle, { x: t.at.x + 1, y: t.at.y }, hero('bellkeeper', 1));
+    t.use('hold-the-line');
+    expect(t.region.statusesOf('a').map((s) => s.id)).toContain('guarded');
+    expect(t.region.statusesOf('b').map((s) => s.id)).toContain('guarded');
+    expect(notices(t.conn).at(-1)).toBe('You hold the line for 1 beside you.');
+    expect(notices(tolle).at(-1)).toBe('Mara holds the line: you are Guarded.');
+  });
+
+  it('Bellkeeper: Chime hurts creatures and heals friends close by, and waits when no one needs it', () => {
+    const t = setup('bellkeeper', 8);
+    const energy = t.me().energy;
+    t.use('chime');
+    expect(notices(t.conn).at(-1)).toBe('No one near enough needs the bell.');
+    expect(t.me().energy).toBe(energy);
+    t.near();
+    t.region.updateCharacter('a', (c) => { c.hp = 5; });
+    t.use('chime');
+    expect(of(t.conn, 'hit').at(-1)).toMatchObject({ by: 'a', target: t.foe, ability: 'chime' });
+    expect(t.me().hp).toBeGreaterThan(5);
+    expect(notices(t.conn).at(-1)).toMatch(/^Chime restores \d+ health\.$/);
+  });
+
+  it('Bellkeeper: Sanctuary heals and guards whoever stands in it each second, then fades', () => {
+    const t = setup('bellkeeper', 8);
+    t.region.updateCharacter('a', (c) => { c.hp = 5; });
+    t.use('sanctuary');
+    expect(notices(t.conn).at(-1)).toBe('You hallow the ground: a Sanctuary for 6 seconds.');
+    t.tick(1.05);
+    expect(t.region.statusesOf('a').map((s) => s.id)).toContain('guarded');
+    const after = t.me().hp;
+    expect(after).toBeGreaterThan(5);
+    t.tick(2);
+    expect(t.me().hp).toBeGreaterThan(after);
+    // Gone once its 6 seconds are up: no more guarding.
+    t.tick(5);
+    expect(t.region.statusesOf('a').map((s) => s.id)).not.toContain('guarded');
+  });
 });
 
 describe('the hotbar on the server', () => {

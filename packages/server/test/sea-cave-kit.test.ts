@@ -37,10 +37,12 @@ describe("the Smugglers' Sea Cave Art Kit pictures", () => {
   });
 
   it('lists the kit with the scenery only while the wish is on', () => {
-    expect(kitPieces()).toHaveLength(BIOME_KIT.length + homeLandKit().length + SEA_CAVE_KIT.length + GALLEON_KIT.length + RAMP_KIT.length);
+    // Ground patch sheets are painted by the anchors tool and shipped as their cut patches, never listed as pieces.
+    const pieces = BIOME_KIT.filter((a) => !a.patches);
+    expect(kitPieces()).toHaveLength(pieces.length + homeLandKit().length + SEA_CAVE_KIT.length + GALLEON_KIT.length + RAMP_KIT.length);
     expect(pictureName('sea-cave-crates')).toBe("Smugglers' crates");
     switchMod(SEA_CAVE_MOD, false);
-    expect(kitPieces()).toEqual([...BIOME_KIT, ...homeLandKit(), ...GALLEON_KIT, ...RAMP_KIT]);
+    expect(kitPieces()).toEqual([...pieces, ...homeLandKit(), ...GALLEON_KIT, ...RAMP_KIT]);
     expect(pictureName('sea-cave-crates')).toBe('sea-cave-crates');
   });
 

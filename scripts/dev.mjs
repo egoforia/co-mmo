@@ -4,7 +4,7 @@
 //
 // The server asks for an update by writing a request file. This script then
 // stops the game, pulls main with a fast-forward only, reinstalls packages
-// if package.json or package-lock.json changed, writes how it went to a
+// with `npm ci` if package.json or package-lock.json changed, writes how it went to a
 // result file the server shows in God's View, and starts the game again.
 // Players' pages reload themselves when the server comes back.
 //
@@ -130,9 +130,12 @@ function pull() {
     const changed = git('diff', '--name-only', before, after).split('\n');
     let installed = false;
     if (changed.some((f) => /(^|\/)package(-lock)?\.json$/.test(f))) {
-      console.log('[update] Packages changed, running npm install...');
-      const r = spawnSync('npm', ['install'], { cwd: root, stdio: 'inherit', env: process.env });
-      if (r.status !== 0) return { ok: false, from, to, message: `Pulled ${from}..${to}, but npm install failed. Run it by hand.` };
+      // `npm ci` installs exactly what the lockfile says and never rewrites it.
+      // `npm install` let a newer npm on this machine rewrite package-lock.json,
+      // which left uncommitted changes that blocked the next update.
+      console.log('[update] Packages changed, running npm ci...');
+      const r = spawnSync('npm', ['ci'], { cwd: root, stdio: 'inherit', env: process.env });
+      if (r.status !== 0) return { ok: false, from, to, message: `Pulled ${from}..${to}, but npm ci failed. Run it by hand.` };
       installed = true;
     }
     return { ok: true, from, to, installed, message: `Pulled ${from}..${to}${installed ? ' and reinstalled packages' : ''}.` };

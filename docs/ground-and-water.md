@@ -141,6 +141,23 @@ The Art Studio's Inspector shows every check for a selected ground, water or
 building floor (`art-studio/ground-check.ts`, `GET art/ground-check`), each
 with what it measured and what to change in its words when it fails, and the
 same checks on the earlier version picked in the Versions dock. They are free.
+Under them, the picture is laid tile after tile as the game lays it, beside its
+land's other ground (a band) and water (a pool); See it repeated opens it large
+with the players' zooms and its versions (`art-studio/repeat-preview.ts`).
+
+### Ground words in the paint review
+
+The paint review of a plain ground shows its own words as fields: its one
+structure, its shapes (counted), two colour codes with colour pickers,
+details and mood (`art-ui/ground-words.ts`). While the Owner types,
+`groundWordWarnings` (`packages/shared/src/ground-words.ts`) lists what went
+wrong for grounds before: facet, bevel, polished or isometric words, places
+or pictures the model cannot see, three or more kinds of things lying on it,
+no shape count, tile counts, codes missing, far apart or too pale, and a main
+colour within 12 of the water beside it. Use these words saves them
+(`POST art/ground-words`, kept in the database) in place of the recipe's for
+every review and repaint of that ground, so the review shows the prompt they
+make; Back to its usual words puts the recipe's back. Saving costs nothing.
 
 ## Not built yet
 

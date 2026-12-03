@@ -34,7 +34,7 @@ import { studioKey, typingIn } from './keys.ts';
 import { stripHtml } from './strip.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
 import { FrameStrip, spotStatesHtml } from './frame-strip.ts';
-import { versionsHtml } from './versions.ts';
+import { versionsHtml, versionsOf } from './versions.ts';
 import { SHELL_PAGES, TOP_PAGES, WORKSPACES, canvasHash, hashPage, pageFor, pageHash, placeHash, workspaceOf, type Workspace } from './workspaces.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
@@ -250,7 +250,7 @@ export class StudioShell {
     const fit = a && this.draft ? `<section class="fit-panel">${this.fitHtml(a, this.draft)}</section>` : '';
     $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + groundPanelHtml(a) + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + versionsHtml(item, this.version);
     void loadReferences(a, this.context, this.browser.all);
-    void loadGroundChecks(a, this.context, this.version ?? item?.versions?.[0]?.id);
+    void loadGroundChecks(a, this.context, this.browser.all, item ? versionsOf(item) : [], this.version ?? item?.versions?.[0]?.id);
     const walker = a && artState.data?.walkers.find((w) => w.id === a.id);
     const spot = a && !walker ? spotKindOf(a.id) ?? spotKindOf(a.id.replace(/-(?:picked|growing)$/, '')) : undefined;
     if (spot) this.frames.showHtml(spotStatesHtml(spot, artState.data?.items ?? []));

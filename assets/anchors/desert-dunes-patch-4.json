@@ -2,9 +2,9 @@
   "id": "desert-dunes-patch-4",
   "description": {
     "id": "desert-dunes-patch-4",
-    "name": "Dune patches 4",
+    "name": "desert-dunes patch 4",
     "kind": "decal",
-    "biome": "mirage-desert"
+    "biome": "any"
   },
-  "from": "desert-dunes-patches"
+  "from": "desert-dunes-patch-edit"
 }

@@ -2,9 +2,9 @@
   "id": "sanctum-meadow-patch-3",
   "description": {
     "id": "sanctum-meadow-patch-3",
-    "name": "Heath patches 3",
+    "name": "sanctum-meadow patch 3",
     "kind": "decal",
-    "biome": "sanctum"
+    "biome": "any"
   },
-  "from": "sanctum-meadow-patches"
+  "from": "sanctum-meadow-patch-edit"
 }

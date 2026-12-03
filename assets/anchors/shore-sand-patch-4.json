@@ -2,9 +2,9 @@
   "id": "shore-sand-patch-4",
   "description": {
     "id": "shore-sand-patch-4",
-    "name": "Wet sand patches 4",
+    "name": "shore-sand patch 4",
     "kind": "decal",
-    "biome": "sunlit-shore"
+    "biome": "any"
   },
-  "from": "shore-sand-patches"
+  "from": "shore-sand-patch-edit"
 }

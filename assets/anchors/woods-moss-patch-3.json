@@ -2,9 +2,9 @@
   "id": "woods-moss-patch-3",
   "description": {
     "id": "woods-moss-patch-3",
-    "name": "Forest floor patches 3",
+    "name": "woods-moss patch 3",
     "kind": "decal",
-    "biome": "whispering-woods"
+    "biome": "any"
   },
-  "from": "woods-moss-patches"
+  "from": "woods-moss-patch-edit"
 }

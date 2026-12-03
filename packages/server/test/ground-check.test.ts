@@ -4,7 +4,8 @@ import { fileURLToPath } from 'node:url';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { groundCheck, groundInfo } from '../src/art-studio/ground-check.ts';
-import { BIOME_KIT } from '../src/assets/kit.ts';
+import { ANCHORS } from '../src/assets/anchors.ts';
+import { BIOME_KIT, type KitAsset } from '../src/assets/kit.ts';
 import { repeatReason, repeatStats } from '../src/assets/surface-check.ts';
 import { account, api, start, stop } from './helpers.ts';
 
@@ -14,8 +15,9 @@ const flat = (r: number, g: number, b: number, size = 128) => sharp({ create: { 
 
 describe('ground checks', () => {
   it('knows grounds, waters and building floors from other pictures', () => {
-    const kit = (id: string) => BIOME_KIT.find((k) => k.id === id);
-    expect(groundInfo('woods-path', kit('woods-path'))).toMatchObject({ kind: 'ground', neighbour: 'woods-pool' });
+    const kit = (id: string) => [...BIOME_KIT, ...ANCHORS].find((k) => k.id === id) as KitAsset | undefined;
+    expect(groundInfo('woods-moss', kit('woods-moss'))).toMatchObject({ kind: 'ground', neighbour: 'woods-pool' });
+    expect(groundInfo('woods-path', kit('woods-path'))).toEqual({ kind: 'ground', main: expect.stringMatching(/#4a4038/), span: 1 });
     expect(groundInfo('woods-pool', kit('woods-pool'))).toMatchObject({ kind: 'water', neighbour: 'woods-moss' });
     expect(groundInfo('frostpeak-sunken-drafts-floor', undefined)).toMatchObject({ kind: 'floor' });
     expect(groundInfo('sanctum-inn-floor', undefined)).toEqual({ kind: 'floor', span: 1 });
@@ -50,7 +52,7 @@ describe('ground checks', () => {
       const owner = account(store, 'Ego', 'owner');
       const got = (await api(base, '/api/admin/art/ground-check?asset=woods-path', owner.token)).body;
       expect(got.kind).toBe('ground');
-      expect(got.rows.map((r: { id: string }) => r.id)).toEqual(['spread', 'grain', 'pale', 'darkness', 'seam', 'edge', 'blotch', 'water']);
+      expect(got.rows.map((r: { id: string }) => r.id)).toEqual(['spread', 'grain', 'pale', 'darkness', 'seam', 'edge', 'blotch']);
       expect((await api(base, '/api/admin/art/ground-check?asset=woods-tree-a', owner.token)).body).toEqual({ none: true });
     } finally {
       await stop();

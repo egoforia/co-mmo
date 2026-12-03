@@ -10,6 +10,8 @@ import type { Page } from 'playwright';
 import { EDIT_KINDS, type Footprint, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
 import { groundCheck, groundInfo } from '../src/art-studio/ground-check.ts';
 import { BIOME_KIT } from '../src/assets/kit.ts';
+import { kitPieces } from '../src/assets/sea-cave-kit.ts';
+import { wordsOf } from '../src/art-studio/ground-words.ts';
 import { GUIDE_LABEL, footprintGuide } from '../src/assets/footprint-guide.ts';
 import { footprintWords } from '../src/assets/style.ts';
 
@@ -696,6 +698,34 @@ export const SHOTS: Shot[] = [
       await page.waitForFunction(() => [...document.images].every((i) => i.complete));
     },
     mustSee: ['a dialog titled with the woods path, repeated', 'diamond tiles of the dark path, a band of green moss across it and a pool of water in one corner', 'buttons for As players see it, Small screen and Close up', 'a legend naming each picture'],
+  },
+  {
+    name: 'art-studio-ground-words',
+    hideUi: true,
+    about: "The paint review's Ground words for the sea cave floor, with words typed in that went wrong for grounds before and the warnings they raise.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await page.fill('.dock-left input[name=search]', 'sea cave floor');
+      await page.click('.asset-list button[data-asset="sea-cave-floor"]');
+      // The shot server has no image model, so the review is answered as the server shapes it (ground-words.ts), with the floor's own words.
+      const words = wordsOf(kitPieces().find((a) => a.id === 'sea-cave-floor')!);
+      await page.route('**/api/admin/art/review', (route) => route.fulfill({ json: {
+        title: 'Paint Sea cave floor again', estimateUsd: 0.035, fingerprint: 'shot-words',
+        parts: [{ name: 'Sea cave floor', recipe: { at: 0, steps: [{ label: 'Sea cave floor', media: 'picture', provider: 'gemini', model: 'gemini-3.1-flash-lite-image', prompt: 'Subject: Sea cave floor (tile).', pictures: [], settings: ['1:1', '1K'], usd: 0.035 }] } }],
+        ground: { words, usual: words, saved: false, warnings: [] },
+      } }));
+      await page.click('.dock-right [data-art-review]');
+      await page.waitForSelector('.ground-words-form', { state: 'attached' });
+      await page.click('.ground-words summary');
+      await page.fill('.ground-words-form [name=structure]', 'polished faceted flagstones with pebbles, roots and skulls, like the sanctum flagstones');
+      await page.fill('.ground-words-form [name=second]', 'pale stone (#9a9a9a)');
+      await page.waitForSelector('.ground-warnings li');
+      // A blinking caret would keep the screen from holding still.
+      await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
+      await page.locator('.ground-words-form .card-actions').scrollIntoViewIfNeeded();
+    },
+    mustSee: ['a Ground words section in the paint review with fields for structure, shapes, two colours with colour pickers, details and mood', 'warnings under the fields: facets, polished, things lying on it, like the sanctum flagstones, colours far apart', 'a Use these words button'],
   },
   {
     name: 'art-studio-paint-pick',

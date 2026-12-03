@@ -1,6 +1,7 @@
 // Shared types, constants, formatters and view-state store (artState) for
 // God's View's Art tab (art-ui.ts and art-ui/*).
 
+import type { GroundWords } from '@co-mmo/shared';
 import type { BuildingView } from './buildings.ts';
 import {
   ISO_WAYS,
@@ -200,7 +201,12 @@ export interface Review {
   tiles?: { shown: { width: number; height: number }; footprint: { width: number; height: number } };
   /** Why the game never shows the picture being painted. */
   unused?: string;
+  /** For a plain ground: its own words, its recipe's, and what in them went wrong for grounds before (ground-words.ts). */
+  ground?: GroundView;
 }
+
+/** A plain ground's words in the paint review (server art-studio/ground-words.ts). */
+export interface GroundView { words: GroundWords; usual: GroundWords; saved: boolean; warnings: string[]; neighbour?: number }
 
 /** The questions the hand finder asks: one for a look's own picture, which faces us, and one per way of facing. */
 export interface HandQuestion { facing: Facing | 'look'; prompt: string; usual: string; own: boolean; system: string }

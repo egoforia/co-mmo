@@ -7,8 +7,8 @@ const { driftAt, driftSeconds, waterRows } = await import('../src/world-scene/mo
 
 describe('moving water', () => {
   it('keeps only the water of a chunk, and nothing when it has none', () => {
-    expect(waterRows([[Tile.Grass, Tile.Water], [Tile.Water, Tile.Wall]])).toEqual([[-1, 0], [0, -1]]);
-    expect(waterRows([[Tile.Grass, Tile.Path]])).toBeUndefined();
+    expect(waterRows([[Tile.Ground, Tile.Water], [Tile.Water, Tile.Rock]])).toEqual([[-1, 0], [0, -1]]);
+    expect(waterRows([[Tile.Ground, Tile.Path]])).toBeUndefined();
   });
 
   it('drifts slowly, about a tile every 8 to 12 seconds, and lava slower', () => {

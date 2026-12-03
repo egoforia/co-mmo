@@ -10,7 +10,6 @@ import { escapeHtml } from '../ui.ts';
 import type { ArtContext } from '../art-ui/state.ts';
 import { ISO_TILE } from '@co-mmo/shared';
 import type { StudioAsset } from './browser.ts';
-import { openRepeat, repeatHtml, repeatScene, spanned } from './repeat-preview.ts';
 import type { ShownVersion } from './versions.ts';
 
 interface CheckRow { id: string; label: string; value: string; pass: boolean; tip?: string }
@@ -40,6 +39,8 @@ export async function loadGroundChecks(a: StudioAsset | undefined, ctx: ArtConte
   const zoom = 260 / (ISO_TILE.width * 14);
   const small = document.createElement('div');
   small.className = 'repeat-small';
+  // Loaded only when a ground is selected.
+  const { openRepeat, repeatHtml, repeatScene, spanned } = await import('./repeat-preview.ts');
   small.innerHTML = `${repeatHtml(await spanned(repeatScene(a, shown[0]!.url, all)), zoom)}<button type="button" data-repeat-open>See it repeated</button>`;
   small.querySelector('[data-repeat-open]')!.addEventListener('click', () => void openRepeat(a, all, shown));
   panel.append(small);

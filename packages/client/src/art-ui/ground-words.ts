@@ -21,7 +21,7 @@ const FIELDS: [keyof GroundWords, string, string, number][] = [
 const warningsHtml = (list: string[]) => (list.length ? `<ul class="ground-warnings">${list.map((w) => `<li>⚠ ${esc(w)}</li>`).join('')}</ul>` : '<p class="note ok">Nothing in these words went wrong for grounds before.</p>');
 
 /** The form, with its warnings, for the paint review of a plain ground. */
-export function groundWordsHtml(g: GroundView): string {
+function groundWordsHtml(g: GroundView): string {
   const field = ([key, label, hint, rows]: (typeof FIELDS)[number]) => {
     const value = esc(g.words[key]);
     const code = key === 'main' || key === 'second' ? `<input type="color" data-code-for="${key}" value="${firstCode(g.words[key]) ?? '#404040'}" aria-label="Pick its ${key} colour code" />` : '';
@@ -43,7 +43,7 @@ function wordsIn(form: HTMLFormElement): GroundWords {
 }
 
 /** Checks the words as they are typed, puts a picked colour's code into its words, and saves them (or puts back the usual ones) through `save`. */
-export function wireGroundWords(root: HTMLElement, g: GroundView, save: (words: GroundWords | null) => void): void {
+function wireGroundWords(root: HTMLElement, g: GroundView, save: (words: GroundWords | null) => void): void {
   const form = root.querySelector<HTMLFormElement>('form.ground-words-form');
   if (!form) return;
   const live = form.querySelector<HTMLElement>('.ground-warnings-live')!;
@@ -61,4 +61,12 @@ export function wireGroundWords(root: HTMLElement, g: GroundView, save: (words: 
     save(wordsIn(form));
   });
   form.querySelector('[data-ground-usual]')?.addEventListener('click', () => save(null));
+}
+
+/** Puts the form into the review's place for it and wires it. */
+export function showGroundWords(root: HTMLElement, g: GroundView, save: (words: GroundWords | null) => void): void {
+  const slot = root.querySelector<HTMLElement>('.ground-words-slot');
+  if (!slot) return;
+  slot.innerHTML = groundWordsHtml(g);
+  wireGroundWords(slot, g, save);
 }

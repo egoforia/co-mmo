@@ -21,7 +21,6 @@
     "typecheck": "tsc -p packages/shared && tsc -p packages/server && tsc -p packages/client",
     "lint": "eslint",
     "anchors": "npm run anchors -w @co-mmo/server --",
-    "ground-patches": "npm run ground-patches -w @co-mmo/server --",
     "balance": "npm run balance -w @co-mmo/server --",
     "game-art": "npm run game-art -w @co-mmo/server",
     "building-art": "npm run building-art -w @co-mmo/server --",

@@ -1,0 +1,38 @@
+{
+  "id": "shore-sand-patches",
+  "description": {
+    "id": "shore-sand-patches",
+    "name": "Wet sand patches",
+    "kind": "decal",
+    "biome": "sunlit-shore",
+    "patches": {
+      "cols": 2,
+      "rows": 2
+    },
+    "references": [
+      "shore-sand"
+    ],
+    "silhouetteHook": "small damp places in dark volcanic beach sand, where the last wave soaked it a shade darker",
+    "body": "each patch a different soft ragged shape: its edges exactly the dark charcoal of the sand around it, a slightly darker soaked middle",
+    "materials": [
+      "volcanic basalt sand"
+    ],
+    "colors": {
+      "main": "wet charcoal-basalt sand (#2d3442)",
+      "secondary": "darker soaked sand (#272d39)"
+    },
+    "details": [
+      "no shells, no glints",
+      "very low contrast"
+    ],
+    "mood": "cold, lonely, tidal"
+  },
+  "references": [
+    "shore-sand"
+  ],
+  "provider": "gemini",
+  "model": "gemini-3.1-flash-lite-image",
+  "styleVersion": 3,
+  "mimeType": "image/png",
+  "createdAt": "2026-12-03T23:14:53.509Z"
+}

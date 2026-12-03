@@ -1,0 +1,10 @@
+{
+  "id": "woods-moss-patch-2",
+  "description": {
+    "id": "woods-moss-patch-2",
+    "name": "Forest floor patches 2",
+    "kind": "decal",
+    "biome": "whispering-woods"
+  },
+  "from": "woods-moss-patches"
+}

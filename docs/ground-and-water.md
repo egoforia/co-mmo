@@ -159,11 +159,24 @@ colour within 12 of the water beside it. Use these words saves them
 every review and repaint of that ground, so the review shows the prompt they
 make; Back to its usual words puts the recipe's back. Saving costs nothing.
 
+## Ground patches
+
+The four launch lands' grounds carry four small flat patches each
+(`packages/server/src/assets/ground-patch-kit.ts`), scattered by the game on
+about one plain ground tile in fourteen (`PATCH_SHARE`), so a big field never
+reads as one picture repeated. Each land's four are painted on one magenta
+sheet with its ground picture as reference, then cut apart
+(`ground-patches.ts`) with `npm run anchors -- --only <ground>-patches`.
+Lessons from the first two tries (2026-12-03): the model draws a rim, ring or
+outline round each patch unless told the outer edge is exactly the ground's
+main colour, and then the patches read as stickers in the game; a "dry" edge
+on wet sand came out pale. Keep them one structure, two close codes, nothing
+lying on them, like the ground itself.
+
 ## Not built yet
 
-- **Variants.** Each biome has one ground, one path and one water picture, so
-  the repeat can only be hidden by the picture itself. Two or three variants,
-  or painted overlay patches scattered by the game, would hide it further.
+- **Variants.** Each biome has one ground, one path and one water picture.
+  The four launch lands also have painted patches (below); other lands not yet.
 - **Shoreline pieces.** Painted edge strips where water meets ground (a dark
   wet rim, a few stones), placed by the game from the tile map.
 - **Moving pictures.** Water and lava drift (see Moving pictures); fire is

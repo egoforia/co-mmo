@@ -4665,5 +4665,101 @@
     "height": 187,
     "frames": 12,
     "cycleSeconds": 0.9
+  },
+  "sanctum-meadow-patch-1": {
+    "file": "art/sanctum-meadow-patch-1.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-meadow-patch-2": {
+    "file": "art/sanctum-meadow-patch-2.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-meadow-patch-3": {
+    "file": "art/sanctum-meadow-patch-3.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-meadow-patch-4": {
+    "file": "art/sanctum-meadow-patch-4.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "woods-moss-patch-1": {
+    "file": "art/woods-moss-patch-1.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "woods-moss-patch-2": {
+    "file": "art/woods-moss-patch-2.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "woods-moss-patch-3": {
+    "file": "art/woods-moss-patch-3.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "woods-moss-patch-4": {
+    "file": "art/woods-moss-patch-4.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "shore-sand-patch-1": {
+    "file": "art/shore-sand-patch-1.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "shore-sand-patch-2": {
+    "file": "art/shore-sand-patch-2.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "shore-sand-patch-3": {
+    "file": "art/shore-sand-patch-3.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "shore-sand-patch-4": {
+    "file": "art/shore-sand-patch-4.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dunes-patch-1": {
+    "file": "art/desert-dunes-patch-1.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dunes-patch-2": {
+    "file": "art/desert-dunes-patch-2.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dunes-patch-3": {
+    "file": "art/desert-dunes-patch-3.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dunes-patch-4": {
+    "file": "art/desert-dunes-patch-4.png",
+    "kind": "decal",
+    "width": 128,
+    "height": 128
   }
 }

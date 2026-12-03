@@ -1,0 +1,10 @@
+{
+  "id": "sanctum-meadow-patch-4",
+  "description": {
+    "id": "sanctum-meadow-patch-4",
+    "name": "Heath patches 4",
+    "kind": "decal",
+    "biome": "sanctum"
+  },
+  "from": "sanctum-meadow-patches"
+}

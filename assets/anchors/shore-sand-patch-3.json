@@ -1,0 +1,10 @@
+{
+  "id": "shore-sand-patch-3",
+  "description": {
+    "id": "shore-sand-patch-3",
+    "name": "Wet sand patches 3",
+    "kind": "decal",
+    "biome": "sunlit-shore"
+  },
+  "from": "shore-sand-patches"
+}

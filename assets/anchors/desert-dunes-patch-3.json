@@ -1,0 +1,10 @@
+{
+  "id": "desert-dunes-patch-3",
+  "description": {
+    "id": "desert-dunes-patch-3",
+    "name": "Dune patches 3",
+    "kind": "decal",
+    "biome": "mirage-desert"
+  },
+  "from": "desert-dunes-patches"
+}

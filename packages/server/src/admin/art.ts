@@ -78,6 +78,18 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
         });
         return json(res, 201, ref), true;
       }
+      if (route === 'art/reference-defaults' && method === 'GET') {
+        // A picture's default references for the Studio Inspector; `refs` shows others being tried before they are saved.
+        const params = new URL(req.url ?? '', 'http://x').searchParams;
+        const preview = params.has('refs') ? (params.get('refs') ?? '').split(',').filter(Boolean) : undefined;
+        return json(res, 200, await ctx.art.references.defaults(params.get('asset') ?? '', preview)), true;
+      }
+      if (route === 'art/reference-defaults' && method === 'POST') {
+        // The references a picture's repaints start from; none puts back its recipe's.
+        const refs = Array.isArray(body?.references) ? (body.references as unknown[]).map(String) : undefined;
+        await ctx.art.references.save(String(body?.asset ?? ''), refs);
+        return json(res, 200, { ok: true }), true;
+      }
       if (route === 'art/review' && method === 'POST') {
         const ask = asks[`art/${String(body?.what ?? '')}`];
         if (!ask) return json(res, 400, { error: 'bad_request', message: 'There is nothing like that to review.' }), true;

@@ -337,6 +337,7 @@ export function createApp(options: AppOptions): App {
     anchorDir: options.wishes.anchorDir, artDir: options.wishes.artDir, shipped: painterOptions.shipped, requests: paintRequests, recipes,
     readArt: artFileReader(options.wishes.artDir, options.shippedArt),
     sheets: kitSheets,
+    lands: () => [...world.regions.values()].map((r) => ({ biome: r.def.biome, map: r.map })),
     // Pages already open load a newly painted normal map without a reload.
     onPainted: (ids) => world.broadcast({ t: 'art', walks: ids }),
   });

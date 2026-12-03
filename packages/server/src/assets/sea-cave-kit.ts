@@ -51,9 +51,11 @@ const PROP_LOOKS: Record<string, Look> = {
 export const SEA_CAVE_KIT: KitAsset[] = [
   {
     id: 'sea-cave-floor', name: 'Sea cave floor', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'wet dark sand and flat sea-worn stones with tiny shells', body: 'flat cave floor, stones spread evenly',
-    materials: ['wet sand', 'stone', 'shells'], colors: { main: 'damp sandy brown (#523d3a)', secondary: 'a darker blue-violet-brown shadow (#423031)', accent: 'pale shell specks' },
-    details: ['tiny shells', 'small puddles'], mood: 'damp, hidden',
+    // Was busy with stones and shells (spread 13.2); repainted by the ground rules (docs/ground-and-water.md).
+    silhouetteHook: 'dark wet cave sand washed flat by the tide, with a few long shallow ripple lines that all run roughly the same way, like the ripples of a dune',
+    body: 'flat wet sand seen from high above, deliberately low in detail and with nothing lying on it: one flat sand colour with only five to seven ripple lines across the whole picture, of very different lengths, with soft torn ends; large empty calm areas between them; no small shapes',
+    materials: ['wet sand'], colors: { main: 'damp dark sandy brown (#4a3836)', secondary: 'a barely different wetter brown (#443331), almost the same lightness' },
+    details: ['very low contrast: the whole picture stays within the two colours given, so the ripples are only just visible', 'as plain and calm as the open shore outside, but darker and hidden'], mood: 'damp, hidden, cold',
   },
   {
     id: 'sea-cave-wall', name: 'Sea cave rock', kind: 'tile', biome: 'sunlit-shore',
@@ -63,9 +65,12 @@ export const SEA_CAVE_KIT: KitAsset[] = [
   },
   {
     id: 'sea-cave-planks', name: 'Smugglers\' walkway', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'old salt-bleached wooden planks running left to right over wet sand', body: 'flat boardwalk, planks spread evenly',
-    materials: ['driftwood', 'iron nails'], colors: { main: 'weathered driftwood grey (#534f4d)', secondary: 'dark gaps (#2b2a2d)', accent: 'rusty nail heads' },
-    details: ['nail heads', 'grains of sand between boards'], mood: 'weathered',
+    // Was plank strips with wide dark gaps (spread 23); repainted by the ground rules like the galleon deck (docs/ground-and-water.md).
+    silhouetteHook: 'old salt-bleached driftwood planks all running left to right, of different lengths with staggered ends, joined by thin seams of wet sand',
+    body: 'flat walkway seen straight from above, deliberately low in detail and with nothing lying on it: only four or five planks across the picture, each one flat colour with no grain lines, knots or nails',
+    materials: ['driftwood', 'wet sand'],
+    colors: { main: 'weathered dark driftwood grey (#4a4644)', secondary: 'a barely different damp driftwood (#45413f), seams of wet sand (#3a3533) only a shade darker' },
+    details: ['the whole picture stays within these three colours', 'dim and cold, never warm or sunlit, whatever the biome'], mood: 'weathered, hidden, damp',
   },
   {
     // Only the isometric camera shows it: fitted to the cave rock's edges that face the camera, under the rock lifted a little.

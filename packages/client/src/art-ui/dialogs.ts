@@ -89,6 +89,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
     <header><h2>${esc(review.title)}</h2><button type="button" class="quiet" data-close aria-label="Close">✕</button></header>
     <div class="dialog-body">
       <p class="note">This is everything that will be sent to the AI model${many ? 's' : ''}. Nothing is painted until you approve it.</p>
+      ${review.unused ? `<p class="ref-warning">⚠ ${esc(review.unused)}</p>` : ''}
       ${ask.what === 'view' ? sourcesHtml(ask) : ''}
       ${review.references ? referencesHtml(review) : ''}
       ${ask.what === 'paint' ? guideTilesHtml(review) : ''}
@@ -336,6 +337,7 @@ export function referencesHtml(review: Review): string {
             ${ref.url ? `<img src="${esc(ref.url)}" alt="" class="ref-chip-img">` : '<span class="ph">?</span>'}
             <div class="ref-chip-body">
               <span class="ref-chip-name" title="${esc(ref.name)}">${esc(ref.name)}</span>
+              ${ref.warning ? `<span class="ref-warning" title="${esc(ref.warning)}">⚠ ${esc(ref.warning)}</span>` : ''}
               ${ref.availableVersions && ref.availableVersions.length > 1 ? `
                 <select class="ref-version-select" data-ref-index="${idx}" title="Select reference version">
                   ${ref.availableVersions.map((v) => `

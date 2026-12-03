@@ -256,6 +256,14 @@ export const SHOTS: Shot[] = [
     mustSee: ['the terrace edge has a low parapet and a cliff skirt below it', 'nothing from the floor below pokes through'],
   },
   {
+    name: 'frostpeak-sunken-drafts',
+    hideUi: true,
+    about: 'One floor down in the Sunken Drafts mine under Frostpeak: its slate floor under the player.',
+    region: 'frostpeak',
+    at: () => ({ x: 44, y: 87, floor: -1 }),
+    mustSee: ['the floor reads as flat cracked slate, calm and quieter than the player', 'no blocks with sides and no repeating pattern between floor tiles'],
+  },
+  {
     name: 'mushroom-hollow-noon',
     about: 'Mushroom Hollow at its arrival point.',
     region: 'mushroom-hollow',
@@ -598,6 +606,45 @@ export const SHOTS: Shot[] = [
       await page.waitForFunction(() => document.querySelector('form.review-tiles')?.textContent?.includes('3 × 1 tiles, not its own'));
     },
     mustSee: ['the review dialog for the herb rack', 'a tile picker saying the guide shows 3 × 1 tiles, not its own 2 × 1, with a button back to its own footprint', 'the prompt names 3 tiles and the last picture sent is the footprint guide'],
+  },
+  {
+    name: 'art-studio-review-references',
+    hideUi: true,
+    about: "The paint review for the sea cave rock face with its references changed: warnings on a reference the game never shows and on an earlier version.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await page.fill('.dock-left input[name=search]', 'rock face');
+      await page.click('.asset-list button[data-asset="sea-cave-rock-face"]');
+      // The shot server has no image model, so the review is answered as the server shapes it (reference-choice.ts).
+      await page.route('**/api/admin/art/review', (route) => route.fulfill({ json: {
+        title: 'Paint Sea cave rock face again', estimateUsd: 0.039, fingerprint: 'shot-refs',
+        parts: [{ name: 'Sea cave rock face', recipe: { at: 0, steps: [{ label: 'Sea cave rock face', media: 'picture', provider: 'gemini', model: 'gemini-3.1-flash-image', prompt: 'Subject: Sea cave rock face (tile).', pictures: [], settings: ['1:1', '1K'], usd: 0.039 }] } }],
+        references: [
+          { id: 'sea-cave-wall', assetId: 'sea-cave-wall', versionId: 'current', name: 'Sea cave rock', url: '/art/sea-cave-wall.png' },
+          { id: 'sea-cave-floor@v1', assetId: 'sea-cave-floor', versionId: 'v1', name: 'Sea cave floor (v1)', url: '/art/sea-cave-floor.png', warning: 'This is an earlier version. The game shows the current one.' },
+          { id: 'shore-sunken-galleon-floor', assetId: 'shore-sunken-galleon-floor', versionId: 'current', name: 'The Sunken Galleon floor', url: '/art/shore-sunken-galleon-floor.png', warning: 'The game never shows this picture: The Sunken Galleon is drawn with galleon-deck instead.' },
+        ],
+      } }));
+      await page.click('.dock-right [data-art-review]');
+      await page.waitForSelector('.review-references .ref-warning');
+    },
+    mustSee: ['the review dialog lists three reference pictures', 'the second and third say why the game does not show them'],
+  },
+  {
+    name: 'art-studio-references',
+    about: "The Inspector's Reference pictures for the sea cave rock face, with the Sunken Galleon's floor added but not saved yet.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await page.fill('.dock-left input[name=search]', 'rock face');
+      await page.click('.asset-list button[data-asset="sea-cave-rock-face"]');
+      await page.waitForSelector('.refs-panel .refs-list');
+      await page.selectOption('.refs-panel .refs-add', 'shore-sunken-galleon-floor');
+      await page.waitForSelector('.refs-panel [data-refs-save]');
+      await page.locator('.refs-panel').scrollIntoViewIfNeeded();
+    },
+    mustSee: ['a Reference pictures section in the Inspector listing the sea cave rock, floor, planks and rock face, then the Sunken Galleon floor', 'the galleon floor says the game never shows it, drawn with galleon-deck instead', 'a note that it is not saved yet, with Save as its defaults and Undo changes buttons'],
   },
   {
     name: 'art-studio-paint-pick',

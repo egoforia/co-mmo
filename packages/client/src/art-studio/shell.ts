@@ -28,6 +28,7 @@ import { HITBOX_GROUPS, alikeAssets, hitboxPanelHtml, saveTiles } from './hitbox
 import { LIGHT_GROUPS, lightButton, lightFromFields, lightPanelHtml } from './light-tool.ts';
 import { showPane, wireDocks } from './docks.ts';
 import { inspectorClick, inspectorHtml } from './inspector.ts';
+import { loadReferences, referencesPanelHtml } from './reference-tool.ts';
 import { studioKey, typingIn } from './keys.ts';
 import { stripHtml } from './strip.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
@@ -246,7 +247,8 @@ export class StudioShell {
     this.markCard();
     const item = a && artState.data?.items.find((i) => i.id === a.id);
     const fit = a && this.draft ? `<section class="fit-panel">${this.fitHtml(a, this.draft)}</section>` : '';
-    $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + createDockHtml(a, artState.data ?? undefined) + versionsHtml(item, this.version);
+    $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + versionsHtml(item, this.version);
+    void loadReferences(a, this.context, this.browser.all);
     const walker = a && artState.data?.walkers.find((w) => w.id === a.id);
     const spot = a && !walker ? spotKindOf(a.id) ?? spotKindOf(a.id.replace(/-(?:picked|growing)$/, '')) : undefined;
     if (spot) this.frames.showHtml(spotStatesHtml(spot, artState.data?.items ?? []));

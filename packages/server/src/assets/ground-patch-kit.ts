@@ -30,7 +30,7 @@ export const GROUND_PATCH_KIT: KitAsset[] = [
   {
     id: 'shore-sand-patches', name: 'Wet sand patches', kind: 'decal', biome: 'sunlit-shore', patches: GRID, references: ['shore-sand'],
     silhouetteHook: 'small damp places in dark volcanic beach sand, where the last wave soaked it a shade darker',
-    body: 'each patch a different soft ragged shape, the dry sand at its edges and slightly darker wet sand in the middle',
+    body: 'each patch a different soft ragged shape: its edges exactly the dark charcoal of the sand around it, a slightly darker soaked middle',
     materials: ['volcanic basalt sand'],
     colors: { main: 'wet charcoal-basalt sand (#2d3442)', secondary: 'darker soaked sand (#272d39)' },
     details: ['no shells, no glints', 'very low contrast'], mood: 'cold, lonely, tidal',

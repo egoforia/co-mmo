@@ -21,12 +21,12 @@ export const DARKNESS_SLACK = 20;
 const shade = (l: number) => (l < 50 ? 'very dark' : l < 80 ? 'dark' : l < 120 ? 'mid-dark' : l < 170 ? 'mid-tone' : 'light');
 
 /** The darkness sentence for a ground whose main colour is `main`, or undefined when it names no colour code. */
-export function darknessWords(main: string | undefined): string | undefined {
+export function darknessWords(main: string | undefined, what = 'ground'): string | undefined {
   const code = colourCode(main);
   if (!code) return undefined;
   const l = codeLightness(code);
   const share = Math.max(5, Math.round((l / 255) * 20) * 5);
-  return `Darkness: a ${shade(l)} ground, about ${share}% of the way from black to white, as dark as its main colour ${code}; the lightest shapes stay close to it. Keep it this dark whatever the light or mood of its biome.`;
+  return `Darkness: a ${shade(l)} ${what}, about ${share}% of the way from black to white, as dark as its main colour ${code}; the lightest shapes stay close to it. Keep it this dark whatever the light or mood of its biome.`;
 }
 
 /** Why a painting is too light or too dark for its main colour code, or undefined when it is close enough. */

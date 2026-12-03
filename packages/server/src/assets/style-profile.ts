@@ -142,7 +142,7 @@ export const FLAT_ISOMETRIC: StyleProfile = {
       `A sheet of {count} separate small flat ground patches seen straight from above, laid out in a grid of {cols} columns and {rows} rows, each patch alone in the middle of its cell with wide empty margin around it.`,
       `Background: one flat solid pure magenta (${MAGENTA.hex}) filling everything around the patches, with no floor, gradient, glow or shadow on it. No magenta anywhere in a patch.`,
       'Each patch is perfectly flat, like shapes cut from paper and laid on the ground: no rim, edge, side, base, thickness or shadow, never a disc, plate, token or coin. It is a loose irregular cluster of a few flat soft-edged shapes, wider than tall, about as big as one game tile, with a broken uneven outline.',
-      'Its outer shapes are the same colour as the ground it lies on, so it melts into the land; only its middle shows the patch\'s own colours, a shade or two apart.',
+      'Its outer shapes are exactly the main colour of the ground it lies on, so it melts into the land with no rim, ring, outline or border of a lighter or darker shade; only its middle shows the patch\'s own colours, a shade or two apart.',
     ].join('\n'),
     negatives: ['perspective', 'tilted view', 'raised disc', 'rim', 'thickness', 'sides', 'token', 'coin', 'standing objects', 'cast shadow', 'drop shadow', 'square tiles', 'circles', 'frames', 'grid lines', 'labels'],
   },

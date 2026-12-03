@@ -46,7 +46,8 @@ export function groundInfo(id: string, kit: KitAsset | undefined): GroundInfo | 
     const look = kit.biome && kit.biome in BIOMES ? biomeLook(kit.biome as BiomeId) : undefined;
     if (kit.water) return { kind: 'water', span: kit.span ?? 1, ...(look ? { neighbour: look.ground } : {}) };
     if (kit.framing) return undefined;
-    const beside = look && (look.ground === id || look.path === id) ? look.water : undefined;
+    // The shore is where the land's ground meets its water; a path need not reach it.
+    const beside = look?.ground === id ? look.water : undefined;
     return { kind: 'ground', main: kit.colors.main, span: kit.span ?? 1, ...(beside ? { neighbour: beside } : {}) };
   }
   const style = /^(.+)-floor$/.exec(id)?.[1];

@@ -3,6 +3,7 @@ import { TURNED, WishError, fitOf, guideTiles, isFacing, movingArt, ISO_WAYS, ty
 import { buildingsOverview } from '../art-buildings.ts';
 import { ArtRequestError, type ArtAsk } from '../art-studio.ts';
 import { isUnprocessable } from '../walk-painter.ts';
+import { readWords } from '../art-studio/ground-words.ts';
 import { HAND_VIEWS, type Facing, type HandView } from '../assets/points.ts';
 import type { AdminCall } from './types.ts';
 
@@ -83,6 +84,13 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
         const params = new URL(req.url ?? '', 'http://x').searchParams;
         const preview = params.has('refs') ? (params.get('refs') ?? '').split(',').filter(Boolean) : undefined;
         return json(res, 200, await ctx.art.references.defaults(params.get('asset') ?? '', preview)), true;
+      }
+      if (route === 'art/ground-words' && method === 'POST') {
+        // A plain ground's own words for its reviews and repaints; none puts back its recipe's.
+        const words = body?.words === null ? undefined : readWords(body?.words);
+        if (body?.words !== null && !words) return json(res, 400, { error: 'bad_request', message: 'Those are not a ground’s words.' }), true;
+        await ctx.art.groundWords.save(String(body?.asset ?? ''), words);
+        return json(res, 200, { ok: true }), true;
       }
       if (route === 'art/ground-check' && method === 'GET') {
         // The free ground checks for the Studio Inspector; nothing for a picture that is no ground.

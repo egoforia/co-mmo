@@ -31,6 +31,7 @@ import {
   when,
 } from './state.ts';
 import { guideTilesHtml, pickedTiles } from './guide-tiles.ts';
+import { groundWordsHtml, wireGroundWords } from './ground-words.ts';
 import { handler } from '../async-handler.ts';
 
 /** What one recipe sent, step by step; with `other`, prompt lines that differ from it are marked. */
@@ -92,7 +93,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       ${review.unused ? `<p class="ref-warning">⚠ ${esc(review.unused)}</p>` : ''}
       ${ask.what === 'view' ? sourcesHtml(ask) : ''}
       ${review.references ? referencesHtml(review) : ''}
-      ${ask.what === 'paint' ? guideTilesHtml(review) : ''}
+      ${ask.what === 'paint' ? guideTilesHtml(review) + (review.ground ? groundWordsHtml(review.ground) : '') : ''}
       ${ask.what === 'ways' ? waysGuideHtml() : ''}
       ${editable ? `<form class="form review-prompt"><label>Prompt${editable.prompt ? ' (your own words)' : ' (the usual words; edit them if you like)'}<span><textarea name="prompt" rows="8" maxlength="4000">${esc(review.parts[0]?.recipe.steps[0]?.prompt ?? '')}</textarea></span></label>
         <div class="card-actions"><button type="submit" class="quiet">Show with this prompt</button><button type="button" class="quiet director-btn" data-harmonize-prompt>✦ Harmonize with Art Director</button>${'walker' in ask ? '<button type="button" class="quiet" data-angle-turnaround-review>✦ Turn from another angle</button>' : ''}${editable.prompt ? '<button type="button" class="quiet" data-usual>Back to the usual prompt</button>' : ''}</div></form>` : ''}
@@ -197,6 +198,8 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
     if (!from.length) return ctx.toast('Pick at least one picture to paint from.');
     void openReview({ ...(ask as Extract<Ask, { what: 'view' }>), from }, false);
   });
+  const asset = ask.what === 'paint' ? ask.asset : undefined;
+  if (review.ground && asset) wireGroundWords(d, review.ground, (words) => void ctx.api('art/ground-words', 'POST', { asset, words }).then(() => openReview(ask, takesNote, note), (err: Error) => ctx.toast(err.message)));
   d.querySelector('form.review-prompt')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const words = String(new FormData(e.target as HTMLFormElement).get('prompt') ?? '').trim();

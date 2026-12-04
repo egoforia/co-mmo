@@ -72,13 +72,25 @@ ground by value or hue enough to be followed by eye.
 
 Water must read as "not walkable" at a glance, by day and by night.
 
-1. **Readable.** Clearly lighter or darker than the ground of its biome (at
-   least 12 apart in average lightness, `WATER_MIN_STEP`) and a different hue.
-   Lava reads by being far brighter than its basalt.
-2. **Surface.** A few broad flat faceted wave planes, each about a quarter of
-   the tile across, in two or three close shades of one colour, with at most a
-   few small crisp glints of the accent colour. No reflections of sky, trees or
-   sun, no foam, no ripple rings, swirls or centre point.
+**The target** (the Owner's choice, 2026-12-04) is the water of the first
+Pillars of Eternity's mill race at night: a dark, cool teal body with a few
+soft, long streaks of current; a shore that reads by colour as much as by
+lightness; a banked edge with a dark waterline; foam only where something
+churns it; warm lamps against cool water. Every water of ours is judged
+against that shot first. Other games' screenshots never go in this repository
+or to the image model; they stay on the Owner's computer.
+
+1. **Readable.** Apart from the ground of its biome in lightness (at least 12,
+   `WATER_MIN_STEP`) or in colour (at least 10 in CIELAB a*b*,
+   `WATER_MIN_HUE_STEP`). The mill race is only 5 lighter than its dusky earth
+   but 12 apart in colour, and reads at once. Lava reads by being far
+   brighter than its basalt.
+2. **Surface.** One deep, cool body colour with three to five long, soft
+   streaks of slow current, all running the same way, each only a shade
+   lighter. No ripple pattern, facets or small marks over the whole surface,
+   no reflections of sky, trees or sun, no foam, no ripple rings, swirls or
+   centre point. Lava and cloud seas are framed as water but keep the older
+   words (`notWater` in the kit).
 3. **Edges and shorelines.** A water tile is open water only, as if cut from the
    middle of a large lake: it never paints its own bank or shore. The model
    frames water as a pool anyway, so the kit keeps only the middle half
@@ -101,8 +113,9 @@ the middle half for water):
   light-and-dark shapes are. At most 14 (`SURFACE_MAX_SPREAD`).
 - **grain**: average lightness step between neighbouring pixels, how much fine
   noise it has. At most 7 (`SURFACE_MAX_GRAIN`).
-- **shore step**: average lightness of water against its biome's ground, at
-  least 12 apart.
+- **shore step**: water against its biome's ground, at least 12 apart in
+  average lightness or at least 10 apart in colour (CIELAB a*b*, lightness
+  left out). `npm run surfaces` prints both.
 
 When a biome kit tile is painted (`paintKitAsset`, used by wished regions and
 Art Studio repaints), a tile that is too pale or too busy is painted once more,
@@ -132,6 +145,31 @@ light tint painted Frostpeak's water 18 lighter than its code), water and
 patch prompts lost the carved-facet style lines that painted shards and
 plates, and lava crust is dull rust-red, never black, to keep its contrast
 under the limit.
+
+### Every water against the mill race (2026-12-04)
+
+Re-scored with the colour step. The mill race's water, measured the same way
+on the Owner's copy of the shot: lightness 55, spread 13, colour a* -5 b* -8
+(a muted cool teal, chroma 9). The shot is lit and our pictures are painted
+unlit and lit by the game, so the colour says more than the lightness.
+"Off target" is the a*b* distance from the mill race's colour.
+
+| Water | Shore (lightness / colour) | Lightness | Colour | Off target | Against the mill race |
+| --- | --- | --- | --- | --- | --- |
+| Sanctum pond | 14 / 17, reads | 49 | teal-blue, chroma 14 | 5 | close in colour; flatter (spread 5.5) |
+| Verdant Meadows | 6 / 25, now reads by colour | 57 | blue, chroma 21 | 14 | too blue and twice as strong |
+| Whispering Woods pool | 10 / 12, now reads by colour | 67 | teal, chroma 16 | 7 | right colour; lighter than its moss and nearly blank (spread 1.6) |
+| Mushroom Hollow | 24 / 15, reads | 59 | violet, chroma 30 | 26 | off on purpose: an uncanny cave pool |
+| Sunlit Shore sea | 23 / 21, reads | 100 | teal, chroma 27 | 18 | right hue, far too light and strong |
+| Frostpeak | 27 / 1, reads by lightness only | 32 | grey slate, chroma 8 | 4 | close in colour, darker; the same colour as its ground |
+| Mirage Desert oasis | 16 / 49, reads | 104 | jade, chroma 24 | 19 | too light and green |
+| Murkmire Swamp | 19 / 10, reads | 38 | dull teal, chroma 7 | 4 | closest in colour, darker and flat |
+
+What that asks for next, when repaints are approved: the sea and the oasis
+are the furthest off (too light, too strong); Woods and Sanctum mostly need
+the current streaks; Frostpeak could take a touch of teal so its shore reads
+by colour too. Lava and the Sky Ruins cloud sea are not water and are not
+scored.
 
 ### Repeat checks and the Studio's Ground checks
 

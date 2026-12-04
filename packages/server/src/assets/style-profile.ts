@@ -32,8 +32,12 @@ export interface StyleProfile {
   sprite: { framing: string; negatives: string[] };
   /** How a seamless ground tile is framed. */
   tile: { framing: string; negatives: string[] };
-  /** How a seamless water tile (lakes, seas, lava) is framed. */
-  water: { framing: string; negatives: string[] };
+  /**
+   * How a seamless water tile is framed: `framing` for water, in the Owner's
+   * target look (the first Pillars of Eternity's mill race at night), and
+   * `otherFraming` for what is framed as water but is not (lava, cloud seas).
+   */
+  water: { framing: string; otherFraming: string; negatives: string[] };
   /** Added to a ground tile's framing when one picture covers {span} by {span} game tiles ({cells} in all). */
   wideGround: string;
   /** How a sheet of {count} flat ground patches is framed, {cols} columns by {rows} rows on the key colour. */
@@ -87,7 +91,7 @@ const GROUND_BASE = [
 export const FLAT_ISOMETRIC: StyleProfile = {
   id: 'flat-isometric',
   name: 'Twilight Mythic low-poly isometric',
-  version: 3,
+  version: 4,
   keyColor: MAGENTA,
   base: FLAT_BASE,
   surfaceBase: SURFACE_BASE,
@@ -123,15 +127,21 @@ export const FLAT_ISOMETRIC: StyleProfile = {
     'outlines', 'noise', 'speckle', 'photo texture', 'brush strokes', 'painterly',
     'cast shadow', 'highlights', 'glow', 'vignette', 'pure black', 'neon', 'perspective', 'horizon', 'text', 'watermark', 'border',
   ],
-  // Water is a tile too, painted apart from ground so the shore reads (docs/ground-and-water.md).
+  // Water is a tile too, painted apart from ground so the shore reads; its look is the Owner's target (docs/ground-and-water.md).
   water: {
     framing: [
+      'A water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.',
+      'No shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.',
+      'Dark cool water, as a mill race or slow river at night: one deep body colour with three to five long soft streaks of slow current, all running the same way, each only a shade lighter and fading out at both ends. No ripple pattern, facets, scales or small marks spread over the whole surface; at most a few small marks of the accent colour.',
+      'A different colour from the land of its biome (cool teal or blue against warm, grey or green ground) and lighter or darker than it, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
+    ].join('\n'),
+    otherFraming: [
       'A water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.',
       'No shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.',
       'Built from a few broad flat shapes of slow current, of very different sizes, in two or three close shades of one colour, plus at most a few small marks of the accent colour.',
       'Clearly lighter or darker than the land of its biome and a different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
     ].join('\n'),
-    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise'],
+    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise', 'glitter', 'saturated bright blue'],
   },
   // One big ground picture repeats only every few tiles (docs/ground-and-water.md, Breaking up the repeat).
   wideGround: [

@@ -12,6 +12,8 @@ export const KEY_COLOR = STYLE.keyColor;
 export const SPRITE_FRAMING = STYLE.sprite.framing;
 export const TILE_FRAMING = STYLE.tile.framing;
 export const WATER_FRAMING = STYLE.water.framing;
+/** The water framing for what is framed as water but is not, such as lava or a cloud sea. */
+export const OTHER_LIQUID_FRAMING = STYLE.water.otherFraming;
 export const NEGATIVE_PROMPT = STYLE.negatives;
 const SPRITE_NEGATIVE = STYLE.sprite.negatives;
 const TILE_NEGATIVE = STYLE.tile.negatives;
@@ -51,6 +53,8 @@ export interface AssetDescription {
   framing?: string;
   /** A tile that is water (a lake, sea or lava), framed by the water rules instead of the ground's. */
   water?: boolean;
+  /** A water tile that is not water (lava, a cloud sea): framed as water, without water's own dark cool look. */
+  notWater?: boolean;
   /** A ground tile painted as one picture covering this many game tiles each way (docs/ground-and-water.md). */
   span?: number;
   /** A sheet of flat ground patches (kind 'decal'): its grid, cut apart after painting. */
@@ -89,7 +93,7 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
   const surface = tile || Boolean(d.patches);
   // A tile with its own framing (a wall face) keeps the shared style; a plain ground gets the ground's own words.
   const ground = tile && !water && !d.framing;
-  const lines = [ground ? STYLE.groundBase : surface && !d.framing ? STYLE.surfaceBase : BASE_PROMPT, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? WATER_FRAMING : tile ? TILE_FRAMING : SPRITE_FRAMING)];
+  const lines = [ground ? STYLE.groundBase : surface && !d.framing ? STYLE.surfaceBase : BASE_PROMPT, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? (d.notWater ? OTHER_LIQUID_FRAMING : WATER_FRAMING) : tile ? TILE_FRAMING : SPRITE_FRAMING)];
   if (tile && !water && d.span && d.span > 1) lines.push(wideGroundWords(d.span));
   if (d.biome !== 'any') {
     const b = BIOMES[d.biome];

@@ -141,7 +141,7 @@ export const FLAT_ISOMETRIC: StyleProfile = {
       'Built from a few broad flat shapes of slow current, of very different sizes, in two or three close shades of one colour, plus at most a few small marks of the accent colour.',
       'Clearly lighter or darker than the land of its biome and a different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
     ].join('\n'),
-    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise'],
+    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise', 'glitter', 'saturated bright blue'],
   },
   // One big ground picture repeats only every few tiles (docs/ground-and-water.md, Breaking up the repeat).
   wideGround: [

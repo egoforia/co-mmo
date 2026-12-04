@@ -3,7 +3,7 @@ import { TILE_PIXELS, Tile } from '@co-mmo/shared';
 
 vi.mock('phaser', () => ({ default: {} }));
 
-const { driftAt, driftSeconds, waterRows } = await import('../src/world-scene/moving-water.ts');
+const { bendAt, waveSeconds, waterRows } = await import('../src/world-scene/moving-water.ts');
 
 describe('moving water', () => {
   it('keeps only the water of a chunk, and nothing when it has none', () => {
@@ -11,26 +11,20 @@ describe('moving water', () => {
     expect(waterRows([[Tile.Ground, Tile.Path]])).toBeUndefined();
   });
 
-  it('drifts slowly, about a tile every 8 to 12 seconds, and lava slower', () => {
-    const water = driftSeconds('sanctum');
-    expect(water).toBeGreaterThanOrEqual(8);
-    expect(water).toBeLessThanOrEqual(12);
-    expect(driftSeconds('ember-wastes')).toBeGreaterThan(water);
+  it('sways slowly, and lava slower', () => {
+    expect(waveSeconds('sanctum')).toBeGreaterThanOrEqual(4);
+    expect(waveSeconds('ember-wastes')).toBeGreaterThan(waveSeconds('sanctum'));
   });
 
-  it('stays inside one tile, so the drifting picture repeats seamlessly', () => {
-    for (const s of [0, 3.3, 10, 57.1, 1000]) {
-      const at = driftAt(s, 'sanctum');
-      for (const v of [...at.main, ...at.faint]) {
-        expect(v).toBeGreaterThanOrEqual(0);
-        expect(v).toBeLessThan(TILE_PIXELS);
-      }
-      expect(at.alpha).toBeGreaterThan(0.1);
-      expect(at.alpha).toBeLessThanOrEqual(1 / 3);
-    }
+  it('bends each row and column only a few pixels', () => {
+    for (let s = 0; s < 20; s += 0.7) for (let at = 0; at < TILE_PIXELS; at += 9) for (const across of [false, true]) expect(Math.abs(bendAt(at, s, 'sanctum', across))).toBeLessThanOrEqual(3);
   });
 
-  it('comes back to where it started once a whole tile has drifted past', () => {
-    expect(driftAt(driftSeconds('sanctum'), 'sanctum').main[0]).toBeCloseTo(0, 6);
+  it('meets itself at the tile edges, so the bent picture still repeats seamlessly', () => {
+    for (const s of [0, 1.3, 4.2]) for (const across of [false, true]) expect(bendAt(TILE_PIXELS, s, 'sanctum', across)).toBeCloseTo(bendAt(0, s, 'sanctum', across), 6);
+  });
+
+  it('comes back to where it started after a sway', () => {
+    expect(bendAt(17, waveSeconds('sanctum') * 5, 'sanctum')).toBeCloseTo(bendAt(17, 0, 'sanctum'), 6);
   });
 });

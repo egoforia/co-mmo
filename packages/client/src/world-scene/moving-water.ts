@@ -5,20 +5,25 @@ import { PROJECTION } from '../projection.ts';
 import { groundLayer } from './walls.ts';
 
 // Water and lava that move (docs/ground-and-water.md, Moving pictures): the
-// game slides the land's painted water picture slowly under a second, fainter
-// copy of itself drifting another way, as the Owner chose on 2026-12-02. It
-// moves painted pixels and draws nothing new. Each land's water is laid as a
-// layer of its own over the ground, from a one-tile strip, so only that small
-// texture is painted again and sent to the graphics card, a few times a
-// second, one timer for every water picture; it holds still for players who
-// ask for less motion, in automated browsers and while the page is hidden.
+// game sways the land's painted water picture in place, each row and column of
+// it bent a few pixels by slow waves, so its painted shapes wobble as water
+// does. It moves painted pixels and draws nothing new. (A first try slid the
+// whole picture under a faint copy; the Owner found it read as a scrolling
+// picture, not water, on 2026-12-03.) Each land's water is laid as a layer of
+// its own over the ground, from a one-tile strip, so only that small texture is
+// painted again and sent to the graphics card, a few times a second, one timer
+// for every water picture; it holds still for players who ask for less motion,
+// in automated browsers and while the page is hidden.
 
 const T = TILE_PIXELS;
 
-/** Seconds the water takes to drift one tile: slow, so a fight on a lakeshore never feels busy; lava slower. */
-export function driftSeconds(biome: string): number {
-  return biome === 'ember-wastes' ? 18 : 10;
+/** Seconds one sway of the waves takes: slow, so a fight on a lakeshore never feels busy; lava slower. */
+export function waveSeconds(biome: string): number {
+  return biome === 'ember-wastes' ? 11 : 6;
 }
+
+/** How far, in the tile's pixels, the waves bend the picture at most. */
+const BEND = 2.5;
 
 /** How often the moving water is painted again, a second. */
 const STEPS_A_SECOND = 12;
@@ -41,16 +46,15 @@ export function waterStrip(scene: Phaser.Scene, art: string): string {
   return key;
 }
 
-/** Where the drifting copies stand after `seconds`, in the tile's pixels: the main one along one way, the faint one across it, slower. */
-export function driftAt(seconds: number, biome: string): { main: [number, number]; faint: [number, number]; alpha: number } {
-  const speed = T / driftSeconds(biome);
-  const wrap = (v: number) => ((v % T) + T) % T;
-  return {
-    main: [wrap(seconds * speed), wrap(seconds * speed * 0.35)],
-    faint: [wrap(-seconds * speed * 0.45), wrap(seconds * speed * 0.8)],
-    // The faint copy breathes in and out over about seven seconds, never past a third.
-    alpha: 0.22 + 0.1 * Math.sin((seconds * Math.PI * 2) / 7),
-  };
+/**
+ * How far the row (or column) at `at` pixels into the tile is bent after
+ * `seconds`: two slow waves whose lengths divide the tile, so the bent picture
+ * still meets itself at every edge, and whose beat repeats.
+ */
+export function bendAt(at: number, seconds: number, biome: string, across = false): number {
+  const turn = (seconds / waveSeconds(biome)) * Math.PI * 2;
+  const [a, b] = across ? [at / (T / 2), at / T] : [at / T, at / (T / 2)];
+  return BEND * (0.65 * Math.sin(a * Math.PI * 2 + turn * (across ? -1 : 1)) + 0.35 * Math.sin(b * Math.PI * 2 + turn * 0.6));
 }
 
 interface Moving { diamond: string; art: string; biome: string; width: number; height: number }
@@ -59,6 +63,8 @@ interface Moving { diamond: string; art: string; biome: string; width: number; h
 class WaterMotion {
   private readonly moving = new Map<string, Moving>();
   private readonly tiled = document.createElement('canvas');
+  private readonly rows = document.createElement('canvas');
+  private readonly cols = document.createElement('canvas');
   private readonly slot = document.createElement('canvas');
   /**
    * Held still for players who ask for less motion, and in automated browsers
@@ -67,7 +73,7 @@ class WaterMotion {
   private readonly still = (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || navigator.webdriver;
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.tiled.width = this.tiled.height = T * 4;
+    this.tiled.width = this.tiled.height = T * 3;
     if (this.still) return;
     const timer = scene.time.addEvent({ delay: 1000 / STEPS_A_SECOND, loop: true, callback: () => this.step() });
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => timer.remove());
@@ -91,28 +97,33 @@ class WaterMotion {
     }
   }
 
-  /** Paints the strip's one diamond again with the water drifted to where it is at `seconds`. */
+  /** Paints the strip's one diamond again with the water swayed to where it is at `seconds`. */
   private paint(texture: Phaser.Textures.CanvasTexture, m: Moving, seconds: number): void {
     const source = this.scene.textures.get(m.art).getSourceImage() as CanvasImageSource;
-    const at = driftAt(seconds, m.biome);
+    const grow = DIAMOND_BLEED;
+    const side = T + grow * 2;
+    const margin = Math.ceil(BEND) + 1;
+    // Three by three copies, so every bent row or column reads its pixels from the copy beside it.
     const tctx = this.tiled.getContext('2d')!;
-    tctx.globalAlpha = 1;
-    tctx.clearRect(0, 0, this.tiled.width, this.tiled.height);
-    // Four by four copies, so a three-tile window can start anywhere in the first.
-    const lay = ([dx, dy]: [number, number], alpha: number) => {
-      tctx.globalAlpha = alpha;
-      for (let j = 0; j < 4; j++) for (let i = 0; i < 4; i++) tctx.drawImage(source, i * T - dx, j * T - dy, T, T);
-    };
-    lay(at.main, 1);
-    lay(at.faint, at.alpha);
+    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) tctx.drawImage(source, i * T, j * T, T, T);
+    // The rows sway sideways, then the columns up and down, two pixels at a time.
+    this.rows.width = side;
+    this.rows.height = side + margin * 2;
+    const rctx = this.rows.getContext('2d')!;
+    for (let y = 0; y < this.rows.height; y += 2) {
+      const at = T - grow - margin + y;
+      rctx.drawImage(this.tiled, T - grow + bendAt(at % T, seconds, m.biome), at, side, 2, 0, y, side, 2);
+    }
+    this.cols.width = this.cols.height = side;
+    const cctx = this.cols.getContext('2d')!;
+    for (let x = 0; x < side; x += 2) cctx.drawImage(this.rows, x, margin + bendAt((T - grow + x) % T, seconds, m.biome, true), 2, side, x, 0, 2, side);
     const [w, h] = [m.width, m.height];
     this.slot.width = w + DIAMOND_PAD * 2;
     this.slot.height = h + DIAMOND_PAD * 2;
     const sctx = this.slot.getContext('2d')!;
     // The same turn and squash as registerDiamondTileset, so the moving diamond lies exactly where the still one did.
     sctx.setTransform(w / 2 / T, h / 2 / T, -w / 2 / T, h / 2 / T, DIAMOND_PAD + w / 2, DIAMOND_PAD);
-    const grow = DIAMOND_BLEED;
-    sctx.drawImage(this.tiled, T - grow, T - grow, T + grow * 2, T + grow * 2, -grow, -grow, T + grow * 2, T + grow * 2);
+    sctx.drawImage(this.cols, -grow, -grow);
     const ctx = (texture.getSourceImage() as HTMLCanvasElement).getContext('2d')!;
     ctx.clearRect(0, 0, this.slot.width, this.slot.height);
     ctx.drawImage(this.slot, 0, 0);

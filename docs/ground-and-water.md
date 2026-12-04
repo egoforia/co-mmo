@@ -166,8 +166,8 @@ make; Back to its usual words puts the recipe's back. Saving costs nothing.
   or painted overlay patches scattered by the game, would hide it further.
 - **Shoreline pieces.** Painted edge strips where water meets ground (a dark
   wet rim, a few stones), placed by the game from the tile map.
-- **Moving pictures.** Water, lava and fire are still pictures today; how
-  they will move is decided below.
+- **Moving pictures.** Water and lava drift (see Moving pictures); fire is
+  still a still picture.
 
 ## Moving pictures
 
@@ -175,7 +175,21 @@ Decided by the Owner on 2026-12-02: water and lava move by the game sliding
 and fading their painted pictures, and fire gets a short painted frame strip.
 Sliding and fading a painted picture counts as art from the image model: it
 moves painted pixels and draws nothing new, like the weather layers
-(`docs/art-pipeline.md`, Atmosphere). Video stays on hold. Not built yet.
+(`docs/art-pipeline.md`, Atmosphere). Video stays on hold.
+
+**Built for water and lava** (`packages/client/src/world-scene/moving-water.ts`).
+Each chunk lays its water as a layer of its own just above the still ground,
+from a one-tile strip of the land's water picture. A single timer per scene
+paints that one diamond again 12 times a second: every row of the picture is
+bent sideways and every column up and down by two slow waves, at most 2.5
+pixels, one sway every 6 seconds (lava 11). The wave lengths divide the tile,
+so the bent picture still repeats seamlessly. Every water tile of the land
+shares that one texture. It holds still for players who ask for reduced
+motion, while the page is hidden, and in automated browsers, so the
+screenshot runner and robot playtests compare still pictures. To watch it in
+a test browser, override `navigator.webdriver` before the page loads. A first
+try slid the picture under a faint copy of itself; it read as a scrolling
+picture, not water (Owner, 2026-12-03). Glint sprites and fire frame strips are not built yet.
 
 | Way | What moves | Cost | For |
 | --- | --- | --- | --- |

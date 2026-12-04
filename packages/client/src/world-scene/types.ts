@@ -152,6 +152,8 @@ export interface Chunk {
   tilemap: Phaser.Tilemaps.Tilemap;
   layer: Phaser.Tilemaps.TilemapLayer;
   objects: Phaser.GameObjects.GameObject[];
+  /** The moving water laid over the ground (moving-water.ts), when the chunk has water. */
+  water?: Phaser.Tilemaps.Tilemap;
 }
 
 /**

@@ -241,7 +241,7 @@ function tileStrip(scene: Phaser.Scene, key: string, sources: Partial<Record<Til
 }
 
 /** How far each diamond runs past its edges, in the square tile's pixels, so neighbours overlap and no seam shows between them. */
-const DIAMOND_BLEED = 3;
+export const DIAMOND_BLEED = 3;
 /** Room round each diamond in its strip, so filtering at its tips reads its own paint. */
 export const DIAMOND_PAD = 8;
 

@@ -18,7 +18,7 @@ import { fitToBox, scaleToFootprint } from './wish-art.ts';
 // by the image model chosen in God's View, the first time a region of that
 // biome is wished, and every later region of the biome reuses it.
 
-const OPEN_WATER = 'flat open surface seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; small marks scattered evenly';
+const OPEN_WATER = 'flat open surface seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; any small marks spread evenly';
 
 /** What each kit piece looks like, per biome (Style Bible, biome signatures). */
 interface KitLook {
@@ -61,7 +61,8 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['storm slate', 'rime frost'], colors: { main: 'dark storm-slate (#364254)', secondary: 'muted rime-blue (#5c6f87)', accent: 'faint aurora-mint ice veins (#6ef0d6)' },
       details: ['wind-sheared slate facets', 'thin rime-silver seams'], mood: 'austere, windswept, ancient',
     },
-    water: { name: 'Glacial fissure water', silhouetteHook: 'black-slate glacial water with drifting rime shards and aurora-cyan glow', colors: { main: 'abyssal glacial slate (#1a2838)', secondary: 'deep storm-teal (#223b4d)', accent: 'aurora-mint ice glints (#6ef0d6)' }, details: ['faceted ice slivers spread evenly'], mood: 'bitter, luminous' },
+    // Was bright mint shards on dark water, too contrasty (spread 25); repainted by the ground rules (docs/ground-and-water.md).
+    water: { name: 'Glacial fissure water', silhouetteHook: 'still black-slate glacial water, deep and cold, with three or four long faint pale-teal current streaks', colors: { main: 'abyssal glacial slate, nearly black (#151f2b)', secondary: 'a barely lighter storm-slate (#1a2836)', accent: 'faint dull pale-teal streaks (#3a5e68), never bright' }, details: ['nothing floating on it', 'very low contrast'], mood: 'bitter, silent, deep' },
     trees: [
       { name: 'Rime-clad pine', silhouetteHook: 'a tall storm-bent dark spruce dusted with rime-silver frost', body: 'slim angular evergreen', materials: ['dark spruce needles', 'rime frost'], colors: { main: 'deep slate-pine (#1f3633)', secondary: 'muted rime-silver (#b8c8dc)', accent: 'aurora-cyan icicles (#6ef0d6)' }, details: ['crystalline icicles on lower boughs'], mood: 'vigilant, cold' },
       { name: 'Aurora ice monolith', silhouetteHook: 'jutting faceted shards of dark glacier ice veined with luminous aurora-cyan', body: 'tall angular crystal cluster', materials: ['glacier ice', 'storm slate'], colors: { main: 'deep glacier blue-slate (#2e465e)', secondary: 'rime-silver (#b8cce0)', accent: 'luminous aurora-mint core (#6ef0d6)' }, details: ['wind-carved facets'], mood: 'arcane, alpine' },
@@ -74,7 +75,8 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['volcanic basalt', 'obsidian ash'], colors: { main: 'charcoal obsidian-plum (#26202b)', secondary: 'scorched ash-slate (#3d3842)', accent: 'thin molten amber-orange fissures (#ff9d3b)' },
       details: ['angular basalt grit', 'thin glowing magma seams'], mood: 'brooding, smouldering, ancient',
     },
-    water: { name: 'Lava', silhouetteHook: 'slow-moving dark-crusted magma breaking into molten amber-gold channels', colors: { main: 'molten amber-orange (#f27d24)', secondary: 'oxblood magma (#6e1d24)', accent: 'charcoal basalt crust plates (#241f26)' }, details: ['faceted dark crust plates spread evenly'], mood: 'perilous, luminous' },
+    // Was a busy web of small crust plates, as dark on average as its ground; repainted by the ground rules (docs/ground-and-water.md).
+    water: { name: 'Lava', silhouetteHook: 'a slow sea of molten rock: broad calm flows of deep ember-orange melt carrying four or five large dark rust-brown crust rafts with ragged torn edges', colors: { main: 'deep molten ember-orange (#b4521c)', secondary: 'a slightly darker cooling ember-red melt (#9a421c)', accent: 'dull rust-red crust rafts (#7a3420), only a few shades darker than the melt, never black or brown-black' }, details: ['wide calm molten areas between the rafts', 'no small bits, no web of cracks'], mood: 'perilous, slow, smouldering' },
     trees: [
       { name: 'Basalt column', silhouetteHook: 'a cluster of tall hexagonal black-basalt columns veined with ember-orange glow', body: 'faceted hexagonal columns of varied heights', materials: ['volcanic basalt'], colors: { main: 'charcoal basalt (#26222c)', secondary: 'dark obsidian-plum (#362a3d)', accent: 'molten ember-orange seams (#ff9d3b)' }, details: ['faint heat shimmer'], mood: 'austere, monumental' },
       { name: 'Burnt tree', silhouetteHook: 'a petrified charred ironwood snag with smouldering ember fissures in its bark', body: 'gnarled blackened trunk, skeletal low-poly boughs', materials: ['charred ironwood'], colors: { main: 'charred ash-black (#292428)', secondary: 'weathered soot-grey (#4f484e)', accent: 'glowing ember-gold heart (#ffb35c)' }, details: ['drifting ember sparks'], mood: 'elegiac, uncanny' },

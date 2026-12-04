@@ -128,6 +128,14 @@ On 2026-12-02 the shipped tiles measured:
 | Murkmire Swamp | 15, 9 | 6, 1 | ground busy; shore 11 apart |
 | Sky Ruins | 29, 11 | 6, 1 | ground busy (bright lattice) |
 
+Repainted 2026-12-03 (third try each): Frostpeak water spread 2.8, 28 darker
+than its ground; Ember Wastes lava spread 13.1, 56 lighter than its ground.
+What it took: water words state their darkness like grounds do (the biome's
+light tint painted Frostpeak's water 18 lighter than its code), water and
+patch prompts lost the carved-facet style lines that painted shards and
+plates, and lava crust is dull rust-red, never black, to keep its contrast
+under the limit.
+
 ### Repeat checks and the Studio's Ground checks
 
 `repeatStats` measures how a game copy lies when repeated tile after tile:
@@ -162,15 +170,30 @@ colour within 12 of the water beside it. Use these words saves them
 every review and repaint of that ground, so the review shows the prompt they
 make; Back to its usual words puts the recipe's back. Saving costs nothing.
 
+## Ground patches (tried, not shipped)
+
+The code can scatter painted patches over a land's ground (`BiomeLook.patches`,
+`ground-cells.ts`), but no land uses them: the Owner turned them down on
+2026-12-03 because none matched the game's art. Tried and dropped:
+
+- Loose patches painted on a magenta sheet (`ground-patches.ts`): smooth
+  blobs with rims that read as stickers, at a different scale from the ground.
+- The land's ground picture edited with three worn places, keeping only the
+  pixels that changed: the desert and shore came out closest, but the heath
+  and moss became blurry smudges, on Gemini and on gpt-image-2 alike, and
+  gpt-image-2 shifted the whole shore picture.
+
+Break up the repeat in the ground picture itself (a picture spanning several
+tiles, `span`) instead.
+
 ## Not built yet
 
-- **Variants.** Each biome has one ground, one path and one water picture, so
-  the repeat can only be hidden by the picture itself. Two or three variants,
-  or painted overlay patches scattered by the game, would hide it further.
+- **Variants.** Each biome has one ground, one path and one water picture;
+  painted patches were tried and dropped (above).
 - **Shoreline pieces.** Painted edge strips where water meets ground (a dark
   wet rim, a few stones), placed by the game from the tile map.
-- **Moving pictures.** Water, lava and fire are still pictures today; how
-  they will move is decided below.
+- **Moving pictures.** Water and lava drift (see Moving pictures); fire is
+  still a still picture.
 
 ## Moving pictures
 
@@ -178,7 +201,21 @@ Decided by the Owner on 2026-12-02: water and lava move by the game sliding
 and fading their painted pictures, and fire gets a short painted frame strip.
 Sliding and fading a painted picture counts as art from the image model: it
 moves painted pixels and draws nothing new, like the weather layers
-(`docs/art-pipeline.md`, Atmosphere). Video stays on hold. Not built yet.
+(`docs/art-pipeline.md`, Atmosphere). Video stays on hold.
+
+**Built for water and lava** (`packages/client/src/world-scene/moving-water.ts`).
+Each chunk lays its water as a layer of its own just above the still ground,
+from a one-tile strip of the land's water picture. A single timer per scene
+paints that one diamond again 12 times a second: every row of the picture is
+bent sideways and every column up and down by two slow waves, at most 2.5
+pixels, one sway every 6 seconds (lava 11). The wave lengths divide the tile,
+so the bent picture still repeats seamlessly. Every water tile of the land
+shares that one texture. It holds still for players who ask for reduced
+motion, while the page is hidden, and in automated browsers, so the
+screenshot runner and robot playtests compare still pictures. To watch it in
+a test browser, override `navigator.webdriver` before the page loads. A first
+try slid the picture under a faint copy of itself; it read as a scrolling
+picture, not water (Owner, 2026-12-03). Glint sprites and fire frame strips are not built yet.
 
 | Way | What moves | Cost | For |
 | --- | --- | --- | --- |

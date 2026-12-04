@@ -180,10 +180,12 @@ Steam. Their written sources are in the table above.
 
 ### The Owner's choice (2026-12-04)
 
-**Pillars of Eternity is the water target.** The Owner: it has the best
-reference, and it is closest to what they envision. Its mill-race shot is the
-picture every water of ours is judged against first. What that means for
-our water:
+**The water target is one picture: the first Pillars of Eternity's "mill
+race at night" screenshot** (`pillars-of-eternity-1.jpg` in the private
+reference folder). The Owner: it has the best reference, and it is closest
+to what they envision. Every water of ours is judged against it first. The
+Pillars of Eternity II shots, the glowing temple pools and the sunlit sea,
+are not the target. What it means for our water:
 
 - **Dark, cool teal body** with soft long streaks of current. There is no
   pattern of facets or ripples over the whole surface, and it is a little
@@ -255,8 +257,8 @@ Each line is something we can judge, and where possible, measure for free.
 
 1. **Done: screenshots collected privately.** The 9 shots above are in
    `~/co-mmo-references/water` on the Owner's laptop, outside the repo.
-2. **Done: the Owner picked Pillars of Eternity** as the water target, with
-   Disco Elysium second (above).
+2. **Done: the Owner picked the first Pillars of Eternity's "mill race at
+   night" shot** as the water target, with Disco Elysium second (above).
 3. **Score every land's water** on W1–W8 in a table here, before and after
    each change.
 4. **Then paint,** in the order agreed: span 8×8, shore pieces, and the

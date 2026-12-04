@@ -11,6 +11,13 @@ describe('moving water', () => {
     expect(waterRows([[Tile.Ground, Tile.Path]])).toBeUndefined();
   });
 
+  it('gives each water tile its piece of a big water picture by its place in the world', () => {
+    const lake = [[Tile.Water, Tile.Water], [Tile.Water, Tile.Ground]];
+    // A picture 8 tiles wide: world tile (7, 15) is piece 7 of row 7, its right neighbour piece 0 again.
+    expect(waterRows(lake, 8, 7, 15)).toEqual([[7 + 8 * 7, 0 + 8 * 7], [7, -1]]);
+    expect(waterRows(lake, 8, -1, 0)).toEqual([[7, 0], [7 + 8, -1]]);
+  });
+
   it('sways slowly, and lava slower', () => {
     expect(waveSeconds('sanctum')).toBeGreaterThanOrEqual(4);
     expect(waveSeconds('ember-wastes')).toBeGreaterThan(waveSeconds('sanctum'));

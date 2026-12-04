@@ -175,9 +175,31 @@ Steam. Their written sources are in the table above.
 - **A hue step can stand in for a lightness step** (Pillars mill).
 - **Bright glitter is a counter-example** for walking-scale tiles
   (Deadfire's sea, Last Epoch).
-- **Closest to us:** Disco Elysium, then Pillars of Eternity. Both are
-  painted, dark and calm. These are my candidates for the water target
-  board, for the Owner to confirm.
+- **Closest to us:** Disco Elysium and Pillars of Eternity. Both are
+  painted, dark and calm.
+
+### The Owner's choice (2026-12-04)
+
+**Pillars of Eternity is the water target.** The Owner: it has the best
+reference, and it is closest to what they envision. Its mill-race shot is the
+picture every water of ours is judged against first. What that means for
+our water:
+
+- **Dark, cool teal body** with soft long streaks of current. There is no
+  pattern of facets or ripples over the whole surface, and it is a little
+  livelier than Frostpeak's near-flat water (spread about 15 against 2.8).
+- **The shore reads by colour as well as lightness.** The water's teal sets
+  it apart from warm or grey ground, even where its lightness is close.
+  Our shore check should look at the colour step too, not only lightness.
+- **A built or banked edge with a dark waterline.** In Pillars that's a
+  stone embankment. For us it's the shoreline pieces: a dark wet band along
+  the edge, and stones or a bank where the land suits it.
+- **Foam only where something churns the water:** the wheel, rocks, piers.
+- **Moody night light.** The scene is lit by warm lamps against cool water,
+  as our game's lamps and sky light the water.
+
+Disco Elysium stays as the second reference, for deep water and for the
+shallow-to-deep shore (W4).
 
 ## 2. What they share
 
@@ -231,12 +253,10 @@ Each line is something we can judge, and where possible, measure for free.
 
 ## 5. Next steps
 
-1. **Collect screenshots privately.** The Owner (or an agent in the
-   browser, from the games' official store and press pages) saves 2–3 shots
-   per game of water beside land, in a folder outside the repo.
-2. **Owner picks.** Which 3–4 of these games feel closest to what our water
-   should be? Those become the water target board, together with our
-   approved Frostpeak water shot.
+1. **Done: screenshots collected privately.** The 9 shots above are in
+   `~/co-mmo-references/water` on the Owner's laptop, outside the repo.
+2. **Done: the Owner picked Pillars of Eternity** as the water target, with
+   Disco Elysium second (above).
 3. **Score every land's water** on W1–W8 in a table here, before and after
    each change.
 4. **Then paint,** in the order agreed: span 8×8, shore pieces, and the

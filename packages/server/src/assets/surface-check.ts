@@ -23,6 +23,15 @@ export const SURFACE_MAX_GRAIN = 7;
 /** How far apart a biome's water and ground must be in average lightness, so water reads as not-walkable even at night. */
 export const WATER_MIN_STEP = 12;
 
+/**
+ * Or how far apart in colour, leaving lightness aside (CIELAB a and b). Set
+ * from the water target, the first Pillars of Eternity's mill race at night
+ * (docs/art-research/water-benchmark.md): its cool teal water sits only 11
+ * lighter than the grass beside it but 11 to 13 apart from every ground in
+ * colour, and the shore reads at once.
+ */
+export const WATER_MIN_COLOUR_STEP = 10;
+
 /** What one ground or water texture measures at game size. */
 export interface SurfaceStats {
   /** Average lightness, 0 to 255. */
@@ -31,6 +40,21 @@ export interface SurfaceStats {
   spread: number;
   /** Average lightness step between neighbouring pixels: how much fine noise it has. */
   grain: number;
+  /** Average colour as CIELAB a (green to red) and b (blue to yellow), with lightness left out. */
+  a: number;
+  b: number;
+}
+
+const linear = (c: number) => ((c /= 255) <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const labF = (t: number) => (t > 216 / 24389 ? Math.cbrt(t) : ((24389 / 27) * t + 16) / 116);
+
+/** CIELAB a and b of one sRGB pixel. */
+function labAB(r: number, g: number, b: number): [number, number] {
+  const R = linear(r), G = linear(g), B = linear(b);
+  const y = labF(0.2126 * R + 0.7152 * G + 0.0722 * B);
+  const x = labF((0.4124 * R + 0.3576 * G + 0.1805 * B) / 0.95047);
+  const z = labF((0.0193 * R + 0.1192 * G + 0.9505 * B) / 1.08883);
+  return [500 * (x - y), 200 * (y - z)];
 }
 
 /**
@@ -52,6 +76,13 @@ export async function surfaceStats(png: Buffer, centerCrop?: number, span = 1): 
   const light = new Float32Array(n);
   for (let i = 0; i < n; i++) light[i] = 0.299 * data[i * 3]! + 0.587 * data[i * 3 + 1]! + 0.114 * data[i * 3 + 2]!;
   let sum = 0;
+  let a = 0;
+  let b = 0;
+  for (let i = 0; i < n; i++) {
+    const [pa, pb] = labAB(data[i * 3]!, data[i * 3 + 1]!, data[i * 3 + 2]!);
+    a += pa;
+    b += pb;
+  }
   for (const v of light) sum += v;
   const mean = sum / n;
   let square = 0;
@@ -64,7 +95,7 @@ export async function surfaceStats(png: Buffer, centerCrop?: number, span = 1): 
       if (y + 1 < side) steps += Math.abs(v - light[(y + 1) * side + x]!);
     }
   }
-  return { mean, spread: Math.sqrt(square / n), grain: steps / (2 * side * (side - 1)) };
+  return { mean, spread: Math.sqrt(square / n), grain: steps / (2 * side * (side - 1)), a: a / n, b: b / n };
 }
 
 /** Why a ground or water texture is too busy to put creatures on, or undefined when it is calm enough. */
@@ -74,11 +105,21 @@ export function busyReason(stats: SurfaceStats): string | undefined {
   return undefined;
 }
 
+/** How far apart two textures are in colour, leaving lightness aside. */
+export function colourStep(one: SurfaceStats, other: SurfaceStats): number {
+  return Math.hypot(one.a - other.a, one.b - other.b);
+}
+
+/** Whether water and ground read apart: far enough in lightness, or in colour. */
+export function shoreReads(ground: SurfaceStats, water: SurfaceStats): boolean {
+  return Math.abs(ground.mean - water.mean) >= WATER_MIN_STEP || colourStep(ground, water) >= WATER_MIN_COLOUR_STEP;
+}
+
 /** Why a biome's water would not read apart from its ground, or undefined when it does. */
 export function shorelineReason(ground: SurfaceStats, water: SurfaceStats): string | undefined {
+  if (shoreReads(ground, water)) return undefined;
   const step = Math.abs(ground.mean - water.mean);
-  if (step >= WATER_MIN_STEP) return undefined;
-  return `the water is almost as light as the ground beside it (${Math.floor(step)} apart, at least ${WATER_MIN_STEP} needed), so the shore is hard to see, above all at night`;
+  return `the water is almost the same as the ground beside it, in lightness (${Math.floor(step)} apart, ${WATER_MIN_STEP} needed) and in colour (${Math.floor(colourStep(ground, water))} apart, ${WATER_MIN_COLOUR_STEP} needed), so the shore is hard to see, above all at night`;
 }
 
 /**

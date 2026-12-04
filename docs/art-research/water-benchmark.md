@@ -238,6 +238,43 @@ Each line is something we can judge, and where possible, measure for free.
 | W7 | No tile grid shows | Seam ≤ 4, blotch ≤ 5.5, plus the repeat preview over a big lake | Each water tile repeats every tile. The 8×8 span is proposed |
 | W8 | Same hand as the land | Side by side with the land's approved ground, in the game | Owner's call |
 
+### Re-scored against the mill race (2026-12-04)
+
+Measured with `npm run surfaces`, which now gives each picture's colour too
+(CIELAB a: green to red, b: blue to yellow). The mill race's water, measured
+the same way from its screenshot: lightness 59, spread about 15 to 17, colour
+a −4 b −9 (cool, muted teal). Its grounds sit at lightness 42 to 83 and 11 to
+13 apart from it in colour.
+
+| Land | Water: lightness, spread, colour | Shore: lightness / colour apart | Against the mill race |
+| --- | --- | --- | --- |
+| Murkmire Swamp | 38, 6.1, a −6 b −4 | 18 / 4 ✓ | **Closest.** Dark, cool, muted, a little current |
+| Sanctum | 49, 5.5, a −5 b −13 | 15 / 16 ✓ | **Close.** Dark cool blue. Could carry more current streaks |
+| Frostpeak (#366) | 32, 2.8, a −1 b −8 | 28 / 2 ✓ | Dark and muted, but nearly flat and grey: a little more current |
+| Verdant Meadows | 57, 7.7, a 0 b −20 | 7 / 24 ✓ by colour (was ✗) | Right darkness; bluer and more saturated than the target |
+| Whispering Woods | 67, 1.6, a −10 b −13 | 10 / 12 ✓ by colour (was ✗) | Lighter than its moss, and flat. Needs darker water with current |
+| Mushroom Hollow | 59, 6.8, a 13 b −27 | 23 / 16 ✓ | Too saturated violet-blue |
+| Sky Ruins (cloud sea) | 45, 5.5, a 12 b −24 | 43 / 13 ✓ | Clouds, not water: the target doesn't apply |
+| Sunlit Shore | 100, 0.9, a −15 b −23 | 23 / 22 ✓ | Bright, flat and saturated: furthest from the target |
+| Mirage Desert | 104, 0.4, a −24 b −4 | 16 / 48 ✓ | Bright and flat. Bright lands may need their own target |
+| Ember Wastes (lava) | 98, 13.1, a 40 b 47 | 56 / 57 ✓ | Lava, not judged against the water target |
+
+With the colour step, every land's shore now passes the free check. The
+gaps left are the surface (flat water in the Woods, Frostpeak, Shore and
+Desert) and the colour (saturated water in Mushroom Hollow, Verdant Meadows
+and the Shore). The new water words (below) address both on the next paint.
+
+### Water words rewritten for the mill race (2026-12-04)
+
+Prompt words only; nothing was painted. The shared water framing now asks for
+long soft streaks of slow current drifting one way with wide calm stretches,
+and "no glitter". Its avoid list adds glitter, saturated bright blue and
+faceted ripple planes. Every non-lava water's own words lost "faceted
+ripples" and "canopy reflections", and gained "a few long low-contrast
+current streaks drifting one way, muted and cool, never bright or saturated"
+(`CALM_WATER` in `kit.ts` and `wild-kit.ts`). Lava, Frostpeak (already
+written that way) and the cloud sea are unchanged.
+
 ## 4. What this changes in the plan
 
 - **Shoreline pieces move up the list.** They are what every reference game

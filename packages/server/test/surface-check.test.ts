@@ -42,6 +42,14 @@ describe('ground and water checks', () => {
     expect(shorelineReason(ground, await surfaceStats(await plain('#1b2a3b')))).toBeUndefined();
   });
 
+  it('lets water read by colour alone, as the mill race does', async () => {
+    const warm = await surfaceStats(await plain('#4a4038'));
+    const teal = await surfaceStats(await plain('#2f4a4a'));
+    expect(Math.abs(warm.mean - teal.mean)).toBeLessThan(12);
+    expect(shorelineReason(warm, teal)).toBeUndefined();
+    expect(shorelineReason(warm, await surfaceStats(await plain('#463e39')))).toMatch(/in colour/);
+  });
+
   it('paints every water tile with the water words and every ground tile with the ground words', () => {
     const tiles = [...BIOME_KIT, ...wildKit('mushroom-hollow'), ...wildKit('frostpeak')].filter((a) => a.kind === 'tile');
     const water = tiles.filter((a) => a.id.endsWith('-water') || /pond|pool|sea|oasis/.test(a.id));

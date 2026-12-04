@@ -23,7 +23,7 @@ async function measure(id: string, centerCrop?: number): Promise<SurfaceStats | 
   return undefined;
 }
 
-const show = (s: SurfaceStats) => `lightness ${s.mean.toFixed(0)}, spread ${s.spread.toFixed(1)}, grain ${s.grain.toFixed(1)}`;
+const show = (s: SurfaceStats) => `lightness ${s.mean.toFixed(0)}, spread ${s.spread.toFixed(1)}, grain ${s.grain.toFixed(1)}, colour a ${s.a.toFixed(0)} b ${s.b.toFixed(0)}`;
 let problems = 0;
 for (const biome of Object.keys(BIOMES) as BiomeId[]) {
   const look = biomeLook(biome);

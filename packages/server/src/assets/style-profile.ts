@@ -128,10 +128,10 @@ export const FLAT_ISOMETRIC: StyleProfile = {
     framing: [
       'A water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.',
       'No shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.',
-      'Built from a few broad flat shapes of slow current, of very different sizes, in two or three close shades of one colour, plus at most a few small marks of the accent colour.',
-      'Clearly lighter or darker than the land of its biome and a different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
+      'Built from long soft streaks of slow current that all drift roughly the same way, a few much longer than others, with wide calm stretches between them, in two or three close shades of one colour, plus at most a few small marks of the accent colour.',
+      'Clearly darker or lighter than the land of its biome, or a clearly different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun, and no glitter.',
     ].join('\n'),
-    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise'],
+    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'glitter', 'caustics', 'saturated bright blue', 'faceted ripple planes', 'fine high-contrast noise'],
   },
   // One big ground picture repeats only every few tiles (docs/ground-and-water.md, Breaking up the repeat).
   wideGround: [

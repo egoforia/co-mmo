@@ -18,7 +18,10 @@ import { fitToBox, scaleToFootprint } from './wish-art.ts';
 // by the image model chosen in God's View, the first time a region of that
 // biome is wished, and every later region of the biome reuses it.
 
-const OPEN_WATER = 'flat open surface seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; any small marks spread evenly';
+const OPEN_WATER = 'flat open surface seen from directly above, as if cut from the middle of a large slow river or lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; any small marks spread evenly';
+
+/** The water target's look (docs/art-research/water-benchmark.md, the mill race at night): calm, cool and muted, read by its long current. Not for lava. */
+const CALM_WATER = 'a few long low-contrast current streaks drifting one way, muted and cool, never bright or saturated';
 
 /** What each kit piece looks like, per biome (Style Bible, biome signatures). */
 interface KitLook {
@@ -35,7 +38,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['twilight turf', 'dark clover'], colors: { main: 'deep barrow moss-green (#2d4530)', secondary: 'muted slate-green (#243628)', accent: 'sparse moon-ivory and tarnished gold buds' },
       details: ['dark clover leaves', 'sparse moon-daisies'], mood: 'wistful, ancient',
     },
-    water: { name: 'Barrow pond water', silhouetteHook: 'deep twilight slate-blue water with subtle faceted ripples', colors: { main: 'deep slate-blue (#203345)', secondary: 'abyssal teal (#192a38)', accent: 'pale silver glints' }, details: ['even low-contrast ripple planes'], mood: 'hushed, still' },
+    water: { name: 'Barrow pond water', silhouetteHook: 'deep twilight slate-blue water with long soft current streaks', colors: { main: 'deep slate-blue (#203345)', secondary: 'abyssal teal (#192a38)', accent: 'pale silver glints' }, details: [CALM_WATER], mood: 'hushed, still' },
     trees: [
       { name: 'Ancient barrow oak', silhouetteHook: 'a gnarled dark-barked oak with a broad sculpted crown of deep twilight green', body: 'stout furrowed trunk, wide faceted canopy', materials: ['charcoal oak bark', 'foliage'], colors: { main: 'deep moss-green (#2f4d34)', secondary: 'smoked oak trunk (#382b22)', accent: 'tarnished amber acorns' }, details: ['carved root flare'], mood: 'ancient, steadfast' },
       { name: 'Blackthorn shrub', silhouetteHook: 'a sculpted dark blackthorn shrub dotted with moon-pale buds', body: 'low wide thorny bush', materials: ['thorny branches', 'leaves'], colors: { main: 'dark pine-green (#263d2c)', secondary: 'charcoal twigs', accent: 'pale ivory blossoms' }, details: ['dark thorns'], mood: 'folkloric' },
@@ -48,7 +51,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['dark soil', 'mycelium'], colors: { main: 'deep velvet-indigo (#241c36)', secondary: 'dark plum-slate (#322345)', accent: 'crisp cyan bioluminescent specks (#5cf2e8)' },
       details: ['fine silver-cyan mycelium threads', 'dark spore clusters'], mood: 'uncanny, enchanted',
     },
-    water: { name: 'Hollow pool water', silhouetteHook: 'abyssal indigo cavern water with bioluminescent cyan and cerise glimmers', colors: { main: 'abyssal indigo (#181830)', secondary: 'deep violet-slate (#261e3d)', accent: 'cyan spore glimmers (#5cf2e8)' }, details: ['even low-contrast faceted ripples'], mood: 'uncanny, luminous' },
+    water: { name: 'Hollow pool water', silhouetteHook: 'abyssal indigo cavern water with bioluminescent cyan and cerise glimmers', colors: { main: 'abyssal indigo (#181830)', secondary: 'deep violet-slate (#261e3d)', accent: 'cyan spore glimmers (#5cf2e8)' }, details: [CALM_WATER], mood: 'uncanny, luminous' },
     trees: [
       { name: 'Giant capped mushroom', silhouetteHook: 'a towering dark velvet-plum mushroom cap with glowing cyan and cerise gill-veins on a smoked-ivory stalk', body: 'tall sculpted stalk, broad faceted cap', materials: ['fungal cap', 'glowing gills'], colors: { main: 'deep plum-indigo (#3b244f)', secondary: 'smoked bone stalk (#b8b0a4)', accent: 'luminous cyan (#5cf2e8) and cerise (#d94c8f) gill-veins' }, details: ['glowing under-gills'], mood: 'uncanny, wondrous' },
       { name: 'Mushroom cluster', silhouetteHook: 'three tiered dark-indigo spiral mushrooms with glowing cyan rims', body: 'low wide faceted cluster', materials: ['fungal flesh'], colors: { main: 'deep violet-slate (#2f2245)', secondary: 'dark burgundy', accent: 'bioluminescent cyan rim (#5cf2e8)' }, details: ['faceted spiral caps'], mood: 'enchanted, strange' },

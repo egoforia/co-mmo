@@ -75,13 +75,20 @@ ground by value or hue enough to be followed by eye.
 
 Water must read as "not walkable" at a glance, by day and by night.
 
+Water target (Owner, 2026-12-04): the first Pillars of Eternity's mill race
+at night (`docs/art-research/water-benchmark.md`).
+
 1. **Readable.** Clearly lighter or darker than the ground of its biome (at
-   least 12 apart in average lightness, `WATER_MIN_STEP`) and a different hue.
-   Lava reads by being far brighter than its basalt.
-2. **Surface.** A few broad flat faceted wave planes, each about a quarter of
-   the tile across, in two or three close shades of one colour, with at most a
-   few small crisp glints of the accent colour. No reflections of sky, trees or
-   sun, no foam, no ripple rings, swirls or centre point.
+   least 12 apart in average lightness, `WATER_MIN_STEP`), or clearly apart
+   in colour (at least 10 in CIELAB a and b, `WATER_MIN_COLOUR_STEP`), as the
+   mill race's cool teal reads beside its warm ground at only 11 lightness
+   apart. Lava reads by being far brighter than its basalt.
+2. **Surface.** Long soft streaks of slow current that all drift roughly one
+   way, with wide calm stretches between them, in two or three close shades of
+   one muted colour, with at most a few small glints of the accent colour.
+   Water is cool and muted, never bright or saturated (lava aside). No
+   faceted ripple planes, reflections of sky, trees or sun, glitter, foam,
+   ripple rings, swirls or centre point.
 3. **Edges and shorelines.** A water tile is open water only, as if cut from the
    middle of a large lake: it never paints its own bank or shore. The model
    frames water as a pool anyway, so the kit keeps only the middle half
@@ -105,7 +112,7 @@ the middle half for water):
 - **grain**: average lightness step between neighbouring pixels, how much fine
   noise it has. At most 7 (`SURFACE_MAX_GRAIN`).
 - **shore step**: average lightness of water against its biome's ground, at
-  least 12 apart.
+  least 12 apart, or their colour (CIELAB a and b) at least 10 apart.
 
 When a biome kit tile is painted (`paintKitAsset`, used by wished regions and
 Art Studio repaints), a tile that is too pale or too busy is painted once more,

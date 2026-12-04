@@ -8,9 +8,10 @@ against a known target, not guessed. The rules are in
 
 **Use this to judge, never to paint from.** These games' pictures belong to
 their makers. Never send their screenshots to the image model as references,
-and never commit them to this repo, because the repo is public. Their
-screenshots are for the Owner and agents to look at, and our own approved
-in-game shots are the painting references.
+and never commit them to this repo, because the repo is public. The
+screenshots below are **shown by link** from each game's official Steam store
+page. They are not copied here, and they are for the Owner and agents to look
+at. Our own approved in-game shots are the painting references.
 
 ## 1. The games
 
@@ -33,6 +34,150 @@ reading, not fact.
 What the search could not find: no maker of these games has published a
 step-by-step for painted water in an isometric tile game. The closest are
 Ultima Online's transition tiles and Path of Exile's shore foam.
+
+## 1b. Screenshots and my analysis
+
+Picked from each game's official Steam store screenshots (checked
+2026-12-04), only those that show water beside land. Where I give
+lightness (0 to 255) and spread, I measured a box of open water in the
+screenshot as shown at about 1200 pixels wide. These are rough numbers from
+one picture, useful only to compare with ours (calm ≤ 14, and Frostpeak
+water is 32 lightness and 2.8 spread).
+
+### Disco Elysium: dark water among ice floes
+
+![Disco Elysium, a pier over dark water with ice floes](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/ss_b1205caa224a0dea0d141c2d6f7db4240cd5dbb7.1920x1080.jpg)
+
+*Disco Elysium, © ZA/UM. From its Steam store page.*
+
+- **Body:** dark slate, almost one colour, painted with broad, calm brush
+  strokes. No pattern over the surface.
+- **Detail only where something touches the water:** short white foam
+  scribbles around the ice floes and the pier legs, and nowhere else.
+- **Edge:** every floe sits on a darker, blurred ring of water below it, so
+  floes and water separate without an outline.
+- **For us:** this is the closest to what we want. It's painted, dark and
+  calm, and its detail goes only where something meets the water.
+
+![Disco Elysium, a shore with a boat, a jetty and ice](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/632470/ss_066e819168ec49dbee47fa128fb2ac756e89f569.1920x1080.jpg)
+
+*Disco Elysium, © ZA/UM. From its Steam store page.*
+
+- **Body:** deep water is a near-black olive, lightness about 33 and spread
+  about 2.5. That's as calm as our Frostpeak water, and calmer than any
+  other water we have.
+- **Shallow to deep:** towards the beach and the jetty the water turns
+  lighter and browner, and the sand shows through it. The shore is a
+  gradient, not a line. This is exactly W4.
+- **Motion:** one long, low wake behind the boat. The rest is still.
+- **For us:** the best single picture for the shore pieces: a lighter
+  shallow band, then dark deep water.
+
+### Pillars of Eternity: a mill race at night
+
+![Pillars of Eternity, a water mill beside a dark river](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/291650/ss_fbc3b33088a2ec5e718271a122c370afee8eb4cf.1920x1080.jpg)
+
+*Pillars of Eternity, © Obsidian Entertainment. From its Steam store page.*
+
+- **Body:** dark teal, with soft long streaks of current. Spread about 15,
+  just over our limit.
+- **Reads by hue as much as by value:** the water is only a little
+  lighter than the purple-brown night ground, but its teal sets it apart.
+- **Edge:** a stone embankment with a dark band at the waterline. The
+  water never meets the ground as a raw line.
+- **Foam only at the wheel,** where something churns it.
+- **For us:** a hue step can carry the shore when the lightness step is
+  small. That helps Whispering Woods and Verdant Meadows, which fail on
+  lightness.
+
+### Pillars of Eternity II: temple pools and the open sea
+
+![Pillars of Eternity II, glowing blue pools around a temple](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/560130/ss_82e65ff52b2cca6e122126f46154ea93f2843f54.1920x1080.jpg)
+
+*Pillars of Eternity II: Deadfire, © Obsidian Entertainment. From its Steam store page.*
+
+- **Body:** saturated glowing blue, clearly lighter than the stone around
+  it, with tiny white sparkles scattered over it.
+- **Edge:** every pool has a carved stone rim, so the tile shape never
+  shows.
+- **For us:** magic water may glow (our cyan wishstuff), but always inside
+  a rim. The saturation is too strong for our dark lands.
+
+![Pillars of Eternity II, a ship on a sunlit sea](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/560130/ss_4f8695a72b5e2855bef51ddcd3aa29b90d223226.1920x1080.jpg)
+
+*Pillars of Eternity II: Deadfire, © Obsidian Entertainment. From its Steam store page.*
+
+- **A counter-example.** Bright sun glitter and photographic waves
+  everywhere. This works at sailing scale, but on walking-scale tiles it
+  would be the "photo beside carved characters" problem our first meadow
+  had.
+
+### Hades: a river in Elysium
+
+![Hades, a pale river beside green ground](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/1145360/ss_217b70678a2eea71a974fba1a4cd8baa660581bb.1920x1080.jpg)
+
+*Hades, © Supergiant Games. From its Steam store page.*
+
+- **Body:** flat pale cyan bands with a few flowing lines. It's brighter
+  than the ground, because this river glows.
+- **Edge:** a dark ink line along both banks. That's what makes it read
+  at once.
+- **For us:** our style isn't inked, so we can't borrow the line. A
+  painted bank strip, a darker wet rim, plays the same part.
+
+### Grim Dawn: a river far below
+
+![Grim Dawn, a hilltop fight above a river in a valley](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/219990/ss_43dccbbb39253442ef98d9a7ef444ceff81780e8.1920x1080.jpg)
+
+*Grim Dawn, © Crate Entertainment. From its Steam store page.*
+
+- **Flowing water reads by its foam:** white rapids where the river hits
+  the rocks, and blue water fading into mist further away.
+- **For us:** rivers and streams, if we get them, read by foam at the rocks
+  in them, not by their surface.
+
+### Last Epoch: jungle shallows
+
+![Last Epoch, a jungle shore with clear shallow water](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/899770/6a329eefc0bd1545843f235b4fac5564b7b6dba7/ss_6a329eefc0bd1545843f235b4fac5564b7b6dba7.1920x1080.jpg)
+
+*Last Epoch, © Eleventh Hour Games. From its Steam store page.*
+
+- **Body:** clear green shallow water with the riverbed and plants visible
+  under it, and bright sun glints (spread about 28, busy).
+- **Edge:** no hard line at all. Mud, ferns and shallow water mix over a
+  wide band.
+- **For us:** plants and stones breaking the waterline are what hide the
+  tile edge. The glints are too bright and busy for our style.
+
+### Diablo IV: a frozen marsh
+
+![Diablo IV, a fight on wet half-frozen ground beside snow](https://shared.akamai.steamstatic.com/store_item_assets/steam/apps/2344520/73d3413a15dcde01592a1e8e3c998ec128ef9676/ss_73d3413a15dcde01592a1e8e3c998ec128ef9676.1920x1080.jpg)
+
+*Diablo IV, © Blizzard Entertainment. From its Steam store page.*
+
+- **Not open water:** wet, half-frozen mud with glossy puddles, beside
+  snow.
+- **For us:** "wet ground" works as a step between land and water. In our
+  flat painted style it would be darker, slightly bluer ground pieces along
+  the shore, not reflections.
+
+### Games with no water in their store shots
+
+Diablo II: Resurrected, Path of Exile, Darkest Dungeon and Bastion show no
+clear water in their official Steam screenshots. Ultima Online isn't on
+Steam. Their written sources are in the table above.
+
+### What the pictures add to the list below
+
+- **Detail only at contact points.** Foam and glints sit where something
+  touches the water: floes, pier legs, a mill wheel, rocks, a boat. The
+  open water between is the calmest thing on screen.
+- **A hue step can stand in for a lightness step** (Pillars mill).
+- **Bright glitter is a counter-example** for walking-scale tiles
+  (Deadfire's sea, Last Epoch).
+- **Closest to us:** Disco Elysium, then Pillars of Eternity. Both are
+  painted, dark and calm. These are my candidates for the water target
+  board, for the Owner to confirm.
 
 ## 2. What they share
 

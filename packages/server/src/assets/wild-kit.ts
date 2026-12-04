@@ -23,7 +23,7 @@ const OPEN_WATER = 'flat open surface seen from directly above, as if cut from t
 /** What each kit piece looks like, per biome (Style Bible, biome signatures). */
 interface KitLook {
   ground: Pick<KitAsset, 'silhouetteHook' | 'body' | 'materials' | 'colors' | 'details' | 'mood'>;
-  water: Pick<KitAsset, 'name' | 'silhouetteHook' | 'colors' | 'details' | 'mood'>;
+  water: Pick<KitAsset, 'name' | 'silhouetteHook' | 'colors' | 'details' | 'mood' | 'notWater'>;
   trees: [Pick<KitAsset, 'name' | 'silhouetteHook' | 'body' | 'materials' | 'colors' | 'details' | 'mood'>, Pick<KitAsset, 'name' | 'silhouetteHook' | 'body' | 'materials' | 'colors' | 'details' | 'mood'>];
   rock: Pick<KitAsset, 'name' | 'silhouetteHook' | 'body' | 'materials' | 'colors' | 'details' | 'mood'>;
 }
@@ -35,7 +35,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['twilight turf', 'dark clover'], colors: { main: 'deep barrow moss-green (#2d4530)', secondary: 'muted slate-green (#243628)', accent: 'sparse moon-ivory and tarnished gold buds' },
       details: ['dark clover leaves', 'sparse moon-daisies'], mood: 'wistful, ancient',
     },
-    water: { name: 'Barrow pond water', silhouetteHook: 'deep twilight slate-blue water with subtle faceted ripples', colors: { main: 'deep slate-blue (#203345)', secondary: 'abyssal teal (#192a38)', accent: 'pale silver glints' }, details: ['even low-contrast ripple planes'], mood: 'hushed, still' },
+    water: { name: 'Barrow pond water', silhouetteHook: 'deep twilight slate-blue water with a few long soft current streaks', colors: { main: 'deep slate-blue (#203345)', secondary: 'abyssal teal (#192a38)', accent: 'pale silver glints' }, details: ['three to five long soft current streaks, very low contrast'], mood: 'hushed, still' },
     trees: [
       { name: 'Ancient barrow oak', silhouetteHook: 'a gnarled dark-barked oak with a broad sculpted crown of deep twilight green', body: 'stout furrowed trunk, wide faceted canopy', materials: ['charcoal oak bark', 'foliage'], colors: { main: 'deep moss-green (#2f4d34)', secondary: 'smoked oak trunk (#382b22)', accent: 'tarnished amber acorns' }, details: ['carved root flare'], mood: 'ancient, steadfast' },
       { name: 'Blackthorn shrub', silhouetteHook: 'a sculpted dark blackthorn shrub dotted with moon-pale buds', body: 'low wide thorny bush', materials: ['thorny branches', 'leaves'], colors: { main: 'dark pine-green (#263d2c)', secondary: 'charcoal twigs', accent: 'pale ivory blossoms' }, details: ['dark thorns'], mood: 'folkloric' },
@@ -48,7 +48,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['dark soil', 'mycelium'], colors: { main: 'deep velvet-indigo (#241c36)', secondary: 'dark plum-slate (#322345)', accent: 'crisp cyan bioluminescent specks (#5cf2e8)' },
       details: ['fine silver-cyan mycelium threads', 'dark spore clusters'], mood: 'uncanny, enchanted',
     },
-    water: { name: 'Hollow pool water', silhouetteHook: 'abyssal indigo cavern water with bioluminescent cyan and cerise glimmers', colors: { main: 'abyssal indigo (#181830)', secondary: 'deep violet-slate (#261e3d)', accent: 'cyan spore glimmers (#5cf2e8)' }, details: ['even low-contrast faceted ripples'], mood: 'uncanny, luminous' },
+    water: { name: 'Hollow pool water', silhouetteHook: 'abyssal indigo cavern water with bioluminescent cyan and cerise glimmers', colors: { main: 'abyssal indigo (#181830)', secondary: 'deep violet-slate (#261e3d)', accent: 'cyan spore glimmers (#5cf2e8)' }, details: ['three to five long soft current streaks, very low contrast'], mood: 'uncanny, luminous' },
     trees: [
       { name: 'Giant capped mushroom', silhouetteHook: 'a towering dark velvet-plum mushroom cap with glowing cyan and cerise gill-veins on a smoked-ivory stalk', body: 'tall sculpted stalk, broad faceted cap', materials: ['fungal cap', 'glowing gills'], colors: { main: 'deep plum-indigo (#3b244f)', secondary: 'smoked bone stalk (#b8b0a4)', accent: 'luminous cyan (#5cf2e8) and cerise (#d94c8f) gill-veins' }, details: ['glowing under-gills'], mood: 'uncanny, wondrous' },
       { name: 'Mushroom cluster', silhouetteHook: 'three tiered dark-indigo spiral mushrooms with glowing cyan rims', body: 'low wide faceted cluster', materials: ['fungal flesh'], colors: { main: 'deep violet-slate (#2f2245)', secondary: 'dark burgundy', accent: 'bioluminescent cyan rim (#5cf2e8)' }, details: ['faceted spiral caps'], mood: 'enchanted, strange' },
@@ -76,7 +76,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       details: ['angular basalt grit', 'thin glowing magma seams'], mood: 'brooding, smouldering, ancient',
     },
     // Was a busy web of small crust plates, as dark on average as its ground; repainted by the ground rules (docs/ground-and-water.md).
-    water: { name: 'Lava', silhouetteHook: 'a slow sea of molten rock: broad calm flows of deep ember-orange melt carrying four or five large dark rust-brown crust rafts with ragged torn edges', colors: { main: 'deep molten ember-orange (#b4521c)', secondary: 'a slightly darker cooling ember-red melt (#9a421c)', accent: 'dull rust-red crust rafts (#7a3420), only a few shades darker than the melt, never black or brown-black' }, details: ['wide calm molten areas between the rafts', 'no small bits, no web of cracks'], mood: 'perilous, slow, smouldering' },
+    water: { name: 'Lava', notWater: true, silhouetteHook: 'a slow sea of molten rock: broad calm flows of deep ember-orange melt carrying four or five large dark rust-brown crust rafts with ragged torn edges', colors: { main: 'deep molten ember-orange (#b4521c)', secondary: 'a slightly darker cooling ember-red melt (#9a421c)', accent: 'dull rust-red crust rafts (#7a3420), only a few shades darker than the melt, never black or brown-black' }, details: ['wide calm molten areas between the rafts', 'no small bits, no web of cracks'], mood: 'perilous, slow, smouldering' },
     trees: [
       { name: 'Basalt column', silhouetteHook: 'a cluster of tall hexagonal black-basalt columns veined with ember-orange glow', body: 'faceted hexagonal columns of varied heights', materials: ['volcanic basalt'], colors: { main: 'charcoal basalt (#26222c)', secondary: 'dark obsidian-plum (#362a3d)', accent: 'molten ember-orange seams (#ff9d3b)' }, details: ['faint heat shimmer'], mood: 'austere, monumental' },
       { name: 'Burnt tree', silhouetteHook: 'a petrified charred ironwood snag with smouldering ember fissures in its bark', body: 'gnarled blackened trunk, skeletal low-poly boughs', materials: ['charred ironwood'], colors: { main: 'charred ash-black (#292428)', secondary: 'weathered soot-grey (#4f484e)', accent: 'glowing ember-gold heart (#ffb35c)' }, details: ['drifting ember sparks'], mood: 'elegiac, uncanny' },
@@ -106,7 +106,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['astral slate'], colors: { main: 'weathered dusk astral slate (#4a4f66)', secondary: 'a barely different pale slate (#50556b), almost the same lightness' },
       details: ['very low contrast: the whole picture stays within the two colours given; the cracks are only a shade darker than the stone', 'as plain and calm as a flat wet sand shore, but ancient and wind-scoured'], mood: 'elegiac, ancient, lonely, high and cold',
     },
-    water: { name: 'Twilight cloud sea', silhouetteHook: 'deep nocturnal indigo-violet cloud banks with faint star-gold crests', colors: { main: 'deep twilight indigo (#222845)', secondary: 'bruised-plum cloud (#36304f)', accent: 'faint astral gold glints (#e0b44c)' }, details: ['faceted cloud planes spread evenly'], mood: 'vast, nocturnal' },
+    water: { name: 'Twilight cloud sea', notWater: true, silhouetteHook: 'deep nocturnal indigo-violet cloud banks with faint star-gold crests', colors: { main: 'deep twilight indigo (#222845)', secondary: 'bruised-plum cloud (#36304f)', accent: 'faint astral gold glints (#e0b44c)' }, details: ['faceted cloud planes spread evenly'], mood: 'vast, nocturnal' },
     trees: [
       { name: 'Shattered astral column', silhouetteHook: 'a fluted bone-marble and dark slate column snapped across the top and wrapped in dark ivy', body: 'fluted low-poly column', materials: ['bone marble', 'astral slate', 'ivy'], colors: { main: 'weathered bone-stone (#9e988c)', secondary: 'dark astral slate (#343b57)', accent: 'tarnished gold capital (#e0b44c)' }, details: ['dark ivy tendrils'], mood: 'elegiac, ancient' },
       { name: 'Sanctuary bell arch', silhouetteHook: 'a pointed gothic bone-stone arch suspending a verdigris bronze memory-bell', body: 'narrow gothic arch', materials: ['bone stone', 'patinated bronze'], colors: { main: 'weathered bone-stone (#9e988c)', secondary: 'verdigris bronze (#3d6e65)', accent: 'cyan rune sigil (#64f0df)' }, details: ['dark ivy on one pier'], mood: 'solemn, sacred' },

@@ -152,5 +152,6 @@ describe('Path skills at level 20', () => {
     expect(notices(conn)).toContain('Final Knell rings one Echo before it falls.');
     const echoed = hitsBy(conn, 'final-knell').at(-1)!;
     expect(echoed.amount).toBeGreaterThan(plain.find((h) => h.target === foe)!.amount);
-  });
+    // A minute of game time runs here (~3 s alone), past 5 s on a busy CI runner.
+  }, 30_000);
 });

@@ -4,6 +4,7 @@ import { buildingsOverview } from '../art-buildings.ts';
 import { ArtRequestError, type ArtAsk } from '../art-studio.ts';
 import { isUnprocessable } from '../walk-painter.ts';
 import { readWords } from '../art-studio/ground-words.ts';
+import type { TryVerdict } from '../art-studio/try-log.ts';
 import { HAND_VIEWS, type Facing, type HandView } from '../assets/points.ts';
 import type { AdminCall } from './types.ts';
 
@@ -96,6 +97,15 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
         // The free ground checks for the Studio Inspector; nothing for a picture that is no ground.
         const params = new URL(req.url ?? '', 'http://x').searchParams;
         return json(res, 200, (await ctx.art.groundCheck(params.get('asset') ?? '', params.get('version') ?? undefined)) ?? { none: true }), true;
+      }
+      if (route === 'art/tries' && method === 'GET') {
+        // A ground's tries and verdicts for the Studio Inspector (art-studio/try-log.ts).
+        const params = new URL(req.url ?? '', 'http://x').searchParams;
+        return json(res, 200, { tries: await ctx.art.tries.list(params.get('asset') ?? '') }), true;
+      }
+      if (route === 'art/try-verdict' && method === 'POST') {
+        // The Owner's verdict on the picture shown now: keep, close or wrong, with one word on why.
+        return json(res, 200, await ctx.art.tries.judge(String(body?.asset ?? ''), String(body?.verdict ?? '') as TryVerdict, typeof body?.reason === 'string' ? body.reason : undefined)), true;
       }
       if (route === 'art/reference-defaults' && method === 'POST') {
         // The references a picture's repaints start from; none puts back its recipe's.

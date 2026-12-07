@@ -180,6 +180,18 @@ there (`KNOWN_BREAKS`, today only the Verdant Meadows ground's contrast), and
 that list may only shrink: a repaint that fixes one must take it off, and a
 new picture that breaks a rule fails CI.
 
+### The try log and verdicts
+
+Every ground, water or building floor painted in the Art Studio is written
+down (`art-studio/try-log.ts`, kept in the database): when, the model, the
+cost, the words it was painted from, and what each free check measured. Under
+the Inspector's Ground checks the Owner gives the picture shown now a
+verdict, **Keep** (right for the game), **Close** (nearly: the words or
+colours need a small change) or **Wrong** (the look itself is wrong), with one
+word on why (flat, busy, cute, muddy…). A picture painted before the log began
+is written down when it is first judged. The verdicts are what the limits are
+tuned from.
+
 ### Repeat checks and the Studio's Ground checks
 
 `repeatStats` measures how a game copy lies when repeated tile after tile:

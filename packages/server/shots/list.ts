@@ -702,10 +702,10 @@ export const SHOTS: Shot[] = [
       await showGround(page, 'woods-cave-floor', []);
       await page.fill('.dock-left input[name=search]', 'woods cave floor');
       await page.click('.asset-list button[data-asset="woods-cave-floor"]');
-      await page.waitForSelector('.ground-panel .ground-checks');
-      await page.locator('.ground-panel').scrollIntoViewIfNeeded();
+      await page.waitForSelector('.ground-panel .try-verdict');
+      await page.locator('.ground-panel .try-verdict').scrollIntoViewIfNeeded();
     },
-    mustSee: ['a Ground checks section in the Inspector with a tick or cross on each check and what it measured', 'Edges meet fails with a tip on what to change', 'a line saying how many free checks fail'],
+    mustSee: ['a Ground checks section in the Inspector with a tick or cross on each check and what it measured', 'Edges meet fails with a tip on what to change', 'under the checks, Keep, Close and Wrong buttons for a verdict and a box for one word on why'],
   },
   {
     name: 'art-studio-ground-repeat',

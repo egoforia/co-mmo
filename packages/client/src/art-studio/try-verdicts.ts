@@ -5,6 +5,7 @@
 // The server keeps them (art-studio/try-log.ts); the limits are tuned from
 // them later.
 
+import './try-verdicts.css';
 import { escapeHtml } from '../ui.ts';
 import type { ArtContext } from '../art-ui/state.ts';
 

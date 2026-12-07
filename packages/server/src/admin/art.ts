@@ -4,7 +4,7 @@ import { buildingsOverview } from '../art-buildings.ts';
 import { ArtRequestError, type ArtAsk } from '../art-studio.ts';
 import { isUnprocessable } from '../walk-painter.ts';
 import { readWords } from '../art-studio/ground-words.ts';
-import type { TryVerdict } from '../art-studio/try-log.ts';
+import { PICK_OF, type TryVerdict } from '../art-studio/try-log.ts';
 import { HAND_VIEWS, type Facing, type HandView } from '../assets/points.ts';
 import type { AdminCall } from './types.ts';
 
@@ -101,7 +101,11 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
       if (route === 'art/tries' && method === 'GET') {
         // A ground's tries and verdicts for the Studio Inspector (art-studio/try-log.ts).
         const params = new URL(req.url ?? '', 'http://x').searchParams;
-        return json(res, 200, { tries: await ctx.art.tries.list(params.get('asset') ?? '') }), true;
+        return json(res, 200, { tries: await ctx.art.tries.shownList(params.get('asset') ?? '') }), true;
+      }
+      if (route === 'art/try-pick' && method === 'POST') {
+        // The Owner picks the best of a pick of three: put back if a later one shows, and kept.
+        return json(res, 200, await ctx.art.tries.pick(String(body?.asset ?? ''), String(body?.id ?? ''), typeof body?.reason === 'string' ? body.reason : undefined)), true;
       }
       if (route === 'art/try-verdict' && method === 'POST') {
         // The Owner's verdict on the picture shown now: keep, close or wrong, with one word on why.
@@ -120,8 +124,13 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
       }
       if (asks[route] && method === 'POST') await ctx.art.approved(asks[route]!(), body?.approved);
       if (route === 'art/paint' && method === 'POST') {
-        const done = await ctx.art.repaint(String(body?.asset ?? ''), note, references, tiles);
-        return json(res, 202, { ok: true, ...done }), true;
+        // A pick of three paints a ground three times over, for the Owner to pick the best (art-studio/try-log.ts).
+        const asset = String(body?.asset ?? '');
+        const times = body?.count === PICK_OF && (await ctx.art.groundCheck(asset)) ? PICK_OF : 1;
+        if (times > 1) ctx.art.tries.expect(asset, times);
+        let estimateUsd = 0;
+        for (let i = 0; i < times; i++) estimateUsd += (await ctx.art.repaint(asset, note, references, tiles)).estimateUsd;
+        return json(res, 202, { ok: true, estimateUsd, count: times }), true;
       }
       if (route === 'art/paint-group' && method === 'POST') {
         const done = await ctx.art.repaintGroup(String(body?.group ?? ''));

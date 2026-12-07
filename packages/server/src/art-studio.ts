@@ -124,7 +124,7 @@ export class ArtStudio {
     this.catalog = new ArtCatalog(options, this.history, this.redoneDir, () => this.manifest());
     this.upNext = new UpNextQueue(options.artDir, options.store.kept);
     this.groundWords = new GroundWordsChoice(options.store.kept, options.artDir, this.catalog, options.readArt);
-    this.tries = new TryLog(options.store.kept, options.artDir, async (asset) => shownWith(await this.groundCheck(asset), await this.catalog.recipeOf(asset)));
+    this.tries = new TryLog(options.store.kept, options.artDir, { shown: async (a) => shownWith(await this.groundCheck(a), await this.catalog.recipeOf(a)), versions: (a) => this.history.versions(a), url: (a) => this.catalog.pictureFile(a), restore: (a, v) => this.restore(a, v) });
     this.references = new ReferenceChoice(options.store.kept, options.artDir, () => options.lands?.() ?? [], (id) => this.catalog.kitAsset(id), (refs) => referenceInfos(refs, options, this.catalog));
     this.director = new ArtDirector({
       artDir: options.artDir,

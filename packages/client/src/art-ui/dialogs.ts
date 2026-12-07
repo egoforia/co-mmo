@@ -100,9 +100,9 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       ${review.parts.map((p) => `${many ? `<details><summary><b>${esc(p.name)}</b> · about ${usd(p.recipe.steps.reduce((n, s) => n + s.usd, 0))}</summary>${recipeHtml(p.recipe, undefined, true)}</details>` : recipeHtml(p.recipe, undefined, true)}`).join('')}
     </div>
     <footer>
-      <span>About <b>${usd(review.estimateUsd)}</b> · ${budgetLine(artState.data!.budget)}</span>
+      <span>About <b>${usd(review.estimateUsd * (ask.what === 'paint' && ask.count ? ask.count : 1))}</b> · ${budgetLine(artState.data!.budget)}</span>
       <button type="button" class="quiet" data-close>Cancel</button>
-      <button type="button" data-approve>Approve and paint</button>
+      <button type="button" data-approve>${ask.what === 'paint' && ask.count ? 'Approve and paint three' : 'Approve and paint'}</button>
     </footer>`;
   const withRefs = (newRefs: string[]): Ask => (ask.what === 'paint' || ask.what === 'ways' ? { ...ask, references: newRefs } : ask);
   for (const b of d.querySelectorAll('[data-close]')) b.addEventListener('click', () => d.close());
@@ -284,7 +284,7 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
       const refIds = review.references ? review.references.map((r) => r.id) : undefined;
       await ctx.api(`art/${ask.what}`, 'POST', { ...ask, ...(note ? { note } : {}), ...(refIds ? { references: refIds } : {}), approved: review.fingerprint });
       d.close();
-      ctx.toast(ask.what === 'clip' ? 'Approved. Clips take a minute or two each; follow them under Painting now.' : ask.what === 'view' ? 'Approved. The picture shows here once it is painted; then make the clip from it.' : ask.what === 'ways' ? 'Approved. Each picture shows here as it is painted; follow them under Painting now.' : 'Approved. Follow it under Painting now.');
+      ctx.toast(ask.what === 'paint' && ask.count ? 'Approved. Three are painted one after another; pick the best under its Ground checks.' : ask.what === 'clip' ? 'Approved. Clips take a minute or two each; follow them under Painting now.' : ask.what === 'view' ? 'Approved. The picture shows here once it is painted; then make the clip from it.' : ask.what === 'ways' ? 'Approved. Each picture shows here as it is painted; follow them under Painting now.' : 'Approved. Follow it under Painting now.');
       ctx.rerender();
     } catch (err) {
       button.disabled = false;

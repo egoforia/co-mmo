@@ -192,6 +192,16 @@ word on why (flat, busy, cute, muddy…). A picture painted before the log began
 is written down when it is first judged. The verdicts are what the limits are
 tuned from.
 
+### Pick of three
+
+A ground, water or floor can be painted three times at once: **Paint three,
+pick the best** in Create with AI (about three times the cost of one, shown
+in the review). The three are painted one after another and written down as
+one batch. Under the Ground checks they stand side by side with what each
+fails; **Pick** puts the one picked back in the game if a later one shows,
+gives it Keep, and marks the other two not picked. A pick is a comparison
+the tuning report learns from: what the picked one has that the others lack.
+
 ### Repeat checks and the Studio's Ground checks
 
 `repeatStats` measures how a game copy lies when repeated tile after tile:

@@ -49,6 +49,8 @@ export function createActions(a: StudioAsset, data: Pick<ArtOverview, 'items' | 
   const paint: CreateAction[] = item.repaintable
     ? [{ label: item.source === 'missing' ? 'Paint it' : item.standIn ? 'Paint its own picture' : 'Paint it again', ask: { what: 'paint', asset: item.id }, usd: item.estimateUsd, note: item.takesNote }]
     : [];
+  // A ground, water or floor can be painted three times, to pick the best under its Ground checks (docs/ground-and-water.md).
+  if (item.repaintable && a.surface && item.url) paint.push({ label: 'Paint three, pick the best', ask: { what: 'paint', asset: item.id, count: 3 }, usd: item.estimateUsd * 3, note: item.takesNote });
   const normal: CreateAction[] = item.normalPaintable && item.url
     ? [{ label: item.normalMap ? 'Paint its normal map again' : 'Paint a normal map', ask: { what: 'normal', asset: item.id }, usd: item.estimateUsd }]
     : [];

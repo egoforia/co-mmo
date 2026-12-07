@@ -29,6 +29,8 @@ export interface GroundCheck {
   /** The version measured: the game's current one, or an earlier one. */
   version: string;
   rows: GroundCheckRow[];
+  /** What each check measured, as a number, by check id (the try log and the tuning report read these). */
+  measures?: Record<string, number>;
 }
 
 /** What a picture is, when it is a ground: its kind, main colour words, span and the biome water or ground it lies beside. */
@@ -100,9 +102,11 @@ export async function groundCheck(info: GroundInfo, png: Buffer, version: string
       tip: 'A big light or dark patch shows again on every tile: ask for one even field, or paint it over four tiles each way.',
     },
   );
+  let shore: { shoreLightness: number; shoreColour: number } | undefined;
   if (neighbourPng) {
     const other = await surfaceStats(neighbourPng);
     const step = Math.abs(stats.mean - other.mean);
+    shore = { shoreLightness: step, shoreColour: hueStep(stats, other) };
     rows.push({
       id: 'water', label: info.kind === 'water' ? 'Apart from its ground' : 'Apart from its water',
       value: `${Math.round(step)} apart in lightness (at least ${WATER_MIN_STEP}) or ${Math.round(hueStep(stats, other))} in colour (at least ${WATER_MIN_HUE_STEP})`,
@@ -110,7 +114,9 @@ export async function groundCheck(info: GroundInfo, png: Buffer, version: string
       tip: 'The shore is hard to see, above all at night: make this darker or lighter than the one beside it, or a clearly different colour (cool teal water against warm or grey ground).',
     });
   }
-  return { kind: info.kind, version, rows: rows.map((r) => (r.pass ? { id: r.id, label: r.label, value: r.value, pass: true } : r)) };
+  const measures: Record<string, number> = { spread: stats.spread, grain: stats.grain, lightness: stats.mean, seam: repeat.seam, edge: repeat.edge, blotch: repeat.blotch };
+  if (shore) Object.assign(measures, shore);
+  return { kind: info.kind, version, rows: rows.map((r) => (r.pass ? { id: r.id, label: r.label, value: r.value, pass: true } : r)), measures };
 }
 
 /** Reads a picture's game copy (or an earlier version, and its neighbour's game copy) and checks it; undefined for a picture that is no ground or cannot be read. */

@@ -4,7 +4,8 @@
 // each with a pass or fail and what to change in its words when it fails.
 // With an earlier version picked in the Versions dock, it is measured too,
 // so a repaint can be judged before and after; under them, the picture laid
-// out repeated beside its land's ground and water (repeat-preview.ts).
+// out repeated beside its land's ground and water (repeat-preview.ts), and
+// the Owner's verdict on it (try-verdicts.ts).
 
 import { escapeHtml } from '../ui.ts';
 import type { ArtContext } from '../art-ui/state.ts';
@@ -33,6 +34,9 @@ export async function loadGroundChecks(a: StudioAsset | undefined, ctx: ArtConte
   if (!panel.isConnected) return;
   if (!now || 'none' in now) return void panel.remove();
   panel.innerHTML = groundChecksHtml(now, then && !('none' in then) ? then : undefined);
+  // The Owner's verdict on it, and its earlier tries (try-verdicts.ts).
+  const { loadVerdicts } = await import('./try-verdicts.ts');
+  await loadVerdicts(a.id, ctx, panel);
   // A small look at it repeated beside its land's ground and water, and a larger one with the zoom and its versions.
   const shown = versions.length ? versions : a.thumb ? [{ id: 'now', label: 'Shown now', url: a.thumb }] : [];
   if (!shown.length) return;

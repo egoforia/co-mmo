@@ -34,6 +34,7 @@ import { normalAsk, referenceInfos, reviewAsk, sheetAsk } from './art-studio/rev
 import { annotateReview, ReferenceChoice } from './art-studio/reference-choice.ts';
 import { checkGround, type GroundCheck } from './art-studio/ground-check.ts';
 import { GroundWordsChoice } from './art-studio/ground-words.ts';
+import { shownWith, TryLog } from './art-studio/try-log.ts';
 import { UpNextQueue } from './art-studio/up-next-queue.ts';
 import {
   type ArtAsk,
@@ -110,6 +111,7 @@ export class ArtStudio {
   readonly references: ReferenceChoice;
   /** A plain ground's own words, changed in the paint review (art-studio/ground-words.ts). */
   readonly groundWords: GroundWordsChoice;
+  /** Every ground, water and floor painted here, with the Owner's verdicts (art-studio/try-log.ts). */ readonly tries: TryLog;
   private catalogPromise: Promise<NonNullable<ArtStudio['cachedCatalog']>> | null = null;
 
   constructor(private readonly options: ArtStudioOptions) {
@@ -122,6 +124,7 @@ export class ArtStudio {
     this.catalog = new ArtCatalog(options, this.history, this.redoneDir, () => this.manifest());
     this.upNext = new UpNextQueue(options.artDir, options.store.kept);
     this.groundWords = new GroundWordsChoice(options.store.kept, options.artDir, this.catalog, options.readArt);
+    this.tries = new TryLog(options.store.kept, options.artDir, async (asset) => shownWith(await this.groundCheck(asset), await this.catalog.recipeOf(asset)));
     this.references = new ReferenceChoice(options.store.kept, options.artDir, () => options.lands?.() ?? [], (id) => this.catalog.kitAsset(id), (refs) => referenceInfos(refs, options, this.catalog));
     this.director = new ArtDirector({
       artDir: options.artDir,
@@ -134,9 +137,7 @@ export class ArtStudio {
     });
   }
 
-  private get redoneDir(): string {
-    return resolve(this.options.artDir, 'redone');
-  }
+  private get redoneDir(): string { return resolve(this.options.artDir, 'redone'); }
 
   /** Art shipped with the game that the Owner had painted again, for clients to load. */
   async manifest(): Promise<ArtManifest> {
@@ -195,9 +196,7 @@ export class ArtStudio {
   }
 
   /** The Inspector's free Ground checks on a ground's game copy or an earlier version (art-studio/ground-check.ts); undefined for other pictures. */
-  groundCheck(asset: string, version = 'current'): Promise<GroundCheck | undefined> {
-    return checkGround(asset, version, this.catalog, this.options.readArt);
-  }
+  groundCheck = (asset: string, version = 'current'): Promise<GroundCheck | undefined> => checkGround(asset, version, this.catalog, this.options.readArt);
 
   /** Everything the Art tab shows. */
   async overview(): Promise<{
@@ -679,6 +678,7 @@ export class ArtStudio {
     await mkdir(this.redoneDir, { recursive: true });
     await writeFile(resolve(this.redoneDir, 'manifest.json'), JSON.stringify(this.redone, null, 2));
     handle.done(usd);
+    await this.tries.logShown(asset.id).catch(() => undefined); // A log that cannot be written never undoes a paid paint.
   }
 
   /** Saves an uploaded image data URL or image fetched from a URL into the art references directory. */

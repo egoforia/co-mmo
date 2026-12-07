@@ -57,7 +57,16 @@ export function verdictHtml(tries: readonly GroundTry[]): string {
     <label>One word on why <input type="text" maxlength="30" data-verdict-reason value="${escapeHtml(now?.reason ?? '')}" placeholder="flat, busy, cute, muddy…"></label>
     <p class="note" data-verdict-said role="status"></p>
     ${rows ? `<h3>Tries</h3><ul class="try-list">${rows}</ul>` : ''}
+    <details class="try-tune"><summary>What your verdicts say about the limits</summary><p class="note">Reading every verdict…</p></details>
   </div>`;
+}
+
+interface LimitReport { label: string; limit: number; bound: 'max' | 'min'; suggest?: number; says: string }
+
+/** What the verdicts on every ground say about each check's limit, as HTML. */
+export function tuneHtml(got: { tries: number; limits: LimitReport[] }): string {
+  return `<p class="note">From ${got.tries} tries. Nothing changes by itself: a suggested limit is yours to take.</p>
+    <ul class="try-list">${got.limits.map((l) => `<li><b>${escapeHtml(l.label)}</b><span>${l.bound === 'max' ? 'at most' : 'at least'} ${l.limit}${l.suggest !== undefined ? ` → <b>try ${l.suggest}</b>` : ''}</span><small>${escapeHtml(l.says)}</small></li>`).join('')}</ul>`;
 }
 
 /** Adds the verdict and the tries of `asset` to `panel`, and sends a verdict when one is picked. */
@@ -71,6 +80,15 @@ export async function loadVerdicts(asset: string, ctx: ArtContext, panel: HTMLEl
     box.querySelector<HTMLElement>('[data-verdict-said]')!.textContent = said;
     box.querySelectorAll<HTMLButtonElement>('[data-verdict]').forEach((b) => b.addEventListener('click', () => void send(b.dataset.verdict as Verdict)));
     box.querySelectorAll<HTMLButtonElement>('[data-pick]').forEach((b) => b.addEventListener('click', () => void pick(b.dataset.pick!)));
+    const tune = box.querySelector<HTMLDetailsElement>('.try-tune');
+    tune?.addEventListener('toggle', () => {
+      if (!tune.open || tune.dataset.loaded) return;
+      tune.dataset.loaded = 'yes';
+      void ctx.api<{ tries: number; limits: LimitReport[] }>('art/quality-tune').then(
+        (got) => tune.insertAdjacentHTML('beforeend', tuneHtml(got)),
+        () => tune.insertAdjacentHTML('beforeend', '<p class="note">The verdicts could not be read just now.</p>'),
+      ).finally(() => tune.querySelector('p.note')?.remove());
+    });
   };
   const pick = async (id: string) => {
     const reason = box.querySelector<HTMLInputElement>('[data-verdict-reason]')?.value ?? '';

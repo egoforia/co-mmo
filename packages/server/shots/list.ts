@@ -730,6 +730,25 @@ export const SHOTS: Shot[] = [
     mustSee: ['a heading Pick the best of three over three water pictures side by side', 'under each: Try 1, 2 or 3, what it fails or that it passes every check, and a Pick button', 'Try 3 says shown now', 'the Keep, Close and Wrong verdict buttons below'],
   },
   {
+    name: 'art-studio-verdict-limits',
+    about: "What the Owner's verdicts say about the free checks' limits, opened under the woods pool's verdict buttons.",
+    page: '/art-studio.html',
+    ready: '.asset-list button',
+    open: async (page) => {
+      await showGround(page, 'woods-pool', []);
+      // The verdicts as the try log would hold them (art-studio/quality-tune.ts reads them); here kept water is calm and busy water was turned down.
+      const tries = [2, 3, 4, 5, 6, 9, 10, 11, 12, 13].map((spread, i) => ({ id: String(i), asset: 'woods-pool', at: i, kind: 'water', measures: { spread }, failed: [], verdict: i < 5 ? 'keep' : 'wrong' }));
+      const { tuneLimits } = await import('../src/art-studio/quality-tune.ts');
+      await page.route('**/api/admin/art/quality-tune*', (route) => route.fulfill({ json: { tries: tries.length, limits: tuneLimits(tries as never) } }));
+      await page.fill('.dock-left input[name=search]', 'pool');
+      await page.click('.asset-list button[data-asset="woods-pool"]');
+      await page.click('.ground-panel .try-tune summary');
+      await page.waitForSelector('.try-tune .try-list');
+      await page.locator('.ground-panel .try-tune').scrollIntoViewIfNeeded();
+    },
+    mustSee: ['an open section What your verdicts say about the limits', 'Big contrast at most 14 with a suggestion to try 7.5 and why', 'the other checks saying there are not enough verdicts yet'],
+  },
+  {
     name: 'art-studio-ground-repeat',
     about: "The Ground checks' repeat preview opened large: the woods path laid tile after tile as players see it, with a band of woods moss and a pool.",
     page: '/art-studio.html',

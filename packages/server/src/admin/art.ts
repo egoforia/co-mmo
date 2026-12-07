@@ -5,6 +5,7 @@ import { ArtRequestError, type ArtAsk } from '../art-studio.ts';
 import { isUnprocessable } from '../walk-painter.ts';
 import { readWords } from '../art-studio/ground-words.ts';
 import { PICK_OF, type TryVerdict } from '../art-studio/try-log.ts';
+import { tuneLimits } from '../art-studio/quality-tune.ts';
 import { HAND_VIEWS, type Facing, type HandView } from '../assets/points.ts';
 import type { AdminCall } from './types.ts';
 
@@ -102,6 +103,11 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
         // A ground's tries and verdicts for the Studio Inspector (art-studio/try-log.ts).
         const params = new URL(req.url ?? '', 'http://x').searchParams;
         return json(res, 200, { tries: await ctx.art.tries.shownList(params.get('asset') ?? '') }), true;
+      }
+      if (route === 'art/quality-tune' && method === 'GET') {
+        // What the Owner's verdicts say about the free checks' limits (art-studio/quality-tune.ts).
+        const tries = await ctx.art.tries.list();
+        return json(res, 200, { tries: tries.length, limits: tuneLimits(tries) }), true;
       }
       if (route === 'art/try-pick' && method === 'POST') {
         // The Owner picks the best of a pick of three: put back if a later one shows, and kept.

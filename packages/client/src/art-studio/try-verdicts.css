@@ -8,3 +8,9 @@
 .try-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
 .try-list li { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; }
 .try-list small { grid-column: 1 / -1; opacity: 0.8; }
+
+/* A pick of three side by side (try-verdicts.ts). */
+.try-pick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.try-pick li { display: grid; gap: 4px; align-content: start; padding: 4px; border: 1px solid transparent; }
+.try-pick li.picked { border-color: var(--gold); }
+.try-pick img { width: 100%; aspect-ratio: 1; object-fit: cover; }

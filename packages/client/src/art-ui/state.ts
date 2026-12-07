@@ -182,7 +182,7 @@ export interface ArtReferenceInfo {
 /** A paid request, as the server's review and approval take it. */
 export type Ask =
   /** `tiles`: the tiles the footprint guide shows, picked in the review in place of the picture's own footprint. */
-  | { what: 'paint'; asset: string; references?: string[]; tiles?: { width: number; height: number } }
+  | { what: 'paint'; asset: string; references?: string[]; tiles?: { width: number; height: number }; /** 3 paints a ground three times, for the Owner to pick the best. */ count?: 3 }
   | { what: 'paint-group'; group: string }
   | { what: 'view'; walker: string; direction: Facing; prompt?: string; from?: string[] }
   | { what: 'ways'; walker?: string; references?: string[]; prompt?: string }

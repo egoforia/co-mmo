@@ -23,6 +23,14 @@ export const SURFACE_MAX_GRAIN = 7;
 /** How far apart a biome's water and ground must be in average lightness, so water reads as not-walkable even at night. */
 export const WATER_MIN_STEP = 12;
 
+/**
+ * How far apart in colour (CIELAB a*b*, lightness left out) a biome's water
+ * and ground may instead be. The Owner's water target, the first Pillars of
+ * Eternity's mill race at night, has its teal water only 5 lighter than the
+ * dusky earth beside it yet reads at once: the two are 12 apart in colour.
+ */
+export const WATER_MIN_HUE_STEP = 10;
+
 /** What one ground or water texture measures at game size. */
 export interface SurfaceStats {
   /** Average lightness, 0 to 255. */
@@ -31,6 +39,26 @@ export interface SurfaceStats {
   spread: number;
   /** Average lightness step between neighbouring pixels: how much fine noise it has. */
   grain: number;
+  /** Average CIELAB a* (green below zero, red above) and b* (blue below zero, yellow above): its colour, apart from lightness. */
+  a: number;
+  b: number;
+}
+
+const linear = (c: number) => (c <= 10.31475 ? c / 3294.6 : ((c / 255 + 0.055) / 1.055) ** 2.4);
+const labF = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116);
+
+/** CIELAB a* and b* of one sRGB colour (D65). */
+export function labColour(r: number, g: number, b: number): { a: number; b: number } {
+  const [lr, lg, lb] = [linear(r), linear(g), linear(b)];
+  const x = labF((0.4124 * lr + 0.3576 * lg + 0.1805 * lb) / 0.95047);
+  const y = labF(0.2126 * lr + 0.7152 * lg + 0.0722 * lb);
+  const z = labF((0.0193 * lr + 0.1192 * lg + 0.9505 * lb) / 1.08883);
+  return { a: 500 * (x - y), b: 200 * (y - z) };
+}
+
+/** How far apart two textures are in colour, lightness left out (CIELAB a*b* distance). */
+export function hueStep(one: SurfaceStats, other: SurfaceStats): number {
+  return Math.hypot(one.a - other.a, one.b - other.b);
 }
 
 /**
@@ -53,6 +81,13 @@ export async function surfaceStats(png: Buffer, centerCrop?: number, span = 1): 
   for (let i = 0; i < n; i++) light[i] = 0.299 * data[i * 3]! + 0.587 * data[i * 3 + 1]! + 0.114 * data[i * 3 + 2]!;
   let sum = 0;
   for (const v of light) sum += v;
+  let a = 0;
+  let b = 0;
+  for (let i = 0; i < n; i++) {
+    const lab = labColour(data[i * 3]!, data[i * 3 + 1]!, data[i * 3 + 2]!);
+    a += lab.a;
+    b += lab.b;
+  }
   const mean = sum / n;
   let square = 0;
   for (const v of light) square += (v - mean) ** 2;
@@ -64,7 +99,7 @@ export async function surfaceStats(png: Buffer, centerCrop?: number, span = 1): 
       if (y + 1 < side) steps += Math.abs(v - light[(y + 1) * side + x]!);
     }
   }
-  return { mean, spread: Math.sqrt(square / n), grain: steps / (2 * side * (side - 1)) };
+  return { mean, spread: Math.sqrt(square / n), grain: steps / (2 * side * (side - 1)), a: a / n, b: b / n };
 }
 
 /** Why a ground or water texture is too busy to put creatures on, or undefined when it is calm enough. */
@@ -74,11 +109,16 @@ export function busyReason(stats: SurfaceStats): string | undefined {
   return undefined;
 }
 
+/** True when water and ground read apart: far enough in lightness, or far enough in colour. */
+export function shoreReads(ground: SurfaceStats, water: SurfaceStats): boolean {
+  return Math.abs(ground.mean - water.mean) >= WATER_MIN_STEP || hueStep(ground, water) >= WATER_MIN_HUE_STEP;
+}
+
 /** Why a biome's water would not read apart from its ground, or undefined when it does. */
 export function shorelineReason(ground: SurfaceStats, water: SurfaceStats): string | undefined {
+  if (shoreReads(ground, water)) return undefined;
   const step = Math.abs(ground.mean - water.mean);
-  if (step >= WATER_MIN_STEP) return undefined;
-  return `the water is almost as light as the ground beside it (${Math.floor(step)} apart, at least ${WATER_MIN_STEP} needed), so the shore is hard to see, above all at night`;
+  return `the water is almost the same lightness and colour as the ground beside it (${Math.floor(step)} apart in lightness, at least ${WATER_MIN_STEP} needed, or ${Math.floor(hueStep(ground, water))} apart in colour, at least ${WATER_MIN_HUE_STEP} needed), so the shore is hard to see, above all at night`;
 }
 
 /**

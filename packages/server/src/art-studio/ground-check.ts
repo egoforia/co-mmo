@@ -7,8 +7,8 @@ import type { KitAsset } from '../assets/kit.ts';
 import type { ArtCatalog } from './catalog.ts';
 import { codeLightness, colourCode, DARKNESS_SLACK } from '../assets/ground-darkness.ts';
 import {
-  REPEAT_MAX_BLOTCH, REPEAT_MAX_EDGE, REPEAT_MAX_SEAM, SURFACE_MAX_GRAIN, SURFACE_MAX_SPREAD, WATER_MIN_STEP,
-  repeatStats, surfaceStats,
+  REPEAT_MAX_BLOTCH, REPEAT_MAX_EDGE, REPEAT_MAX_SEAM, SURFACE_MAX_GRAIN, SURFACE_MAX_SPREAD, WATER_MIN_HUE_STEP, WATER_MIN_STEP,
+  hueStep, repeatStats, shoreReads, surfaceStats,
 } from '../assets/surface-check.ts';
 import { TILE_MAX_LIGHTNESS } from '../assets/style-check.ts';
 
@@ -104,8 +104,10 @@ export async function groundCheck(info: GroundInfo, png: Buffer, version: string
     const other = await surfaceStats(neighbourPng);
     const step = Math.abs(stats.mean - other.mean);
     rows.push({
-      id: 'water', label: info.kind === 'water' ? 'Apart from its ground' : 'Apart from its water', value: `${Math.round(step)} apart (at least ${WATER_MIN_STEP})`, pass: step >= WATER_MIN_STEP,
-      tip: 'The shore is hard to see, above all at night: move this colour further from the one beside it.',
+      id: 'water', label: info.kind === 'water' ? 'Apart from its ground' : 'Apart from its water',
+      value: `${Math.round(step)} apart in lightness (at least ${WATER_MIN_STEP}) or ${Math.round(hueStep(stats, other))} in colour (at least ${WATER_MIN_HUE_STEP})`,
+      pass: shoreReads(stats, other),
+      tip: 'The shore is hard to see, above all at night: make this darker or lighter than the one beside it, or a clearly different colour (cool teal water against warm or grey ground).',
     });
   }
   return { kind: info.kind, version, rows: rows.map((r) => (r.pass ? { id: r.id, label: r.label, value: r.value, pass: true } : r)) };

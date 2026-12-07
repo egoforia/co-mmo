@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import { busyReason, shorelineReason, surfaceStats } from '../src/assets/surface-check.ts';
+import { busyReason, hueStep, shorelineReason, surfaceStats } from '../src/assets/surface-check.ts';
 import { buildPrompt, TILE_FRAMING, WATER_FRAMING } from '../src/assets/style.ts';
 import { BIOME_KIT } from '../src/assets/kit.ts';
 import { wildKit } from '../src/assets/wild-kit.ts';
@@ -40,6 +40,24 @@ describe('ground and water checks', () => {
     const ground = await surfaceStats(await plain('#34493e'));
     expect(shorelineReason(ground, await surfaceStats(await plain('#2f4440')))).toMatch(/shore is hard to see/);
     expect(shorelineReason(ground, await surfaceStats(await plain('#1b2a3b')))).toBeUndefined();
+  });
+
+  it('lets water read apart by colour alone, as the mill race in the Owner\'s target does', async () => {
+    // Dusky violet earth and cool teal water of nearly the same lightness, as in that shot.
+    const earth = await surfaceStats(await plain('#4a3c4a'));
+    const teal = await surfaceStats(await plain('#2f4a4c'));
+    expect(Math.abs(earth.mean - teal.mean)).toBeLessThan(12);
+    expect(hueStep(earth, teal)).toBeGreaterThanOrEqual(10);
+    expect(shorelineReason(earth, teal)).toBeUndefined();
+    // The same lightness and colour still fails.
+    expect(shorelineReason(earth, await surfaceStats(await plain('#453a45')))).toMatch(/same lightness and colour/);
+  });
+
+  it('paints lava and cloud seas with the old water words, not the dark cool water look', () => {
+    const others = [...wildKit('ember-wastes'), ...wildKit('sky-ruins')].filter((a) => a.notWater);
+    expect(others).toHaveLength(2);
+    for (const tile of others) expect(buildPrompt(tile)).not.toMatch(/mill race/);
+    expect(buildPrompt(BIOME_KIT.find((a) => a.id === 'woods-pool')!)).toMatch(/mill race/);
   });
 
   it('paints every water tile with the water words and every ground tile with the ground words', () => {

@@ -66,11 +66,13 @@ import {
 import { groundLayer, ownLooks, rockWalls, wallFaceKey } from './walls.ts';
 import { groundCells, layPatch, stripSpan } from '../ground-cells.ts';
 import { addContactShadow } from './atmosphere.ts';
+import { movingWaterLayer } from './moving-water.ts';
 import { markScenery } from './park.ts';
 
 export function dropChunk(chunk: Chunk): void {
   for (const o of chunk.objects) o.destroy();
   chunk.tilemap.destroy();
+  chunk.water?.destroy();
 }
 
 export function undrawRegion(scene: Phaser.Scene, id: string, region: DrawnRegion, drawn: Map<string, DrawnRegion>): void {
@@ -98,8 +100,11 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
   const layer = groundLayer(scene, rows, ox + x0, oy + y0, GROUND_DEPTH, tileset).setVisible(currentFloor >= 0);
   setDepthShade(layer, groundDelta);
   const tilemap = layer.tilemap;
-  const objects: Phaser.GameObjects.GameObject[] = [];
   const biome = map.def.biome;
+  // The water moves, laid over the still ground just above it (moving-water.ts).
+  const water = movingWaterLayer(scene, region.ground.slice(y0, y0 + CHUNK).map((row) => row.slice(x0, x0 + CHUNK)), ox + x0, oy + y0, biome, GROUND_DEPTH + 0.1)?.setVisible(currentFloor >= 0);
+  if (water) setDepthShade(water, groundDelta);
+  const objects: Phaser.GameObjects.GameObject[] = water ? [water] : [];
   for (let y = y0; y < Math.min(y0 + CHUNK, map.height); y++) {
     for (let x = x0; x < Math.min(x0 + CHUNK, map.width); x++) {
       const tile = map.tiles[y * map.width + x];
@@ -130,7 +135,7 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
     }
   }
   markScenery([layer, ...objects]);
-  return { tilemap, layer, objects };
+  return { tilemap, layer, objects, ...(water ? { water: water.tilemap } : {}) };
 }
 
 /** Draws the ground and scenery near us and lets go of what is far, when we have moved a little. */

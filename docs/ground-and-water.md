@@ -171,6 +171,30 @@ the current streaks; Frostpeak could take a touch of teal so its shore reads
 by colour too. Lava and the Sky Ruins cloud sea are not water and are not
 scored.
 
+## The quality loop
+
+Quality here means four things, checked in this order: it **plays well**
+(creatures, loot and the shore read at a glance), it **repeats well** (no grid,
+seam or patch when laid tile after tile), it **belongs to the game** (the
+Style Bible and the agreed target look), and it **feels like the land**. The
+free checks measure the first two; the Owner's eye decides the last two; the
+loop makes the checks learn from the Owner's eye:
+
+1. **Target first.** Agree the look before painting: water's is the first
+   Pillars of Eternity's mill race at night
+   (`docs/art-research/water-benchmark.md`). Other games' screenshots stay on
+   the Owner's computer: never in this repository, never sent to the model.
+2. **Words.** Write the words and read the whole prompt in the paint review.
+3. **Free try first.** A new look is tried for free (a scene fill, or a
+   prototype on the laptop) before anything is paid for.
+4. **Paint three.** Paint with *Paint three, pick the best*, after the Owner
+   has seen the exact prompt and cost.
+5. **Checks.** The free checks and the quality gate must pass.
+6. **Pick and verdict.** The Owner picks the best of three in the Studio and
+   gives a verdict with one word on why.
+7. **Learn.** The verdicts suggest new limits; the Owner takes them or not.
+   A limit is never loosened just to let a picture through.
+
 ### The quality gate
 
 `assets/land-quality.ts` runs the free checks over every land at once;

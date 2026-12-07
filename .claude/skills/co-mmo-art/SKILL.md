@@ -71,6 +71,19 @@ Where things are:
   darker than its biome's ground. Water tiles set `water: true` so they get
   the profile's `water` words. `npm run surfaces` measures every biome's pair
   for free; a kit tile painted too busy is painted once more, told why.
+- Grounds, water and floors go through the quality loop
+  (`docs/ground-and-water.md`, The quality loop), in order: (1) agree the
+  target look first (water: the first Pillars of Eternity's mill race at
+  night; other games' screenshots never go in the repo or to the model);
+  (2) write the words and read the whole prompt from the review; (3) try it
+  for free first (a scene fill or prototype on the laptop) when the look is
+  new; (4) paint with **Paint three, pick the best** and show the Owner the
+  exact prompt and cost on a decision card first; (5) the free checks and
+  the land-quality gate must pass; (6) the Owner picks and gives a verdict
+  in the Studio, one word on why; (7) when the Inspector's "What your
+  verdicts say about the limits" suggests a limit, propose it to the Owner,
+  never raise one to get a picture through. A repaint that fixes a listed
+  break takes it off `KNOWN_BREAKS` in `land-quality.test.ts`.
 - Moving water, lava and fire (the Owner, 2026-12-02): the game slides and
   fades painted pictures for big surfaces, and fire gets short painted frame
   strips; video stays on hold. The ground never moves. Rules in

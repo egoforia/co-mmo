@@ -1,4 +1,4 @@
-// The Inspector's Ground checks section: the free checks a ground, water or
+// The Inspector's Ground checks section (its place: ground-panel.ts): the free checks a ground, water or
 // building floor is held to (docs/ground-and-water.md), measured by the
 // server on the copy the game shows (server: art-studio/ground-check.ts),
 // each with a pass or fail and what to change in its words when it fails.
@@ -18,25 +18,26 @@ interface GroundCheck { kind: 'ground' | 'water' | 'floor'; version: string; row
 
 const KIND_WORDS: Record<GroundCheck['kind'], string> = { ground: 'ground', water: 'water', floor: 'floor' };
 
-/** The section's place in the Inspector, filled by `loadGroundChecks` once the server answers. */
-export function groundPanelHtml(a: StudioAsset | undefined): string {
-  if (!a?.surface || a.status !== 'painted') return '';
-  return `<section class="ground-panel" data-ground-for="${escapeHtml(a.id)}"><h2 class="dock-title">Ground checks</h2><p class="note">Measuring it…</p></section>`;
-}
+
+let loads = 0;
 
 /** Fills the Ground checks for the selected asset, beside `earlier` (an id from the Versions dock) when one is picked; leaves the section out for a picture that is no ground. */
 export async function loadGroundChecks(a: StudioAsset | undefined, ctx: ArtContext, all: readonly StudioAsset[], versions: ShownVersion[], earlier?: string): Promise<void> {
   const panel = a && document.querySelector<HTMLElement>(`.ground-panel[data-ground-for="${CSS.escape(a.id)}"]`);
   if (!a || !panel) return;
+  // The Inspector can be drawn again while this waits: only the newest load fills the panel.
+  const ticket = String(++loads);
+  panel.dataset.load = ticket;
+  const mine = () => panel.isConnected && panel.dataset.load === ticket;
   const ask = (v?: string) => ctx.api<GroundCheck | { none: true }>(`art/ground-check?asset=${encodeURIComponent(a.id)}${v ? `&version=${encodeURIComponent(v)}` : ''}`).catch(() => undefined);
   const before = earlier && earlier !== 'now' && earlier !== 'shipped' ? earlier : undefined;
   const [now, then] = await Promise.all([ask(), before ? ask(before) : undefined]);
-  if (!panel.isConnected) return;
+  if (!mine()) return;
   if (!now || 'none' in now) return void panel.remove();
   panel.innerHTML = groundChecksHtml(now, then && !('none' in then) ? then : undefined);
   // The Owner's verdict on it, and its earlier tries (try-verdicts.ts).
   const { loadVerdicts } = await import('./try-verdicts.ts');
-  await loadVerdicts(a.id, ctx, panel);
+  if (mine()) await loadVerdicts(a.id, ctx, panel, mine);
   // A small look at it repeated beside its land's ground and water, and a larger one with the zoom and its versions.
   const shown = versions.length ? versions : a.thumb ? [{ id: 'now', label: 'Shown now', url: a.thumb }] : [];
   if (!shown.length) return;
@@ -47,7 +48,7 @@ export async function loadGroundChecks(a: StudioAsset | undefined, ctx: ArtConte
   const { openRepeat, repeatHtml, repeatScene, spanned } = await import('./repeat-preview.ts');
   small.innerHTML = `${repeatHtml(await spanned(repeatScene(a, shown[0]!.url, all)), zoom)}<button type="button" data-repeat-open>See it repeated</button>`;
   small.querySelector('[data-repeat-open]')!.addEventListener('click', () => void openRepeat(a, all, shown));
-  panel.append(small);
+  if (mine()) panel.append(small);
 }
 
 /** The checks as a list: a mark, the check, what it measured now (and on the earlier version), and the tip for each that fails. */

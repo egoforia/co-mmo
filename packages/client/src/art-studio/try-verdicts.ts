@@ -62,10 +62,10 @@ export function verdictHtml(tries: readonly GroundTry[]): string {
 }
 
 /** Adds the verdict and the tries of `asset` to `panel`, and sends a verdict when one is picked. */
-export async function loadVerdicts(asset: string, ctx: ArtContext, panel: HTMLElement): Promise<void> {
+export async function loadVerdicts(asset: string, ctx: ArtContext, panel: HTMLElement, mine: () => boolean = () => panel.isConnected): Promise<void> {
   const triesOf = () => ctx.api<{ tries: GroundTry[] }>(`art/tries?asset=${encodeURIComponent(asset)}`);
   const got = await triesOf().catch(() => undefined);
-  if (!got || !panel.isConnected) return;
+  if (!got || !mine()) return;
   const box = document.createElement('div');
   const draw = (tries: GroundTry[], said = '') => {
     box.innerHTML = verdictHtml(tries);

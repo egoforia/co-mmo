@@ -202,6 +202,20 @@ fails; **Pick** puts the one picked back in the game if a later one shows,
 gives it Keep, and marks the other two not picked. A pick is a comparison
 the tuning report learns from: what the picked one has that the others lack.
 
+### What the verdicts say about the limits
+
+Under the verdict buttons, **What your verdicts say about the limits**
+(`art-studio/quality-tune.ts`, `GET art/quality-tune`) sets every check's
+limit against all verdicts so far. Kept and picked tries count as kept; Wrong
+and passed over in a pick of three count as turned down; Close says nothing.
+With at least 5 of each, it finds the limit that would have sorted them best
+and suggests it when it agrees with clearly more verdicts (two more, and a
+tenth of them). Nothing changes by itself: a suggested limit is the Owner's to
+take, by changing it in `assets/surface-check.ts`. When no limit sorts them,
+the look itself decides those pictures, not that check. (It lives in the
+Studio rather than a terminal command because the built-in database can only
+be opened by the game server.)
+
 ### Repeat checks and the Studio's Ground checks
 
 `repeatStats` measures how a game copy lies when repeated tile after tile:

@@ -29,7 +29,7 @@ jobs:
       # A lean copy of the repo: no old file versions, and none of the painted
       # originals and clips the tests never read (1.1 GB of assets/ becomes
       # ~0.4 GB). packages/server/test/real-art.txt lists the ones they do read.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           filter: blob:none
           sparse-checkout-cone-mode: false
@@ -42,7 +42,7 @@ jobs:
             !/assets/beastfolk/**/*.mp4
       - name: Fetch the paintings the tests read
         run: git sparse-checkout add --stdin < packages/server/test/real-art.txt
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 20
           cache: npm
@@ -60,7 +60,7 @@ jobs:
         run: |
           mapfile -t browsers < <(grep -l "from 'playwright'" packages/server/playtest/*.play.ts)
           npm run playtest -- --no-file-parallelism --reporter=default --reporter=github-actions "${browsers[@]}"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: playtest-screenshots

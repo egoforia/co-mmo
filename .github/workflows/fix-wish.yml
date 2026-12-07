@@ -44,7 +44,7 @@ jobs:
       # A lean copy of the repo: no old file versions, and none of the painted
       # originals and clips the tests never read (1.1 GB of assets/ becomes
       # ~0.4 GB). packages/server/test/real-art.txt lists the ones they do read.
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_branch }}
           fetch-depth: 0
@@ -129,7 +129,7 @@ jobs:
 
           <!-- co-mmo-build $report -->"
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         if: steps.plan.outputs.go == 'yes'
         with:
           node-version: 24

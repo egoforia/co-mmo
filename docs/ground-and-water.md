@@ -7,6 +7,10 @@ good one from a bad one. These rules are part of Style Bible v4 ("Twilight Mythi
 `tile` and `water` words carry them into every prompt, and
 `assets/surface-check.ts` measures them for free.
 
+Every try so far, what went wrong and the plan for the next round:
+`docs/ground-and-water-tries.md`. What good water looks like in games close
+to ours, and the Owner's water target: `docs/art-research/water-benchmark.md`.
+
 ## Why: the Sanctum meadow
 
 The first Sanctum meadow (`sanctum-meadow`) was a carpet of hundreds of tiny

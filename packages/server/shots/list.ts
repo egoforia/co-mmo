@@ -163,6 +163,23 @@ const chestBeside = (map: RegionMap, spot: Spot): WorldEditDraft[] => {
   return [{ kind: 'stash', at }];
 };
 
+/**
+ * A rounded pond of water laid on the open ground just east of the player, for
+ * shots of a land's water where none lies near its arrival point.
+ */
+const pondBeside = (map: RegionMap, spot: Spot): WorldEditDraft[] => {
+  const cx = Math.floor(spot.x) + 6;
+  const cy = Math.floor(spot.y) - 1;
+  const tiles: [number, number][] = [];
+  for (let y = cy - 5; y <= cy + 5; y++) {
+    for (let x = cx - 5; x <= cx + 5; x++) {
+      const inPond = ((x - cx) / 4.6) ** 2 + ((y - cy) / 4.2) ** 2 <= 1;
+      if (inPond && map.tiles[y * map.width + x] === Tile.Ground) tiles.push([x, y]);
+    }
+  }
+  return [{ kind: 'paint', tile: 'water', tiles }];
+};
+
 /** Every shot, in the order the contact sheet shows them. */
 export const SHOTS: Shot[] = [
   {
@@ -215,6 +232,13 @@ export const SHOTS: Shot[] = [
     about: 'Whispering Woods at its arrival point.',
     region: 'woods',
     mustSee: ['trees stand on the ground with their trunks, not floating', 'moss ground joins without seams'],
+  },
+  {
+    name: 'woods-pool',
+    about: "The Whispering Woods pool beside its moss, by day: a pond laid just east of the arrival point, so the water picture shows over many tiles.",
+    region: 'woods',
+    edits: pondBeside,
+    mustSee: ['dark cool slate-teal water clearly set apart from the moss by colour, so the shore reads at a glance', 'long soft currents that run on from tile to tile, with no repeating dashes or a grid', 'the player readable on the moss beside it'],
   },
   {
     name: 'woods-fog',

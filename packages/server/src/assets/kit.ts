@@ -77,8 +77,10 @@ export const BIOME_KIT: KitAsset[] = [
   },
   {
     id: 'woods-pool', name: 'Dark forest pool water', kind: 'tile', biome: 'whispering-woods',
-    silhouetteHook: 'abyssal pine-teal forest water with a few long soft current streaks and firefly glints', body: OPEN_WATER, centerCrop: 0.5, water: true,
-    materials: ['dark forest water'], colors: { main: 'abyssal pine-teal (#182e2d)', secondary: 'deep slate-blue (#1f3640)', accent: 'warm amber firefly glints' },
+    // One picture over 8x8 tiles, uncropped, so its long currents run on from tile to tile (Woods water round 2, try 3).
+    span: 8,
+    silhouetteHook: 'dark cool slate-teal forest water with a few long soft current streaks and firefly glints', body: OPEN_WATER, water: true,
+    materials: ['dark forest water'], colors: { main: 'dark cool slate-teal (#1e3a4a)', secondary: 'a barely darker slate-blue (#1c3746), almost the same lightness', accent: 'warm amber firefly glints' },
     details: ['three to five long soft current streaks, very low contrast'], mood: 'hushed, mysterious',
   },
   {

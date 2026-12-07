@@ -5,27 +5,27 @@
     "name": "Dark forest pool water",
     "kind": "tile",
     "biome": "whispering-woods",
-    "silhouetteHook": "deep dark teal still water with soft reflections",
+    "span": 8,
+    "silhouetteHook": "dark cool slate-teal forest water with a few long soft current streaks and firefly glints",
     "body": "flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point",
-    "centerCrop": 0.5,
+    "water": true,
     "materials": [
-      "water"
+      "dark forest water"
     ],
     "colors": {
-      "main": "deep teal",
-      "secondary": "dark green-blue",
-      "accent": "firefly yellow glints"
+      "main": "dark cool slate-teal (#1e3a4a)",
+      "secondary": "a barely darker slate-blue (#1c3746), almost the same lightness",
+      "accent": "warm amber firefly glints"
     },
     "details": [
-      "short soft ripple strokes spread evenly",
-      "faint reflections"
+      "three to five long soft current streaks, very low contrast"
     ],
-    "mood": "quiet, mysterious"
+    "mood": "hushed, mysterious"
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Whispering Woods. Palette leans on its key colours; light tint and mood of Whispering Woods.\nSubject: Dark forest pool water (tile). Most recognisable feature: deep dark teal still water with soft reflections. Body and shape: flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point. Materials: water. Colours: main deep teal, secondary dark green-blue, small accent of firefly yellow glints. Details: short soft ripple strokes spread evenly; faint reflections. Mood: quiet, mysterious.\nAvoid: photorealistic, 3D render, anime cel shading, vector art, flat design, thick black outlines, pure black, pure white, harsh contrast, neon, lens flare, blur, noise, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.",
+  "prompt": "Stylised luminous dark-fantasy game art (\"Twilight Mythic\"), light-neutral, painted as a flat surface seen straight from above.\nCalm flat colour shapes with crisp clean edges and no outlines, brush texture or noise. Its shapes follow one natural structure, such as slow currents, drifting crust or worn earth, in very different sizes that flow and overlap, never a lattice of same-sized pieces. Small accents only when the subject names them, few.\nNO BAKED LIGHTING: the colour changes belong to the surface itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). Zero humans. No writing anywhere.\nA water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.\nNo shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.\nDark cool water, as a mill race or slow river at night: one deep body colour with three to five long soft streaks of slow current, all running the same way, each only a shade lighter and fading out at both ends. No ripple pattern, facets, scales or small marks spread over the whole surface; at most a few small marks of the accent colour.\nA different colour from the land of its biome (cool teal or blue against warm, grey or green ground) and lighter or darker than it, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.\nBiome: Whispering Woods. Palette leans on its key colours and the mood of Whispering Woods; keep this surface's own darkness.\nSubject: Dark forest pool water (tile). Most recognisable feature: dark cool slate-teal forest water with a few long soft current streaks and firefly glints. Body and shape: flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point. Materials: dark forest water. Colours: main dark cool slate-teal (#1e3a4a), secondary a barely darker slate-blue (#1c3746), almost the same lightness, small accent of warm amber firefly glints. Details: three to five long soft current streaks, very low contrast. Mood: hushed, mysterious.\nDarkness: a dark surface, about 20% of the way from black to white, as dark as its main colour #1e3a4a; the lightest shapes stay close to it. Keep it this dark whatever the light or mood of its biome.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, raised block, diamond shape, floating island, tile sides, perspective horizon, shoreline, sand bank, foam, ripple rings, whirlpool, reflections, sun glare, caustics, fine high-contrast noise, glitter, saturated bright blue.",
   "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
-  "styleVersion": 2,
+  "model": "gemini-3.1-flash-lite-image",
+  "styleVersion": 3,
   "mimeType": "image/png",
-  "createdAt": "2026-10-14T18:31:53.521Z"
+  "createdAt": "2026-12-07T21:20:00.000Z"
 }

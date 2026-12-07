@@ -171,6 +171,15 @@ the current streaks; Frostpeak could take a touch of teal so its shore reads
 by colour too. Lava and the Sky Ruins cloud sea are not water and are not
 scored.
 
+### The quality gate
+
+`assets/land-quality.ts` runs the free checks over every land at once;
+`npm run surfaces` prints it and `test/land-quality.test.ts` holds every
+land to it in CI. The breaks that were there when the gate came in are listed
+there (`KNOWN_BREAKS`, today only the Verdant Meadows ground's contrast), and
+that list may only shrink: a repaint that fixes one must take it off, and a
+new picture that breaks a rule fails CI.
+
 ### Repeat checks and the Studio's Ground checks
 
 `repeatStats` measures how a game copy lies when repeated tile after tile:

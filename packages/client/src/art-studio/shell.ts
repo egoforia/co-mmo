@@ -29,7 +29,7 @@ import { LIGHT_GROUPS, lightButton, lightFromFields, lightPanelHtml } from './li
 import { showPane, wireDocks } from './docks.ts';
 import { inspectorClick, inspectorHtml } from './inspector.ts';
 import { loadReferences, referencesPanelHtml } from './reference-tool.ts';
-import { groundPanelHtml, loadGroundChecks } from './ground-tool.ts';
+import { groundPanelHtml } from './ground-panel.ts';
 import { studioKey, typingIn } from './keys.ts';
 import { stripHtml } from './strip.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
@@ -250,7 +250,8 @@ export class StudioShell {
     const fit = a && this.draft ? `<section class="fit-panel">${this.fitHtml(a, this.draft)}</section>` : '';
     $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + groundPanelHtml(a) + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + versionsHtml(item, this.version);
     void loadReferences(a, this.context, this.browser.all);
-    void loadGroundChecks(a, this.context, this.browser.all, item ? versionsOf(item) : [], this.version ?? item?.versions?.[0]?.id);
+    // Loaded only when a painted ground is selected (ground-panel.ts).
+    if (a?.surface && a.status === 'painted') void import('./ground-tool.ts').then((m) => m.loadGroundChecks(a, this.context, this.browser.all, item ? versionsOf(item) : [], this.version ?? item?.versions?.[0]?.id));
     const walker = a && artState.data?.walkers.find((w) => w.id === a.id);
     const spot = a && !walker ? spotKindOf(a.id) ?? spotKindOf(a.id.replace(/-(?:picked|growing)$/, '')) : undefined;
     if (spot) this.frames.showHtml(spotStatesHtml(spot, artState.data?.items ?? []));

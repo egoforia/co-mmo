@@ -1,8 +1,9 @@
 import Phaser from 'phaser';
 import { TILE_PIXELS, Tile } from '@co-mmo/shared';
-import { DIAMOND_BLEED, DIAMOND_PAD, TILE_MARGIN, biomeLook } from '../textures.ts';
+import { DIAMOND_BLEED, DIAMOND_PAD, biomeLook } from '../textures.ts';
 import { PROJECTION } from '../projection.ts';
-import { groundLayer } from './walls.ts';
+import { groundSpan } from '../ground-cells.ts';
+import { diamondLayer } from './walls.ts';
 
 // Water and lava that move (docs/ground-and-water.md, Moving pictures): the
 // game sways the land's painted water picture in place, each row and column of
@@ -10,10 +11,13 @@ import { groundLayer } from './walls.ts';
 // does. It moves painted pixels and draws nothing new. (A first try slid the
 // whole picture under a faint copy; the Owner found it read as a scrolling
 // picture, not water, on 2026-12-03.) Each land's water is laid as a layer of
-// its own over the ground, from a one-tile strip, so only that small texture is
-// painted again and sent to the graphics card, a few times a second, one timer
-// for every water picture; it holds still for players who ask for less motion,
-// in automated browsers and while the page is hidden.
+// its own over the ground. A water picture may cover up to 8 tiles each way,
+// as a big ground picture does (ground-cells.ts): each water tile shows its own
+// piece of it, by its place in the world, so the currents run on from tile to
+// tile and repeat only every few tiles. Its pieces sit in one small grid
+// texture, swayed as one picture and painted again a few times a second, one
+// timer for every water picture; it holds still for players who ask for less
+// motion, in automated browsers and while the page is hidden.
 
 const T = TILE_PIXELS;
 
@@ -28,26 +32,21 @@ const BEND = 2.5;
 /** How often the moving water is painted again, a second. */
 const STEPS_A_SECOND = 12;
 
-/** The rows of a chunk with only its water: slot 0 of the water's own strip where the tile is water, nothing elsewhere. */
-export function waterRows(tiles: readonly (readonly number[])[]): number[][] | undefined {
+const wrap = (n: number, span: number) => ((n % span) + span) % span;
+
+/**
+ * The rows of a chunk with only its water, its top-left tile at world (wx, wy):
+ * where the tile is water, its piece of a water picture `span` tiles wide;
+ * nothing elsewhere.
+ */
+export function waterRows(tiles: readonly (readonly number[])[], span = 1, wx = 0, wy = 0): number[][] | undefined {
   let any = false;
-  const rows = tiles.map((row) => row.map((t) => (t === Tile.Water ? ((any = true), 0) : -1)));
+  const rows = tiles.map((row, y) => row.map((t, x) => (t === Tile.Water ? ((any = true), wrap(wx + x, span) + span * wrap(wy + y, span)) : -1)));
   return any ? rows : undefined;
 }
 
-/** A one-tile square strip holding the water picture `art`, for groundLayer to turn into a diamond. */
-export function waterStrip(scene: Phaser.Scene, art: string): string {
-  const key = `water-strip-${art}`;
-  if (scene.textures.exists(key)) return key;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = T + TILE_MARGIN * 2;
-  canvas.getContext('2d')!.drawImage(scene.textures.get(art).getSourceImage() as CanvasImageSource, TILE_MARGIN, TILE_MARGIN, T, T);
-  scene.textures.addCanvas(key, canvas);
-  return key;
-}
-
 /**
- * How far the row (or column) at `at` pixels into the tile is bent after
+ * How far the row (or column) at `at` pixels into a tile is bent after
  * `seconds`: two slow waves whose lengths divide the tile, so the bent picture
  * still meets itself at every edge, and whose beat repeats.
  */
@@ -57,11 +56,11 @@ export function bendAt(at: number, seconds: number, biome: string, across = fals
   return BEND * (0.65 * Math.sin(a * Math.PI * 2 + turn * (across ? -1 : 1)) + 0.35 * Math.sin(b * Math.PI * 2 + turn * 0.6));
 }
 
-interface Moving { diamond: string; art: string; biome: string; width: number; height: number }
+interface Water { grid: string; art: string; biome: string; span: number; width: number; height: number }
 
-/** Every scene's moving water: one entry for each water picture shown, and one timer. */
+/** Every scene's water grids: painted once, and moved by one timer unless the water holds still. */
 class WaterMotion {
-  private readonly moving = new Map<string, Moving>();
+  private readonly moving = new Map<string, Water>();
   private readonly tiled = document.createElement('canvas');
   private readonly rows = document.createElement('canvas');
   private readonly cols = document.createElement('canvas');
@@ -73,72 +72,85 @@ class WaterMotion {
   private readonly still = (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || navigator.webdriver;
 
   constructor(private readonly scene: Phaser.Scene) {
-    this.tiled.width = this.tiled.height = T * 3;
     if (this.still) return;
     const timer = scene.time.addEvent({ delay: 1000 / STEPS_A_SECOND, loop: true, callback: () => this.step() });
     scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => timer.remove());
   }
 
-  /** Moves the water of the diamond strip `diamond`, made from `art`, at its land's pace. */
-  track(entry: Moving): void {
-    this.moving.set(entry.diamond, entry);
+  /** The grid texture of water picture `art` laid as diamonds of `size`, made (and set moving) the first time it is asked for. */
+  grid(art: string, biome: string, span: number, size: { width: number; height: number }): string {
+    const grid = `water-grid-${art}-${size.width}x${size.height}`;
+    if (this.scene.textures.exists(grid)) return grid;
+    const canvas = document.createElement('canvas');
+    canvas.width = span * (size.width + DIAMOND_PAD * 2);
+    canvas.height = span * (size.height + DIAMOND_PAD * 2);
+    const texture = this.scene.textures.addCanvas(grid, canvas)!;
+    const water = { grid, art, biome, span, ...size };
+    this.paint(texture, water, undefined);
+    if (!this.still) this.moving.set(grid, water);
+    return grid;
   }
 
   private step(): void {
     if (document.visibilityState === 'hidden') return;
     const seconds = this.scene.time.now / 1000;
-    for (const [key, m] of this.moving) {
+    for (const [key, w] of this.moving) {
       const texture = this.scene.textures.exists(key) ? (this.scene.textures.get(key) as Phaser.Textures.CanvasTexture) : undefined;
-      if (!texture || !this.scene.textures.exists(m.art)) {
+      if (!texture || !this.scene.textures.exists(w.art)) {
         this.moving.delete(key);
         continue;
       }
-      this.paint(texture, m, seconds);
+      this.paint(texture, w, seconds);
     }
   }
 
-  /** Paints the strip's one diamond again with the water swayed to where it is at `seconds`. */
-  private paint(texture: Phaser.Textures.CanvasTexture, m: Moving, seconds: number): void {
-    const source = this.scene.textures.get(m.art).getSourceImage() as CanvasImageSource;
+  /**
+   * Paints every piece of the grid again: the whole water picture swayed to
+   * where it is at `seconds` (or held flat), then cut into its tiles' diamonds.
+   */
+  private paint(texture: Phaser.Textures.CanvasTexture, w: Water, seconds: number | undefined): void {
+    const source = this.scene.textures.get(w.art).getSourceImage() as CanvasImageSource;
+    const side = w.span * T;
     const grow = DIAMOND_BLEED;
-    const side = T + grow * 2;
     const margin = Math.ceil(BEND) + 1;
-    // Three by three copies, so every bent row or column reads its pixels from the copy beside it.
+    const edge = grow + margin + 2;
+    const bend = (at: number, across = false) => (seconds === undefined ? 0 : bendAt(wrap(at, T), seconds, w.biome, across));
+    // The picture with a band of itself around it, so every bent row or column reads on past its edges.
+    this.tiled.width = this.tiled.height = side + edge * 2;
     const tctx = this.tiled.getContext('2d')!;
-    for (let j = 0; j < 3; j++) for (let i = 0; i < 3; i++) tctx.drawImage(source, i * T, j * T, T, T);
+    for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) tctx.drawImage(source, edge + i * side, edge + j * side, side, side);
     // The rows sway sideways, then the columns up and down, two pixels at a time.
-    this.rows.width = side;
-    this.rows.height = side + margin * 2;
+    this.rows.width = side + grow * 2;
+    this.rows.height = side + (grow + margin) * 2;
     const rctx = this.rows.getContext('2d')!;
     for (let y = 0; y < this.rows.height; y += 2) {
-      const at = T - grow - margin + y;
-      rctx.drawImage(this.tiled, T - grow + bendAt(at % T, seconds, m.biome), at, side, 2, 0, y, side, 2);
+      const at = y - grow - margin;
+      rctx.drawImage(this.tiled, edge - grow + bend(at), edge + at, this.rows.width, 2, 0, y, this.rows.width, 2);
     }
-    this.cols.width = this.cols.height = side;
+    this.cols.width = this.cols.height = side + grow * 2;
     const cctx = this.cols.getContext('2d')!;
-    for (let x = 0; x < side; x += 2) cctx.drawImage(this.rows, x, margin + bendAt((T - grow + x) % T, seconds, m.biome, true), 2, side, x, 0, 2, side);
-    const [w, h] = [m.width, m.height];
-    this.slot.width = w + DIAMOND_PAD * 2;
-    this.slot.height = h + DIAMOND_PAD * 2;
+    for (let x = 0; x < this.cols.width; x += 2) cctx.drawImage(this.rows, x, margin + bend(x - grow, true), 2, this.cols.height, x, 0, 2, this.cols.height);
+    // Each tile's piece turned and squashed as registerDiamondTileset does, into its own slot of the grid.
+    const [dw, dh] = [w.width, w.height];
+    this.slot.width = dw + DIAMOND_PAD * 2;
+    this.slot.height = dh + DIAMOND_PAD * 2;
     const sctx = this.slot.getContext('2d')!;
-    // The same turn and squash as registerDiamondTileset, so the moving diamond lies exactly where the still one did.
-    sctx.setTransform(w / 2 / T, h / 2 / T, -w / 2 / T, h / 2 / T, DIAMOND_PAD + w / 2, DIAMOND_PAD);
-    sctx.drawImage(this.cols, -grow, -grow);
     const ctx = (texture.getSourceImage() as HTMLCanvasElement).getContext('2d')!;
-    ctx.clearRect(0, 0, this.slot.width, this.slot.height);
-    ctx.drawImage(this.slot, 0, 0);
+    ctx.clearRect(0, 0, w.span * this.slot.width, w.span * this.slot.height);
+    for (let j = 0; j < w.span; j++) {
+      for (let i = 0; i < w.span; i++) {
+        sctx.setTransform(1, 0, 0, 1, 0, 0);
+        sctx.clearRect(0, 0, this.slot.width, this.slot.height);
+        sctx.setTransform(dw / 2 / T, dh / 2 / T, -dw / 2 / T, dh / 2 / T, DIAMOND_PAD + dw / 2, DIAMOND_PAD);
+        sctx.drawImage(this.cols, i * T, j * T, T + grow * 2, T + grow * 2, -grow, -grow, T + grow * 2, T + grow * 2);
+        ctx.drawImage(this.slot, i * this.slot.width, j * this.slot.height);
+      }
+    }
     texture.refresh();
   }
 }
 
 const motions = new WeakMap<Phaser.Scene, WaterMotion>();
-
-/** Moves a land's water laid from the diamond strip `diamond` (made from the picture `art`). */
-export function moveWater(scene: Phaser.Scene, diamond: string, art: string, biome: string, size: { width: number; height: number }): void {
-  let motion = motions.get(scene);
-  if (!motion) motions.set(scene, (motion = new WaterMotion(scene)));
-  motion.track({ diamond, art, biome, ...size });
-}
 
 /**
  * The moving water of a chunk whose tiles are `tiles` (top-left at world x, y),
@@ -146,12 +158,14 @@ export function moveWater(scene: Phaser.Scene, diamond: string, art: string, bio
  * land's water is not painted.
  */
 export function movingWaterLayer(scene: Phaser.Scene, tiles: readonly (readonly number[])[], x: number, y: number, biome: string, depth: number): Phaser.Tilemaps.TilemapLayer | undefined {
-  const rows = waterRows(tiles);
   const art = [biomeLook(biome).water, biomeLook('sanctum').water].find((id) => scene.textures.exists(id));
-  if (!rows || !art) return undefined;
-  const strip = waterStrip(scene, art);
-  const layer = groundLayer(scene, rows, x, y, depth, strip);
+  if (!art) return undefined;
+  const span = groundSpan(scene, art);
+  const rows = waterRows(tiles, span, x, y);
+  if (!rows) return undefined;
+  let motion = motions.get(scene);
+  if (!motion) motions.set(scene, (motion = new WaterMotion(scene)));
   const ground = PROJECTION.ground;
-  moveWater(scene, `${strip}-diamond${ground.width === 160 && ground.height === 80 ? '' : `-${ground.width}x${ground.height}`}`, art, biome, ground);
-  return layer;
+  const grid = motion.grid(art, biome, span, ground);
+  return diamondLayer(scene, rows, PROJECTION.toScreen(x, y), grid, ground).setDepth(depth);
 }

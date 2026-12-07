@@ -94,8 +94,9 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
   if (d.biome !== 'any') {
     const b = BIOMES[d.biome];
     // A biome's light tint made grounds paint lighter than their colour codes, so a ground keeps its own darkness.
-    lines.push(ground
-      ? `Biome: ${b.name}. Palette leans on its key colours and the mood of ${b.name}; keep this ground's own darkness.`
+    // Water too: Frostpeak's water painted 18 lighter than its colour code under its biome's light tint.
+    lines.push(ground || water
+      ? `Biome: ${b.name}. Palette leans on its key colours and the mood of ${b.name}; keep this ${water ? 'surface' : 'ground'}'s own darkness.`
       : `Biome: ${b.name}. Palette leans on its key colours; light tint and mood of ${b.name}.`);
   }
   const subject = [
@@ -110,7 +111,7 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
     `Mood: ${d.mood}.`,
   ].filter(Boolean);
   lines.push(`Subject: ${subject.join(' ')}`);
-  const darkness = ground ? darknessWords(d.colors.main) : undefined;
+  const darkness = ground ? darknessWords(d.colors.main) : water ? darknessWords(d.colors.main, 'surface') : undefined;
   if (darkness) lines.push(darkness);
   if (footprint) lines.push(footprintWords(footprint));
   if (ground) lines.push(`Avoid: ${STYLE.groundNegatives.join(', ')}.`);

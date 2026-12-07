@@ -7,7 +7,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
-import { EDIT_KINDS, type Footprint, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
+import { EDIT_KINDS, Tile, type Footprint, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
 import { groundCheck, groundInfo } from '../src/art-studio/ground-check.ts';
 import { BIOME_KIT } from '../src/assets/kit.ts';
 import { kitPieces } from '../src/assets/sea-cave-kit.ts';
@@ -108,6 +108,22 @@ const showGround = async (page: Page, id: string, painted: string[]) => {
   });
   await page.reload();
   await page.waitForSelector('.asset-list button');
+};
+
+/** A walkable ground tile beside the water nearest the land's spawn, for shots of a shore. */
+const byWater = (map: RegionMap): Spot => {
+  let best: Spot | undefined;
+  let far = Infinity;
+  const at = (x: number, y: number) => map.tiles[y * map.width + x];
+  for (let y = 1; y < map.height - 1; y++) {
+    for (let x = 1; x < map.width - 1; x++) {
+      if (at(x, y) !== Tile.Ground || ![at(x + 1, y), at(x - 1, y), at(x, y + 1), at(x, y - 1)].includes(Tile.Water)) continue;
+      const d = Math.hypot(x - map.spawn.x, y - map.spawn.y);
+      if (d < far) [best, far] = [{ x: x + 0.5, y: y + 0.5 }, d];
+    }
+  }
+  if (!best) throw new Error(`There is no water in ${map.def.id}.`);
+  return best;
 };
 
 const inside = (style: string, floor = 0) => (map: RegionMap): Spot => {
@@ -270,6 +286,13 @@ export const SHOTS: Shot[] = [
     region: 'frostpeak',
     weather: 'snow',
     mustSee: ['a cold, pale light', 'houses and cliffs stand on the ground'],
+  },
+  {
+    name: 'frostpeak-water',
+    about: "Frostpeak's water beside its ground, by day: the shore where the cold slate meets the dark glacial water.",
+    region: 'frostpeak',
+    at: byWater,
+    mustSee: ['dark, calm water clearly darker than the grey ground, so the shore reads at a glance', 'no bright shards or glints on the water', 'the player readable on the ground beside it'],
   },
   {
     name: 'frostpeak-upstairs',

@@ -4531,8 +4531,8 @@
   "woods-pool": {
     "file": "art/woods-pool.png",
     "kind": "tile",
-    "width": 128,
-    "height": 128
+    "width": 1024,
+    "height": 1024
   },
   "woods-rock": {
     "file": "art/woods-rock.png",

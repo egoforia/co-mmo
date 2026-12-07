@@ -1,0 +1,16 @@
+/* Loaded with try-verdicts.ts, only when a ground is selected, so the Studio's own stylesheet stays small. */
+/* The Owner's verdict on a ground and its earlier tries (try-verdicts.ts). */
+.try-verdict { display: grid; gap: 6px; margin: 4px 0 10px; font-size: 0.85rem; }
+.try-verdict h3 { margin: 4px 0 0; font-size: 0.9rem; }
+.try-buttons { display: flex; flex-wrap: wrap; gap: 6px; }
+.try-buttons [aria-pressed="true"] { outline: 2px solid var(--gold); }
+.try-verdict label { display: grid; gap: 2px; }
+.try-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.try-list li { display: grid; grid-template-columns: auto 1fr; gap: 2px 8px; }
+.try-list small { grid-column: 1 / -1; opacity: 0.8; }
+
+/* A pick of three side by side (try-verdicts.ts). */
+.try-pick { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.try-pick li { display: grid; gap: 4px; align-content: start; padding: 4px; border: 1px solid transparent; }
+.try-pick li.picked { border-color: var(--gold); }
+.try-pick img { width: 100%; aspect-ratio: 1; object-fit: cover; }

@@ -47,6 +47,24 @@ export async function readJson(req: IncomingMessage, max = MAX_BODY_BYTES): Prom
   }
 }
 
+/**
+ * Who is asking, for rate limits. A request that reaches the game through a
+ * proxy on this machine (a Cloudflare tunnel, Caddy) comes from 127.0.0.1, so
+ * every player would share one limit; for those, the address the proxy
+ * reports is used. Only a local proxy is believed: a header sent straight
+ * from the internet could say anything.
+ */
+export function clientAddress(req: IncomingMessage): string {
+  const direct = req.socket.remoteAddress ?? '';
+  if (!LOOPBACK.has(direct)) return direct;
+  const cf = req.headers['cf-connecting-ip'];
+  if (typeof cf === 'string' && cf.trim()) return cf.trim();
+  const forwarded = req.headers['x-forwarded-for'];
+  const last = (typeof forwarded === 'string' ? forwarded : '').split(',').pop()?.trim();
+  return last || direct;
+}
+const LOOPBACK = new Set(['127.0.0.1', '::1', '::ffff:127.0.0.1']);
+
 /** The session token a request carries ("Authorization: Bearer ..."), or an empty string. */
 export function bearer(req: IncomingMessage): string {
   const header = req.headers.authorization ?? '';

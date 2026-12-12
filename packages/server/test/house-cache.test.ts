@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, readlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -56,5 +56,14 @@ describe('kept kit houses for shots', () => {
     expect(existsSync(join(kept, 'whole'))).toBe(true);
     expect(existsSync(join(kept, 'cut'))).toBe(false);
     expect(existsSync(join(kept, 'empty'))).toBe(false);
+  });
+
+  it('does not use a kept-houses folder others may write in', () => {
+    const repo = fakeRepo();
+    process.env.SHOTS_CACHE = mkdtempSync(join(tmpdir(), 'house-cache-open-'));
+    chmodSync(process.env.SHOTS_CACHE, 0o777);
+    const art = mkdtempSync(join(tmpdir(), 'house-cache-art-'));
+    expect(linkKeptHouses(repo, art)).toBeUndefined();
+    expect(existsSync(join(art, 'kit-houses'))).toBe(false);
   });
 });

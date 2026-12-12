@@ -6,7 +6,7 @@
 // check (`KitHouses.info`) still redraws a house whose paintings changed.
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
@@ -46,12 +46,32 @@ export function houseHash(repoRoot: string): string {
 export const cacheRoot = (): string => resolve(process.env.SHOTS_CACHE || join(tmpdir(), 'co-mmo-shots-cache'));
 
 /**
+ * Removes kept houses whose `house.json` is missing or not whole (a run stopped
+ * while writing it), so they are drawn again instead of failing every run.
+ * Returns how many were removed.
+ */
+export function dropBrokenHouses(kept: string): number {
+  let dropped = 0;
+  for (const e of readdirSync(kept, { withFileTypes: true })) {
+    if (!e.isDirectory()) continue;
+    try {
+      JSON.parse(readFileSync(join(kept, e.name, 'house.json'), 'utf8'));
+    } catch {
+      rmSync(join(kept, e.name), { recursive: true, force: true });
+      dropped++;
+    }
+  }
+  return dropped;
+}
+
+/**
  * Links `<artDir>/kit-houses` to the kept houses for this checkout's code and
  * sheets, making the folder when it is new. Returns the folder linked to.
  */
 export function linkKeptHouses(repoRoot: string, artDir: string): string {
   const kept = join(cacheRoot(), `houses-${houseHash(repoRoot)}`);
   mkdirSync(kept, { recursive: true });
+  dropBrokenHouses(kept);
   symlinkSync(kept, join(artDir, 'kit-houses'), 'dir');
   return kept;
 }

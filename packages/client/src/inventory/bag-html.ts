@@ -1,4 +1,6 @@
 import {
+  isTonic,
+  takeWord,
   BAG_SLOTS,
   GOLD,
   ITEMS,
@@ -19,7 +21,7 @@ function ruled(item: string): boolean {
 export function useWord(item: string): string {
   const def = ITEMS[item];
   if (!def) return '';
-  return def.kind === 'book' ? 'Read' : def.heal ? 'Drink' : def.slot ? 'Wear' : def.teaches ? 'Read and learn' : ruled(item) ? 'Use' : '';
+  return def.kind === 'book' ? 'Read' : isTonic(def) ? takeWord(def) : def.slot ? 'Wear' : def.teaches ? 'Read and learn' : ruled(item) ? 'Use' : '';
 }
 
 /** What a click on a carried thing does, in a few words, for its item card. */

@@ -1,4 +1,5 @@
 import {
+  isTonic,
   DEATH_DROP_CHANCE,
   EQUIP_SLOTS,
   GOLD,
@@ -37,7 +38,7 @@ function kindWords(item: string): string {
   if (item === GOLD) return 'Coins';
   if (def.slot) return [SLOT_NAMES[def.slot], familyText(def)].filter(Boolean).join(' · ');
   if (def.kind === 'book') return 'Book';
-  if (def.heal) return 'Drink';
+  if (isTonic(def)) return def.drink?.verb === 'eat' ? 'Food' : def.drink?.verb === 'burn' ? 'Incense' : 'Drink';
   if (def.teaches) return 'Scroll';
   if (def.material) return 'Material';
   return 'Goods';

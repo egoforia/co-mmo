@@ -2400,8 +2400,8 @@
   "sanctum-pond": {
     "file": "art/sanctum-pond.png",
     "kind": "tile",
-    "width": 128,
-    "height": 128
+    "width": 1024,
+    "height": 1024
   },
   "sanctum-rock": {
     "file": "art/sanctum-rock.png",

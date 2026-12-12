@@ -190,6 +190,14 @@ export const SHOTS: Shot[] = [
     mustSee: ['the player standing in the middle, whole and the right way up', 'flagstones join without seams or gaps', 'buildings stand on the ground, not floating or sunk', 'the HUD (bars, buttons) is readable and not covering the player'],
   },
   {
+    name: 'sanctum-pond',
+    about: "The Sanctum pond beside its meadow, by day: the shore where the dark pine-slate heath meets the large southern pond.",
+    region: 'sanctum',
+    hideUi: true,
+    at: byWater,
+    mustSee: ['dark cool slate-teal water clearly set apart from the heath by colour and darkness, so the shore reads at a glance', 'long soft currents that run on from tile to tile, with no repeating dashes or faceted triangles', 'the player readable on the meadow beside it'],
+  },
+  {
     name: 'sanctum-night',
     about: 'The same spot at night: the moon, lamps and windows light the scene.',
     region: 'sanctum',

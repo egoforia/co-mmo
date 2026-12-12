@@ -35,11 +35,13 @@ export const BIOME_KIT: KitAsset[] = [
   },
   {
     id: 'sanctum-pond', name: 'Sanctum pond water', kind: 'tile', biome: 'sanctum',
-    silhouetteHook: 'deep abyssal indigo-slate sacred water with a few long soft current streaks and tiny floating ember petals',
-    body: OPEN_WATER, centerCrop: 0.5, water: true,
+    // One picture over 8x8 tiles, uncropped, so its long currents run on from tile to tile (Sanctum water round 1, try 1).
+    span: 8,
+    silhouetteHook: 'dark cool slate-teal sacred water with a few long soft current streaks and sparse cyan wishstuff glints',
+    body: OPEN_WATER, water: true,
     materials: ['sacred dark water'],
-    colors: { main: 'deep abyssal indigo-teal (#1b2a3b)', secondary: 'dark slate-blue (#263b4f)', accent: 'sparse cyan wishstuff glints and dusk-rose petals' },
-    details: ['three to five long soft current streaks, very low contrast', 'a few tiny dusk-rose petals'], mood: 'still, solemn, sacred',
+    colors: { main: 'dark cool slate-teal (#203e4d)', secondary: 'a barely darker slate-blue (#1e3b49), almost the same lightness', accent: 'sparse cyan wishstuff glints' },
+    details: ['three to five long soft current streaks, very low contrast'], mood: 'still, solemn, sacred',
   },
   {
     id: 'sanctum-blossom-tree-a', name: 'Blossom tree', kind: 'prop', biome: 'sanctum', references: ['sanctum-shrine', 'sanctum-pilgrim'],

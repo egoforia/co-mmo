@@ -39,7 +39,8 @@ shot takes 15 to 30 seconds.
    are kept between runs (`shots/house-cache.ts`) in
    `~/.cache/co-mmo-shots/houses-<hash>` (`$XDG_CACHE_HOME/co-mmo-shots` when
    that is set, or `SHOTS_CACHE`). Folders that another account owns or may
-   write in are not used, so no one else can plant houses. The
+   write in, or that sit under such a folder (other than a sticky one like
+   `/tmp`), are not used, so no one else can plant or redirect houses. The
    hash covers the house drawing code, the kit sheets and `package-lock.json`,
    so a change to any of them draws them again. `--fresh` draws them in a
    folder of its own and leaves the kept ones as they are; delete the folder

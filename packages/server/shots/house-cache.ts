@@ -61,7 +61,8 @@ function privateFolder(dir: string): boolean {
 
 /**
  * Removes kept houses whose `house.json` is missing or not whole (a run stopped
- * while writing it), so they are drawn again instead of failing every run.
+ * while writing it), or whose drawing failed, so they are drawn again instead of
+ * failing every run.
  * Returns how many were removed.
  */
 export function dropBrokenHouses(kept: string): number {
@@ -69,7 +70,9 @@ export function dropBrokenHouses(kept: string): number {
   for (const e of readdirSync(kept, { withFileTypes: true })) {
     if (!e.isDirectory()) continue;
     try {
-      JSON.parse(readFileSync(join(kept, e.name, 'house.json'), 'utf8'));
+      // A drawing that failed is tried again on the next run, as it was before houses were kept.
+      const house = JSON.parse(readFileSync(join(kept, e.name, 'house.json'), 'utf8')) as { failed?: unknown[] };
+      if (house.failed?.length) throw new Error('failed drawing');
     } catch {
       rmSync(join(kept, e.name), { recursive: true, force: true });
       dropped++;
@@ -90,10 +93,16 @@ export function linkKeptHouses(repoRoot: string, artDir: string): string | undef
     console.warn(`${dir} is not private to you (another account owns it or may write in it); drawing the kit houses fresh instead.`);
     return undefined;
   };
-  mkdirSync(root, { recursive: true, mode: 0o700 });
-  if (!privateFolder(root)) return refuse(root);
-  mkdirSync(kept, { recursive: true, mode: 0o700 });
-  if (!privateFolder(kept)) return refuse(kept);
+  try {
+    mkdirSync(root, { recursive: true, mode: 0o700 });
+    if (!privateFolder(root)) return refuse(root);
+    mkdirSync(kept, { recursive: true, mode: 0o700 });
+    if (!privateFolder(kept)) return refuse(kept);
+  } catch (err) {
+    // A home folder that can't be written (read-only, full): draw this run's houses fresh, as before.
+    console.warn(`Kit houses can't be kept in ${root} (${(err as Error).message}); drawing them fresh instead.`);
+    return undefined;
+  }
   dropBrokenHouses(kept);
   symlinkSync(kept, join(artDir, 'kit-houses'), 'dir');
   return kept;

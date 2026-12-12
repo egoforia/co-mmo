@@ -16,11 +16,23 @@ export function wouldWaste(s: RegionState, m: PlayerState, def: ItemDef, who?: s
   const hurt = !!def.heal && ch.hp < maxHp(ch);
   const tired = !!d.energy && ch.energy < maxEnergy(ch);
   const ailing = !!d.cleanse && m.statuses.some((st) => STATUSES[st.id].harmful && st.until > s.now());
-  if (hurt || tired || ailing || d.status) return undefined;
+  const better = !!d.status && helpsMore(s, m, def);
+  if (hurt || tired || ailing || better) return undefined;
   const are = who ? `${who} is` : 'You are';
+  if (d.status) return `${are} already ${STATUSES[d.status].name} for longer.`;
   if (def.heal) return `${are} already at full health.`;
   if (d.energy) return `${are} already full of energy.`;
   return who ? `${who} has no ailment to clear.` : 'You have no ailment to clear.';
+}
+
+/** Whether the tonic's status would last longer or be stronger than the one `m` has now. */
+function helpsMore(s: RegionState, m: PlayerState, def: ItemDef): boolean {
+  const d = def.drink!;
+  const now = s.now();
+  const old = statusOf(m, d.status!, now);
+  if (!old) return true;
+  const seconds = d.seconds ?? STATUSES[d.status!].seconds;
+  return old.until < now + seconds * 1000 || (d.amount ?? 0) > (old.amount ?? 0);
 }
 
 /** Gives `m` everything the tonic does; `by` is whoever gave it (themselves when drinking). */

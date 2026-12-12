@@ -49,9 +49,14 @@ export function houseHash(repoRoot: string): string {
  */
 export const cacheRoot = (): string => resolve(process.env.SHOTS_CACHE || join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'co-mmo-shots'));
 
-/** True when the kept-houses folder belongs to whoever runs the shots (always, where there are no owners). */
-function ownFolder(dir: string): boolean {
-  return typeof process.getuid !== 'function' || statSync(dir).uid === process.getuid();
+/**
+ * True when a kept-houses folder belongs to whoever runs the shots and no one else
+ * may write in it (always true where there are no owners, as on Windows).
+ */
+function privateFolder(dir: string): boolean {
+  if (typeof process.getuid !== 'function') return true;
+  const st = statSync(dir);
+  return st.uid === process.getuid() && (st.mode & 0o022) === 0;
 }
 
 /**
@@ -76,17 +81,19 @@ export function dropBrokenHouses(kept: string): number {
 /**
  * Links `<artDir>/kit-houses` to the kept houses for this checkout's code and
  * sheets, making the folder when it is new. Returns the folder linked to, or
- * undefined (nothing linked) when the folder belongs to another account.
+ * undefined (nothing linked) when a folder is not private to whoever runs the shots.
  */
 export function linkKeptHouses(repoRoot: string, artDir: string): string | undefined {
   const root = cacheRoot();
-  mkdirSync(root, { recursive: true, mode: 0o700 });
   const kept = join(root, `houses-${houseHash(repoRoot)}`);
-  mkdirSync(kept, { recursive: true, mode: 0o700 });
-  if (!ownFolder(root) || !ownFolder(kept)) {
-    console.warn(`${kept} belongs to another account; drawing the kit houses fresh instead.`);
+  const refuse = (dir: string) => {
+    console.warn(`${dir} is not private to you (another account owns it or may write in it); drawing the kit houses fresh instead.`);
     return undefined;
-  }
+  };
+  mkdirSync(root, { recursive: true, mode: 0o700 });
+  if (!privateFolder(root)) return refuse(root);
+  mkdirSync(kept, { recursive: true, mode: 0o700 });
+  if (!privateFolder(kept)) return refuse(kept);
   dropBrokenHouses(kept);
   symlinkSync(kept, join(artDir, 'kit-houses'), 'dir');
   return kept;

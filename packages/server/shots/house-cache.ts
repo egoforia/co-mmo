@@ -6,9 +6,9 @@
 // check (`KitHouses.info`) still redraws a house whose paintings changed.
 
 import { createHash } from 'node:crypto';
-import { accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { homedir } from 'node:os';
-import { join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 /** Folders and files whose contents decide how a kit house is drawn, from the repo root. */
 export const HOUSE_INPUTS = [
@@ -60,6 +60,22 @@ function privateFolder(dir: string): boolean {
 }
 
 /**
+ * True when no other account can swap out a folder on the way to `dir`: every folder
+ * above it belongs to whoever runs the shots or to root, and is either closed to
+ * others' writes or sticky (like /tmp, where others can't rename what isn't theirs).
+ */
+function safeAncestors(dir: string): boolean {
+  if (typeof process.getuid !== 'function') return true;
+  const me = process.getuid();
+  for (let d = dirname(dir); ; d = dirname(d)) {
+    const st = statSync(d);
+    if (st.uid !== me && st.uid !== 0) return false;
+    if ((st.mode & 0o022) !== 0 && (st.mode & 0o1000) === 0) return false;
+    if (dirname(d) === d) return true;
+  }
+}
+
+/**
  * Removes kept houses whose `house.json` is missing or not whole (a run stopped
  * while writing it), or whose drawing failed, so they are drawn again instead of
  * failing every run.
@@ -87,14 +103,19 @@ export function dropBrokenHouses(kept: string): number {
  * undefined (nothing linked) when a folder is not private to whoever runs the shots.
  */
 export function linkKeptHouses(repoRoot: string, artDir: string): string | undefined {
-  const root = cacheRoot();
-  const kept = join(root, `houses-${houseHash(repoRoot)}`);
+  const name = `houses-${houseHash(repoRoot)}`;
+  let root = cacheRoot();
+  let kept = join(root, name);
   const refuse = (dir: string) => {
-    console.warn(`${dir} is not private to you (another account owns it or may write in it); drawing the kit houses fresh instead.`);
+    console.warn(`${dir} is not private to you (another account owns it or a folder above it, or may write in it); drawing the kit houses fresh instead.`);
     return undefined;
   };
   try {
     mkdirSync(root, { recursive: true, mode: 0o700 });
+    // Work on the real path, so a link swapped in later can't redirect the run.
+    root = realpathSync(root);
+    kept = join(root, name);
+    if (!safeAncestors(root)) return refuse(dirname(root));
     if (!privateFolder(root)) return refuse(root);
     mkdirSync(kept, { recursive: true, mode: 0o700 });
     if (!privateFolder(kept)) return refuse(kept);

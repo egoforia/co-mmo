@@ -74,6 +74,19 @@ tunnel (`cloudflared tunnel login`, `cloudflared tunnel create co-mmo`, then a
 DNS route to it) keeps the same address across restarts; set `PUBLIC_URL` to
 it once.
 
+The Owner's named tunnel is `hush` (`https://hush.egoforia.com.br`). Its run
+token lives at `~/.config/cloudflared/hush.token` (from Cloudflare > Zero
+Trust > Networks > Tunnels > hush). From the repo folder:
+
+```sh
+npm run tunnel          # on (runs in the background, log ~/cloudflared-hush.log)
+npm run tunnel:status   # is it on?
+npm run tunnel:stop     # off
+```
+
+`TUNNEL_TOKEN_FILE` and `TUNNEL_LOG` point it at another tunnel or log. The
+tunnel does not come back after a reboot; run `npm run tunnel` again.
+
 ## A small VPS (Docker)
 
 Pick a provider with a data centre near the players (São Paulo for Brazil),

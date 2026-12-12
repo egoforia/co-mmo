@@ -3,12 +3,13 @@ import type { EquipSlot } from '@co-mmo/shared';
 // Dragging in the bag (inventory refactor, step 5), with pointer events so a
 // mouse, a pen and a finger all work: drag a stack to another cell (move,
 // merge or swap), onto a worn slot (wear), or a worn piece onto the grid
-// (take off), or out of the window (drop on the ground). A touch held still opens the item menu instead. The window is
+// (take off), onto a belt key outside the window (docs/inventory.md, The
+// belt), or out of the window (drop on the ground). A touch held still opens the item menu instead. The window is
 // redrawn whenever the character changes, so everything listens on the
 // window's root, which stays.
 
-/** One end of a drag: a bag cell by its place, or a worn slot. */
-export type DragEnd = { index: number } | { slot: EquipSlot };
+/** One end of a drag: a bag cell by its place, a worn slot, or a belt key (only ever a drop). */
+export type DragEnd = { index: number } | { slot: EquipSlot } | { belt: number };
 
 /** How far the pointer must move before a press becomes a drag, in pixels. */
 const DRAG_START = 6;
@@ -17,6 +18,8 @@ const LONG_PRESS_MS = 500;
 
 /** The drag end an element stands for: a cell in the grid, or a doll slot (worn or empty). */
 export function dragEnd(el: Element | null): DragEnd | undefined {
+  const belt = el?.closest<HTMLElement>('#belt [data-belt]');
+  if (belt) return { belt: Number(belt.dataset.belt) };
   const cell = el?.closest<HTMLElement>('.bag-grid > .cell');
   if (cell) return { index: [...cell.parentElement!.children].indexOf(cell) };
   const doll = el?.closest<HTMLElement>('.doll-slot');
@@ -120,8 +123,9 @@ export class BagDrag {
 
   /** The cell or doll slot under the pointer that would take the drop, if any. */
   private target(e: PointerEvent): HTMLElement | null {
-    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.bag-grid > .cell, .doll-slot') ?? null;
-    const to = el && this.root.contains(el) ? dragEnd(el) : undefined;
+    const el = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('.bag-grid > .cell, .doll-slot, #belt [data-belt]') ?? null;
+    // The belt sits outside the bag window; every other end is inside it.
+    const to = el && (this.root.contains(el) || el.matches('#belt [data-belt]')) ? dragEnd(el) : undefined;
     return to && this.press && this.actions.accepts(this.press.from, to) ? el : null;
   }
 

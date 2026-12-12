@@ -104,6 +104,15 @@ describe('tonics that do more than heal', () => {
     expect(statuses('a').find((s) => s.id === 'graced')?.by).toBeUndefined();
   });
 
+  it('a Gloam Cordial over a Bellkeeper\'s Grace makes it nobody\'s', () => {
+    const { statuses, use, clock } = setup();
+    statuses('a').push({ id: 'graced', until: clock.now + 1500, by: 'b', amount: 4 });
+    use('gloam-cordial');
+    const grace = statuses('a').find((s) => s.id === 'graced')!;
+    expect(grace.by).toBeUndefined();
+    expect(grace.amount).toBe(5);
+  });
+
   it('an Ashwort Purge clears ailments, and is kept when there are none', () => {
     const { region, statuses, use, clock, mara } = setup();
     use('ashwort-purge');

@@ -50,6 +50,11 @@ export function takeTonic(s: RegionState, m: PlayerState, def: ItemDef): void {
   }
   if (d.energy) ch.energy = Math.min(maxEnergy(ch), ch.energy + d.energy);
   if (d.cleanse) cleanse(m);
-  if (d.status) afflictPlayer(s, m, d.status, d.seconds, d.amount !== undefined ? { amount: d.amount } : {});
+  if (d.status && afflictPlayer(s, m, d.status, d.seconds, d.amount !== undefined ? { amount: d.amount } : {})) {
+    // A tonic that lengthens a Bellkeeper's Grace makes it nobody's: it no
+    // longer blocks their next cast or rings as their Overtone.
+    const st = statusOf(m, d.status, now);
+    if (st) delete st.by;
+  }
   m.dirty = true;
 }

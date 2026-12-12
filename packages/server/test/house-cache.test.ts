@@ -1,8 +1,8 @@
-import { mkdirSync, mkdtempSync, readlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
-import { houseHash, linkKeptHouses } from '../shots/house-cache.ts';
+import { dropBrokenHouses, houseHash, linkKeptHouses } from '../shots/house-cache.ts';
 
 /** A tiny pretend checkout with one file in each kind of house input. */
 function fakeRepo(): string {
@@ -44,5 +44,17 @@ describe('kept kit houses for shots', () => {
     const kept = linkKeptHouses(repo, art);
     expect(kept).toBe(join(process.env.SHOTS_CACHE, `houses-${houseHash(repo)}`));
     expect(readlinkSync(join(art, 'kit-houses'))).toBe(kept);
+  });
+
+  it('draws again a kept house whose house.json was cut short, and keeps the whole ones', () => {
+    const kept = mkdtempSync(join(tmpdir(), 'house-cache-broken-'));
+    for (const [key, text] of [['whole', '{"views":[]}'], ['cut', '{"views":['], ['empty', null]] as const) {
+      mkdirSync(join(kept, key));
+      if (text !== null) writeFileSync(join(kept, key, 'house.json'), text);
+    }
+    expect(dropBrokenHouses(kept)).toBe(2);
+    expect(existsSync(join(kept, 'whole'))).toBe(true);
+    expect(existsSync(join(kept, 'cut'))).toBe(false);
+    expect(existsSync(join(kept, 'empty'))).toBe(false);
   });
 });

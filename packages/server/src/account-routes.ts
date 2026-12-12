@@ -1,7 +1,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { WishError, isCalling, isRace, startCharacter, validateName, type PlayerInfo } from '@co-mmo/shared';
 import { cleanEmail, type Auth } from './auth.ts';
-import { json, readJson, type Authenticate } from './http.ts';
+import { clientAddress, json, readJson, type Authenticate } from './http.ts';
 import { StoreError, type Account, type Store } from './store.ts';
 import type { Updater } from './updates.ts';
 import type { Wishes } from './wishes.ts';
@@ -75,7 +75,7 @@ export async function handleAccount(req: IncomingMessage, res: ServerResponse, p
       }
     }
     if (email) {
-      notes.push(await auth.confirmEmail(account, email, req.socket.remoteAddress ?? '').catch((err: Error) => `We could not send the email: ${err.message}`));
+      notes.push(await auth.confirmEmail(account, email, clientAddress(req)).catch((err: Error) => `We could not send the email: ${err.message}`));
     }
     return json(res, 200, { token, player: publicInfo(account), notes }), true;
   }

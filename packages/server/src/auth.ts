@@ -6,6 +6,7 @@
 
 import { createHash, randomBytes } from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { clientAddress } from './http.ts';
 import { StoreError, type Account, type LoginProvider, type Store } from './store.ts';
 
 /** How long a sign-in or confirm link works. */
@@ -205,7 +206,7 @@ export class Auth {
   /** Handles the sign-in routes; false when the path is not one of them. */
   async handle(req: IncomingMessage, res: ServerResponse, url: URL, json: Json, readJson: ReadJson, account: Account | undefined): Promise<boolean> {
     const path = url.pathname;
-    const client = req.socket.remoteAddress ?? '';
+    const client = clientAddress(req);
     if (path === '/api/auth/options' && req.method === 'GET') {
       json(res, 200, this.providers());
       return true;

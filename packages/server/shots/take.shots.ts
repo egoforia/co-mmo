@@ -25,6 +25,8 @@ const out = resolve(process.env.SHOTS_OUT ?? resolve(root, 'shot-results/now'));
 const only = (process.env.SHOTS_ONLY ?? '').split(',').map((s) => s.trim()).filter(Boolean);
 /** The longest the page is left to settle before the picture: a browser without a graphics card draws slowly. */
 const SETTLE_MS = Number(process.env.SHOTS_SETTLE_MS) || 20_000;
+/** The longest the game may take to load and show the player at the spot: ~700 pictures load first, slowly on a busy machine. */
+const ARRIVE_MS = Number(process.env.SHOTS_ARRIVE_MS) || 90_000;
 /** The screen has settled when less than this share changes in a second (idle sway and water keep moving). */
 const STILL = 0.01;
 
@@ -78,20 +80,34 @@ beforeAll(async () => {
 /** Seconds since `started`, for the run's timing lines. */
 const seconds = (started: number): string => `${((Date.now() - started) / 1000).toFixed(1)} s`;
 
-/** Chromium as Playwright installs it, or the copy cloud sessions have when Playwright's own is missing. */
+/**
+ * A Chromium to take the shots with: SHOTS_CHROME when set, else Playwright's own,
+ * else the copy cloud sessions have. Says plainly what to do when there is none.
+ */
 async function launch(): Promise<Browser> {
   // Without a graphics card, Chromium's default software drawing leaves a see-through hole in the
-  // game's canvas wherever the mini map's canvas composites; SwiftShader draws it whole.
-  const args = ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
-  try {
-    // SHOTS_CHROME: a Chromium of your own, when Playwright's own browser is not installed (a laptop).
-    return await chromium.launch({ args, ...(process.env.SHOTS_CHROME ? { executablePath: process.env.SHOTS_CHROME } : {}) });
-  } catch (err) {
-    const cloud = '/opt/pw-browsers/chromium';
-    if (!existsSync(cloud)) throw err;
-    return chromium.launch({ executablePath: cloud, args: [...args, '--headless=new', '--no-sandbox'] });
+  // game's canvas wherever the mini map's canvas composites; SwiftShader draws it whole. SHOTS_GL=1
+  // draws with the machine's real graphics card instead: faster on a laptop, but check the mini map.
+  const args = process.env.SHOTS_GL ? ['--use-angle=gl', '--ignore-gpu-blocklist'] : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
+  const tries: { name: string; options: Parameters<typeof chromium.launch>[0] }[] = [];
+  const own = process.env.SHOTS_CHROME;
+  if (own) tries.push({ name: `SHOTS_CHROME (${own})`, options: { executablePath: own, args: [...args, '--headless=new'] } });
+  tries.push({ name: "Playwright's own Chromium", options: { args } });
+  const cloud = '/opt/pw-browsers/chromium';
+  if (existsSync(cloud)) tries.push({ name: cloud, options: { executablePath: cloud, args: [...args, '--headless=new', '--no-sandbox'] } });
+  const failed: string[] = [];
+  for (const t of tries) {
+    try {
+      return await chromium.launch(t.options);
+    } catch (err) {
+      failed.push(`${t.name}: ${(err as Error).message.split('\n')[0]}`);
+    }
   }
+  throw new Error(`No Chromium could start for the shots. Run \`npx playwright install chromium\` once (needed after Playwright updates), or set SHOTS_CHROME to a Chrome or Chromium you have.\n${failed.join('\n')}`);
 }
+
+/** How a shot that never loaded is marked in shots.json, so the report can list it first. */
+const NEVER_LOADED = 'Never loaded:';
 
 /** Hides the game's windows and HUD, for shots of the world itself. */
 const NO_UI = '#hud, #stats, #chat, #mini-map, #keys, #abilities, #quests, #party, #party-invite, #sound-panel, #toast, .window { display: none !important; }';
@@ -130,7 +146,7 @@ async function arrived(page: Page, spot: Spot): Promise<boolean> {
         return Math.abs(Number(m[1]) - x) <= 1 && Math.abs(Number(m[2]) - y) <= 1 && onFloor;
       },
       { x: spot.x, y: spot.y, floor: spot.floor ?? 0 },
-      { timeout: 30_000 },
+      { timeout: ARRIVE_MS },
     )
     .then(() => true, () => false);
 }
@@ -138,6 +154,8 @@ async function arrived(page: Page, spot: Spot): Promise<boolean> {
 afterAll(async () => {
   await browser?.close();
   if (!taken.length) return;
+  const unloaded = taken.filter((t) => t.problems.some((p) => p.startsWith(NEVER_LOADED))).map((t) => t.name);
+  if (unloaded.length) console.warn(`\nThese shots never finished loading; take them again before judging them: ${unloaded.join(', ')}.`);
   writeFileSync(resolve(out, 'shots.json'), JSON.stringify({ at: new Date().toISOString(), shots: taken }, null, 2));
   await contactSheet(taken.map((t) => ({ name: t.name, file: resolve(out, t.file) })), resolve(out, 'contact-sheet.png'));
 }, 120_000);
@@ -222,7 +240,10 @@ async function take(shot: Shot): Promise<Taken> {
       await page.waitForSelector('#game canvas', { timeout: 30_000 });
       const there = await arrived(page, spot);
       loadTime = seconds(opened);
-      if (!there) problems.push(`The page never showed the player at ${spot.x}, ${spot.y} on floor ${spot.floor ?? 0}; the server may have moved them.`);
+      if (!there) {
+        problems.push(`${NEVER_LOADED} The page never showed the player at ${spot.x}, ${spot.y} on floor ${spot.floor ?? 0} within ${ARRIVE_MS / 1000} s: the game was still loading (a busy machine; try SHOTS_ARRIVE_MS) or the server moved them.`);
+        console.warn(`${shot.name}: the game never showed the player within ${ARRIVE_MS / 1000} s; this picture may show a half-loaded or dark screen.`);
+      }
       if (shot.hideUi) await page.addStyleTag({ content: NO_UI });
     }
     // Pictures load and the light eases in after the page opens; wait until the screen holds still.

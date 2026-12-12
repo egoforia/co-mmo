@@ -29,7 +29,7 @@ shot takes 15 to 30 seconds.
 | `SHOTS_SETTLE_MS` | 20000 | How long the screen is left to hold still before the picture. |
 | `SHOTS_CHROME` | | A Chrome or Chromium of your own, tried first (with `--headless=new`). Otherwise Playwright's own Chromium, then the cloud copy at `/opt/pw-browsers/chromium`. When none starts, the run says to run `npx playwright install chromium`, which is needed again after each Playwright update. |
 | `SHOTS_GL=1` | off | Draws with the machine's graphics card instead of SwiftShader: much faster on a laptop, but the mini map may leave a see-through square. Check the mini map before trusting a GL shot. |
-| `SHOTS_CACHE` | `$TMPDIR/co-mmo-shots-cache` | Where kept kit houses live. |
+| `SHOTS_CACHE` | `~/.cache/co-mmo-shots` | Where kept kit houses live. |
 
 ## What a run does
 
@@ -37,7 +37,8 @@ shot takes 15 to 30 seconds.
 2. Starts one game server with the offline God and no painter, and draws every
    kit house the shots need, so no shot catches a house half drawn. Houses
    are kept between runs (`shots/house-cache.ts`) in
-   `$TMPDIR/co-mmo-shots-cache/houses-<hash>`, or under `SHOTS_CACHE`; the
+   `~/.cache/co-mmo-shots/houses-<hash>` (your own, so no other account on
+   the machine can plant houses), or under `SHOTS_CACHE`; the
    hash covers the house drawing code, the kit sheets and `package-lock.json`,
    so a change to any of them draws them again, and so does `--fresh`. Drawing
    the Sanctum's houses takes about 50 s on a 4-core machine and minutes on a

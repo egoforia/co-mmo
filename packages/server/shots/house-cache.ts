@@ -6,7 +6,7 @@
 // check (`KitHouses.info`) still redraws a house whose paintings changed.
 
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
+import { accessSync, constants, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
@@ -98,6 +98,8 @@ export function linkKeptHouses(repoRoot: string, artDir: string): string | undef
     if (!privateFolder(root)) return refuse(root);
     mkdirSync(kept, { recursive: true, mode: 0o700 });
     if (!privateFolder(kept)) return refuse(kept);
+    // A kept folder that can't take new houses would make drawing fail later, after the link is in place.
+    accessSync(kept, constants.W_OK);
     dropBrokenHouses(kept);
   } catch (err) {
     // A home folder that can't be written (read-only, full, a kept folder we may not clean): draw this run's houses fresh, as before.

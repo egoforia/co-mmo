@@ -82,11 +82,12 @@ export class Paths {
       // Grace heals a little every tick; what goes past full may ring as Overtone.
       const grace = statusOf(p, 'graced', now);
       const by = grace?.by ? this.s.players.get(grace.by) : undefined;
-      if (grace?.amount && by) {
+      // Grace keeps healing after its giver leaves; only Overtone needs them here.
+      if (grace?.amount) {
         const before = ch.hp;
         const add = grace.amount * TICK_SECONDS;
         ch.hp = Math.min(maxHp(ch), ch.hp + add);
-        this.overheal(by, p, add - (ch.hp - before));
+        if (by) this.overheal(by, p, add - (ch.hp - before));
       }
       // Barkskin: a full Resolve keeps the Warden healing, even in a fight.
       if (knowsPassive(ch, 'barkskin') && this.gauges.pips(p) >= 5 && ch.hp < maxHp(ch)) {

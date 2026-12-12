@@ -20,6 +20,7 @@
     "test": "vitest run",
     "playtest": "vitest run -c vitest.playtest.config.ts",
     "shots": "node scripts/shots.mjs",
+    "worktree": "node scripts/worktree.mjs",
     "netbench": "vitest run -c vitest.netbench.config.ts --silent=false",
     "typecheck": "tsc -p packages/shared && tsc -p packages/server && tsc -p packages/client",
     "lint": "eslint",

@@ -1,0 +1,52 @@
+// Gives a second checkout of the repo (a git worktree, or the commit shots
+// compare with) installed packages without installing them again: every
+// package is linked from the main checkout's node_modules, except the game's
+// own @co-mmo/{shared,server,client}, which point at the second checkout's
+// own packages. Without that, Node finds the main checkout's node_modules
+// above a worktree inside the repo and runs the main checkout's code.
+
+import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+/** The game's own workspace packages. */
+export const OWN_PACKAGES = ['shared', 'server', 'client'];
+
+/** True when both checkouts install exactly the same packages, so links are safe. */
+export function sameLock(mainRoot, dir) {
+  return readFileSync(resolve(mainRoot, 'package-lock.json'), 'utf8') === readFileSync(resolve(dir, 'package-lock.json'), 'utf8');
+}
+
+/** Links `dir/node_modules` to `mainRoot`'s packages, with @co-mmo/* pointing at `dir`'s own. Does nothing when it exists. */
+export function linkModules(mainRoot, dir) {
+  const modules = resolve(dir, 'node_modules');
+  if (existsSync(modules)) return;
+  mkdirSync(modules);
+  for (const name of readdirSync(resolve(mainRoot, 'node_modules'))) {
+    // Caches (ESLint, Vite, shots) stay apart, so two checkouts don't read each other's.
+    if (name === '@co-mmo' || name === '.cache') continue;
+    symlinkSync(resolve(mainRoot, 'node_modules', name), resolve(modules, name));
+  }
+  mkdirSync(resolve(modules, '@co-mmo'));
+  for (const pkg of OWN_PACKAGES) symlinkSync(resolve(dir, 'packages', pkg), resolve(modules, '@co-mmo', pkg));
+  for (const pkg of OWN_PACKAGES) {
+    const own = resolve(mainRoot, 'packages', pkg, 'node_modules');
+    if (existsSync(own) && !existsSync(resolve(dir, 'packages', pkg, 'node_modules'))) symlinkSync(own, resolve(dir, 'packages', pkg, 'node_modules'));
+  }
+}
+
+/**
+ * Why `root` would run another checkout's game code, or undefined when it runs its own:
+ * its @co-mmo packages must be its own packages.
+ */
+export function foreignModules(root) {
+  for (const pkg of OWN_PACKAGES) {
+    const link = resolve(root, 'node_modules', '@co-mmo', pkg);
+    if (!existsSync(link)) {
+      return `${root} has no node_modules/@co-mmo/${pkg}, so Node would find another checkout's packages above it. In a git worktree, run \`npm run worktree -- --link\` there (or \`npm ci\`).`;
+    }
+    if (realpathSync(link) !== realpathSync(resolve(root, 'packages', pkg))) {
+      return `node_modules/@co-mmo/${pkg} points at ${realpathSync(link)}, not this checkout's packages/${pkg}. Run \`npm ci\` here, or \`npm run worktree -- --link\` in a worktree.`;
+    }
+  }
+  return undefined;
+}

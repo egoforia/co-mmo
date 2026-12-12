@@ -24,6 +24,7 @@
     "netbench": "vitest run -c vitest.netbench.config.ts --silent=false",
     "typecheck": "tsc -p packages/shared && tsc -p packages/server && tsc -p packages/client",
     "lint": "eslint",
+    "check": "node scripts/check.mjs",
     "anchors": "npm run anchors -w @co-mmo/server --",
     "balance": "npm run balance -w @co-mmo/server --",
     "game-art": "npm run game-art -w @co-mmo/server",

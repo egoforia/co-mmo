@@ -229,11 +229,15 @@ export interface HotbarMessage {
   slots: string[];
 }
 
-/** Point the belt's keys Q, R and F at tonics: an item id per key, or '' for none. The server checks each is a tonic. */
-export interface BeltMessage {
-  t: 'belt';
-  slots: string[];
-}
+/**
+ * The belt's pouch (keys Q, R and F): put the bag's stack at `from` on key
+ * `key`, take a key's stack back into the bag, or take one tonic from it
+ * (for `target`, a player close by, when given).
+ */
+export type BeltMessage =
+  | { t: 'belt'; action: 'put'; from: number; key: number }
+  | { t: 'belt'; action: 'take'; key: number }
+  | { t: 'belt'; action: 'use'; key: number; target?: string };
 
 /** Use a learned ability on `target`: a creature id for attacks, a player id for heals and buffs; the server falls back when it is out of range. */
 export interface AbilityMessage {

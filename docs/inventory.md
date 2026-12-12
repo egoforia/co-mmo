@@ -79,15 +79,20 @@ while Poisoned. Taking one is `server/src/region/drinks.ts`.
 
 ## The belt
 
-Three keys, **Q, R and F**, each point at a kind of tonic in the bag
-(`Character.belt`, `shared/src/rpg/belt.ts`). The belt holds nothing: the
-tonics stay in the bag, take its slots and drop with it when you fall; the
-belt keeps its setup. A belt key sends the same `use` a bag click does, so
-the 2-a-second cap covers both. Shift with a belt key gives the tonic to the
-picked player within 4 tiles. An empty key, or one whose tonic ran out, says
-so in the log. Keys are read by where they sit (`KeyQ`, `KeyR`, `KeyF`), so
-they work on any keyboard layout. The client side is
-`client/src/inventory/belt-keys.ts`; the server takes a `belt` message.
+A pouch of three stacks outside the bag, one on each of the keys **Q, R and
+F** (`Character.belt`, `shared/src/rpg/belt.ts`; egoforia chose a pouch over
+pointers, and anything usable, on 2026-12-12). It holds tonics, scrolls and
+tools, never gear, materials or coins. Its stacks take no bag slots. When its
+wearer falls the pouch has its own 15% chance to drop, with all in it
+(`rollDeathDrops`), and the "If you fall here" line says so.
+
+A `belt` message puts the bag's stack on a key (topping up the same thing to
+a full stack, or swapping a different one into the bag's place), takes a
+key's stack back into the bag as far as it fits, or uses one from a key. Use
+goes through the same `useItem` as a bag click, so the 2-a-second cap covers
+both; Shift with a belt key gives a tonic to the picked player within 4
+tiles. Keys are read by where they sit (`KeyQ`, `KeyR`, `KeyF`), so they work
+on any keyboard layout. The client side is `client/src/inventory/belt-keys.ts`.
 
 ## Code
 

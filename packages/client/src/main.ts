@@ -478,7 +478,7 @@ function play(token: string): void {
     stopBeltKeys?.();
     stopBeltKeys = listenForBeltKeys({
       character: () => character,
-      use: (item, target) => connection.send({ t: 'use', item, ...(target ? { target } : {}) }),
+      send: (m) => connection.send(m),
       playerTarget: () => scene?.playerTarget,
       say: (text) => chat?.add({ kind: 'system', text }),
     });

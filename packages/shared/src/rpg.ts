@@ -11,7 +11,7 @@ import type { RaceId } from './races.ts';
 import type { MonsterSkill } from './monster-gear.ts';
 import { maxEnergy, maxHp } from './rpg/attributes.ts';
 import { chooseCalling, levelUpStats } from './rpg/callings.ts';
-import { BELT_SIZE, loadBelt } from './rpg/belt.ts';
+import { emptyBelt, loadBelt } from './rpg/belt.ts';
 import { HOTBAR_SIZE, learnAbility, settleSkills, upgradeHotbar } from './rpg/skills.ts';
 import { ABILITIES, addsWeapon, type AbilityDef } from './rpg/abilities.ts';
 import { settlePathSkills } from './rpg/paths.ts';
@@ -57,7 +57,7 @@ export function newCharacter(): Character {
     equipment: {},
     abilities: [],
     hotbar: Array<string>(HOTBAR_SIZE).fill(''),
-    belt: Array<string>(BELT_SIZE).fill(''),
+    belt: emptyBelt(),
     creatorXp: 0,
     creatorLevel: 1,
     freePoints: 0,

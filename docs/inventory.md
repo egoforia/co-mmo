@@ -77,6 +77,18 @@ A tonic is an item with `heal`, a `drink` effect, or both (`isTonic` in
 (full health, full energy, no ailment) and keeps it in the bag; heals do less
 while Poisoned. Taking one is `server/src/region/drinks.ts`.
 
+## The belt
+
+Three keys, **Q, R and F**, each point at a kind of tonic in the bag
+(`Character.belt`, `shared/src/rpg/belt.ts`). The belt holds nothing: the
+tonics stay in the bag, take its slots and drop with it when you fall; the
+belt keeps its setup. A belt key sends the same `use` a bag click does, so
+the 2-a-second cap covers both. Shift with a belt key gives the tonic to the
+picked player within 4 tiles. An empty key, or one whose tonic ran out, says
+so in the log. Keys are read by where they sit (`KeyQ`, `KeyR`, `KeyF`), so
+they work on any keyboard layout. The client side is
+`client/src/inventory/belt-keys.ts`; the server takes a `belt` message.
+
 ## Code
 
 | Part | Where |

@@ -66,6 +66,7 @@ export function isClientMessage(value: unknown): value is ClientMessage {
   if (m.t === 'chooseCalling') return isRace(m.race) && isCalling(m.calling);
   if (m.t === 'choosePath') return isId(m.npc) && isId(m.path);
   if (m.t === 'ability') return isId(m.ability) && (m.target === undefined || isId(m.target));
+  if (m.t === 'belt') return Array.isArray(m.slots) && m.slots.length <= 3 && m.slots.every((s) => s === '' || isItemId(s));
   if (m.t === 'hotbar') return Array.isArray(m.slots) && m.slots.length <= 6 && m.slots.every((s) => s === '' || isId(s));
   if (m.t === 'craft') return m.stop === true || (isId(m.recipe) && (m.lean === undefined || isStat(m.lean)) && (m.count === undefined || isMakeCount(m.count)));
   if (m.t === 'shop') {

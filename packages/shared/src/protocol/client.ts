@@ -229,6 +229,12 @@ export interface HotbarMessage {
   slots: string[];
 }
 
+/** Point the belt's keys Q, R and F at tonics: an item id per key, or '' for none. The server checks each is a tonic. */
+export interface BeltMessage {
+  t: 'belt';
+  slots: string[];
+}
+
 /** Use a learned ability on `target`: a creature id for attacks, a player id for heals and buffs; the server falls back when it is out of range. */
 export interface AbilityMessage {
   t: 'ability';
@@ -291,6 +297,7 @@ export type ClientMessage =
   | ChoosePathMessage
   | AbilityMessage
   | HotbarMessage
+  | BeltMessage
   | CraftMessage
   | ShopMessage
   | TradeActionMessage

@@ -642,6 +642,9 @@ export class Region {
       case 'hotbar':
         this.kit.arrangeHotbar(p, message.slots);
         break;
+      case 'belt':
+        this.kit.arrangeBelt(p, message.slots);
+        break;
       case 'craft':
         if (message.stop) this.making.stop(p, p.making ? 'You stop making things.' : undefined);
         else this.making.start(p, message.recipe!, message.lean, message.count);

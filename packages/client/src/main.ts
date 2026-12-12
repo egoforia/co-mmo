@@ -25,6 +25,7 @@ import { FallenUi } from './fallen-ui.ts';
 import { GaugeUi } from './gauge-ui.ts';
 import { LIT, LIT_FIGURE, LitFigurePipeline, LitPipeline } from './lit-pipeline.ts';
 import { handler } from './async-handler.ts';
+import { listenForBeltKeys } from './inventory/belt-keys.ts';
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -150,6 +151,8 @@ function play(token: string): void {
   soundControls(sound);
   void sound.refresh(true);
   let character: Character | null = null;
+  /** Stops the belt's keys listening (a new game sets them up again). */
+  let stopBeltKeys: (() => void) | undefined;
   /** The tool in hand while gathering at a spot. */
   let gatheringWith: string | undefined;
   /** The tool in hand while making things (crafting/making.ts). */
@@ -472,6 +475,13 @@ function play(token: string): void {
     rpg.statusIcon = statusIcon;
     loot = new LootUi({ send: (m) => connection.send(m), typing: () => isTyping() || isEditing() });
     stash = new StashUi({ send: (m) => connection.send(m) });
+    stopBeltKeys?.();
+    stopBeltKeys = listenForBeltKeys({
+      character: () => character,
+      use: (item, target) => connection.send({ t: 'use', item, ...(target ? { target } : {}) }),
+      playerTarget: () => scene?.playerTarget,
+      say: (text) => chat?.add({ kind: 'system', text }),
+    });
     if (!trackedHooked) onTrackedChange(() => rpg?.refreshQuests());
     trackedHooked = true;
     kit = new KitUi(welcome.character, {

@@ -112,3 +112,24 @@ describe('tonics that do more than heal', () => {
     expect(itemCount(region.character('a')!, 'memory-tonic')).toBe(2);
   });
 });
+
+describe('the belt', () => {
+  it('is set by a belt message and refused for things that are not tonics', () => {
+    const { region, mara } = setup();
+    region.handle('a', { t: 'belt', slots: ['memory-tonic', 'gloam-cordial', 'barkiron-philter'] });
+    expect(region.character('a')!.belt).toEqual(['memory-tonic', 'gloam-cordial', 'barkiron-philter']);
+    region.handle('a', { t: 'belt', slots: ['bible'] });
+    expect(region.character('a')!.belt).toEqual(['memory-tonic', 'gloam-cordial', 'barkiron-philter']);
+    expect(notices(mara)).toContain('Only tonics go on your belt: things you drink, eat or burn.');
+  });
+
+  it('a belt key and a bag click share the two-a-second cap', () => {
+    const { region, clock } = setup();
+    region.handle('a', { t: 'belt', slots: ['tonic'] });
+    clock.now += ITEM_USE_MS;
+    region.handle('a', { t: 'use', item: region.character('a')!.belt[0]! });
+    region.handle('a', { t: 'use', item: 'memory-tonic' });
+    expect(itemCount(region.character('a')!, 'tonic')).toBe(1);
+    expect(itemCount(region.character('a')!, 'memory-tonic')).toBe(2);
+  });
+});

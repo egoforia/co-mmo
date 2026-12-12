@@ -32,6 +32,7 @@ import {
   takenWords,
   keyWords,
   setHotbar,
+  setBelt,
   NPC_NAMES,
   npcName,
   takeItem,
@@ -82,6 +83,13 @@ export class Kit {
   /** Arranges keys 1 to 6 from the spellbook; the server checks every ability is known. */
   arrangeHotbar(p: PlayerState, slots: string[]): void {
     const why = setHotbar(p.character, slots);
+    if (why) return this.s.notice(p, why);
+    p.dirty = true;
+  }
+
+  /** Points the belt's keys at tonics (rpg/belt.ts). */
+  arrangeBelt(p: PlayerState, slots: string[]): void {
+    const why = setBelt(p.character, slots);
     if (why) return this.s.notice(p, why);
     p.dirty = true;
   }

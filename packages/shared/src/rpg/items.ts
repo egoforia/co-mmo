@@ -117,7 +117,7 @@ export const ITEMS: Record<string, ItemDef> = new Proxy<Record<string, ItemDef>>
     rarity: 'uncommon',
     drink: { cleanse: true },
     value: 25,
-    description: 'A bitter grey swamp purge. Clears poison, bleeding, burning and every other ailment.',
+    description: 'A bitter grey swamp purge. Clears poison, bleeding, burning and every other ailment, but not the weakness of a fall.',
   },
   'barkiron-philter': {
     name: 'Barkiron Philter',

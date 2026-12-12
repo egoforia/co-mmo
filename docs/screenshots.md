@@ -37,10 +37,13 @@ shot takes 15 to 30 seconds.
 2. Starts one game server with the offline God and no painter, and draws every
    kit house the shots need, so no shot catches a house half drawn. Houses
    are kept between runs (`shots/house-cache.ts`) in
-   `~/.cache/co-mmo-shots/houses-<hash>` (your own, so no other account on
-   the machine can plant houses), or under `SHOTS_CACHE`; the
+   `~/.cache/co-mmo-shots/houses-<hash>` (`$XDG_CACHE_HOME/co-mmo-shots` when
+   that is set, or `SHOTS_CACHE`). Folders that another account owns or may
+   write in are not used, so no one else can plant houses. The
    hash covers the house drawing code, the kit sheets and `package-lock.json`,
-   so a change to any of them draws them again, and so does `--fresh`. Drawing
+   so a change to any of them draws them again. `--fresh` draws them in a
+   folder of its own and leaves the kept ones as they are; delete the folder
+   to clear them. Drawing
    the Sanctum's houses takes about 50 s on a 4-core machine and minutes on a
    busy laptop; kept, it takes under a second. The run prints how long the
    houses took, and for each shot how long the game took to load and settle.

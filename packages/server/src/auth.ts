@@ -390,7 +390,12 @@ export function createMailer(env: Record<string, string | undefined>, fetcher: t
           headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
           body: JSON.stringify({ from, to: [mail.to], subject: mail.subject, text: mail.text }),
         });
-        if (!res.ok) throw new Error(`The email service answered ${res.status}.`);
+        if (res.ok) return;
+        // The Owner needs the service's reason (an unverified domain, a bad
+        // key) in the server log; the player gets plain words instead of a 500.
+        const reason = await res.text().catch(() => '');
+        console.error(`[email] Resend refused the email (${res.status}): ${reason.slice(0, 300)}`);
+        throw new StoreError('email_failed', 'We could not send the email right now. Please tell the game\'s Owner, and try again later.');
       },
     };
   }

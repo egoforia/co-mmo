@@ -7,7 +7,7 @@
 
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir } from 'node:os';
 import { join, relative, resolve } from 'node:path';
 
 /** Folders and files whose contents decide how a kit house is drawn, from the repo root. */
@@ -42,8 +42,17 @@ export function houseHash(repoRoot: string): string {
   return hash.digest('hex').slice(0, 16);
 }
 
-/** Where kept houses live: `SHOTS_CACHE`, or a folder in the system's temp folder (shared by every checkout). */
-export const cacheRoot = (): string => resolve(process.env.SHOTS_CACHE || join(tmpdir(), 'co-mmo-shots-cache'));
+/**
+ * Where kept houses live: `SHOTS_CACHE`, or `~/.cache/co-mmo-shots` (shared by every
+ * checkout). In the home folder rather than the shared temp folder, so another
+ * account on the machine can't plant houses for later shots.
+ */
+export const cacheRoot = (): string => resolve(process.env.SHOTS_CACHE || join(process.env.XDG_CACHE_HOME || join(homedir(), '.cache'), 'co-mmo-shots'));
+
+/** True when the kept-houses folder belongs to whoever runs the shots (always, where there are no owners). */
+function ownFolder(dir: string): boolean {
+  return typeof process.getuid !== 'function' || statSync(dir).uid === process.getuid();
+}
 
 /**
  * Removes kept houses whose `house.json` is missing or not whole (a run stopped
@@ -66,11 +75,18 @@ export function dropBrokenHouses(kept: string): number {
 
 /**
  * Links `<artDir>/kit-houses` to the kept houses for this checkout's code and
- * sheets, making the folder when it is new. Returns the folder linked to.
+ * sheets, making the folder when it is new. Returns the folder linked to, or
+ * undefined (nothing linked) when the folder belongs to another account.
  */
-export function linkKeptHouses(repoRoot: string, artDir: string): string {
-  const kept = join(cacheRoot(), `houses-${houseHash(repoRoot)}`);
-  mkdirSync(kept, { recursive: true });
+export function linkKeptHouses(repoRoot: string, artDir: string): string | undefined {
+  const root = cacheRoot();
+  mkdirSync(root, { recursive: true, mode: 0o700 });
+  const kept = join(root, `houses-${houseHash(repoRoot)}`);
+  mkdirSync(kept, { recursive: true, mode: 0o700 });
+  if (!ownFolder(root) || !ownFolder(kept)) {
+    console.warn(`${kept} belongs to another account; drawing the kit houses fresh instead.`);
+    return undefined;
+  }
   dropBrokenHouses(kept);
   symlinkSync(kept, join(artDir, 'kit-houses'), 'dir');
   return kept;

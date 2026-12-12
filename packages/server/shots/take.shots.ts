@@ -16,6 +16,7 @@ import { CALLING_IDS, RACE_IDS, collides, generateRegion, hashString, maxHp, new
 import { SHOTS, type Shot, type Spot } from './list.ts';
 import { pinnedSky } from './sky.ts';
 import { drawKitHouses, newArtDir, owner, seedRandom, shotWorld } from './world.ts';
+import { linkKeptHouses } from './house-cache.ts';
 import { changedShare, closeUp, contactSheet, pictureProblems } from './pictures.ts';
 
 const root = fileURLToPath(new URL('../../../', import.meta.url));
@@ -61,14 +62,21 @@ let houseProblems: string[] = [];
 beforeAll(async () => {
   browser = await launch();
   artDir = await newArtDir();
+  // Houses drawn by an earlier run with the same code and sheets are kept (shots/house-cache.ts); SHOTS_FRESH draws them all again.
+  const kept = process.env.SHOTS_FRESH ? undefined : linkKeptHouses(root, artDir);
   const world = await shotWorld(root, clientDir, artDir);
   try {
     const regions = [...new Set(chosen.map((s) => s.region ?? 'sanctum'))];
+    const started = Date.now();
     houseProblems = await drawKitHouses(world, owner(world.store).token, regions);
+    console.info(`Kit houses for ${regions.join(', ')} ready in ${seconds(started)}${kept ? ` (kept in ${kept})` : ' (drawn fresh)'}.`);
   } finally {
     await world.close();
   }
 }, 300_000);
+
+/** Seconds since `started`, for the run's timing lines. */
+const seconds = (started: number): string => `${((Date.now() - started) / 1000).toFixed(1)} s`;
 
 /** Chromium as Playwright installs it, or the copy cloud sessions have when Playwright's own is missing. */
 async function launch(): Promise<Browser> {
@@ -195,6 +203,7 @@ async function take(shot: Shot): Promise<Taken> {
     }
 
     const context = await windowFor(shot, token);
+    let loadTime = '';
     const page = await context.newPage();
     page.on('pageerror', (err) => problems.push(`The page threw: ${err.message}`));
     page.on('console', (m) => {
@@ -208,13 +217,18 @@ async function take(shot: Shot): Promise<Taken> {
       await page.waitForLoadState('networkidle');
       await page.waitForSelector(shot.ready ?? 'body', { timeout: 20_000 });
     } else {
+      const opened = Date.now();
       await page.goto(`${world.base}/`);
       await page.waitForSelector('#game canvas', { timeout: 30_000 });
-      if (!(await arrived(page, spot))) problems.push(`The page never showed the player at ${spot.x}, ${spot.y} on floor ${spot.floor ?? 0}; the server may have moved them.`);
+      const there = await arrived(page, spot);
+      loadTime = seconds(opened);
+      if (!there) problems.push(`The page never showed the player at ${spot.x}, ${spot.y} on floor ${spot.floor ?? 0}; the server may have moved them.`);
       if (shot.hideUi) await page.addStyleTag({ content: NO_UI });
     }
     // Pictures load and the light eases in after the page opens; wait until the screen holds still.
+    const settling = Date.now();
     const settled = await settle(page);
+    console.info(`${shot.name}: ${loadTime ? `loaded in ${loadTime}, ` : ''}settled in ${seconds(settling)}.`);
     if (!settled) problems.push(`The screen was still changing after ${SETTLE_MS / 1000} s; the picture may catch something half drawn.`);
     if (shot.open) await shot.open(page);
     await page.waitForTimeout(500);

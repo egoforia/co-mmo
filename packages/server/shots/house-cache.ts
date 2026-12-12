@@ -98,12 +98,17 @@ export function linkKeptHouses(repoRoot: string, artDir: string): string | undef
     if (!privateFolder(root)) return refuse(root);
     mkdirSync(kept, { recursive: true, mode: 0o700 });
     if (!privateFolder(kept)) return refuse(kept);
+    dropBrokenHouses(kept);
   } catch (err) {
-    // A home folder that can't be written (read-only, full): draw this run's houses fresh, as before.
+    // A home folder that can't be written (read-only, full, a kept folder we may not clean): draw this run's houses fresh, as before.
     console.warn(`Kit houses can't be kept in ${root} (${(err as Error).message}); drawing them fresh instead.`);
     return undefined;
   }
-  dropBrokenHouses(kept);
-  symlinkSync(kept, join(artDir, 'kit-houses'), 'dir');
+  try {
+    symlinkSync(kept, join(artDir, 'kit-houses'), 'dir');
+  } catch (err) {
+    console.warn(`Kit houses can't be linked from ${artDir} (${(err as Error).message}); drawing them fresh instead.`);
+    return undefined;
+  }
   return kept;
 }

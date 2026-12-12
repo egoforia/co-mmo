@@ -75,4 +75,10 @@ describe('kept kit houses for shots', () => {
     const art = mkdtempSync(join(tmpdir(), 'house-cache-art-'));
     expect(linkKeptHouses(fakeRepo(), art)).toBeUndefined();
   });
+  it('draws fresh when the run cannot link its kit-houses folder', () => {
+    process.env.SHOTS_CACHE = mkdtempSync(join(tmpdir(), 'house-cache-link-'));
+    const art = mkdtempSync(join(tmpdir(), 'house-cache-art-'));
+    writeFileSync(join(art, 'kit-houses'), 'something already there');
+    expect(linkKeptHouses(fakeRepo(), art)).toBeUndefined();
+  });
 });

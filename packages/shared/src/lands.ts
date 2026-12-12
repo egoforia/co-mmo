@@ -109,16 +109,16 @@ export const LAND_ITEMS: Record<string, ItemDef> = {
     description: 'A hooded cloak of thorn wolf pelts, thorns picked out. It keeps the night chill off.', value: 40,
   },
   'holy-water': {
-    name: 'Holy Water', kind: 'consumable', art: 'item-holy-water', standIn: 'item-tonic', rarity: 'uncommon', heal: 35,
+    name: 'Holy Water', kind: 'consumable', art: 'item-holy-water', rarity: 'uncommon', heal: 35,
     description: 'A crystal vial of consecrated water blessed at the cathedral font. Restores 35 health.', value: 15,
   },
   'warding-incense': {
-    name: 'Warding Incense', kind: 'consumable', art: 'item-warding-incense', standIn: 'item-tonic', rarity: 'uncommon',
+    name: 'Warding Incense', kind: 'consumable', art: 'item-warding-incense', rarity: 'uncommon',
     drink: { status: 'hallowed', seconds: 4, verb: 'burn' },
     description: 'A stick of fragrant temple incense blessed by High Priest Cassian. While it burns, no new ailment takes hold for 4 seconds.', value: 20,
   },
   'pilgrim-bread': {
-    name: 'Pilgrim Bread', kind: 'consumable', art: 'item-pilgrim-bread', standIn: 'item-goat-horn', rarity: 'common', heal: 20, drink: { verb: 'eat' },
+    name: 'Pilgrim Bread', kind: 'consumable', art: 'item-pilgrim-bread', rarity: 'common', heal: 20, drink: { verb: 'eat' },
     description: 'A crusty, hearty loaf baked by Mother Elena at the Pilgrim\'s Haven. Restores 20 health.', value: 5,
   },
   'ancient-bone': {

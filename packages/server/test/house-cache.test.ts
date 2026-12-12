@@ -81,4 +81,13 @@ describe('kept kit houses for shots', () => {
     writeFileSync(join(art, 'kit-houses'), 'something already there');
     expect(linkKeptHouses(fakeRepo(), art)).toBeUndefined();
   });
+  it('does not use a kept-houses folder under a folder others may write in', () => {
+    const open = mkdtempSync(join(tmpdir(), 'house-cache-shared-'));
+    chmodSync(open, 0o777);
+    process.env.SHOTS_CACHE = join(open, 'cache');
+    const art = mkdtempSync(join(tmpdir(), 'house-cache-art-'));
+    expect(linkKeptHouses(fakeRepo(), art)).toBeUndefined();
+    expect(existsSync(join(art, 'kit-houses'))).toBe(false);
+  });
+
 });

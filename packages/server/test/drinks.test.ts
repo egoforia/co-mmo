@@ -82,6 +82,14 @@ describe('tonics that do more than heal', () => {
     expect(region.statusesOf('a').find((s) => s.id === 'shielded')?.amount).toBe(40);
   });
 
+  it('a Barkiron Philter is kept while a stronger, longer shield is up', () => {
+    const { region, statuses, use, clock, mara } = setup();
+    statuses('a').push({ id: 'shielded', until: clock.now + 60_000, amount: 65 });
+    use('barkiron-philter');
+    expect(itemCount(region.character('a')!, 'barkiron-philter')).toBe(2);
+    expect(notices(mara)).toContain('You are already Shielded for longer.');
+  });
+
   it('an Ashwort Purge clears ailments, and is kept when there are none', () => {
     const { region, statuses, use, clock, mara } = setup();
     use('ashwort-purge');

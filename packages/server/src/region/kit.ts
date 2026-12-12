@@ -29,6 +29,7 @@ import {
   TALK_RANGE,
   itemCount,
   isTonic,
+  canAct,
   takenWords,
   keyWords,
   setHotbar,
@@ -152,6 +153,8 @@ export class Kit {
     // Two a second at most, however fast the keys go.
     const now = this.s.now();
     if (p.lastUse !== undefined && now - p.lastUse < ITEM_USE_MS) return;
+    // Stunned means no acting: no drinking your way out of it, for yourself or a friend.
+    if (isTonic(def) && !canAct(p, now)) return this.s.notice(p, 'You are Stunned and cannot act.');
     p.lastUse = now;
     if (target !== undefined && target !== p.info.id) return this.useOn(p, item, target);
     if (def.slot) return this.wear(p, item);
@@ -174,7 +177,7 @@ export class Kit {
     const why = wouldWaste(this.s, p, def);
     if (why) return this.s.notice(p, why);
     takeItem(ch, item);
-    takeTonic(this.s, p, def, p);
+    takeTonic(this.s, p, def);
     this.s.notice(p, takenWords(def));
     this.s.credit(item, p, 'use');
   }
@@ -189,7 +192,7 @@ export class Kit {
     const why = wouldWaste(this.s, m, def, m.info.name);
     if (why) return this.s.notice(p, why);
     takeItem(p.character, item);
-    takeTonic(this.s, m, def, p);
+    takeTonic(this.s, m, def);
     this.s.notice(p, `You give ${m.info.name} a ${def.name}.`);
     this.s.notice(m, `${p.info.name} gives you a ${def.name}.`);
     this.s.credit(item, p, 'use');

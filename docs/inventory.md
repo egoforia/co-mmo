@@ -74,8 +74,10 @@ be given to a player within 4 tiles, and all share the 2-a-second use cap.
 
 A tonic is an item with `heal`, a `drink` effect, or both (`isTonic` in
 `shared/src/rpg/drinks.ts`). The server refuses one that would do nothing
-(full health, full energy, no ailment) and keeps it in the bag; heals do less
-while Poisoned. Taking one is `server/src/region/drinks.ts`.
+(full health, full energy, no ailment, a status already longer and stronger)
+and keeps it in the bag; heals do less while Poisoned, and nobody Stunned can
+drink or give one. A tonic's status names no giver, so it never blocks or
+feeds a Bellkeeper's Grace. Taking one is `server/src/region/drinks.ts`.
 
 ## Code
 

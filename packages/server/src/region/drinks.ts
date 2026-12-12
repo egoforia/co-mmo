@@ -35,8 +35,11 @@ function helpsMore(s: RegionState, m: PlayerState, def: ItemDef): boolean {
   return old.until < now + seconds * 1000 || (d.amount ?? 0) > (old.amount ?? 0);
 }
 
-/** Gives `m` everything the tonic does; `by` is whoever gave it (themselves when drinking). */
-export function takeTonic(s: RegionState, m: PlayerState, def: ItemDef, by: PlayerState): void {
+/**
+ * Gives `m` everything the tonic does. Its status names no giver, so a
+ * Bellkeeper's own Grace cast (and Overtone) stays theirs alone.
+ */
+export function takeTonic(s: RegionState, m: PlayerState, def: ItemDef): void {
   const ch = m.character;
   const d = def.drink ?? {};
   const now = s.now();
@@ -47,6 +50,6 @@ export function takeTonic(s: RegionState, m: PlayerState, def: ItemDef, by: Play
   }
   if (d.energy) ch.energy = Math.min(maxEnergy(ch), ch.energy + d.energy);
   if (d.cleanse) cleanse(m);
-  if (d.status) afflictPlayer(s, m, d.status, d.seconds, { by: by.info.id, ...(d.amount !== undefined ? { amount: d.amount } : {}) });
+  if (d.status) afflictPlayer(s, m, d.status, d.seconds, d.amount !== undefined ? { amount: d.amount } : {});
   m.dirty = true;
 }

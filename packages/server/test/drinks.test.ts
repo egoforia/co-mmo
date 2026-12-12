@@ -90,6 +90,20 @@ describe('tonics that do more than heal', () => {
     expect(notices(mara)).toContain('You are already Shielded for longer.');
   });
 
+  it('cannot be drunk while Stunned, so a purge is no way out of a stun', () => {
+    const { region, statuses, use, clock, mara } = setup();
+    statuses('a').push({ id: 'stunned', until: clock.now + 60_000 });
+    use('ashwort-purge');
+    expect(itemCount(region.character('a')!, 'ashwort-purge')).toBe(2);
+    expect(notices(mara)).toContain('You are Stunned and cannot act.');
+  });
+
+  it('a Gloam Cordial names no giver, so a Grace cast still takes', () => {
+    const { statuses, use } = setup();
+    use('gloam-cordial');
+    expect(statuses('a').find((s) => s.id === 'graced')?.by).toBeUndefined();
+  });
+
   it('an Ashwort Purge clears ailments, and is kept when there are none', () => {
     const { region, statuses, use, clock, mara } = setup();
     use('ashwort-purge');

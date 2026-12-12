@@ -46,16 +46,17 @@ describe('kept kit houses for shots', () => {
     expect(readlinkSync(join(art, 'kit-houses'))).toBe(kept);
   });
 
-  it('draws again a kept house whose house.json was cut short, and keeps the whole ones', () => {
+  it('draws again a kept house whose house.json was cut short or whose drawing failed, and keeps the whole ones', () => {
     const kept = mkdtempSync(join(tmpdir(), 'house-cache-broken-'));
-    for (const [key, text] of [['whole', '{"views":[]}'], ['cut', '{"views":['], ['empty', null]] as const) {
+    for (const [key, text] of [['whole', '{"views":[],"failed":[]}'], ['cut', '{"views":['], ['empty', null], ['failed', '{"views":[],"failed":["no sheet"]}']] as const) {
       mkdirSync(join(kept, key));
       if (text !== null) writeFileSync(join(kept, key, 'house.json'), text);
     }
-    expect(dropBrokenHouses(kept)).toBe(2);
+    expect(dropBrokenHouses(kept)).toBe(3);
     expect(existsSync(join(kept, 'whole'))).toBe(true);
     expect(existsSync(join(kept, 'cut'))).toBe(false);
     expect(existsSync(join(kept, 'empty'))).toBe(false);
+    expect(existsSync(join(kept, 'failed'))).toBe(false);
   });
 
   it('does not use a kept-houses folder others may write in', () => {
@@ -65,5 +66,13 @@ describe('kept kit houses for shots', () => {
     const art = mkdtempSync(join(tmpdir(), 'house-cache-art-'));
     expect(linkKeptHouses(repo, art)).toBeUndefined();
     expect(existsSync(join(art, 'kit-houses'))).toBe(false);
+  });
+
+  it('draws fresh when the kept-houses folder cannot be made', () => {
+    const blocker = join(mkdtempSync(join(tmpdir(), 'house-cache-file-')), 'not-a-folder');
+    writeFileSync(blocker, 'a file where the folder would go');
+    process.env.SHOTS_CACHE = join(blocker, 'cache');
+    const art = mkdtempSync(join(tmpdir(), 'house-cache-art-'));
+    expect(linkKeptHouses(fakeRepo(), art)).toBeUndefined();
   });
 });

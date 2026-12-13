@@ -14,10 +14,11 @@
 // never passed on: shots use the offline God and the art in the repo.
 
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { cpSync, existsSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { foreignModules, linkModules, sameLock } from './link-modules.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -66,23 +67,9 @@ function shoot(dir, out) {
 function checkout(sha) {
   const dir = resolve(tmpdir(), `co-mmo-shots-${sha.slice(0, 12)}`);
   if (!existsSync(dir)) git('worktree', 'add', '--detach', dir, sha);
-  const sameLock = readFileSync(resolve(root, 'package-lock.json'), 'utf8') === readFileSync(resolve(dir, 'package-lock.json'), 'utf8');
-  const modules = resolve(dir, 'node_modules');
-  if (!existsSync(modules)) {
-    if (sameLock) {
-      mkdirSync(modules);
-      for (const name of readdirSync(resolve(root, 'node_modules'))) {
-        if (name === '@co-mmo') continue;
-        symlinkSync(resolve(root, 'node_modules', name), resolve(modules, name));
-      }
-      // The game's own packages are that commit's, not this branch's.
-      mkdirSync(resolve(modules, '@co-mmo'));
-      for (const pkg of ['shared', 'server', 'client']) symlinkSync(resolve(dir, 'packages', pkg), resolve(modules, '@co-mmo', pkg));
-      for (const pkg of ['shared', 'server', 'client']) {
-        const own = resolve(root, 'packages', pkg, 'node_modules');
-        if (existsSync(own) && !existsSync(resolve(dir, 'packages', pkg, 'node_modules'))) symlinkSync(own, resolve(dir, 'packages', pkg, 'node_modules'));
-      }
-    } else {
+  if (!existsSync(resolve(dir, 'node_modules'))) {
+    if (sameLock(root, dir)) linkModules(root, dir);
+    else {
       console.log(`${sha.slice(0, 7)} uses other packages; installing them (once).`);
       run('npm', ['ci', '--no-audit', '--no-fund'], dir);
     }
@@ -90,6 +77,13 @@ function checkout(sha) {
   cpSync(resolve(root, 'packages/server/shots'), resolve(dir, 'packages/server/shots'), { recursive: true });
   cpSync(resolve(root, 'vitest.shots.config.ts'), resolve(dir, 'vitest.shots.config.ts'));
   return dir;
+}
+
+// In a git worktree without its own packages, Node finds another checkout's and the shots would show that code.
+const foreign = foreignModules(root);
+if (foreign) {
+  console.error(foreign);
+  process.exit(2);
 }
 
 const now = resolve(args.out, 'now');

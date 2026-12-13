@@ -11,3 +11,4 @@ coverage/
 playtest-results/
 shot-results/
 netbench-results/
+.claude/worktrees/

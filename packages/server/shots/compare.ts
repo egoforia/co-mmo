@@ -58,7 +58,12 @@ async function main(): Promise<void> {
   const gone = before.shots.filter((s) => !now.has(s.name)).map((s) => s.name);
 
   const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
-  const unloaded = rows.filter((r) => r.problems.some((p) => p.startsWith('Never loaded:'))).map((r) => r.name);
+  // Either run's picture can be the half-loaded one, so look at both, shots without a partner too.
+  const neverLoaded = (s: { problems: string[] }) => s.problems.some((p) => p.startsWith('Never loaded:'));
+  const unloaded = [
+    ...before.shots.filter(neverLoaded).map((s) => `${s.name} (before)`),
+    ...after.shots.filter(neverLoaded).map((s) => `${s.name} (after)`),
+  ];
   const lines = [
     '# Shot comparison',
     '',

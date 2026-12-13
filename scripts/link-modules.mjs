@@ -30,7 +30,14 @@ export function linkModules(mainRoot, dir) {
   for (const pkg of OWN_PACKAGES) symlinkSync(resolve(dir, 'packages', pkg), resolve(modules, '@co-mmo', pkg));
   for (const pkg of OWN_PACKAGES) {
     const own = resolve(mainRoot, 'packages', pkg, 'node_modules');
-    if (existsSync(own) && !existsSync(resolve(dir, 'packages', pkg, 'node_modules'))) symlinkSync(own, resolve(dir, 'packages', pkg, 'node_modules'));
+    const mine = resolve(dir, 'packages', pkg, 'node_modules');
+    if (!existsSync(own) || existsSync(mine)) continue;
+    // Linked entry by entry so Vite's cache (packages/client/node_modules/.vite) stays this checkout's own.
+    mkdirSync(mine);
+    for (const name of readdirSync(own)) {
+      if (name === '.cache' || name === '.vite') continue;
+      symlinkSync(resolve(own, name), resolve(mine, name));
+    }
   }
 }
 

@@ -1,4 +1,4 @@
-import { mkdirSync, mkdtempSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -22,6 +22,8 @@ function installed(): string {
   mkdirSync(join(root, 'node_modules/vitest'), { recursive: true });
   mkdirSync(join(root, 'node_modules/.cache/eslint'), { recursive: true });
   mkdirSync(join(root, 'node_modules/.vite'), { recursive: true });
+  mkdirSync(join(root, 'packages/client/node_modules/.vite'), { recursive: true });
+  mkdirSync(join(root, 'packages/client/node_modules/phaser'), { recursive: true });
   mkdirSync(join(root, 'node_modules/@co-mmo'));
   for (const pkg of ['shared', 'server', 'client']) symlinkSync(join(root, 'packages', pkg), join(root, 'node_modules/@co-mmo', pkg));
   return root;
@@ -36,6 +38,8 @@ describe('linked packages for a second checkout', () => {
     expect(realpathSync(join(tree, 'node_modules/@co-mmo/shared'))).toBe(realpathSync(join(tree, 'packages/shared')));
     expect(() => readlinkSync(join(tree, 'node_modules/.cache'))).toThrow();
     expect(() => readlinkSync(join(tree, 'node_modules/.vite'))).toThrow();
+    expect(readlinkSync(join(tree, 'packages/client/node_modules/phaser'))).toBe(join(main, 'packages/client/node_modules/phaser'));
+    expect(existsSync(join(tree, 'packages/client/node_modules/.vite'))).toBe(false);
     expect(foreignModules(tree)).toBeUndefined();
     expect(foreignModules(main)).toBeUndefined();
   });

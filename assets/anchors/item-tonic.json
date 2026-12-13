@@ -5,32 +5,32 @@
     "name": "Moonpetal Tonic",
     "kind": "item",
     "biome": "any",
-    "silhouetteHook": "teardrop bottle with a curled glass stopper shaped like a petal",
-    "body": "small potion bottle",
+    "silhouetteHook": "a teardrop flask of smoked glass with a carved petal-shaped glass stopper",
+    "body": "one small potion flask standing upright, filling most of the square",
     "materials": [
-      "glass",
-      "cork",
-      "silver wire"
+      "smoked glass",
+      "tarnished silver wire",
+      "cork"
     ],
     "colors": {
-      "main": "periwinkle liquid",
-      "secondary": "blank cream tag tied with string",
-      "accent": "blue glint"
+      "main": "smoked twilight glass (#2b3040)",
+      "secondary": "tarnished silver wire (#8c8a80)",
+      "accent": "self-lit moon-blue liquid (#64c8f0)"
     },
     "details": [
-      "tiny floating petal inside",
-      "wire wrapped around the neck"
+      "one pale petal floating in the glowing liquid",
+      "silver wire wound round the neck"
     ],
-    "mood": "gentle, magical",
+    "mood": "quiet, precious",
     "extra": {
       "category": "potion",
-      "rarity": "Rare"
+      "rarity": "Common"
     }
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA single game sprite in three-quarter top-down view, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nSubject: Moonpetal Tonic (item). Most recognisable feature: teardrop bottle with a curled glass stopper shaped like a petal. Body and shape: small potion bottle. Materials: glass, cork, silver wire. Colours: main periwinkle liquid, secondary blank cream tag tied with string, small accent of blue glint. Details: tiny floating petal inside; wire wrapped around the neck. category: potion. rarity: Rare. Mood: gentle, magical.\nAvoid: photorealistic, 3D render, anime cel shading, vector art, flat design, thick black outlines, pure black, pure white, harsh contrast, neon, lens flare, blur, noise, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, ground shadow, cast shadow, gradient background.",
-  "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
-  "styleVersion": 2,
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nSubject: Moonpetal Tonic (item). Most recognisable feature: a teardrop flask of smoked glass with a carved petal-shaped glass stopper. Body and shape: one small potion flask standing upright, filling most of the square. Materials: smoked glass, tarnished silver wire, cork. Colours: main smoked twilight glass (#2b3040), secondary tarnished silver wire (#8c8a80), small accent of self-lit moon-blue liquid (#64c8f0). Details: one pale petal floating in the glowing liquid; silver wire wound round the neck. category: potion. rarity: Common. Mood: quiet, precious.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
+  "provider": "replicate",
+  "model": "openai/gpt-image-2",
+  "styleVersion": 4,
   "mimeType": "image/png",
-  "createdAt": "2026-10-14T17:44:58.327Z"
+  "createdAt": "2026-12-12T19:16:45.691Z"
 }

@@ -1,4 +1,4 @@
-import { GOLD, ITEMS, RECIPES, SLOT_NAMES, type BagMessage, type Character, type EquipSlot } from '@co-mmo/shared';
+import { BELT_KEYS, GOLD, ITEMS, RECIPES, SLOT_NAMES, beltKey, canBelt, type BagMessage, type BeltMessage, type Character, type EquipSlot } from '@co-mmo/shared';
 import { useWord } from './bag-html.ts';
 import { BagDrag, type DragEnd } from './drag.ts';
 import { gridStep, type GridMove } from './grid.ts';
@@ -8,7 +8,7 @@ import { ItemMenu, type MenuEntry, type MenuSplit } from './item-menu.ts';
 // and drop, the item menu (right-click, a long touch, or M), and keys: the
 // arrows choose a cell, Enter uses it, M opens its menu, S splits it and
 // Delete drops it on the ground; Shift-click or T sends it to a docked
-// shop or trade window.
+// shop or trade window. Q, R or F on a chosen cell puts its stack on that belt key.
 // The server decides every change; this only asks.
 
 /** What the bag's handling needs from the game. */
@@ -24,6 +24,8 @@ export interface BagInputActions {
   toOther?(item: string, index?: number): boolean;
   /** Opens the Crafting book on the recipes that use this thing. */
   makeWith?(item: string): void;
+  /** Changes the belt's pouch (docs/inventory.md, The belt). */
+  belt?(m: BeltMessage): void;
 }
 
 /** Arrow keys as grid moves; the bag leaves WASD to walking, and S to splitting. */
@@ -84,7 +86,9 @@ export class BagInput {
   /** Whether a drag from `from` may end on `to`. */
   private accepts(from: DragEnd, to: DragEnd): boolean {
     const c = this.actions.character();
+    if ('belt' in from) return false;
     if ('index' in from) {
+      if ('belt' in to) return canBelt(c.inventory[from.index]?.item ?? '');
       if ('index' in to) return to.index !== from.index;
       const item = c.inventory[from.index]?.item;
       return !!item && fits(item, to.slot);
@@ -92,10 +96,17 @@ export class BagInput {
     return 'index' in to;
   }
 
+  /** Puts the bag's stack at `from` on belt key `key`. */
+  private toBelt(from: number, key: number): void {
+    this.actions.belt?.({ t: 'belt', action: 'put', from, key });
+  }
+
   private drop(from: DragEnd, to: DragEnd): void {
     if (!this.accepts(from, to)) return;
     const c = this.actions.character();
-    if ('index' in from && 'index' in to) this.actions.bag({ t: 'bag', action: 'move', from: from.index, to: to.index });
+    if ('index' in from && 'belt' in to) this.toBelt(from.index, to.belt);
+    else if ('belt' in from || 'belt' in to) return;
+    else if ('index' in from && 'index' in to) this.actions.bag({ t: 'bag', action: 'move', from: from.index, to: to.index });
     else if ('index' in from) this.actions.use(c.inventory[from.index]!.item);
     else this.actions.unequip(from.slot);
   }
@@ -116,6 +127,7 @@ export class BagInput {
     const entries: MenuEntry[] = [];
     const use = useWord(stack.item);
     if (use) entries.push({ label: use, run: () => this.actions.use(stack.item) });
+    if (this.actions.belt && canBelt(stack.item)) entries.push(...this.beltEntries(index));
     if (!ITEMS[stack.item]?.bound) entries.push({ label: stack.qty > 1 ? `Drop all ${stack.qty}` : 'Drop', run: () => this.dropStack(index) });
     // A thing some recipe uses: the Crafting book can show what it makes.
     if (this.actions.makeWith && Object.values(RECIPES).some((r) => r.materials.some((m) => m.item === stack.item))) {
@@ -126,6 +138,17 @@ export class BagInput {
       ? { qty: stack.qty, run: (qty) => this.actions.bag({ t: 'bag', action: 'split', from: index, qty }) }
       : undefined;
     this.menu.show(el.getBoundingClientRect(), ITEMS[stack.item]?.name ?? stack.item, entries, split, splitFirst && !!split);
+  }
+
+  /** The item menu's belt lines for a stack: put it on each key, saying what it tops up or swaps out. */
+  private beltEntries(index: number): MenuEntry[] {
+    const c = this.actions.character();
+    const item = c.inventory[index]!.item;
+    return BELT_KEYS.map((key, i) => {
+      const there = c.belt[i];
+      const note = !there ? '' : there.item === item ? ' (add to it)' : ` (instead of ${ITEMS[there.item]?.name ?? 'what is there'})`;
+      return { label: `Put on belt key ${key}${note}`, run: () => this.toBelt(index, i) };
+    });
   }
 
   /** Drops the whole stack in a cell at the player's feet, as a pile anyone may take for ten minutes. */
@@ -150,7 +173,13 @@ export class BagInput {
     }
     if (!inBag || chosen.tagName !== 'BUTTON') return;
     const key = e.key.toLowerCase();
-    if (key === 't' && chosen.dataset.item) {
+    const belt = beltKey(e.code);
+    if (belt !== undefined && chosen.dataset.index !== undefined && this.actions.belt) {
+      // Q, R or F on a chosen tonic puts it there, instead of drinking from the belt.
+      e.preventDefault();
+      e.stopPropagation();
+      if (canBelt(chosen.dataset.item ?? '')) this.toBelt(Number(chosen.dataset.index), belt);
+    } else if (key === 't' && chosen.dataset.item) {
       e.preventDefault();
       e.stopPropagation();
       this.actions.toOther?.(chosen.dataset.item, chosen.dataset.index === undefined ? undefined : Number(chosen.dataset.index));

@@ -25,7 +25,7 @@ import { FallenUi } from './fallen-ui.ts';
 import { GaugeUi } from './gauge-ui.ts';
 import { LIT, LIT_FIGURE, LitFigurePipeline, LitPipeline } from './lit-pipeline.ts';
 import { handler } from './async-handler.ts';
-import { listenForBeltKeys } from './inventory/belt-keys.ts';
+import { setUpBelt, type BeltStrip } from './inventory/belt-strip.ts';
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -151,8 +151,7 @@ function play(token: string): void {
   soundControls(sound);
   void sound.refresh(true);
   let character: Character | null = null;
-  /** Stops the belt's keys listening (a new game sets them up again). */
-  let stopBeltKeys: (() => void) | undefined;
+  let beltStrip: BeltStrip | null = null;
   /** The tool in hand while gathering at a spot. */
   let gatheringWith: string | undefined;
   /** The tool in hand while making things (crafting/making.ts). */
@@ -232,6 +231,7 @@ function play(token: string): void {
         sound.music(message.region.def.biome);
         rpg?.setCharacter(message.character);
         kit?.setCharacter(message.character);
+        beltStrip?.setCharacter(message.character);
         gauge.setCharacter(message.character);
         prayer?.setFavor(message.character.favor);
         // A body's loot stays behind in the region you left.
@@ -303,6 +303,7 @@ function play(token: string): void {
         character = message.character;
         rpg?.setCharacter(message.character);
         kit?.setCharacter(message.character);
+        beltStrip?.setCharacter(message.character);
         gauge.setCharacter(message.character);
         prayer?.setFavor(message.character.favor);
         scene?.setMyHeld(gatheringWith ?? makingWith ?? heldItem(message.character), offHandItem(message.character));
@@ -461,6 +462,7 @@ function play(token: string): void {
       },
       unequip: (slot) => connection.send({ t: 'equip', slot }),
       bag: (m) => connection.send(m),
+      belt: (m) => beltStrip?.send(m),
       fromBag: (item, index) => stash?.fromBag(index) || (kit?.fromBag(item) ?? false),
       figure: (race) => artSrc(lookArt(myId) ?? playerArt(myId, race)),
       openShop: (npc) => kit?.openShop(npc),
@@ -475,13 +477,9 @@ function play(token: string): void {
     rpg.statusIcon = statusIcon;
     loot = new LootUi({ send: (m) => connection.send(m), typing: () => isTyping() || isEditing() });
     stash = new StashUi({ send: (m) => connection.send(m) });
-    stopBeltKeys?.();
-    stopBeltKeys = listenForBeltKeys({
-      character: () => character,
-      send: (m) => connection.send(m),
-      playerTarget: () => scene?.playerTarget,
-      say: (text) => chat?.add({ kind: 'system', text }),
-    });
+    beltStrip?.stop();
+    beltStrip = setUpBelt({ character: () => character, send: (m) => connection.send(m), playerTarget: () => scene?.playerTarget, say: (text) => chat?.add({ kind: 'system', text }) });
+    beltStrip.setCharacter(welcome.character);
     if (!trackedHooked) onTrackedChange(() => rpg?.refreshQuests());
     trackedHooked = true;
     kit = new KitUi(welcome.character, {

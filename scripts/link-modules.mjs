@@ -23,7 +23,7 @@ export function linkModules(mainRoot, dir) {
   mkdirSync(modules);
   for (const name of readdirSync(resolve(mainRoot, 'node_modules'))) {
     // Caches (ESLint, Vite, shots) stay apart, so two checkouts don't read each other's.
-    if (name === '@co-mmo' || name === '.cache') continue;
+    if (name === '@co-mmo' || name === '.cache' || name === '.vite') continue;
     symlinkSync(resolve(mainRoot, 'node_modules', name), resolve(modules, name));
   }
   mkdirSync(resolve(modules, '@co-mmo'));

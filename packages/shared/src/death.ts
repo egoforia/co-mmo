@@ -73,6 +73,11 @@ export function rollDeathDrops(c: Character, random: () => number = Math.random)
     }
     c.inventory = kept;
   }
+  // The belt is its own pouch, with its own chance (docs/inventory.md, The belt).
+  if (c.belt.some(Boolean) && random() < DEATH_DROP_CHANCE) {
+    for (const s of c.belt) if (s) drops.push({ item: s.item, qty: s.qty });
+    c.belt = c.belt.map(() => null);
+  }
   return drops;
 }
 
@@ -93,15 +98,17 @@ export interface DeathRisk {
   xp: number;
   /** Worn pieces that could drop, each with `chance`. */
   worn: number;
-  /** The chance for each worn piece, and for the bag with all in it. */
+  /** The chance for each worn piece, for the bag with all in it, and for the belt. */
   chance: number;
+  /** Stacks on the belt, which drop together. */
+  belt: number;
 }
 
 /** What a death would cost `c` now, from the same numbers die() uses; `safe` when standing in a safe area. */
 export function deathRisk(c: Character, safe: boolean): DeathRisk {
   const xp = deathXpFor(c);
   const worn = EQUIP_SLOTS.filter((s) => c.equipment[s] && !staysWithOwner(c.equipment[s]!)).length;
-  return { safe, gold: goldOf(c), xp, worn, chance: DEATH_DROP_CHANCE };
+  return { safe, gold: goldOf(c), xp, worn, chance: DEATH_DROP_CHANCE, belt: c.belt.filter(Boolean).length };
 }
 
 /** The risk in one plain line: what falling here costs, or that this place is safe. */
@@ -109,6 +116,6 @@ export function deathRiskWords(r: DeathRisk): string {
   if (r.safe) return 'Safe here: no one can hurt you.';
   const pct = `${Math.round(r.chance * 100)}%`;
   const lose = [`${r.xp} XP`, ...(r.gold > 0 ? [`all ${r.gold} gold`] : [])].join(' and ');
-  const drops = [...(r.worn ? [`each worn piece ${pct}`] : []), `the bag with all in it ${pct}`].join(', ');
+  const drops = [...(r.worn ? [`each worn piece ${pct}`] : []), `the bag with all in it ${pct}`, ...(r.belt ? [`the belt ${pct}`] : [])].join(', ');
   return `If you fall here: you lose ${lose}. Chance to drop: ${drops}.`;
 }

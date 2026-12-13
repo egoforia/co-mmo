@@ -79,6 +79,23 @@ and keeps it in the bag; heals do less while Poisoned, and nobody Stunned can
 drink or give one. A tonic's status names no giver, so it never blocks or
 feeds a Bellkeeper's Grace. Taking one is `server/src/region/drinks.ts`.
 
+## The belt
+
+A pouch of three stacks outside the bag, one on each of the keys **Q, R and
+F** (`Character.belt`, `shared/src/rpg/belt.ts`; egoforia chose a pouch over
+pointers, and anything usable, on 2026-12-12). It holds tonics, scrolls and
+tools, never gear, materials or coins. Its stacks take no bag slots. When its
+wearer falls the pouch has its own 15% chance to drop, with all in it
+(`rollDeathDrops`), and the "If you fall here" line says so.
+
+A `belt` message puts the bag's stack on a key (topping up the same thing to
+a full stack, or swapping a different one into the bag's place), takes a
+key's stack back into the bag as far as it fits, or uses one from a key. Use
+goes through the same `useItem` as a bag click, so the 2-a-second cap covers
+both; Shift with a belt key gives a tonic to the picked player within 4
+tiles. Keys are read by where they sit (`KeyQ`, `KeyR`, `KeyF`), so they work
+on any keyboard layout. The client side is `client/src/inventory/belt-keys.ts`.
+
 ## Code
 
 | Part | Where |

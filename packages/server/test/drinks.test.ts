@@ -21,7 +21,7 @@ function setup() {
   const mara = fakeConn();
   const bo = fakeConn();
   const a = newCharacter();
-  for (const item of ['tonic', 'memory-tonic', 'ember-draught', 'gloam-cordial', 'ashwort-purge', 'barkiron-philter', 'warding-incense', 'pilgrim-bread']) a.inventory.push({ item, qty: 2 });
+  for (const item of ['goat-horn', 'tonic', 'memory-tonic', 'ember-draught', 'gloam-cordial', 'ashwort-purge', 'barkiron-philter', 'warding-incense', 'pilgrim-bread']) a.inventory.push({ item, qty: 2 });
   a.level = 20; // room for a 70 heal
   a.hp = 1;
   a.energy = 0;
@@ -141,5 +141,47 @@ describe('tonics that do more than heal', () => {
     use('memory-tonic', 'b');
     expect(notices(mara)).toContain('Bo is already at full health.');
     expect(itemCount(region.character('a')!, 'memory-tonic')).toBe(2);
+  });
+});
+
+describe('the belt', () => {
+  it('holds stacks outside the bag, used with a belt key', () => {
+    const { region, mara } = setup();
+    const bag = () => region.character('a')!.inventory;
+    region.handle('a', { t: 'belt', action: 'put', from: bag().findIndex((s) => s.item === 'barkiron-philter'), key: 2 });
+    expect(region.character('a')!.belt[2]).toEqual({ item: 'barkiron-philter', qty: 2 });
+    expect(itemCount(region.character('a')!, 'barkiron-philter')).toBe(0);
+    region.handle('a', { t: 'belt', action: 'use', key: 2 });
+    expect(region.statusesOf('a').find((s) => s.id === 'shielded')?.amount).toBe(40);
+    expect(region.character('a')!.belt[2]).toEqual({ item: 'barkiron-philter', qty: 1 });
+    region.handle('a', { t: 'belt', action: 'put', from: bag().findIndex((s) => s.item === 'goat-horn'), key: 0 });
+    region.handle('a', { t: 'belt', action: 'use', key: 0 });
+    expect(notices(mara)).toContain("Nothing is on your belt's Q key.");
+  });
+
+  it('a belt key and a bag click share the two-a-second cap, and Shift gives to a friend', () => {
+    const { region, clock, bo } = setup();
+    const bag = () => region.character('a')!.inventory;
+    region.handle('a', { t: 'belt', action: 'put', from: bag().findIndex((s) => s.item === 'tonic'), key: 0 });
+    clock.now += ITEM_USE_MS;
+    region.handle('a', { t: 'belt', action: 'use', key: 0 });
+    region.handle('a', { t: 'use', item: 'memory-tonic' });
+    expect(region.character('a')!.belt[0]?.qty).toBe(1);
+    expect(itemCount(region.character('a')!, 'memory-tonic')).toBe(2);
+    clock.now += ITEM_USE_MS;
+    region.character('b')!.hp = 1;
+    region.handle('a', { t: 'belt', action: 'use', key: 0, target: 'b' });
+    expect(notices(bo)).toContain('Mara gives you a Tonic.');
+    expect(region.character('a')!.belt[0]).toBeNull();
+  });
+
+  it('can read a scroll from the belt', () => {
+    const { region, clock } = setup();
+    region.character('a')!.inventory.push({ item: 'scroll-firebolt', qty: 1 });
+    const bag = () => region.character('a')!.inventory;
+    region.handle('a', { t: 'belt', action: 'put', from: bag().findIndex((s) => s.item === 'scroll-firebolt'), key: 1 });
+    clock.now += ITEM_USE_MS;
+    region.handle('a', { t: 'belt', action: 'use', key: 1 });
+    expect(region.character('a')!.belt[1]).toBeNull();
   });
 });

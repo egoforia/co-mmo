@@ -28,8 +28,10 @@ import {
   unequip,
   TALK_RANGE,
   itemCount,
+  isTonic,
+  canAct,
+  takenWords,
   keyWords,
-  maxHp,
   setHotbar,
   NPC_NAMES,
   npcName,
@@ -39,6 +41,7 @@ import {
   type Stats,
 } from '@co-mmo/shared';
 import type { PlayerState, RegionState } from './state.ts';
+import { takeTonic, wouldWaste } from './drinks.ts';
 import type { Townsperson } from '../townsfolk.ts';
 
 /** What a shopkeeper is called in lines about trading: the game's way for its own people ("the Cactus Elder"), else the name they were given. */
@@ -150,6 +153,8 @@ export class Kit {
     // Two a second at most, however fast the keys go.
     const now = this.s.now();
     if (p.lastUse !== undefined && now - p.lastUse < ITEM_USE_MS) return;
+    // Stunned means no acting: no drinking your way out of it, for yourself or a friend.
+    if (isTonic(def) && !canAct(p, now)) return this.s.notice(p, 'You are Stunned and cannot act.');
     p.lastUse = now;
     if (target !== undefined && target !== p.info.id) return this.useOn(p, item, target);
     if (def.slot) return this.wear(p, item);
@@ -162,37 +167,35 @@ export class Kit {
       return;
     }
     // Items without a built-in use are for scripted rules (a fishing rod).
-    if (!def.heal) {
+    if (!isTonic(def)) {
       if (def.kind !== 'book') {
         this.s.hooks.event?.('use', p.info.id, { item });
         this.s.credit(item, p, 'use');
       }
       return;
     }
-    const max = maxHp(ch);
-    if (ch.hp >= max) return this.s.notice(p, 'You are already at full health.');
+    const why = wouldWaste(this.s, p, def);
+    if (why) return this.s.notice(p, why);
     takeItem(ch, item);
-    ch.hp = Math.min(max, ch.hp + def.heal);
-    this.s.notice(p, `You drink a ${def.name}.`);
+    takeTonic(this.s, p, def);
+    this.s.notice(p, takenWords(def));
     this.s.credit(item, p, 'use');
-    p.dirty = true;
   }
 
-  /** Gives a healing item to another player close by, who drinks it at once (combat decisions, step 4). */
+  /** Gives a tonic to another player close by, who takes it at once (combat decisions, step 4). */
   private useOn(p: PlayerState, item: string, target: string): void {
     const def = ITEMS[item]!;
-    if (!def.heal) return this.s.notice(p, `You can only use a ${def.name} yourself.`);
+    if (!isTonic(def)) return this.s.notice(p, `You can only use a ${def.name} yourself.`);
     const m = this.s.players.get(target);
     if (!m || m.floor !== p.floor || Math.hypot(m.x - p.x, m.y - p.y) > ITEM_REACH) return this.s.notice(p, 'Step closer to them first.');
     if (m.character.hp <= 0) return this.s.notice(p, `${m.info.name} has fallen. A ${def.name} cannot help them now.`);
-    const max = maxHp(m.character);
-    if (m.character.hp >= max) return this.s.notice(p, `${m.info.name} is already at full health.`);
+    const why = wouldWaste(this.s, m, def, m.info.name);
+    if (why) return this.s.notice(p, why);
     takeItem(p.character, item);
-    m.character.hp = Math.min(max, m.character.hp + def.heal);
+    takeTonic(this.s, m, def);
     this.s.notice(p, `You give ${m.info.name} a ${def.name}.`);
     this.s.notice(m, `${p.info.name} gives you a ${def.name}.`);
     this.s.credit(item, p, 'use');
     p.dirty = true;
-    m.dirty = true;
   }
 }

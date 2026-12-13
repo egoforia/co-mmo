@@ -1,6 +1,6 @@
 import Phaser from 'phaser';
 import type { ArtManifest, ArtPointsManifest, Character, ContentEntry, DraftView, ServerMessage, SoundId, WelcomeMessage } from '@co-mmo/shared';
-import { ITEMS, MAX_LOOK_LENGTH, MAX_NAME_LENGTH, goldOf, nearStashChest, heldItem, isSafe, offHandItem, sensesSpots } from '@co-mmo/shared';
+import { ITEMS, isTonic, MAX_LOOK_LENGTH, MAX_NAME_LENGTH, goldOf, nearStashChest, heldItem, isSafe, offHandItem, sensesSpots } from '@co-mmo/shared';
 import { acceptInvite, accountInfo, checkInvite, clearToken, createInvite, kitHouses, listCharacters, loadToken, perfStats, redeemLogin, rejoinWhenBack, reloadWhenBack, saveToken } from './api.ts';
 import { AccountWindow, showSignIn } from './account-ui.ts';
 import { showCharacters } from './character-select.ts';
@@ -452,8 +452,8 @@ function play(token: string): void {
         else connection.send({ t: 'interact' });
       },
       use: (item) => {
-        // A healing item goes to the player chosen as target, when there is one (the server checks they are near).
-        const target = ITEMS[item]?.heal ? scene?.playerTarget : undefined;
+        // A tonic goes to the player chosen as target, when there is one (the server checks they are near).
+        const target = isTonic(ITEMS[item]) ? scene?.playerTarget : undefined;
         connection.send({ t: 'use', item, ...(target ? { target } : {}) });
       },
       unequip: (slot) => connection.send({ t: 'equip', slot }),

@@ -109,15 +109,16 @@ export const LAND_ITEMS: Record<string, ItemDef> = {
     description: 'A hooded cloak of thorn wolf pelts, thorns picked out. It keeps the night chill off.', value: 40,
   },
   'holy-water': {
-    name: 'Holy Water', kind: 'consumable', art: 'item-tonic', rarity: 'uncommon', heal: 35,
+    name: 'Holy Water', kind: 'consumable', art: 'item-holy-water', standIn: 'item-tonic', rarity: 'uncommon', heal: 35,
     description: 'A crystal vial of consecrated water blessed at the cathedral font. Restores 35 health.', value: 15,
   },
   'warding-incense': {
-    name: 'Warding Incense', kind: 'consumable', art: 'item-tonic', rarity: 'uncommon',
-    description: 'A stick of fragrant temple incense blessed by High Priest Cassian.', value: 20,
+    name: 'Warding Incense', kind: 'consumable', art: 'item-warding-incense', standIn: 'item-tonic', rarity: 'uncommon',
+    drink: { status: 'hallowed', seconds: 4, verb: 'burn' },
+    description: 'A stick of fragrant temple incense blessed by High Priest Cassian. While it burns, no new ailment takes hold for 4 seconds.', value: 20,
   },
   'pilgrim-bread': {
-    name: 'Pilgrim Bread', kind: 'consumable', art: 'item-goat-horn', rarity: 'common', heal: 20,
+    name: 'Pilgrim Bread', kind: 'consumable', art: 'item-pilgrim-bread', standIn: 'item-goat-horn', rarity: 'common', heal: 20, drink: { verb: 'eat' },
     description: 'A crusty, hearty loaf baked by Mother Elena at the Pilgrim\'s Haven. Restores 20 health.', value: 5,
   },
   'ancient-bone': {
@@ -157,18 +158,18 @@ export const LAND_PEOPLE: Record<string, { name: string; greeting: string; shop?
     name: 'Queen Nerissa',
     pathMentor: 'wishweaver',
     greeting: 'Step lightly upon the black nacre, dry-lander. Beneath the gloaming tide we trade luminous pearls for remembered names—that is the covenant of the deep.',
-    shop: { sells: [{ item: 'tonic', price: 45 }], teaches: [], buys: true },
+    shop: { sells: [{ item: 'tonic', price: 45 }, { item: 'gloam-cordial', price: 60 }], teaches: [], buys: true },
   },
   'sultana-zahra': {
     name: 'Sultana Zahra',
     pathMentor: 'duelist',
     greeting: 'My ears catch every whisper across the obsidian dunes, stranger. Share our lamp-warmth and speak true—the Mirage Palace endures only because we refuse to forget it.',
-    shop: { sells: [{ item: 'tonic', price: 60 }, { item: 'scroll-firebolt', price: 45 }, ...toolOffers('jewellery')], teaches: [], buys: true, masters: ['jewellery'] },
+    shop: { sells: [{ item: 'tonic', price: 60 }, { item: 'ember-draught', price: 50 }, { item: 'scroll-firebolt', price: 45 }, ...toolOffers('jewellery')], teaches: [], buys: true, masters: ['jewellery'] },
   },
   'high-priest-cassian': {
     name: 'High Priest Cassian',
     greeting: 'May the Great Bell steady your spirit, pilgrim. Below these flagstones the iron seals strain—walk with a lit heart, lest the dark below remember its hunger.',
-    shop: { sells: [{ item: 'holy-water', price: 15 }, { item: 'warding-incense', price: 20 }], teaches: [], buys: true },
+    shop: { sells: [{ item: 'holy-water', price: 75 }, { item: 'warding-incense', price: 100 }], teaches: [], buys: true },
   },
   'brother-paul': {
     name: 'Brother Paul',

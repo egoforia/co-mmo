@@ -24,7 +24,7 @@ const CREATURES: Record<string, CreatureDef> = {
   }),
   mycelid: levelledCreature({
     name: 'Mycelid Stalker', art: 'hollow-mycelid', size: 'high', description: 'A tall thin figure of woven mushroom threads that walks the same rounds every day, listening to the ground.',
-    behavior: 'patrol', level: 5, speed: 2.2, notice: 4, tough: 1.3, drops: [{ item: 'mushroom-fibre', chance: 0.7 }],
+    behavior: 'patrol', level: 5, speed: 2.2, notice: 4, tough: 1.3, drops: [{ item: 'mushroom-fibre', chance: 0.7 }, { item: 'memory-tonic', chance: 0.05 }],
   }),
   'rootless-king': {
     ...levelledCreature({

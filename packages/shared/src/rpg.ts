@@ -28,6 +28,7 @@ export * from './rpg/attributes.ts';
 export * from './rpg/callings.ts';
 export * from './rpg/abilities.ts';
 export * from './rpg/statuses.ts';
+export * from './rpg/drinks.ts';
 export * from './rpg/compare.ts';
 export * from './rpg/gauges.ts';
 export * from './rpg/skills.ts';

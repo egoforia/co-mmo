@@ -3,10 +3,14 @@ import { defineConfig } from 'vitest/config';
 // The shot runner (docs/screenshots.md): fixed pictures of the game for
 // agents to look at and compare. Started by `npm run shots`
 // (scripts/shots.mjs), which also compares and reports.
+// A shot waits for the game to arrive and settle (SHOTS_ARRIVE_MS, SHOTS_SETTLE_MS,
+// as in take.shots.ts), plus about a minute for the page, the picture and its checks.
+const shotBudget = (Number(process.env.SHOTS_ARRIVE_MS) || 90_000) + (Number(process.env.SHOTS_SETTLE_MS) || 20_000) + 70_000;
+
 export default defineConfig({
   test: {
     include: ['packages/server/shots/**/*.shots.ts'],
-    testTimeout: 180_000,
+    testTimeout: Math.max(180_000, shotBudget),
     hookTimeout: 300_000,
     // The runner prints how long houses, loading and settling took.
     silent: false,

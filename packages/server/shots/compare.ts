@@ -58,6 +58,12 @@ async function main(): Promise<void> {
   const gone = before.shots.filter((s) => !now.has(s.name)).map((s) => s.name);
 
   const pct = (n: number) => `${(n * 100).toFixed(1)}%`;
+  // Either run's picture can be the half-loaded one, so look at both, shots without a partner too.
+  const neverLoaded = (s: { problems: string[] }) => s.problems.some((p) => p.startsWith('Never loaded:'));
+  const unloaded = [
+    ...before.shots.filter(neverLoaded).map((s) => `${s.name} (before)`),
+    ...after.shots.filter(neverLoaded).map((s) => `${s.name} (after)`),
+  ];
   const lines = [
     '# Shot comparison',
     '',
@@ -66,6 +72,8 @@ async function main(): Promise<void> {
     '',
     `Below ${pct(NOISE)} changed counts as the same; ${pct(CLEAR)} or more is a clear change. In between, look: if the red is only walking townsfolk and creatures, it is the same. Every "changed" shot, and every "look" shot whose red is not just people moving, must be explained in the pull request.`,
     '',
+    // A shot that never loaded may show a dark or half-drawn screen: its comparison says nothing about the change.
+    ...(unloaded.length ? [`**Never loaded, take again before judging:** ${unloaded.join(', ')}. The game was still loading; on a busy machine set SHOTS_ARRIVE_MS higher.`, ''] : []),
     '| Shot | Verdict | Changed | Where | Machine findings |',
     '| --- | --- | --- | --- | --- |',
     ...rows.map((r) => `| [${r.name}](${r.picture}) | ${r.verdict} | ${pct(r.changed)} | ${r.box ? `${r.box.x},${r.box.y} ${r.box.width}x${r.box.height}` : ''} | ${r.problems.length ? r.problems.join('; ') : 'none'} |`),

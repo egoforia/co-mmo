@@ -321,14 +321,14 @@ export function master(c: Character, npc: Shopkeeper, craft: CraftId, replace?: 
   return chooseMastery(c, craft, replace);
 }
 
-/** Reads a scroll: learns its ability and uses the scroll up. Returns why not. */
-export function readScroll(c: Character, item: string): string | undefined {
+/** Reads a scroll: learns its ability and uses the scroll up with `take` (from the bag, unless the belt's). Returns why not. */
+export function readScroll(c: Character, item: string, take: () => boolean = () => takeItem(c, item)): string | undefined {
   const ability = ITEMS[item]?.teaches;
   if (!ability || !ABILITIES[ability]) return 'The words have faded; nothing can be learned from it.';
   if (c.abilities.includes(ability)) return `You know ${ABILITIES[ability]!.name} already. Sell the scroll, or give it to a friend.`;
   const replaced = replacedWords(c, ability);
   if (replaced) return `${replaced} Sell the scroll, or give it to a friend.`;
-  if (!takeItem(c, item)) return 'That is not in your bag.';
+  if (!take()) return 'That is not in your bag.';
   learnAbility(c, ability);
   return undefined;
 }

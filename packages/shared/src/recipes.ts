@@ -37,7 +37,8 @@ const LAND_RECIPES: Record<string, RecipeDef> = {
   'sage-incense': r('herbalism', 4, 'warding-incense', [['temple-sage', 3], ['amber', 1]], 'Sage and Amber Incense'),
   // The Woods.
   'oak-club': r('woodcarving', 8, 'golem-club', [['heartwood', 3], ['iron-ore', 2]], 'Ironbound Heartwood Club'),
-  'moss-tonic': r('herbalism', 3, 'tonic', [['woods-moss', 2]], 'Moss Tonic', 2),
+  'moss-tonic': r('herbalism', 3, 'gloam-cordial', [['woods-moss', 2]], 'Gloam Cordial'),
+  'barkiron-philter': r('herbalism', 6, 'barkiron-philter', [['heartwood', 1], ['iron-ore', 1], ['woods-moss', 1]], 'Barkiron Philter'),
   // The Shore.
   'sea-cotton-coat': r('tailoring', 2, 'traveller-coat', [['sea-cotton', 4]], 'Sea Cotton Coat'),
   'driftwood-lantern': r('woodcarving', 3, 'temple-lantern', [['driftwood', 3], ['crab-shell', 1]], 'Driftwood Lantern'),
@@ -47,10 +48,11 @@ const LAND_RECIPES: Record<string, RecipeDef> = {
   // Frostpeak.
   'wool-coat': r('tailoring', 3, 'traveller-coat', [['mountain-wool', 4]], 'Mountain Wool Coat'),
   'hare-cloak': r('leatherwork', 3, 'pelt-cloak', [['snow-hare-fur', 4]], 'Snow Hare Cloak'),
-  'snowbell-tonic': r('herbalism', 2, 'tonic', [['snowbell', 2]], 'Snowbell Tonic'),
+  'snowbell-tonic': r('herbalism', 2, 'ember-draught', [['snowbell', 2]], 'Ember Draught'),
   // Mushroom Hollow.
   'fibre-cap': r('tailoring', 2, 'mushroom-hat', [['mushroom-fibre', 3]], 'Woven Fibre Cap'),
-  'truffle-tonic': r('herbalism', 4, 'tonic', [['cave-truffle', 1]], 'Truffle Tonic', 2),
+  'truffle-tonic': r('herbalism', 4, 'memory-tonic', [['cave-truffle', 1]], 'Memory Tonic'),
+  'spore-purge': r('herbalism', 5, 'ashwort-purge', [['spore-dust', 2], ['woods-moss', 1]], 'Ashwort Purge'),
   'chitin-mail': r('smithing', 6, 'shell-mail', [['glowcap-chitin', 4]], 'Glowcap Chitin Mail'),
   // Rare: two or three lands.
   'coral-spear': r('smithing', 9, 'coral-spear', [['driftwood', 2], ['pearl', 1], ['iron-ore', 2]]),

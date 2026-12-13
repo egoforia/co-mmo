@@ -11,6 +11,7 @@ import type { RaceId } from './races.ts';
 import type { MonsterSkill } from './monster-gear.ts';
 import { maxEnergy, maxHp } from './rpg/attributes.ts';
 import { chooseCalling, levelUpStats } from './rpg/callings.ts';
+import { emptyBelt, loadBelt } from './rpg/belt.ts';
 import { HOTBAR_SIZE, learnAbility, settleSkills, upgradeHotbar } from './rpg/skills.ts';
 import { ABILITIES, addsWeapon, type AbilityDef } from './rpg/abilities.ts';
 import { settlePathSkills } from './rpg/paths.ts';
@@ -28,6 +29,8 @@ export * from './rpg/attributes.ts';
 export * from './rpg/callings.ts';
 export * from './rpg/abilities.ts';
 export * from './rpg/statuses.ts';
+export * from './rpg/drinks.ts';
+export * from './rpg/belt.ts';
 export * from './rpg/compare.ts';
 export * from './rpg/gauges.ts';
 export * from './rpg/skills.ts';
@@ -54,6 +57,7 @@ export function newCharacter(): Character {
     equipment: {},
     abilities: [],
     hotbar: Array<string>(HOTBAR_SIZE).fill(''),
+    belt: emptyBelt(),
     creatorXp: 0,
     creatorLevel: 1,
     freePoints: 0,
@@ -89,6 +93,7 @@ export function upgradeCharacter(saved: Partial<Character> | undefined): Charact
   c.abilities = [...c.abilities];
   forgetVanished(c);
   upgradeHotbar(c, saved);
+  c.belt = loadBelt(saved.belt);
   // Characters from before the skills step learn their Calling's core skills for their level now.
   settleSkills(c);
   c.hp = Math.min(Math.max(1, c.hp), maxHp(c));
@@ -108,6 +113,7 @@ export function forgetVanished(c: Character): void {
   }
   c.abilities = c.abilities.filter((a) => ABILITIES[a] || SLEEPING_ABILITIES.has(a));
   if (c.hotbar) c.hotbar = c.hotbar.map((a) => (a && c.abilities.includes(a) ? a : ''));
+  if (c.belt) c.belt = loadBelt(c.belt);
 }
 
 type Gear = Pick<Character, 'level' | 'stats'> & Partial<Pick<Character, 'equipment'>>;

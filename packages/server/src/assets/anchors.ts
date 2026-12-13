@@ -3,6 +3,7 @@ import { HELD_ANCHORS } from './held-anchors.ts';
 import { LAND_ANCHORS } from './land-anchors.ts';
 import { HOME_LAND_ANCHORS } from './home-land-anchors.ts';
 import { CRAFT_TOOL_ANCHORS } from './craft-tool-anchors.ts';
+import { TONIC_ANCHOR, TONIC_ANCHORS } from './tonic-anchors.ts';
 import { GATHER_SPOT_ANCHORS } from './gather-spot-anchors.ts';
 import { materialIconAnchors } from './material-icon-anchors.ts';
 import { SKILL_ANCHORS, type TieredAsset } from './skill-anchors.ts';
@@ -170,14 +171,8 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
     details: ['brass corners', 'rose ribbon bookmark', 'painted vines on the page edges'], mood: 'ancient, welcoming',
     extra: { category: 'trinket', rarity: 'Legendary' },
   },
-  {
-    id: 'item-tonic', name: 'Moonpetal Tonic', kind: 'item', biome: 'any',
-    silhouetteHook: 'teardrop bottle with a curled glass stopper shaped like a petal',
-    body: 'small potion bottle', materials: ['glass', 'cork', 'silver wire'],
-    colors: { main: 'periwinkle liquid', secondary: 'blank cream tag tied with string', accent: 'blue glint' },
-    details: ['tiny floating petal inside', 'wire wrapped around the neck'], mood: 'gentle, magical',
-    extra: { category: 'potion', rarity: 'Rare' },
-  },
+  // The Tonic, in Style Bible v4 (tonic-anchors.ts): every other item paint takes it as its reference.
+  TONIC_ANCHOR,
   {
     id: 'item-goat-horn', name: 'Ember Goat Horn', kind: 'item', biome: 'any',
     silhouetteHook: 'a curling charcoal horn with a glowing orange tip',
@@ -257,6 +252,8 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
   ...CRAFT_TOOL_ANCHORS,
   ...GATHER_SPOT_ANCHORS,
   ...materialIconAnchors(),
+  // Holy Water, Pilgrim Bread, Warding Incense and the belt's tonics.
+  ...TONIC_ANCHORS,
   // Skill effects, status icons, and the creatures skills bring.
   ...SKILL_ANCHORS,
 ];

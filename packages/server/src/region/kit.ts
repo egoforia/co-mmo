@@ -28,9 +28,16 @@ import {
   unequip,
   TALK_RANGE,
   itemCount,
+  isTonic,
+  canAct,
+  takenWords,
   keyWords,
-  maxHp,
   setHotbar,
+  BELT_KEYS,
+  beltPut,
+  beltTake,
+  beltUse,
+  type BeltMessage,
   NPC_NAMES,
   npcName,
   takeItem,
@@ -39,6 +46,7 @@ import {
   type Stats,
 } from '@co-mmo/shared';
 import type { PlayerState, RegionState } from './state.ts';
+import { takeTonic, wouldWaste } from './drinks.ts';
 import type { Townsperson } from '../townsfolk.ts';
 
 /** What a shopkeeper is called in lines about trading: the game's way for its own people ("the Cactus Elder"), else the name they were given. */
@@ -80,6 +88,19 @@ export class Kit {
   /** Arranges keys 1 to 6 from the spellbook; the server checks every ability is known. */
   arrangeHotbar(p: PlayerState, slots: string[]): void {
     const why = setHotbar(p.character, slots);
+    if (why) return this.s.notice(p, why);
+    p.dirty = true;
+  }
+
+  /** The belt's pouch (rpg/belt.ts): put a bag stack on a key, take one back, or take a tonic from it. */
+  belt(p: PlayerState, m: BeltMessage): void {
+    if (m.action === 'use') {
+      const stack = p.character.belt[m.key];
+      if (!stack) return this.s.notice(p, `Nothing is on your belt's ${BELT_KEYS[m.key]} key.`);
+      // Gear is never on the belt; worn things go through the bag.
+      return this.useItem(p, stack.item, m.target, m.key);
+    }
+    const why = m.action === 'put' ? beltPut(p.character, m.from, m.key) : beltTake(p.character, m.key);
     if (why) return this.s.notice(p, why);
     p.dirty = true;
   }
@@ -142,19 +163,25 @@ export class Kit {
     p.dirty = true;
   }
 
-  /** Uses a thing from the bag: wears gear, reads a scroll, drinks a potion, or tells scripted rules. */
-  useItem(p: PlayerState, item: string, target?: string): void {
+  /**
+   * Uses a thing from the bag, or with `key` from that belt key:
+   * wears gear, reads a scroll, drinks a potion, or tells scripted rules.
+   */
+  useItem(p: PlayerState, item: string, target?: string, key?: number): void {
     const def = ITEMS[item];
     const ch = p.character;
-    if (!def || itemCount(ch, item) === 0 || ch.hp <= 0) return;
+    const has = key === undefined ? itemCount(ch, item) > 0 : ch.belt[key]?.item === item;
+    if (!def || !has || ch.hp <= 0) return;
     // Two a second at most, however fast the keys go.
     const now = this.s.now();
     if (p.lastUse !== undefined && now - p.lastUse < ITEM_USE_MS) return;
+    // Stunned means no acting: no drinking your way out of it, for yourself or a friend.
+    if (isTonic(def) && !canAct(p, now)) return this.s.notice(p, 'You are Stunned and cannot act.');
     p.lastUse = now;
-    if (target !== undefined && target !== p.info.id) return this.useOn(p, item, target);
+    if (target !== undefined && target !== p.info.id) return this.useOn(p, item, target, key);
     if (def.slot) return this.wear(p, item);
     if (def.teaches) {
-      const why = readScroll(ch, item);
+      const why = readScroll(ch, item, () => (key === undefined ? takeItem(ch, item) : beltUse(ch, key)));
       if (why) return this.s.notice(p, why);
       this.s.notice(p, `You read the scroll and learn ${ABILITIES[def.teaches]!.name}. ${keyWords(ch, def.teaches)}`);
       this.s.credit(item, p, 'learn');
@@ -162,37 +189,42 @@ export class Kit {
       return;
     }
     // Items without a built-in use are for scripted rules (a fishing rod).
-    if (!def.heal) {
+    if (!isTonic(def)) {
       if (def.kind !== 'book') {
         this.s.hooks.event?.('use', p.info.id, { item });
         this.s.credit(item, p, 'use');
       }
       return;
     }
-    const max = maxHp(ch);
-    if (ch.hp >= max) return this.s.notice(p, 'You are already at full health.');
-    takeItem(ch, item);
-    ch.hp = Math.min(max, ch.hp + def.heal);
-    this.s.notice(p, `You drink a ${def.name}.`);
+    const why = wouldWaste(this.s, p, def);
+    if (why) return this.s.notice(p, why);
+    this.spend(p, item, key);
+    takeTonic(this.s, p, def);
+    this.s.notice(p, takenWords(def));
     this.s.credit(item, p, 'use');
-    p.dirty = true;
   }
 
-  /** Gives a healing item to another player close by, who drinks it at once (combat decisions, step 4). */
-  private useOn(p: PlayerState, item: string, target: string): void {
+  /** Gives a tonic to another player close by, who takes it at once (combat decisions, step 4). */
+  private useOn(p: PlayerState, item: string, target: string, key?: number): void {
     const def = ITEMS[item]!;
-    if (!def.heal) return this.s.notice(p, `You can only use a ${def.name} yourself.`);
+    if (!isTonic(def)) return this.s.notice(p, `You can only use a ${def.name} yourself.`);
     const m = this.s.players.get(target);
     if (!m || m.floor !== p.floor || Math.hypot(m.x - p.x, m.y - p.y) > ITEM_REACH) return this.s.notice(p, 'Step closer to them first.');
     if (m.character.hp <= 0) return this.s.notice(p, `${m.info.name} has fallen. A ${def.name} cannot help them now.`);
-    const max = maxHp(m.character);
-    if (m.character.hp >= max) return this.s.notice(p, `${m.info.name} is already at full health.`);
-    takeItem(p.character, item);
-    m.character.hp = Math.min(max, m.character.hp + def.heal);
+    const why = wouldWaste(this.s, m, def, m.info.name);
+    if (why) return this.s.notice(p, why);
+    this.spend(p, item, key);
+    takeTonic(this.s, m, def);
     this.s.notice(p, `You give ${m.info.name} a ${def.name}.`);
     this.s.notice(m, `${p.info.name} gives you a ${def.name}.`);
     this.s.credit(item, p, 'use');
     p.dirty = true;
-    m.dirty = true;
+  }
+
+  /** Takes one used tonic away: from the belt key it came from, else from the bag. */
+  private spend(p: PlayerState, item: string, key: number | undefined): void {
+    if (key === undefined) takeItem(p.character, item);
+    else beltUse(p.character, key);
+    p.dirty = true;
   }
 }

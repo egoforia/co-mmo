@@ -13,6 +13,7 @@ import {
   attackReach,
   collides,
   generateRegion,
+  ITEMS,
   itemCount,
   maxHp,
   regionDef,
@@ -113,6 +114,21 @@ export class Bot {
   /** A mark in the log: `waitFor` with `since` only looks at messages after it. */
   mark(): number {
     return this.log.length;
+  }
+
+  /**
+   * Low in a fight: drink a healing tonic from the belt as a player would,
+   * first moving one there from the bag when the belt holds none.
+   */
+  private drink(): void {
+    const c = this.character;
+    const key = c.belt.findIndex((s) => !!s && !!ITEMS[s.item]?.heal);
+    if (key >= 0) return this.send({ t: 'belt', action: 'use', key });
+    const from = c.inventory.findIndex((s) => s.item === 'tonic');
+    if (from < 0) return;
+    const free = c.belt.findIndex((s) => !s);
+    if (free >= 0) this.send({ t: 'belt', action: 'put', from, key: free });
+    else this.send({ t: 'use', item: 'tonic' });
   }
 
   send(message: ClientMessage): void {
@@ -273,7 +289,7 @@ export class Bot {
       const now = this.snapshot?.creatures.find((c) => c.id === id);
       if (now) last = { x: now.x, y: now.y };
       else if (this.log.slice(since).some((m) => m.t === 'hit' && m.target === id && m.defeated)) return { result: 'none' };
-      if (this.snapshot && this.snapshot.hp < maxHp(this.character) * 0.4 && itemCount(this.character, 'tonic') > 0) this.send({ t: 'use', item: 'tonic' });
+      if (this.snapshot && this.snapshot.hp < maxHp(this.character) * 0.4) this.drink();
       const p = this.at;
       if (Math.hypot(last.x - p.x, last.y - p.y) <= attackReach(this.character) * 0.9) {
         if (Date.now() - this.lastAttack >= attackCooldown(this.character) * 1000 + 30) {

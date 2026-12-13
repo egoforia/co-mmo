@@ -439,6 +439,23 @@ export const SHOTS: Shot[] = [
     mustSee: ['the menu stands beside the cell with the thing\'s name and its actions', 'no item card covers the menu'],
   },
   {
+    name: 'sanctum-belt',
+    about: 'The belt pouch above the ability bar: two tonic stacks moved onto Q and R from the item menu, F left empty (docs/inventory.md, The belt).',
+    region: 'sanctum',
+    carry: [{ item: 'tonic', qty: 5 }, { item: 'gloam-cordial', qty: 2 }],
+    open: async (page) => {
+      await page.keyboard.press('i');
+      for (const [item, key] of [['tonic', 'Q'], ['gloam-cordial', 'R']] as const) {
+        await page.click(`#inventory .bag-grid [data-item="${item}"]`, { button: 'right' });
+        await page.click(`#item-menu button:text-is("Put on belt key ${key}")`);
+        await page.waitForSelector(`#belt [data-belt="${key === 'Q' ? 0 : 1}"] img`);
+      }
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#inventory[hidden]', { state: 'attached' });
+    },
+    mustSee: ['three belt cells above the ability bar: Q with the Tonic and 5, R with the Gloam Cordial and 2, F empty and dashed', 'the belt does not cover the ability bar or the keys strip'],
+  },
+  {
     name: 'sanctum-pile',
     about: 'Shells dropped from the bag, lying as a pile anyone may take.',
     region: 'sanctum',

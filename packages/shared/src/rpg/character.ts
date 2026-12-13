@@ -85,6 +85,8 @@ export interface Character {
   abilities: string[];
   /** What sits on keys 1 to 6: an ability id from the spellbook, or '' for an empty key (rpg/skills.ts). */
   hotbar: string[];
+  /** The quick-use belt: a pouch of three tonic stacks outside the bag, on keys Q, R and F; null for an empty key (rpg/belt.ts). */
+  belt: (InventorySlot | null)[];
   /** Creator XP: earned when others use, fight or visit what this player wished for. */
   creatorXp: number;
   creatorLevel: number;

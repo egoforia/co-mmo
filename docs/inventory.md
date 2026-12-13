@@ -54,6 +54,48 @@ The arrow keys choose a cell while the bag is open; WASD still walks.
 - Loot, shop and trade windows dock beside the bag on screens 900 px or
   wider; the bag closes with them if docking opened it.
 
+## Tonics
+
+Tonics are the things taken from the bag for their effect. Each does one job,
+so choosing which to carry is the decision a fight asks for. Any of them can
+be given to a player within 4 tiles, and all share the 2-a-second use cap.
+
+| Tonic | Does | From |
+| --- | --- | --- |
+| Tonic | +30 health | Shops, drops, Sage Tonic recipe |
+| Holy Water | +35 health | Sanctum cathedral |
+| Pilgrim Bread | +20 health (eaten) | Pilgrim's Haven |
+| Warding Incense | Hallowed 4 s: no new ailment takes hold (burned) | Cathedral, Sage and Amber Incense recipe |
+| Memory Tonic | +70 health | Truffle recipe, rare Mushroom Hollow drop |
+| Ember Draught | +40 energy | Snowbell recipe, desert palace shop |
+| Gloam Cordial | Graced 10 s, 5 health a second; a second sip restarts it | Moss recipe, Coral Halls shop |
+| Ashwort Purge | Clears every ailment | Herbalism 5 recipe |
+| Barkiron Philter | Shielded 6 s, a 40-point shield | Herbalism 6 recipe |
+
+A tonic is an item with `heal`, a `drink` effect, or both (`isTonic` in
+`shared/src/rpg/drinks.ts`). The server refuses one that would do nothing
+(full health, full energy, no ailment, a status already longer and stronger)
+and keeps it in the bag; heals do less while Poisoned, and nobody Stunned can
+drink or give one. A tonic's status names no giver, so it never blocks or
+feeds a Bellkeeper's Grace. Taking one is `server/src/region/drinks.ts`.
+
+## The belt
+
+A pouch of three stacks outside the bag, one on each of the keys **Q, R and
+F** (`Character.belt`, `shared/src/rpg/belt.ts`; egoforia chose a pouch over
+pointers, and anything usable, on 2026-12-12). It holds tonics, scrolls and
+tools, never gear, materials or coins. Its stacks take no bag slots. When its
+wearer falls the pouch has its own 15% chance to drop, with all in it
+(`rollDeathDrops`), and the "If you fall here" line says so.
+
+A `belt` message puts the bag's stack on a key (topping up the same thing to
+a full stack, or swapping a different one into the bag's place), takes a
+key's stack back into the bag as far as it fits, or uses one from a key. Use
+goes through the same `useItem` as a bag click, so the 2-a-second cap covers
+both; Shift with a belt key gives a tonic to the picked player within 4
+tiles. Keys are read by where they sit (`KeyQ`, `KeyR`, `KeyF`), so they work
+on any keyboard layout. The client side is `client/src/inventory/belt-keys.ts`.
+
 ## Code
 
 | Part | Where |

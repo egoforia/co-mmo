@@ -4665,5 +4665,53 @@
     "height": 187,
     "frames": 12,
     "cycleSeconds": 0.9
+  },
+  "item-holy-water": {
+    "file": "art/item-holy-water.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-pilgrim-bread": {
+    "file": "art/item-pilgrim-bread.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-warding-incense": {
+    "file": "art/item-warding-incense.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-memory-tonic": {
+    "file": "art/item-memory-tonic.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-ember-draught": {
+    "file": "art/item-ember-draught.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-gloam-cordial": {
+    "file": "art/item-gloam-cordial.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-ashwort-purge": {
+    "file": "art/item-ashwort-purge.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-barkiron-philter": {
+    "file": "art/item-barkiron-philter.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
   }
 }

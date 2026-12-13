@@ -14,6 +14,7 @@ import {
   type ShopDef,
   type EquipSlot,
   type BagMessage,
+  type BeltMessage,
   type RaceId,
   type Stats,
   type StatusView,
@@ -61,6 +62,8 @@ export interface RpgActions {
   askHistory?(items: string[]): void;
   /** Moves, splits or sorts the bag (the server decides). */
   bag?(m: BagMessage): void;
+  /** Changes the belt's pouch: put a bag stack on a key, or take one back. */
+  belt?(m: BeltMessage): void;
   /** Sells one to the open shop or offers one in the open trade (Shift-click in the bag); false when neither takes it. */
   fromBag?(item: string, index?: number): boolean;
   /** The URL of the player's standing picture, for the bag's paper doll. */
@@ -103,6 +106,7 @@ export class RpgUi {
       typing: () => actions.typing(),
       toOther: (item, index) => actions.fromBag?.(item, index) ?? false,
       makeWith: actions.makeWith ? (item) => actions.makeWith!(item) : undefined,
+      belt: actions.belt ? (m) => actions.belt!(m) : undefined,
     });
     new Docking({ bagOpen: () => !$('inventory').hidden, setBag: (open) => this.toggle('inventory', open) });
     this.card = new ItemCard(() => this.character, (id) => this.bag.historyWords(id));

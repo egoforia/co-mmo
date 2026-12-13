@@ -66,6 +66,12 @@ export function isClientMessage(value: unknown): value is ClientMessage {
   if (m.t === 'chooseCalling') return isRace(m.race) && isCalling(m.calling);
   if (m.t === 'choosePath') return isId(m.npc) && isId(m.path);
   if (m.t === 'ability') return isId(m.ability) && (m.target === undefined || isId(m.target));
+  if (m.t === 'belt') {
+    const key = Number.isInteger(m.key) && (m.key as number) >= 0 && (m.key as number) < 3;
+    if (m.action === 'put') return key && Number.isInteger(m.from) && (m.from as number) >= 0 && (m.from as number) < 100;
+    if (m.action === 'use') return key && (m.target === undefined || isId(m.target));
+    return m.action === 'take' && key;
+  }
   if (m.t === 'hotbar') return Array.isArray(m.slots) && m.slots.length <= 6 && m.slots.every((s) => s === '' || isId(s));
   if (m.t === 'craft') return m.stop === true || (isId(m.recipe) && (m.lean === undefined || isStat(m.lean)) && (m.count === undefined || isMakeCount(m.count)));
   if (m.t === 'shop') {

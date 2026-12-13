@@ -7,6 +7,7 @@ import type { CopyInfo } from '../copies.ts';
 import type { CraftId, ToolTier } from '../crafts.ts';
 import type { OffhandFamily, WeaponFamily } from '../weapons.ts';
 import type { Bonus, EquipSlot, InventorySlot, Rarity } from './character.ts';
+import type { DrinkEffect } from './drinks.ts';
 
 export interface ItemDef {
   name: string;
@@ -17,6 +18,8 @@ export interface ItemDef {
   bound?: boolean;
   /** Health restored when used. */
   heal?: number;
+  /** Tonics: what else they do when taken (energy, a status, a cleanse; drinks.ts). */
+  drink?: DrinkEffect;
   /** Equipment: where it is worn, and what it adds. */
   slot?: EquipSlot;
   bonus?: Bonus;
@@ -74,6 +77,52 @@ export const ITEMS: Record<string, ItemDef> = new Proxy<Record<string, ItemDef>>
     art: 'item-tonic',
     heal: 30,
     description: 'A little stoppered bottle of something green and fizzy. Restores 30 health.',
+  },
+  // The tonics a belt carries (docs/inventory.md, Tonics): each does one job.
+  'memory-tonic': {
+    name: 'Memory Tonic',
+    kind: 'consumable',
+    art: 'item-memory-tonic',
+    rarity: 'rare',
+    heal: 70,
+    value: 75,
+    description: 'Night-spore tonic of the hedge-apothecaries, brewed so travellers keep their names. Restores 70 health.',
+  },
+  'ember-draught': {
+    name: 'Ember Draught',
+    kind: 'consumable',
+    art: 'item-ember-draught',
+    rarity: 'uncommon',
+    drink: { energy: 40 },
+    value: 25,
+    description: 'A hot copper flask of snowbell spirit. It burns going down. Restores 40 energy.',
+  },
+  'gloam-cordial': {
+    name: 'Gloam Cordial',
+    kind: 'consumable',
+    art: 'item-gloam-cordial',
+    rarity: 'uncommon',
+    drink: { status: 'graced', seconds: 10, amount: 5 },
+    value: 30,
+    description: 'Slow moss cordial, sipped at dusk. Heals 5 health each second for 10 seconds; a second sip starts it over.',
+  },
+  'ashwort-purge': {
+    name: 'Ashwort Purge',
+    kind: 'consumable',
+    art: 'item-ashwort-purge',
+    rarity: 'uncommon',
+    drink: { cleanse: true },
+    value: 25,
+    description: 'A bitter grey swamp purge. Clears poison, bleeding, burning and every other ailment, but not the weakness of a fall.',
+  },
+  'barkiron-philter': {
+    name: 'Barkiron Philter',
+    kind: 'consumable',
+    art: 'item-barkiron-philter',
+    rarity: 'rare',
+    drink: { status: 'shielded', seconds: 6, amount: 40 },
+    value: 40,
+    description: 'Ironbark steeped until it sets like armour. A 40-point shield takes damage first for 6 seconds.',
   },
   'goat-horn': {
     name: 'Goat Horn',

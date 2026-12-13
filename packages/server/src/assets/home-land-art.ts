@@ -2,6 +2,7 @@ import { CREATURE_HEIGHTS, type CreatureSizeTier } from '@co-mmo/shared';
 import type { KitAsset } from './kit.ts';
 import { HOME_LAND_ANCHORS } from './home-land-anchors.ts';
 import { CRAFT_TOOL_ANCHORS } from './craft-tool-anchors.ts';
+import { TONIC_ANCHORS } from './tonic-anchors.ts';
 import { GATHER_SPOT_ANCHORS } from './gather-spot-anchors.ts';
 import { materialIconAnchors } from './material-icon-anchors.ts';
 import { SKILL_ANCHORS } from './skill-anchors.ts';
@@ -42,6 +43,8 @@ export function homeLandBox(id: string): { width: number; height: number } | und
   if (CRAFT_TOOL_ANCHORS.some((a) => a.id === id)) return { width: 128, height: 128 };
   // Gathering spots (step 5), as the launch kit's rocks.
   if (GATHER_SPOT_ANCHORS.some((a) => a.id === id)) return { width: 128, height: 128 };
+  // The tonics (quick-use belt plan, step 4), as the launch items.
+  if (TONIC_ANCHORS.some((a) => a.id === id)) return { width: 128, height: 128 };
   // Material icons (step 6), as the launch items.
   if (materialIconAnchors().some((a) => a.id === id)) return { width: 128, height: 128 };
   const skill = SKILL_ANCHORS.find((a) => a.id === id);

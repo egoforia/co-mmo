@@ -62,7 +62,9 @@ describe('the robot fishes', () => {
 steps the way the client does, and finds its way with `paths.ts`. Use
 `expect.soft` for each thing you check so one run lists every problem, and
 end with `expect(world.problems()).toEqual([])`. `checks.ts` holds checks on
-what a robot sees (`unreachable`).
+what a robot sees (`unreachable`). Below 40% health in a fight it drinks a
+healing tonic from its belt, first moving one there from the bag, so every
+run also plays the belt.
 
 A wish may add a playtest file, but the harness, the bot and the test
 settings are core files for the wish guard.

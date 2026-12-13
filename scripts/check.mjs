@@ -26,7 +26,7 @@ const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
 function changedFiles() {
   const since = git('merge-base', base, 'HEAD').trim();
   // -z: names come raw (no quoting of non-ASCII names), split on NUL.
-  const names = [git('diff', '-z', '--name-only', since), git('ls-files', '-z', '--others', '--exclude-standard')].join('\0');
+  const names = [git('diff', '-z', '--name-only', '--no-renames', since), git('ls-files', '-z', '--others', '--exclude-standard')].join('\0');
   return [...new Set(names.split('\0').filter(Boolean))];
 }
 

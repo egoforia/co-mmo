@@ -9,6 +9,24 @@ Every check a pull request must pass lives in `.github/workflows/ci.yml`:
 anywhere else would fail on a wish's pull request with nobody fixing it.
 Coding agents change `.github/` only with the Owner's word.
 
+## Checking locally
+
+`npm run check` (`scripts/check.mjs`) runs the same checks on what the
+branch changed since `origin/main` (or `npm run check -- <ref>`), files not
+committed yet included: the whole type check, ESLint with a cache on the
+changed source and test files (all files when the lint settings or lock file
+changed), the quality guard, and `vitest run --changed`, which runs only the
+tests whose imports reach a changed file (all of them when a Vitest config
+changed). A one-file change takes about 25 s on a 4-core machine instead of
+several minutes. It prints how long each step took.
+
+It is for the loop while working. Before marking a pull request ready, run
+the full `npm test` and `npm run lint` once; CI always runs everything in
+full. On a laptop busy with other work, `npx vitest run --maxWorkers=2`
+starts fewer test workers. Tests may take 20 s each (`testTimeout` in
+`vitest.config.ts`): the heaviest build whole lands in about 1 s on an idle
+machine and 5 to 9 s on a busy laptop.
+
 ## Lean checkout
 
 CI checks out a partial clone without the painted originals and clips under

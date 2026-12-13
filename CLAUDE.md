@@ -24,6 +24,8 @@ Read the matching skill or guide before making changes:
 
 ## Checks
 
+- While working, `npm run check` runs typecheck, lint, the quality guard and
+  the tests a change can reach in under a minute (`docs/ci.md`, Checking locally).
 - `npm run typecheck` and `npm test` (Vitest) must pass. Tests live in
   `packages/*/test/*.test.ts`; server tests start a real app on a random
   port with `test/helpers.ts`.

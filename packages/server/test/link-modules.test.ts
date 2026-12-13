@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, mkdtempSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, rmSync, mkdtempSync, readlinkSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -42,6 +42,19 @@ describe('linked packages for a second checkout', () => {
     expect(existsSync(join(tree, 'packages/client/node_modules/.vite'))).toBe(false);
     expect(foreignModules(tree)).toBeUndefined();
     expect(foreignModules(main)).toBeUndefined();
+  });
+
+  it('finishes a link that was cut short, and leaves a real install alone', () => {
+    const main = installed(), tree = checkout();
+    linkModules(main, tree);
+    rmSync(join(tree, 'node_modules/@co-mmo'), { recursive: true });
+    expect(foreignModules(tree)).toBeDefined();
+    linkModules(main, tree);
+    expect(foreignModules(tree)).toBeUndefined();
+    const own = checkout();
+    mkdirSync(join(own, 'node_modules/vitest'), { recursive: true });
+    linkModules(main, own);
+    expect(existsSync(join(own, 'node_modules/@co-mmo'))).toBe(false);
   });
 
   it('says so when a checkout would run another checkout’s code', () => {

@@ -16,6 +16,7 @@ run `/shots` in Claude Code.
 | `npm run shots -- --compare [ref]` | Also takes them on `ref` (default `origin/main`) and compares. |
 | `npm run shots -- --base-dir <dir>` | Compares with shots taken earlier, such as the golden set. |
 | `npm run shots -- --no-build` | Uses the client already built in `packages/client/dist`. |
+| `npm run shots -- --fresh` | Draws the kit houses again instead of reusing the kept ones. |
 
 A full run is about 7 minutes in a cloud session (software drawing); each
 shot takes 15 to 30 seconds.
@@ -24,7 +25,19 @@ shot takes 15 to 30 seconds.
 
 1. Builds the client (`npm run build`), unless `--no-build`.
 2. Starts one game server with the offline God and no painter, and draws every
-   kit house the shots need, so no shot catches a house half drawn.
+   kit house the shots need, so no shot catches a house half drawn. Houses
+   are kept between runs (`shots/house-cache.ts`) in
+   `~/.cache/co-mmo-shots/houses-<hash>` (`$XDG_CACHE_HOME/co-mmo-shots` when
+   that is set, or `SHOTS_CACHE`). Folders that another account owns or may
+   write in, or that sit under such a folder (other than a sticky one like
+   `/tmp`), are not used, so no one else can plant or redirect houses. The
+   hash covers the house drawing code, the kit sheets and `package-lock.json`,
+   so a change to any of them draws them again. `--fresh` draws them in a
+   folder of its own and leaves the kept ones as they are; delete the folder
+   to clear them. Drawing
+   the Sanctum's houses takes about 50 s on a 4-core machine and minutes on a
+   busy laptop; kept, it takes under a second. The run prints how long the
+   houses took, and for each shot how long the game took to load and settle.
 3. For each shot in `packages/server/shots/list.ts`: starts a fresh server
    whose sky shows the shot's hour and weather (`shots/sky.ts` picks a day
    and weather length that land the real clock on them, so the game's clock

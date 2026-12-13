@@ -6,6 +6,7 @@
 //   npm run shots -- --compare            also take them on origin/main and compare
 //   npm run shots -- --compare <ref>      ...on another commit or branch
 //   npm run shots -- --base-dir <dir>     compare with shots already taken (an approved golden set)
+//   npm run shots -- --fresh              draw the kit houses again instead of reusing kept ones
 //
 // Pictures go to shot-results/now/, the commit compared with to
 // shot-results/base-<commit>/ (kept, so a second comparison is quick), and
@@ -22,7 +23,7 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 // --compare may come without a ref.
 const argv = process.argv.slice(2);
-const args = { only: '', compare: '', baseDir: '', out: resolve(root, 'shot-results'), build: true };
+const args = { only: '', compare: '', baseDir: '', out: resolve(root, 'shot-results'), build: true, fresh: false };
 for (let i = 0; i < argv.length; i++) {
   const a = argv[i];
   const next = () => (argv[i + 1] && !argv[i + 1].startsWith('--') ? argv[++i] : '');
@@ -31,6 +32,7 @@ for (let i = 0; i < argv.length; i++) {
   else if (a === '--base-dir') args.baseDir = resolve(next());
   else if (a === '--out') args.out = resolve(next());
   else if (a === '--no-build') args.build = false;
+  else if (a === '--fresh') args.fresh = true;
   else {
     console.error(`I don't know ${a}. See the top of scripts/shots.mjs.`);
     process.exit(2);
@@ -53,7 +55,7 @@ const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).tr
 function shoot(dir, out) {
   if (args.build) run('npm', ['run', 'build', '--silent'], dir);
   rmSync(out, { recursive: true, force: true });
-  run('npx', ['vitest', 'run', '-c', 'vitest.shots.config.ts'], dir, { SHOTS_OUT: out, SHOTS_ONLY: args.only });
+  run('npx', ['vitest', 'run', '-c', 'vitest.shots.config.ts'], dir, { SHOTS_OUT: out, SHOTS_ONLY: args.only, ...(args.fresh ? { SHOTS_FRESH: '1' } : {}) });
 }
 
 /**

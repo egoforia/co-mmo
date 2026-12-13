@@ -8,5 +8,7 @@ export default defineConfig({
     include: ['packages/server/shots/**/*.shots.ts'],
     testTimeout: 180_000,
     hookTimeout: 300_000,
+    // The runner prints how long houses, loading and settling took.
+    silent: false,
   },
 });

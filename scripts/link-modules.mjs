@@ -5,7 +5,7 @@
 // own packages. Without that, Node finds the main checkout's node_modules
 // above a worktree inside the repo and runs the main checkout's code.
 
-import { existsSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, realpathSync, symlinkSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /** The game's own workspace packages. */
@@ -16,27 +16,43 @@ export function sameLock(mainRoot, dir) {
   return readFileSync(resolve(mainRoot, 'package-lock.json'), 'utf8') === readFileSync(resolve(dir, 'package-lock.json'), 'utf8');
 }
 
-/** Links `dir/node_modules` to `mainRoot`'s packages, with @co-mmo/* pointing at `dir`'s own. Does nothing when it exists. */
+/** Marks a node_modules this script links, so an interrupted link can be finished later. */
+const LINKED = '.co-mmo-linked';
+
+/** Links `from` at `to` unless something is already there. */
+function link(from, to) {
+  try {
+    lstatSync(to);
+  } catch {
+    symlinkSync(from, to);
+  }
+}
+
+/**
+ * Links `dir/node_modules` to `mainRoot`'s packages, with @co-mmo/* pointing at `dir`'s own.
+ * Leaves a real install alone; finishes a link that was cut short.
+ */
 export function linkModules(mainRoot, dir) {
   const modules = resolve(dir, 'node_modules');
-  if (existsSync(modules)) return;
-  mkdirSync(modules);
+  if (existsSync(modules) && !existsSync(resolve(modules, LINKED))) return;
+  mkdirSync(modules, { recursive: true });
+  writeFileSync(resolve(modules, LINKED), `Linked from ${mainRoot} by scripts/link-modules.mjs\n`);
   for (const name of readdirSync(resolve(mainRoot, 'node_modules'))) {
     // Caches (ESLint, Vite, shots) stay apart, so two checkouts don't read each other's.
-    if (name === '@co-mmo' || name === '.cache' || name === '.vite') continue;
-    symlinkSync(resolve(mainRoot, 'node_modules', name), resolve(modules, name));
+    if (name === '@co-mmo' || name === '.cache' || name === '.vite' || name === LINKED) continue;
+    link(resolve(mainRoot, 'node_modules', name), resolve(modules, name));
   }
-  mkdirSync(resolve(modules, '@co-mmo'));
-  for (const pkg of OWN_PACKAGES) symlinkSync(resolve(dir, 'packages', pkg), resolve(modules, '@co-mmo', pkg));
+  mkdirSync(resolve(modules, '@co-mmo'), { recursive: true });
+  for (const pkg of OWN_PACKAGES) link(resolve(dir, 'packages', pkg), resolve(modules, '@co-mmo', pkg));
   for (const pkg of OWN_PACKAGES) {
     const own = resolve(mainRoot, 'packages', pkg, 'node_modules');
     const mine = resolve(dir, 'packages', pkg, 'node_modules');
-    if (!existsSync(own) || existsSync(mine)) continue;
+    if (!existsSync(own)) continue;
     // Linked entry by entry so Vite's cache (packages/client/node_modules/.vite) stays this checkout's own.
-    mkdirSync(mine);
+    mkdirSync(mine, { recursive: true });
     for (const name of readdirSync(own)) {
       if (name === '.cache' || name === '.vite') continue;
-      symlinkSync(resolve(own, name), resolve(mine, name));
+      link(resolve(own, name), resolve(mine, name));
     }
   }
 }

@@ -14,18 +14,20 @@
 // `npm run lint` once; CI runs everything in full on every push.
 
 import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const base = process.argv[2] ?? 'origin/main';
-const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' }).trim();
+const git = (...a) => execFileSync('git', a, { cwd: root, encoding: 'utf8' });
 
-/** Files changed since where this branch left `base`, and files not committed yet. */
+/** Files changed since where this branch left `base` (deleted ones too), and files not committed yet. */
 function changedFiles() {
-  const since = git('merge-base', base, 'HEAD');
-  const lines = [git('diff', '--name-only', '--diff-filter=ACMR', since), git('ls-files', '--others', '--exclude-standard')].join('\n');
-  return [...new Set(lines.split('\n').filter(Boolean))];
+  const since = git('merge-base', base, 'HEAD').trim();
+  // -z: names come raw (no quoting of non-ASCII names), split on NUL.
+  const names = [git('diff', '-z', '--name-only', since), git('ls-files', '-z', '--others', '--exclude-standard')].join('\0');
+  return [...new Set(names.split('\0').filter(Boolean))];
 }
 
 /** Files ESLint checks (eslint.config.mjs): TypeScript in a package's src or test. */
@@ -35,13 +37,14 @@ const LINT_WIDE = ['eslint.config.mjs', 'eslint-suppressions.json', 'package-loc
 
 const changed = changedFiles();
 const lintAll = changed.some((f) => LINT_WIDE.includes(f) || /^packages\/[^/]+\/tsconfig\.json$/.test(f));
-const toLint = changed.filter(linted);
+const toLint = changed.filter((f) => linted(f) && existsSync(resolve(root, f)));
 const eslintCache = ['--cache', '--cache-location', 'node_modules/.cache/eslint/'];
 
 const steps = [
   { name: 'Type check', cmd: 'npm', args: ['run', 'typecheck', '--silent'] },
   lintAll
-    ? { name: 'ESLint (all files: its settings changed)', cmd: 'npx', args: ['eslint', ...eslintCache] }
+    ? // Without the cache: it doesn't know tsconfig, so a typed rule could keep a stale clean result.
+      { name: 'ESLint (all files: its settings changed)', cmd: 'npx', args: ['eslint'] }
     : toLint.length
       ? { name: `ESLint (${toLint.length} changed file${toLint.length === 1 ? '' : 's'})`, cmd: 'npx', args: ['eslint', ...eslintCache, ...toLint] }
       : undefined,

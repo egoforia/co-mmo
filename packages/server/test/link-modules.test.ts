@@ -21,6 +21,7 @@ function installed(): string {
   const root = checkout();
   mkdirSync(join(root, 'node_modules/vitest'), { recursive: true });
   mkdirSync(join(root, 'node_modules/.cache/eslint'), { recursive: true });
+  mkdirSync(join(root, 'node_modules/.vite'), { recursive: true });
   mkdirSync(join(root, 'node_modules/@co-mmo'));
   for (const pkg of ['shared', 'server', 'client']) symlinkSync(join(root, 'packages', pkg), join(root, 'node_modules/@co-mmo', pkg));
   return root;
@@ -34,6 +35,7 @@ describe('linked packages for a second checkout', () => {
     expect(readlinkSync(join(tree, 'node_modules/vitest'))).toBe(join(main, 'node_modules/vitest'));
     expect(realpathSync(join(tree, 'node_modules/@co-mmo/shared'))).toBe(realpathSync(join(tree, 'packages/shared')));
     expect(() => readlinkSync(join(tree, 'node_modules/.cache'))).toThrow();
+    expect(() => readlinkSync(join(tree, 'node_modules/.vite'))).toThrow();
     expect(foreignModules(tree)).toBeUndefined();
     expect(foreignModules(main)).toBeUndefined();
   });

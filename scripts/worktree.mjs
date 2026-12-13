@@ -46,8 +46,9 @@ try {
       // A folder already there must be this repository's worktree, still on its own branch.
       const common = spawnSync('git', ['rev-parse', '--path-format=absolute', '--git-common-dir'], { cwd: dir, encoding: 'utf8' });
       if (common.status !== 0 || dirname(common.stdout.trim()) !== mainRoot) throw new Error(`${dir} is there but is not a worktree of this repository; move it away first.`);
-      const branch = git(dir, 'rev-parse', '--abbrev-ref', 'HEAD');
-      if (branch !== first) throw new Error(`${dir} is on branch ${branch}, not ${first}; switch it back or pick another name.`);
+      const head = spawnSync('git', ['symbolic-ref', '--quiet', 'HEAD'], { cwd: dir, encoding: 'utf8' }).stdout.trim();
+      const branch = head.replace(/^refs\/heads\//, '') || 'no branch (detached)';
+      if (head !== `refs/heads/${first}`) throw new Error(`${dir} is on branch ${branch}, not ${first}; switch it back or pick another name.`);
     }
     ready(dir);
     console.info(`Ready: ${dir}`);

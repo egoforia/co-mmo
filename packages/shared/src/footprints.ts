@@ -1,5 +1,6 @@
 import { BUILDING_STYLES, furnitureArt } from './buildings.ts';
 import { SEA_CAVE_PIECES } from './sea-cave-kit.ts';
+import { angleOf, turnedFootprint } from './piece-angles.ts';
 import { rampArtFootprint } from './floors/ramps.ts';
 import { WORLD_REGIONS, generateRegion } from './world.ts';
 
@@ -21,6 +22,9 @@ let laid: Map<string, Footprint> | undefined;
  * a picture that stands on no footprint (a character, an item, a tree).
  */
 export function artFootprint(id: string): Footprint | undefined {
+  // A way's own picture (`x--behind`) stands on its piece's tiles, turned that way.
+  const angle = angleOf(id);
+  if (angle) return ((fp) => fp && turnedFootprint(fp, angle.angle))(artFootprint(angle.asset));
   laid ??= layFootprints();
   return laid.get(id) ?? furnitureFootprint(id) ?? rampArtFootprint(id);
 }

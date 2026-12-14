@@ -47,10 +47,15 @@ describe('the Offset tool', () => {
     expect(d.undo()).toBe(false);
   });
 
-  it('nudges with the arrows, 10 px with Shift, and steps back with Ctrl Z', () => {
+  it('steps along the grid with W A S D and the arrows, a tile with Shift, a pixel with Alt, and steps back with Ctrl Z', () => {
     const press = (key: string, more = {}) => ({ key, ctrlKey: false, altKey: false, metaKey: false, shiftKey: false, ...more });
-    expect(studioKey(press('ArrowLeft'), false)).toEqual({ nudge: [-1, 0] });
-    expect(studioKey(press('ArrowDown', { shiftKey: true }), false)).toEqual({ nudge: [0, 10] });
+    expect(studioKey(press('ArrowLeft'), false)).toEqual({ step: { grid: [-1, 0], screen: [-1, 0], size: 'quarter' } });
+    expect(studioKey(press('w'), false)).toEqual({ step: { grid: [0, -1], screen: [0, -1], size: 'quarter' } });
+    expect(studioKey(press('D', { shiftKey: true }), false)).toEqual({ step: { grid: [1, 0], screen: [1, 0], size: 'tile' } });
+    // A Mac types ∑ for Alt W: the key's place names it.
+    expect(studioKey(press('∑', { altKey: true, code: 'KeyW' }), false)).toEqual({ step: { grid: [0, -1], screen: [0, -1], size: 'pixel' } });
+    expect(studioKey(press('c', { altKey: true }), false)).toBeUndefined();
+    expect(studioKey(press('?'), false)).toEqual({ help: true });
     expect(studioKey(press('z', { ctrlKey: true }), false)).toEqual({ undo: true });
     expect(studioKey(press('z', { metaKey: true }), false)).toEqual({ undo: true });
     expect(studioKey(press('ArrowLeft'), true)).toBeUndefined();

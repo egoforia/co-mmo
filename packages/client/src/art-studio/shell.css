@@ -757,3 +757,18 @@
 .repeat-dialog .repeat-view { max-width: 100%; max-height: calc(100vh - 260px); }
 .repeat-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .repeat-pick button[aria-pressed="false"] { background: transparent; color: var(--ink); border: 1px solid var(--edge); }
+
+/* Place: the picture can be picked up where the hand shows (grid-move.ts). */
+.studio-canvas[data-grab="true"] { cursor: grab; }
+.studio-canvas[data-dragging="true"] { cursor: grabbing; }
+.fit-movable { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+.move-words { color: var(--gold); }
+
+/* The ? key's list of Studio keys. */
+.keys-dialog { width: min(560px, calc(100vw - 32px)); padding: 12px 18px; background: var(--bg); color: var(--ink); border: 1px solid var(--gold); }
+.keys-dialog::backdrop { background: rgba(10, 8, 20, 0.75); }
+.keys-dialog header { display: flex; justify-content: space-between; align-items: center; }
+.keys-dialog header h2 { margin: 0; }
+.keys-table { border-collapse: collapse; width: 100%; }
+.keys-table th { text-align: left; padding: 4px 12px 4px 0; white-space: nowrap; font-weight: normal; }
+.keys-table td { padding: 4px 0; }

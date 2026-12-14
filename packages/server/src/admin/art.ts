@@ -27,11 +27,11 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
     // How a picture sits on its tiles (asset-fit.ts): moved and trimmed in the Studio, or put back where it was painted.
     if (route === 'art/fit' && (method === 'POST' || method === 'DELETE')) {
       const body = await ctx.readJson(req);
-      // Putting the picture back keeps the tiles it blocks and its light; they are put back with their own buttons.
+      // Putting the picture back keeps the tiles it blocks, its light and its "Can be moved" switch; they are put back with their own buttons.
       const now = typeof body?.asset === 'string' ? fitOf(body.asset) : undefined;
       const fit = method === 'DELETE'
-        ? { asset: body?.asset, offset: [0, 0], ...(now?.blocks ? { blocks: now.blocks } : {}), ...(now?.light ? { light: now.light } : {}) }
-        : { asset: body?.asset, offset: body?.offset, scale: body?.scale, blocks: body?.blocks, light: body?.light };
+        ? { asset: body?.asset, offset: [0, 0], ...(now?.blocks ? { blocks: now.blocks } : {}), ...(now?.light ? { light: now.light } : {}), ...(now?.fixed ? { fixed: true } : {}) }
+        : { asset: body?.asset, offset: body?.offset, scale: body?.scale, blocks: body?.blocks, light: body?.light, fixed: body?.fixed };
       try {
         const record = wishes.setFit({ id: account.id, name: account.name }, fit);
         return json(res, 200, { ok: true, id: record.id }), true;

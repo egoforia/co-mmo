@@ -860,15 +860,43 @@ export const SHOTS: Shot[] = [
   },
   {
     name: 'art-studio-offset',
-    about: 'The Offset tool: the shrine nudged 20 px left on the canvas, not saved yet.',
+    about: 'Placing on the grid: the shrine stepped a whole tile west (Shift A), then a quarter tile back east (D), not saved yet.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
     ready: '.studio-canvas[data-lit="none"]',
     open: async (page) => {
-      await page.keyboard.press('Shift+ArrowLeft');
-      await page.keyboard.press('Shift+ArrowLeft');
-      await page.waitForSelector('.fit-panel input[name=fit-x][value="-20"]');
+      await page.keyboard.press('Shift+KeyA');
+      await page.keyboard.press('KeyD');
+      await page.waitForFunction(() => document.querySelector('.fit-panel .move-words')?.textContent === '0.75 tiles west');
     },
-    mustSee: ['the shrine stands 20 px left of where it did, an orange cross at its anchor', 'the Inspector\'s Offset section shows x -20 and "not saved yet"', 'Save the fit is enabled'],
+    mustSee: ['the shrine stands three quarters of a tile up and to the left of its outlined tiles, an orange cross at its anchor', 'the Inspector\'s Offset section shows "Can be moved" ticked and "0.75 tiles west" in gold', 'Save the fit is enabled, "not saved yet"'],
+  },
+  {
+    name: 'art-studio-drag',
+    about: 'Dragging on the Place canvas: the shrine picked up and carried right, a faint copy where it started.',
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas[data-lit="none"]',
+    open: async (page) => {
+      const r = await page.locator('.studio-canvas').boundingBox();
+      if (!r) throw new Error('No canvas');
+      // The middle of its tiles sits at the canvas middle, 62 % down: a press there is on its own tiles.
+      const [x, y] = [r.x + r.width / 2, r.y + r.height * 0.62];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 60, y + 10, { steps: 4 });
+      await page.waitForSelector('.studio-canvas[data-dragging="true"]');
+    },
+    mustSee: ['the shrine drawn 60 px right of its tiles', 'a faint see-through copy of the shrine still on its outlined tiles', 'the Offset section counts the move in tiles, "not saved yet"'],
+  },
+  {
+    name: 'art-studio-keys',
+    about: 'The ? key: every Studio key listed over the Place canvas.',
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas[data-lit="none"]',
+    open: async (page) => {
+      await page.keyboard.press('Shift+Slash');
+      await page.waitForSelector('dialog.keys-dialog[open]');
+    },
+    mustSee: ['a dialog titled "Studio keys" with a gold border', 'rows for W A S D or arrows, Shift, Alt, dragging, C, B, Ctrl Z and ?', 'the Studio dimmed behind it'],
   },
   {
     name: 'art-studio-hitbox',

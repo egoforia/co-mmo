@@ -32,6 +32,8 @@ export interface AssetFit {
   blocks?: [number, number][];
   /** Its own light, changed from the one its kind gives (lighting.ts glowFor). */
   light?: FitLight;
+  /** True when the Studio may not move it by dragging or the grid keys (the Owner's "Can be moved" switch off), so a picture set just so is not knocked out of place. */
+  fixed?: boolean;
 }
 
 /**
@@ -81,12 +83,14 @@ export function validateFit(raw: unknown): FitWish | string {
   if (typeof blocks === 'string') return blocks;
   const light = d.light === undefined || d.light === null ? undefined : lightOf(d.light);
   if (typeof light === 'string') return light;
+  if (d.fixed !== undefined && d.fixed !== null && typeof d.fixed !== 'boolean') return 'Choose whether it can be moved again.';
   const fit: AssetFit = {
     asset,
     offset: [offset[0] as number, offset[1] as number],
     ...(scale !== undefined ? { scale: Math.round(scale * 1000) / 1000 } : {}),
     ...(blocks?.length ? { blocks } : {}),
     ...(light ? { light } : {}),
+    ...(d.fixed === true ? { fixed: true } : {}),
   };
   const moved = changes(fit);
   return {
@@ -123,7 +127,7 @@ function blocksOf(raw: unknown): [number, number][] | string {
 
 /** True when a fit changes anything from how the picture was painted. */
 function changes(fit: AssetFit): boolean {
-  return !!(fit.offset[0] || fit.offset[1] || fit.scale || fit.blocks || fit.light);
+  return !!(fit.offset[0] || fit.offset[1] || fit.scale || fit.blocks || fit.light || fit.fixed);
 }
 
 /** A light made clean (whole pixels, a colour, bounds kept), nothing when it changes nothing, or what is wrong with it. */
@@ -173,7 +177,7 @@ export function lightWords(light: FitLight): string {
 }
 
 /** A fit in words: "6 px left, 3 px down, at 95 %". */
-export function fitWords(fit: Pick<AssetFit, 'offset' | 'scale' | 'blocks' | 'light'>): string {
+export function fitWords(fit: Pick<AssetFit, 'offset' | 'scale' | 'blocks' | 'light' | 'fixed'>): string {
   const [x, y] = fit.offset;
   const parts = [
     ...(x ? [`${Math.abs(x)} px ${x < 0 ? 'left' : 'right'}`] : []),
@@ -181,6 +185,7 @@ export function fitWords(fit: Pick<AssetFit, 'offset' | 'scale' | 'blocks' | 'li
     ...(fit.scale && fit.scale !== 1 ? [`at ${Math.round(fit.scale * 100)} %`] : []),
     ...(fit.blocks?.length ? [`blocking ${fit.blocks.length} ${fit.blocks.length === 1 ? 'tile' : 'tiles'}`] : []),
     ...(fit.light ? [lightWords(fit.light)] : []),
+    ...(fit.fixed ? ['kept from being moved'] : []),
   ];
   return parts.join(', ') || 'where it was painted';
 }

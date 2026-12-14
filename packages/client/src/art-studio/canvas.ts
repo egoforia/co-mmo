@@ -8,16 +8,18 @@
 // So is a set piece's light (light-tool.ts): a marker to drag, and the pool
 // it casts, shown when a time of day is picked.
 
-import { CHARACTER_HEIGHT, FIT_BLOCKS_REACH, PREVIEW_HOURS, TILE_PIXELS, biomeLook, type ArtManifest, type AssetFit, type BiomeId } from '@co-mmo/shared';
+import { CHARACTER_HEIGHT, FIT_BLOCKS_REACH, PREVIEW_HOURS, biomeLook, type ArtManifest, type AssetFit, type BiomeId } from '@co-mmo/shared';
 import { groundLight, litPicture } from '../light-preview.ts';
 import { workedOutNormalMap } from '../normal-preview.ts';
 import { PROJECTION } from '../projection.ts';
-import { fittedAt, followFit, standing, type Floor } from '../tile-stand.ts';
+import { fittedAt, standing, type Floor } from '../tile-stand.ts';
 import { escapeHtml } from '../ui.ts';
 import type { StudioAsset } from './browser.ts';
 import type { FitDraft } from './fit-tool.ts';
 import { blockedOf, inReach, tileUnder, toggleTile } from './hitbox-tool.ts';
-import { LIGHT_GROUPS, draftGlow, glowHome } from './light-tool.ts';
+import { LIGHT_GROUPS } from './light-tool.ts';
+import { drawGlow } from './canvas-light.ts';
+import { canMove, snapOffset } from './grid-move.ts';
 
 /** Groups the canvas can stand on tiles. */
 export const CANVAS_GROUPS = ['pieces', 'spots', 'stairs', 'scenery', 'characters', 'monsters'];
@@ -89,6 +91,8 @@ export class StudioCanvas {
   private box: ReturnType<typeof pictureBox> | undefined;
   /** Where the light's marker is drawn, in world pixels, and how far one game pixel of its offset moves it. */
   private glow: { x: number; y: number; per: number } | undefined;
+  /** Where the picture stood when a drag began, drawn faint until it ends. */
+  private ghost: { x: number; y: number; width: number; height: number } | undefined;
   private art: { asset?: HTMLImageElement | HTMLCanvasElement; ground?: HTMLImageElement; figure?: HTMLImageElement | HTMLCanvasElement } = {};
 
   constructor(
@@ -158,7 +162,7 @@ export class StudioCanvas {
       e.preventDefault();
       this.setZoom(nextZoom(this.zoom, e.deltaY < 0 ? 1 : -1));
     }, { passive: false });
-    // Dragging the picture moves it (the Offset tool); dragging anywhere else pans.
+    // Dragging the picture, or its tiles, moves it while it can be moved (grid-move.ts; Shift lands on the grid); dragging anywhere else pans.
     let drag: { x: number; y: number; move?: { offset: [number, number] }; light?: [number, number] } | undefined;
     this.canvas.addEventListener('pointerdown', (e) => {
       if (this.hitbox && this.draft) {
@@ -178,10 +182,14 @@ export class StudioCanvas {
         this.canvas.setPointerCapture(e.pointerId);
         return;
       }
-      const onPicture = this.draft && this.box && this.inside(this.world(e), this.box);
-      if (onPicture) this.draft!.mark();
+      const onPicture = this.grabbable(this.world(e));
+      if (onPicture) {
+        this.draft!.mark();
+        this.ghost = this.box && { ...this.box };
+      }
       drag = onPicture ? { x: e.clientX, y: e.clientY, move: { offset: [...this.draft!.state.offset] } } : { x: e.clientX - this.pan.x, y: e.clientY - this.pan.y };
       this.canvas.setPointerCapture(e.pointerId);
+      this.canvas.dataset.dragging = String(!!onPicture);
     });
     this.canvas.addEventListener('pointermove', (e) => {
       if (drag && this.canvas.hasPointerCapture(e.pointerId)) {
@@ -193,14 +201,21 @@ export class StudioCanvas {
         } else if (drag.move && this.draft && this.box) {
           // Screen pixels to picture pixels: through the zoom, then the picture's own drawn size.
           const per = (this.zoom / 100) * this.box.scale;
-          this.draft.set({ ...this.draft.state, offset: [drag.move.offset[0] + (e.clientX - drag.x) / per, drag.move.offset[1] + (e.clientY - drag.y) / per] }, false);
+          const to: [number, number] = [drag.move.offset[0] + (e.clientX - drag.x) / per, drag.move.offset[1] + (e.clientY - drag.y) / per];
+          this.draft.set({ ...this.draft.state, offset: e.shiftKey ? snapOffset(to, this.box.scale) : to }, false);
           this.changed();
         } else this.pan = { x: e.clientX - drag.x, y: e.clientY - drag.y };
         this.draw();
-      }
+      } else this.canvas.dataset.grab = String(this.grabbable(this.world(e)));
       this.read(e);
     });
-    this.canvas.addEventListener('pointerup', () => (drag = undefined));
+    // A cancelled pointer (a touch the browser takes over) ends the drag the same as letting go.
+    const done = () => {
+      drag = this.ghost = undefined;
+      this.canvas.dataset.dragging = 'false';
+      this.draw();
+    };
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) this.canvas.addEventListener(end, done);
     new ResizeObserver(() => this.draw()).observe(this.canvas);
   }
 
@@ -233,6 +248,20 @@ export class StudioCanvas {
 
   private inside(p: { x: number; y: number }, b: { x: number; y: number; width: number; height: number }): boolean {
     return p.x >= b.x && p.y >= b.y && p.x < b.x + b.width && p.y < b.y + b.height;
+  }
+
+  /** How big the picture is drawn: world pixels per picture pixel, for grid steps. */
+  get pictureScale(): number | undefined {
+    return this.box?.scale;
+  }
+
+  /** True when a press here picks the picture up: on it, or on its own tiles, while it can be moved. */
+  private grabbable(p: { x: number; y: number }): boolean {
+    if (!this.draft || !this.box || !canMove(this.asset.group, this.draft.state)) return false;
+    if (this.inside(p, this.box)) return true;
+    const floor = canvasFloor(this.asset);
+    const t = tileUnder(p);
+    return t[0] >= floor.left && t[1] >= floor.top && t[0] < floor.right && t[1] < floor.bottom;
   }
 
   private read(e: PointerEvent): void {
@@ -318,6 +347,13 @@ export class StudioCanvas {
         })()
       : pictureBox(floor, size, this.manifest[this.asset.id]?.view === 'isometric', this.draft?.fit);
     this.box = box;
+    // Where a drag started, faint, so the move can be judged against it.
+    const ghost = this.ghost;
+    if (ghost) {
+      g.globalAlpha = 0.3;
+      g.drawImage(art, o.x + ghost.x * o.s, o.y + ghost.y * o.s, ghost.width * o.s, ghost.height * o.s);
+      g.globalAlpha = 1;
+    }
     g.drawImage(art, o.x + box.x * o.s, o.y + box.y * o.s, box.width * o.s, box.height * o.s);
     // The tiles it blocks, red, while they are chosen (editor overlay).
     if (this.hitbox && this.draft) {
@@ -348,52 +384,12 @@ export class StudioCanvas {
       g.lineTo(ax, ay + r);
       g.stroke();
     }
-    this.drawLight(g, o, floor, size);
-    this.drawn();
-  }
-
-  /** A set piece's light, as the game would place it: its pool at the hour picked, and its marker (editor overlay). */
-  private drawLight(g: CanvasRenderingContext2D, o: { x: number; y: number; s: number }, floor: Floor, size: { width: number; height: number }): void {
     this.glow = undefined;
-    if (!this.draft || !LIGHT_GROUPS.includes(this.asset.group)) return;
-    const glow = draftGlow(this.asset, this.draft.state);
-    const at = this.draft.state.light?.at ?? [0, 0];
-    const home = glowHome(floor);
-    const plan = standing(floor, size, this.manifest[this.asset.id]?.view === 'isometric');
-    const p = followFit({ x: home.x + at[0], y: home.y + at[1] }, plan, this.draft.fit);
-    this.glow = { ...p, per: this.draft.fit.scale ?? 1 };
-    const [x, y] = [o.x + p.x * o.s, o.y + p.y * o.s];
-    if (glow && this.hour !== undefined) {
-      // How the game's lights burn (light.ts lightGlow): faint by day, strong at night.
-      const night = this.hour >= 20 || this.hour < 5 ? 1 : this.hour >= 18 || this.hour < 7 ? 0.5 : 0;
-      const r = glow.light.radius * TILE_PIXELS * o.s;
-      const pool = g.createRadialGradient(x, y, 0, x, y, r);
-      const alpha = Math.min(0.6, (0.08 + 0.22 * night) * (glow.light.strength ?? 1));
-      const hex = glow.light.color;
-      pool.addColorStop(0, `${hex}${Math.round(alpha * 255).toString(16).padStart(2, '0')}`);
-      pool.addColorStop(1, `${hex}00`);
-      g.save();
-      g.globalCompositeOperation = 'lighter';
-      g.fillStyle = pool;
-      g.fillRect(x - r, y - r, r * 2, r * 2);
-      g.restore();
+    if (this.draft && LIGHT_GROUPS.includes(this.asset.group)) {
+      const plan = standing(floor, size, this.manifest[this.asset.id]?.view === 'isometric');
+      this.glow = drawGlow(g, o, { asset: this.asset, draft: this.draft, floor, plan, hour: this.hour });
+      this.canvas.dataset.glow = `${Math.round(this.glow.x)},${Math.round(this.glow.y)}`;
     }
-    // The marker: a ring in its colour (grey when off), to drag.
-    const r = 8 * devicePixelRatio;
-    g.save();
-    g.lineWidth = 2 * devicePixelRatio;
-    g.fillStyle = glow?.light.color ?? '#8a8f99';
-    g.strokeStyle = 'rgba(20, 18, 30, 0.9)';
-    g.beginPath();
-    g.arc(x, y, r, 0, Math.PI * 2);
-    g.fill();
-    g.stroke();
-    g.strokeStyle = 'rgba(255, 255, 255, 0.95)';
-    g.lineWidth = devicePixelRatio;
-    g.beginPath();
-    g.arc(x, y, r + 3 * devicePixelRatio, 0, Math.PI * 2);
-    g.stroke();
-    g.restore();
-    this.canvas.dataset.glow = `${Math.round(p.x)},${Math.round(p.y)}`;
+    this.drawn();
   }
 }

@@ -39,7 +39,7 @@ describe('robots play together', () => {
     await ilya.walkTo(() => mara.at, { near: 2, quiet: true, ms: 5000 });
     const shared = ilya.mark();
     const fight = await mara.hunt('walking-mushroom');
-    expect.soft(fight.result, 'Mara defeats a mushroom').toBe('defeated');
+    expect.soft(fight.result, `Mara defeats a mushroom${fight.result === 'fell' ? `, but she ${fight.why}` : ''}`).toBe('defeated');
     if (fight.result === 'defeated' && Math.hypot(mara.at.x - ilya.at.x, mara.at.y - ilya.at.y) < 20) {
       // Ilya's new XP comes with the region's next send of her character.
       await ilya.waitFor((m) => m.t === 'character' && progress(m.character) > xp, { since: shared, what: 'the shared XP' }).catch(() => undefined);

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CALLINGS, type CallingId } from '@co-mmo/shared';
-import { balanceProblems, balanceTable, fight } from '../src/balance.ts';
+import { balanceProblems, balanceTable, DAMAGE_CALLINGS, fight } from '../src/balance.ts';
 
 // The balance test (docs/combat.md step 7): real fights on tiles. These are
 // the floors no change should break; the full table (npm run balance,
@@ -9,8 +9,10 @@ import { balanceProblems, balanceTable, fight } from '../src/balance.ts';
 const callings = Object.keys(CALLINGS) as CallingId[];
 
 describe('balance on tiles', () => {
-  it('every Calling beats one creature of its level alone, and two beat a tough one', { timeout: 60_000 }, () => {
-    const results = balanceTable([1, 10, 20], ['solo', 'pair']);
+  // One test per level and scene, so each stays well inside its time limit
+  // on a busy machine (the whole table at once ran past a minute in CI).
+  it.each(['solo', 'pair'] as const)('every Calling beats one creature of its level alone, and two beat a tough one (%s)', { timeout: 60_000 }, (scene) => {
+    const results = balanceTable([1, 10, 20], [scene]);
     for (const r of results) expect(r.won, `${r.calling} at ${r.level}, ${r.scene}`).toBe(true);
   });
 
@@ -22,8 +24,15 @@ describe('balance on tiles', () => {
     }
   });
 
-  it('keeps the damage Callings within 15% of each other, and crowds deadly', { timeout: 60_000 }, () => {
-    expect(balanceProblems(balanceTable([10, 20], ['steady', 'crowd']))).toEqual([]);
+  it.each([10, 20])('keeps the damage Callings within 15% of each other at level %i', { timeout: 60_000 }, (level) => {
+    // Only the damage Callings are held to each other, so only they fight here.
+    expect(balanceProblems(DAMAGE_CALLINGS.map((calling) => fight(calling, level, 'steady')))).toEqual([]);
+  });
+
+  it.each([10, 20])('keeps a crowd of three deadly to every Calling at level %i', { timeout: 60_000 }, (level) => {
+    const results = balanceTable([level], ['crowd']);
+    expect(results).toHaveLength(callings.length);
+    expect(balanceProblems(results)).toEqual([]);
   });
 
   it('says when the damage Callings drift apart', () => {

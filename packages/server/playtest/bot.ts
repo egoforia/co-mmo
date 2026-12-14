@@ -40,7 +40,7 @@ import { findPath, type Point } from './paths.ts';
 /** How a fight ended. */
 export type FightResult =
   | { result: 'defeated'; id: string; kind: string; at: Point }
-  | { result: 'fell' }
+  | { result: 'fell'; why: string }
   | { result: 'none' }
   | { result: 'timeout'; id: string };
 
@@ -279,17 +279,24 @@ export class Bot {
     const regionId = this.region.id;
     const since = this.mark();
     const route: Route = { target: () => last, near: attackReach(this.character) * 0.8, path: [], i: 0, plannedAt: 0 };
+    // For saying why a fight ended early: the least health seen and how often it reached for a Tonic.
+    let lowest = this.snapshot?.hp ?? maxHp(this.character);
+    let drinks = 0;
     this.plan(route);
     const end = Date.now() + ms;
     while (Date.now() < end) {
       await this.tick();
-      if (this.closed || this.region.id !== regionId) return { result: 'fell' };
+      if (this.closed || this.region.id !== regionId) return { result: 'fell', why: this.whyGone(regionId, lowest, drinks) };
       const won = this.log.slice(since).find((m) => m.t === 'hit' && m.by === this.you.id && m.target === id && m.defeated);
       if (won) return { result: 'defeated', id, kind: target.kind, at: last };
       const now = this.snapshot?.creatures.find((c) => c.id === id);
       if (now) last = { x: now.x, y: now.y };
       else if (this.log.slice(since).some((m) => m.t === 'hit' && m.target === id && m.defeated)) return { result: 'none' };
-      if (this.snapshot && this.snapshot.hp < maxHp(this.character) * 0.4) this.drink();
+      if (this.snapshot) lowest = Math.min(lowest, this.snapshot.hp);
+      if (this.snapshot && this.snapshot.hp < maxHp(this.character) * 0.4) {
+        drinks++;
+        this.drink();
+      }
       const p = this.at;
       if (Math.hypot(last.x - p.x, last.y - p.y) <= attackReach(this.character) * 0.9) {
         if (Date.now() - this.lastAttack >= attackCooldown(this.character) * 1000 + 30) {
@@ -303,6 +310,14 @@ export class Bot {
       this.stepAlong(route);
     }
     return { result: 'timeout', id };
+  }
+
+  /** Says why a fight ended with the robot gone from its land: the connection, a fall, or a wrong turn. */
+  private whyGone(regionId: string, lowest: number, drinks: number): string {
+    if (this.closed) return `the connection closed (${this.closed})`;
+    const health = `lowest health ${Math.max(0, Math.round(lowest))} of ${maxHp(this.character)}, reached for a Tonic ${drinks} times`;
+    if (lowest <= 0) return `fell in the fight and woke in ${this.region.def.name} (${health})`;
+    return `left ${regionId} for ${this.region.def.name} while chasing (${health})`;
   }
 
   /**

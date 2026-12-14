@@ -10,7 +10,6 @@ import { resolve } from 'node:path';
 import sharp from 'sharp';
 import {
   BODY_TYPES,
-  artFootprint,
   BUILDING_STYLES,
   generateAngleTurnaroundPrompt,
   walkArt,
@@ -27,8 +26,7 @@ import { plain, type ArtJob, type ArtJobHandle } from './art-jobs.ts';
 import { keepingImage } from './art-recipes.ts';
 import { ArtDirector } from './art-studio/art-director.ts';
 import { studioAssets, type StudioAsset } from './art-studio/assets.ts';
-import { measureBase, type BaseMeasure } from './art-studio/auto-fit.ts';
-import { judgeBase } from './assets/feet.ts';
+import { measureAssets, type BaseMeasure } from './art-studio/auto-fit.ts';
 import { ArtCatalog } from './art-studio/catalog.ts';
 import { normalAsk, referenceInfos, reviewAsk, sheetAsk } from './art-studio/review.ts';
 import { annotateReview, ReferenceChoice } from './art-studio/reference-choice.ts';
@@ -178,23 +176,10 @@ export class ArtStudio {
   }
 
   /** Where each picture meets the ground (art-studio/auto-fit.ts), for auto-centre; or why it cannot be read. */
-  async measure(assets: string[]): Promise<Record<string, BaseMeasure | { why: string }>> {
-    const out: Record<string, BaseMeasure | { why: string }> = {};
-    for (const asset of assets) {
-      const file = await this.catalog.pictureFile(asset);
-      const png = file && this.options.readArt ? await this.options.readArt(file).catch(() => undefined) : undefined;
-      if (!png) {
-        out[asset] = { why: 'Its picture could not be read here.' };
-        continue;
-      }
-      const m = await measureBase(png).catch(() => undefined);
-      // A picture that stands on tiles is also checked against them: its base's angle and which way it runs.
-      const footprint = artFootprint(asset);
-      out[asset] = m ? { ...m, ...(footprint ? { verdict: judgeBase(m.feet, footprint) } : {}) } : { why: 'It has no see-through edges to find its foot from.' };
-    }
-    return out;
-  }
+  measure = (assets: string[]): Promise<Record<string, BaseMeasure | { why: string }>> => measureAssets(assets, this.picture);
 
+  /** The picture the game shows for `asset` now, as PNG bytes, or nothing when it cannot be read here (object list, recolour). */
+  picture = async (asset: string): Promise<Buffer | undefined> => { const f = await this.catalog.pictureFile(asset); return f && this.options.readArt ? this.options.readArt(f).catch(() => undefined) : undefined; };
   /** The Inspector's free Ground checks on a ground's game copy or an earlier version (art-studio/ground-check.ts); undefined for other pictures. */
   groundCheck = (asset: string, version = 'current'): Promise<GroundCheck | undefined> => checkGround(asset, version, this.catalog, this.options.readArt);
 

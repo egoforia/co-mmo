@@ -958,6 +958,31 @@ export const SHOTS: Shot[] = [
     mustSee: ['a Palette section with up to 8 colour swatches', 'the first two swatches outlined in gold, each with its new colour beside it', 'Hue, Saturation and Lightness sliders', 'the shrine as it is beside a preview with those colours turned', '"Repaint like this · about $…"', 'a note that the preview never reaches the game'],
   },
   {
+    name: 'art-studio-angles',
+    about: "The Inspector's Angles section for the Sanctum shrine: the four ways it can stand, the mirror shown for free, away not painted yet, and a paint button beside each.",
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas',
+    open: async (page) => {
+      // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.route((url) => url.pathname === '/api/admin/art', async (route) => {
+        const body = (await (await route.fetch()).json()) as { items: { id: string; url?: string; repaintable?: boolean; standIn?: unknown }[] };
+        for (const i of body.items) if (i.id === 'sanctum-shrine') Object.assign(i, { url: '/art/sanctum-shrine.png', repaintable: true, standIn: undefined });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.studio-canvas');
+      await page.waitForLoadState('networkidle');
+      await page.waitForSelector('.angles-panel .angle-slot');
+      await page.evaluate(() => document.querySelector('.angles-panel')?.scrollIntoView({ block: 'start' }));
+    },
+    mustSee: ['an Angles section with four slots in two rows', 'Towards us as painted (the shrine), Towards us mirrored (the shrine flipped, "Mirrored, free")', 'Away and Away mirrored with "?" and "Not painted"', 'a Paint · $… button under each slot but the first', 'a note that R turns a piece in the world editor'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

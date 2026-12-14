@@ -3,6 +3,7 @@
 
 import Phaser from 'phaser';
 import {
+  angleShown,
   fitOf,
   piecePicture,
   Tile,
@@ -336,7 +337,9 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
     const floor = l.floor ?? 0;
     const lift = floorLift(floor);
     const depthOff = floorDepthOffset(floor);
-    const parts = standOnTiles(scene, l.asset, tiles, art[l.asset]?.view === 'isometric');
+    // Standing the way it was turned: its own picture for that way, or its partner's mirrored (piece-angles.ts).
+    const shown = angleShown(l.asset, l.angle, (id) => scene.textures.exists(id));
+    const parts = standOnTiles(scene, shown.art, tiles, art[shown.art]?.view === 'isometric' || art[l.asset]?.view === 'isometric', shown.flip);
     for (const part of parts) {
       part.y -= lift;
       part.setDepth(part.depth + depthOff);

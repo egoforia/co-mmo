@@ -13,6 +13,7 @@ import type { Weather } from '../sky.ts';
 import type { Routine } from '../routines.ts';
 import type { GatherSpot } from '../gathering.ts';
 import type { RegionDef } from '../world.ts';
+import type { PieceAngle } from '../piece-angles.ts';
 import { FIT_BLOCKS_REACH, fitOf } from '../asset-fit.ts';
 
 export enum Tile {
@@ -61,6 +62,8 @@ export interface Landmark {
   footprint: { width: number; height: number };
   /** The floor it stands on (floors.ts), when not the ground. */
   floor?: number;
+  /** The way it stands (piece-angles.ts), when not as painted; `footprint` is already turned. */
+  angle?: PieceAngle;
 }
 
 /** Where an NPC starts; on the server, where they stand now as they stroll. */

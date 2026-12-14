@@ -5,6 +5,7 @@
 import type { BuildingSpec } from '../building-kit/spec.ts';
 import type { WallHeight, WallSide } from '../edge-walls.ts';
 import type { ShopDef } from '../kit.ts';
+import type { PieceAngle } from '../piece-angles.ts';
 import type { Routine } from '../routines.ts';
 import type { QuestGoal } from '../rpg.ts';
 import type { Weather } from '../sky.ts';
@@ -73,7 +74,7 @@ export type WorldEditDraft = EditPlace & (
   /** Sends away every monster living within `radius` tiles of a spot. */
   | { kind: 'clear'; at: TilePoint; radius: number }
   /** Stands a kit set piece (sea-cave-kit.ts) with its footprint's bottom-left tile at `at`. */
-  | { kind: 'piece'; piece: string; at: TilePoint }
+  | { kind: 'piece'; piece: string; at: TilePoint; angle?: PieceAngle }
   /** Stands a stash chest (rpg/stash.ts), 2 by 1 tiles, with its bottom-left tile at `at`; only in a safe area. */
   | { kind: 'stash'; at: TilePoint }
   /** Gives the building over `at` floors above and below the ground (floors.ts), joined by stairs or ladders; 0 and 0 takes them off. */

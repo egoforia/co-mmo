@@ -7,6 +7,8 @@
 // and undone like any wish. The newest choice that stands wins. "Back to the
 // painter's place" is a newer choice with no offset.
 
+import { angleOf } from './piece-angles.ts';
+
 /** The most a picture moves, in its own pixels, either way. */
 export const FIT_OFFSET_MOST = 256;
 /**
@@ -232,12 +234,12 @@ export function hitboxAssets(): string[] {
  * How a picture sits now: the newest choice that stands, else none. A spot's
  * state picture (`spot-x-picked`, `spot-x-growing`) has the fit of its Ready
  * picture (`spot-x`) until it is given its own, since all three are painted
- * from it.
+ * from it. A way's own picture (`x--behind`, piece-angles.ts) has its piece's fit too.
  */
 export function fitOf(asset: string): AssetFit | undefined {
   let newest: FitChange | undefined;
   for (const c of CHANGES.values()) if (c.fit.asset === asset && (!newest || c.at >= newest.at)) newest = c;
   if (newest) return changes(newest.fit) ? newest.fit : undefined;
-  const ready = /^(spot-.+)-(?:picked|growing)$/.exec(asset)?.[1];
+  const ready = /^(spot-.+)-(?:picked|growing)$/.exec(asset)?.[1] ?? angleOf(asset)?.asset;
   return ready ? fitOf(ready) : undefined;
 }

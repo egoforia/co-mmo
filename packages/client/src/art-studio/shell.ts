@@ -40,6 +40,7 @@ import { batchClick, markBatch } from './batch.ts';
 import { spendMeterHtml } from './spend-meter.ts';
 import { loadObjects, objectsPanelHtml } from './objects-panel.ts';
 import { loadPalette, palettePanelHtml } from './palette-panel.ts';
+import { anglesPanelHtml, loadAngles } from './angles-panel.ts';
 import { normalPanelHtml } from '../art-ui/item-card.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
 import { FrameStrip, spotStatesHtml } from './frame-strip.ts';
@@ -267,10 +268,11 @@ export class StudioShell {
     this.markCard();
     const item = a && artState.data?.items.find((i) => i.id === a.id);
     const fit = a && this.draft ? `<section class="fit-panel">${this.fitHtml(a, this.draft)}</section>` : '';
-    $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + groundPanelHtml(a) + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + objectsPanelHtml(a) + palettePanelHtml(a, item) + normalPanelHtml(item) + versionsHtml(item, this.version);
+    $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + groundPanelHtml(a) + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + objectsPanelHtml(a) + anglesPanelHtml(a, item) + palettePanelHtml(a, item) + normalPanelHtml(item) + versionsHtml(item, this.version);
     void loadReferences(a, this.context, this.browser.all);
     void loadObjects(a, api, toast, () => void this.render(true));
     void loadPalette(a, item, api, toast);
+    void loadAngles(a, item, api);
     // Loaded only when a painted ground is selected (ground-panel.ts).
     if (a?.surface && a.status === 'painted') void import('./ground-tool.ts').then((m) => m.loadGroundChecks(a, this.context, this.browser.all, item ? versionsOf(item) : [], this.version ?? item?.versions?.[0]?.id));
     const walker = a && artState.data?.walkers.find((w) => w.id === a.id);

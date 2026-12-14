@@ -1,4 +1,5 @@
 // God's View Art tab (Owner): every picture, the painting log, and paid repaints.
+import { anglePictures } from '../art-studio/angles.ts';
 import { TURNED, WishError, fitOf, guideTiles, isFacing, movingArt, ISO_WAYS, type IsoWay, type AngleReferenceType, type AngleTargetType } from '@co-mmo/shared';
 import { buildingsOverview } from '../art-buildings.ts';
 import { ArtRequestError, type ArtAsk } from '../art-studio.ts';
@@ -18,6 +19,8 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
     if (ownerOnly()) return true;
     if (route === 'art' && method === 'GET') return json(res, 200, await ctx.art.overview()), true;
     if (route === 'art/assets' && method === 'GET') return json(res, 200, { assets: await ctx.art.assets(world.people()) }), true;
+    // A set piece's other ways that have their own picture (art-studio/angles.ts).
+    if (route === 'art/angles' && method === 'GET') return json(res, 200, anglePictures(new URL(req.url ?? '', 'http://x').searchParams.get('asset') ?? '', await ctx.art.manifest())), true;
     // Where pictures meet the ground, for the Studio's auto-centre (art-studio/auto-fit.ts): free, no model asked.
     if (route === 'art/measure' && method === 'POST') {
       const body = await ctx.readJson(req);

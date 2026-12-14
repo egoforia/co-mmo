@@ -852,3 +852,13 @@
 .palette-pair figure { margin: 0; text-align: center; background: repeating-conic-gradient(#2a2733 0 25%, #24212c 0 50%) 0 0 / 16px 16px; border-radius: 4px; }
 .palette-pair img, .palette-pair canvas { display: block; width: 100%; height: 120px; object-fit: contain; }
 .palette-pair figcaption { font-size: 11px; color: var(--muted, #a9a3b8); padding: 2px; background: rgba(0, 0, 0, 0.3); }
+
+/* Angles (angles-panel.ts): the four ways a piece can stand. */
+.angle-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.angle-slot { margin: 0; padding: 4px; border: 1px solid var(--edge); border-radius: 6px; text-align: center; }
+.angle-slot img { display: block; width: 100%; height: 90px; object-fit: contain; }
+.angle-slot img.flipped { transform: scaleX(-1); }
+.angle-slot .angle-empty { display: grid; place-items: center; height: 90px; color: var(--muted, #a9a3b8); font-size: 22px; }
+.angle-slot figcaption { display: grid; gap: 2px; font-size: 11px; }
+.angle-slot figcaption small { color: var(--muted, #a9a3b8); }
+.angle-slot button { font-size: 11px; padding: 2px 6px; }

@@ -994,6 +994,19 @@ export const SHOTS: Shot[] = [
     mustSee: ['the shrine stands on two outlined tile diamonds, on painted Sanctum meadow', 'a player figure stands beside it at game size', 'the Place workspace and its Canvas tab are marked', 'the Inspector shows the shrine'],
   },
   {
+    name: 'art-studio-in-land',
+    about: 'The Studio canvas with "In its land" on: the Sanctum shrine among the land\'s own painted trees and a rock, a player beside it, at midday.',
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas',
+    open: async (page) => {
+      await page.click('.canvas-bar [data-hour="12.5"]');
+      await page.waitForSelector('.studio-canvas[data-lit="12.5"]');
+      await page.click('.canvas-bar [data-land]');
+      await page.waitForSelector('.studio-canvas[data-land="true"]');
+    },
+    mustSee: ['"In its land" pressed in the canvas bar', 'Sanctum trees standing behind the shrine on both sides, one tree and a rock in front to the right', 'the ground reaches further around', 'the player beside the shrine, the trees overlapping it in the right order'],
+  },
+  {
     name: 'art-studio-offset',
     about: 'Placing on the grid: the shrine stepped a whole tile west (Shift A), then a quarter tile back east (D), not saved yet.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

@@ -804,3 +804,15 @@
 /* The Inspector's Normal map and light section. */
 #dock-right .normal img.normal-map { max-width: 100%; height: 90px; object-fit: contain; }
 #dock-right .normal .card-actions { flex-direction: column; align-items: flex-start; }
+
+/* Batch: cards picked with Shift or Ctrl click, and the bar of what to do with them (batch.ts). */
+#main .art-item[data-batched] { outline: 3px solid #7fb7ff; outline-offset: 2px; }
+.batch-bar { position: sticky; bottom: 0; z-index: 6; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding: 8px 12px; background: var(--bg); border: 1px solid #7fb7ff; }
+.batch-bar[hidden] { display: none; }
+
+/* The spend meter in the top bar (spend-meter.ts). */
+.spend-meter { font-size: 12px; padding: 2px 8px; border: 1px solid var(--edge); border-radius: 10px; color: var(--muted); white-space: nowrap; }
+.spend-meter.near { color: #ffb347; border-color: #ffb347; }
+.spend-meter.spent { color: var(--bad); border-color: var(--bad); }
+#strip .spend-meter { margin-left: auto; }
+#strip .spend-meter + .strip-queue { margin-left: 12px; }

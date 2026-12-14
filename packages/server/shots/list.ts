@@ -861,6 +861,18 @@ export const SHOTS: Shot[] = [
     mustSee: ['large cards, each with a picture, a name, small badges and one Paint again button with its price', 'one card\'s ⋯ menu open with Add to queue', 'a bar over the cards with Small, Medium, Large (Large marked) and Needs attention only'],
   },
   {
+    name: 'art-studio-batch',
+    about: 'Several cards at once: two item cards Ctrl-clicked into the batch, the batch bar with the total price at the bottom, and the spend meter in the bottom strip.',
+    page: '/art-studio.html#art/items',
+    ready: '.art-item[data-asset-card]',
+    open: async (page) => {
+      const cards = page.locator('.art-item[data-asset-card]:has(.card-paint)');
+      for (const i of [0, 1]) await cards.nth(i).locator('.ph, img').first().click({ modifiers: ['Control'] });
+      await page.waitForFunction(() => document.querySelectorAll('.art-item[data-batched]').length === 2);
+    },
+    mustSee: ['two cards outlined in blue', 'a bar along the bottom: "2 picked", "Add 2 to the queue · about $0.078", Review and paint 2, Clear', 'the strip along the bottom shows "Today $0.00/$10 · Month $0.00/$70" beside Queue and jobs'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

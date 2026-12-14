@@ -24,6 +24,7 @@ import { centreFit, type BaseMeasure } from './auto-centre.ts';
 import { CANVAS_GROUPS, StudioCanvas, canvasFloor } from './canvas.ts';
 import { centreHtml, centreIntroHtml, centreTargets, proposals, type Proposal } from './centre-page.ts';
 import { FIT_GROUPS, FitDraft, SCALE_GROUPS, fitFromFields, fitPanelHtml } from './fit-tool.ts';
+import { saveFit } from './fit-save.ts';
 import { HITBOX_GROUPS, alikeAssets, hitboxPanelHtml, saveTiles } from './hitbox-tool.ts';
 import { LIGHT_GROUPS, lightButton, lightFromFields, lightPanelHtml } from './light-tool.ts';
 import { showPane, wireDocks } from './docks.ts';
@@ -35,6 +36,8 @@ import { showKeys } from './keys-help.ts';
 import { canMove } from './grid-move.ts';
 import { stripHtml } from './strip.ts';
 import { applyCardBar, cardBarEvent, cardBarHtml } from './card-bar.ts';
+import { batchClick, markBatch } from './batch.ts';
+import { spendMeterHtml } from './spend-meter.ts';
 import { normalPanelHtml } from '../art-ui/item-card.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
 import { FrameStrip, spotStatesHtml } from './frame-strip.ts';
@@ -70,7 +73,7 @@ export class StudioShell {
     wireDocks(this.frame);
     this.drawTop();
     this.main.addEventListener('click', (e) => {
-      if (cardBarEvent(e.target as HTMLElement, this.main)) return;
+      if (cardBarEvent(e.target as HTMLElement, this.main) || batchClick(e, this.main)) return;
       artClick(e.target as HTMLElement);
       this.pickCard(e.target as HTMLElement);
     });
@@ -144,6 +147,7 @@ export class StudioShell {
         this.canvas = this.draft = undefined;
         this.main.innerHTML = nav + cardBarHtml(space) + html;
         applyCardBar(this.main);
+        markBatch(this.main);
         afterArtRender();
       }
       this.drawInspector();
@@ -437,23 +441,6 @@ export class StudioShell {
     if (save) save.textContent = `Save the ${n} ticked`;
   }
 
-  /** Saves the fit being changed, or puts the picture back where it was painted: players see it at once. */
-  private saveFit(asset: string, reset: boolean, button: HTMLButtonElement): void {
-    if (reset && !confirm('Put this picture back where it was painted, for everyone?')) return;
-    button.disabled = true;
-    const body = reset ? { asset } : { asset, offset: this.draft?.state.offset, scale: this.draft?.state.scale, blocks: this.draft?.state.blocks, light: this.draft?.state.light, fixed: this.draft?.state.fixed };
-    void api('art/fit', reset ? 'DELETE' : 'POST', body).then(
-      () => {
-        toast(reset ? 'Back where it was painted. Players see it at once.' : 'Fit saved. Players see it at once; undo it in God\'s View like any wish.');
-        void this.render(true);
-      },
-      (err: Error) => {
-        button.disabled = false;
-        toast(err.message);
-      },
-    );
-  }
-
   /** The Versions dock's buttons: lay a version against the one shown now, or put it back. */
   private versionClick(target: HTMLElement): void {
     // Create with AI opens the same review as the pages (art-ui/dialogs.ts); so do the normal map's buttons.
@@ -479,7 +466,7 @@ export class StudioShell {
     if (alike && picked) return this.saveAlike(picked, alike);
     const save = target.closest<HTMLButtonElement>('[data-fit-save]');
     const reset = target.closest<HTMLButtonElement>('[data-fit-reset]');
-    if ((save || reset) && this.selected) return this.saveFit(this.selected, !!reset, (save ?? reset)!);
+    if ((save || reset) && this.selected) return saveFit(this.selected, this.draft?.state, !!reset, (save ?? reset)!, () => void this.render(true));
     const pick = target.closest<HTMLElement>('[data-version]');
     if (pick) {
       this.version = pick.dataset.version;
@@ -502,6 +489,6 @@ export class StudioShell {
   }
 
   private drawStrip(): void {
-    $('strip').innerHTML = stripHtml(artState.data?.jobs ?? []);
+    $('strip').innerHTML = stripHtml(artState.data?.jobs ?? [], spendMeterHtml(artState.data?.budget));
   }
 }

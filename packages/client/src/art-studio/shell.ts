@@ -423,7 +423,7 @@ export class StudioShell {
       let saved = 0;
       for (const p of chosen) {
         try {
-          await api('art/fit', 'POST', { asset: p.asset.id, offset: p.fit!.offset, scale: p.fit!.scale, blocks: p.asset.fit?.blocks, light: p.asset.fit?.light });
+          await api('art/fit', 'POST', { asset: p.asset.id, offset: p.fit!.offset, scale: p.fit!.scale, blocks: p.asset.fit?.blocks, light: p.asset.fit?.light, fixed: p.asset.fit?.fixed });
           saved++;
         } catch (err) {
           toast(`${p.asset.name}: ${(err as Error).message}`);

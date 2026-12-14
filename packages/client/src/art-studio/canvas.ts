@@ -209,11 +209,13 @@ export class StudioCanvas {
       } else this.canvas.dataset.grab = String(this.grabbable(this.world(e)));
       this.read(e);
     });
-    this.canvas.addEventListener('pointerup', () => {
+    // A cancelled pointer (a touch the browser takes over) ends the drag the same as letting go.
+    const done = () => {
       drag = this.ghost = undefined;
       this.canvas.dataset.dragging = 'false';
       this.draw();
-    });
+    };
+    for (const end of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) this.canvas.addEventListener(end, done);
     new ResizeObserver(() => this.draw()).observe(this.canvas);
   }
 

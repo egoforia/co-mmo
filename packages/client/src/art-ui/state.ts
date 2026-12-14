@@ -27,6 +27,9 @@ export interface Budget {
   warn: boolean;
   paused?: boolean;
   why?: string;
+  /** Spent today and today's cap (server budget.ts), when the server says. */
+  todayUsd?: number;
+  dailyUsd?: number;
 }
 
 export interface ArtJob {

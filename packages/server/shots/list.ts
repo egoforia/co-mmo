@@ -904,7 +904,7 @@ export const SHOTS: Shot[] = [
         { name: 'candle', box: [0.16, 0.5, 0.26, 0.68] },
         { name: 'candle', box: [0.74, 0.5, 0.84, 0.68] },
         { name: 'stone steps', box: [0.08, 0.55, 0.92, 0.95] },
-      ] } }));
+      ], cut: [0], hidden: [{ name: 'moss', box: [0.1, 0.8, 0.3, 0.95], from: 'shipped' }] } }));
       // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
       await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
         const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
@@ -924,7 +924,7 @@ export const SHOTS: Shot[] = [
       await page.hover('.objects-list li[data-objs="2,3"]');
       await page.waitForSelector('.objects-panel.lit .obj-box.on');
     },
-    mustSee: ['an Objects section in the Inspector with the shrine picture', 'name chips: crystal, shrine arch, candle ×2, stone steps', 'the two candle boxes outlined in gold, the others faded', '"Found by gemini-3.8-flash"'],
+    mustSee: ['an Objects section in the Inspector with the shrine picture', 'name chips: crystal, shrine arch, candle ×2, stone steps', 'crystal with a Hide button (free), the others with Paint out', 'a dashed "moss hidden" chip with Show', 'the two candle boxes outlined in gold, the others faded', '"Found by gemini-3.8-flash"'],
   },
   {
     name: 'art-studio-canvas',

@@ -833,3 +833,7 @@
 .objects-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px; }
 .objects-list li { padding: 2px 8px; border: 1px solid var(--edge); border-radius: 10px; font-size: 12px; cursor: default; }
 .objects-list li:hover { border-color: var(--gold); color: var(--gold); }
+.objects-list li { display: inline-flex; align-items: center; gap: 4px; }
+.objects-list .obj-eye { padding: 0 6px; font-size: 11px; line-height: 16px; border-radius: 8px; }
+.objects-list li.obj-hidden { opacity: 0.6; border-style: dashed; }
+.objects-list li.obj-hidden:hover { opacity: 1; }

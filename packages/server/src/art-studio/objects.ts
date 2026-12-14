@@ -19,11 +19,19 @@ export interface PictureObject {
   box: [number, number, number, number];
 }
 
+/** A thing hidden here for free, and the version it can be brought back from. */
+export interface HiddenObject extends PictureObject {
+  /** The version (history id, or "shipped") that still shows it. */
+  from: string;
+}
+
 /** A picture's objects, and what finding them cost. */
 export interface ObjectList {
   objects: PictureObject[];
   usd: number;
   model: string;
+  /** Things hidden here (art-studio/object-edit.ts), shown with a closed eye. */
+  hidden?: HiddenObject[];
 }
 
 /** The most objects kept for one picture. */
@@ -69,6 +77,11 @@ export class PictureObjects {
     return (await this.doc.read())?.[key(png)];
   }
 
+  /** Keeps a list for new bytes, after a hide or show made them here (no model asked). */
+  async put(png: Buffer, list: ObjectList): Promise<void> {
+    await this.doc.write({ ...(await this.doc.read()), [key(png)]: list });
+  }
+
   /** Finds the objects with `model` (paid, a fraction of a cent) and keeps the list. */
   async find(png: Buffer, model: ChatModel, name: string): Promise<ObjectList> {
     if (this.budget.paused()) throw new Error(this.budget.state().why ?? 'Nothing more is paid for now.');
@@ -83,9 +96,7 @@ export class PictureObjects {
     });
     this.budget.spend('chat', model, res.usd);
     const list: ObjectList = { objects: readObjects(res.text), usd: res.usd, model: model.model };
-    const all = { ...(await this.doc.read()) };
-    all[key(png)] = list;
-    await this.doc.write(all);
+    await this.put(png, list);
     return list;
   }
 }

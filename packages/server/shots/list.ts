@@ -848,6 +848,19 @@ export const SHOTS: Shot[] = [
     mustSee: ['a picture card on the Items page outlined in gold', "the Inspector on the right shows that picture's name, id and kind", 'the address ends with ?asset= and its id'],
   },
   {
+    name: 'art-studio-card-menu',
+    about: "The Paint workspace's tidy cards: the second card's ⋯ menu open, and the card bar set to Large. The shot server has no painted item pictures, so cards show a ?.",
+    page: '/art-studio.html#art/items',
+    ready: '.art-item[data-asset-card]',
+    open: async (page) => {
+      await page.click('.card-bar [data-card-size="large"]');
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('#main')?.style.getPropertyValue('--card-width') === '240px');
+      await page.locator('.art-item[data-asset-card] .card-more summary').first().click();
+      await page.waitForSelector('.card-more[open] .card-menu');
+    },
+    mustSee: ['large cards, each with a picture, a name, small badges and one Paint again button with its price', 'one card\'s ⋯ menu open with Add to queue', 'a bar over the cards with Small, Medium, Large (Large marked) and Needs attention only'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

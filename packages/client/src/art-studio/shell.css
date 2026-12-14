@@ -772,3 +772,35 @@
 .keys-table { border-collapse: collapse; width: 100%; }
 .keys-table th { text-align: left; padding: 4px 12px 4px 0; white-space: nowrap; font-weight: normal; }
 .keys-table td { padding: 4px 0; }
+
+/* Picture cards (art-ui/item-card.ts): the picture, its name, badges, one paint button and a ⋯ menu. */
+#main .art-grid { grid-template-columns: repeat(auto-fill, minmax(var(--card-width, 170px), 1fr)); }
+#main .art-item { display: flex; flex-direction: column; padding: 6px; }
+#main .art-item img, #main .art-item .ph { height: calc(var(--card-width, 170px) * 0.8); }
+#main .art-item figcaption { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+#main .art-item .card-name { line-height: 1.25; }
+#main .art-item .badges { display: flex; flex-wrap: wrap; gap: 3px; }
+#main .art-item .badge { font-size: 11px; line-height: 1; padding: 3px 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); color: #c0cbdc; cursor: help; }
+#main .art-item .badge.ok { color: #7fd49b; }
+#main .art-item .badge.bad { color: var(--bad); background: rgba(229, 72, 77, 0.12); }
+#main .art-item .badge.gold { color: var(--gold); }
+#main .art-item .card-actions { margin-top: auto; flex-wrap: nowrap; align-items: stretch; }
+#main .art-item .card-paint { flex: 1; min-width: 0; }
+#main .card-more { position: relative; }
+#main .card-more summary { list-style: none; cursor: pointer; padding: 4px 9px; border: 1px solid var(--edge); border-radius: 4px; height: 100%; box-sizing: border-box; }
+#main .card-more summary::-webkit-details-marker { display: none; }
+#main .card-more[open] summary { border-color: var(--gold); color: var(--gold); }
+#main .card-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; display: flex; flex-direction: column; gap: 4px; min-width: 150px; padding: 6px; background: var(--bg); border: 1px solid var(--gold); }
+#main .card-menu button { text-align: left; }
+#main[data-needs-attention="true"] .art-item:not(.needs) { display: none; }
+
+/* The bar over the Paint workspace's cards: their size, and Needs attention only. */
+.card-bar { display: flex; gap: 14px; align-items: center; margin: 4px 0 10px; font-size: 13px; }
+.card-sizes { display: inline-flex; }
+.card-sizes button { font-size: 12px; padding: 3px 10px; border-radius: 0; background: transparent; color: var(--ink); border: 1px solid var(--edge); }
+.card-sizes button[aria-pressed="true"] { background: var(--gold); color: #1c1830; border-color: var(--gold); }
+.card-bar label { display: inline-flex; gap: 6px; align-items: center; }
+
+/* The Inspector's Normal map and light section. */
+#dock-right .normal img.normal-map { max-width: 100%; height: 90px; object-fit: contain; }
+#dock-right .normal .card-actions { flex-direction: column; align-items: flex-start; }

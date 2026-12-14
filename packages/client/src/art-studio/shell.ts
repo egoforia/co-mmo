@@ -34,6 +34,8 @@ import { studioKey, typingIn } from './keys.ts';
 import { showKeys } from './keys-help.ts';
 import { canMove } from './grid-move.ts';
 import { stripHtml } from './strip.ts';
+import { applyCardBar, cardBarEvent, cardBarHtml } from './card-bar.ts';
+import { normalPanelHtml } from '../art-ui/item-card.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
 import { FrameStrip, spotStatesHtml } from './frame-strip.ts';
 import { versionsHtml, versionsOf } from './versions.ts';
@@ -68,6 +70,7 @@ export class StudioShell {
     wireDocks(this.frame);
     this.drawTop();
     this.main.addEventListener('click', (e) => {
+      if (cardBarEvent(e.target as HTMLElement, this.main)) return;
       artClick(e.target as HTMLElement);
       this.pickCard(e.target as HTMLElement);
     });
@@ -77,6 +80,7 @@ export class StudioShell {
     });
     this.main.addEventListener('change', (e) => {
       if ((e.target as HTMLInputElement).name === 'centre') return this.countTicked();
+      if (cardBarEvent(e.target as HTMLElement, this.main)) return;
       artChange(e.target as HTMLElement);
     });
     this.main.addEventListener('click', (e) => this.centreClick(e.target as HTMLElement));
@@ -138,7 +142,8 @@ export class StudioShell {
       else if (page === 'centre') this.drawCentre(nav);
       else if (!typing) {
         this.canvas = this.draft = undefined;
-        this.main.innerHTML = nav + html;
+        this.main.innerHTML = nav + cardBarHtml(space) + html;
+        applyCardBar(this.main);
         afterArtRender();
       }
       this.drawInspector();
@@ -256,7 +261,7 @@ export class StudioShell {
     this.markCard();
     const item = a && artState.data?.items.find((i) => i.id === a.id);
     const fit = a && this.draft ? `<section class="fit-panel">${this.fitHtml(a, this.draft)}</section>` : '';
-    $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + groundPanelHtml(a) + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + versionsHtml(item, this.version);
+    $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + groundPanelHtml(a) + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + normalPanelHtml(item) + versionsHtml(item, this.version);
     void loadReferences(a, this.context, this.browser.all);
     // Loaded only when a painted ground is selected (ground-panel.ts).
     if (a?.surface && a.status === 'painted') void import('./ground-tool.ts').then((m) => m.loadGroundChecks(a, this.context, this.browser.all, item ? versionsOf(item) : [], this.version ?? item?.versions?.[0]?.id));
@@ -451,8 +456,8 @@ export class StudioShell {
 
   /** The Versions dock's buttons: lay a version against the one shown now, or put it back. */
   private versionClick(target: HTMLElement): void {
-    // Create with AI opens the same review as the pages (art-ui/dialogs.ts).
-    if (target.closest('[data-art-review]')) return void artClick(target);
+    // Create with AI opens the same review as the pages (art-ui/dialogs.ts); so do the normal map's buttons.
+    if (target.closest('[data-art-review], [data-normal-show], [data-normal-drop], [data-light-preview]')) return void artClick(target);
     // Hands and gear leads to the walker's page and opens its hand workbench there.
     if (target.closest('a[data-art-go]')) return void artClick(target);
     if (target.closest('[data-fit-centre]')) return void this.centreOne();

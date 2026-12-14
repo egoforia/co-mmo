@@ -41,6 +41,7 @@ import { spendMeterHtml } from './spend-meter.ts';
 import { loadObjects, objectsPanelHtml } from './objects-panel.ts';
 import { loadPalette, palettePanelHtml } from './palette-panel.ts';
 import { anglesPanelHtml, loadAngles } from './angles-panel.ts';
+import { drawSceneryPage, MOTION_GROUPS } from './scenery-page.ts';
 import { normalPanelHtml } from '../art-ui/item-card.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
 import { FrameStrip, spotStatesHtml } from './frame-strip.ts';
@@ -146,6 +147,7 @@ export class StudioShell {
       const nav = this.pagesNav(space, page);
       if (page === 'canvas') await this.drawCanvas(nav);
       else if (page === 'centre') this.drawCentre(nav);
+      else if (page === 'scenery') await drawSceneryPage(this.main, nav, this.browser.all.find((x) => x.id === this.selected), api, toast);
       else if (!typing) {
         this.canvas = this.draft = undefined;
         this.main.innerHTML = nav + cardBarHtml(space) + html;
@@ -182,6 +184,7 @@ export class StudioShell {
     // In the Place workspace an asset opens on the canvas; elsewhere on its page.
     const onCanvas = workspaceOf(hashPage(location.hash, where().sub))?.id === 'place' && CANVAS_GROUPS.includes(a.group);
     if (onCanvas) location.hash = canvasHash(a.id);
+    else if (hashPage(location.hash, where().sub) === 'scenery' && MOTION_GROUPS.includes(a.group)) location.hash = `#art/scenery?asset=${encodeURIComponent(a.id)}`;
     else if (a.place.page || a.group === 'sounds') location.hash = placeHash(a.place);
     if (this.frame.dataset.pane === 'assets') showPane(this.frame, 'inspector');
   }
@@ -354,7 +357,9 @@ export class StudioShell {
   private pagesNav(space: Workspace | undefined, page: string): string {
     if (!space || !space.pages.some((p) => SHELL_PAGES.some(([id]) => id === p))) return '';
     const label = (id: string) => SHELL_PAGES.find(([x]) => x === id)?.[1] ?? SUBTABS.find(([x]) => x === id)?.[1] ?? id;
-    return `<nav class="subtabs">${space.pages.map((p) => `<a href="${pageHash(p)}"${p === page ? ' aria-current="page"' : ''}>${escapeHtml(label(p))}</a>`).join('')}</nav>`;
+    // A walker's own pages (characters, monsters) sit under its list's tab (entities).
+    const shown = space.pages.filter((p) => SHELL_PAGES.some(([id]) => id === p) || SUBTABS.some(([id]) => id === p));
+    return `<nav class="subtabs">${shown.map((p) => `<a href="${pageHash(p)}"${p === page || (p === 'entities' && (page === 'characters' || page === 'monsters')) ? ' aria-current="page"' : ''}>${escapeHtml(label(p))}</a>`).join('')}</nav>`;
   }
 
   /** The canvas page: the selected asset on its tiles, or how to pick one. */

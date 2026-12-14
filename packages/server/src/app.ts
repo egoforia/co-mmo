@@ -13,6 +13,7 @@ import { handleWorldEdits } from './world-edit-routes.ts';
 import type { Account, Store } from './store.ts';
 import { dailyClips, stashSlots } from './settings.ts';
 import { AiServices } from './ai/services.ts';
+import { sceneryMotions } from './art-studio/scenery-motions.ts';
 import { Budget } from './budget.ts';
 import { OfflineGod } from './god.ts';
 import { OfflineCompiler } from './compiler.ts';
@@ -414,6 +415,8 @@ export function createApp(options: AppOptions): App {
     if (path === '/api/art' && req.method === 'GET') return json(res, 200, await paintedArt());
     // Where hands and grips are in painted pictures, for held items.
     if (path === '/api/art-points' && req.method === 'GET') return json(res, 200, await handFinder.manifest());
+    // Scenery that moves, and how (art-studio/scenery-motions.ts).
+    if (path === '/api/art-motion' && req.method === 'GET') return json(res, 200, await sceneryMotions(store, budget).all());
     // Sound effects and each land's music, made here.
     if (path === '/api/sounds' && req.method === 'GET') return json(res, 200, await sounds.manifest());
     if (path.startsWith('/api/')) return json(res, 404, { error: 'not_found' });

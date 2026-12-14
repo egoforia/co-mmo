@@ -1,0 +1,109 @@
+import Phaser from 'phaser';
+import { motionAnchor, motionCopies, motionPose, type SceneryMotion } from '@co-mmo/shared';
+
+// Scenery that moves (shared scenery-motion.ts): for each moving part of a
+// standing picture, copies of that part of the SAME painted picture (cropped
+// to its box) lie over it and are turned, stretched, slid and faded a few
+// times a second. Nothing new is drawn. One timer per scene moves them all;
+// it holds still for players who ask for less motion, in automated browsers
+// (screenshots and robot playtests must hold still to compare) and while the
+// page is hidden (Phaser stops its clock).
+
+/** How often moving parts are posed again, a second. */
+const STEPS_A_SECOND = 20;
+
+let kept: Record<string, SceneryMotion[]> = {};
+
+/** The pictures that move and how, read once from the server (/api/art-motion). */
+export function setSceneryMotions(motions: Record<string, SceneryMotion[]>): void {
+  kept = motions;
+}
+
+/** A picture's moving parts, none for a still one. */
+export function motionsOf(asset: string): SceneryMotion[] {
+  return kept[asset] ?? [];
+}
+
+interface Part {
+  image: Phaser.GameObjects.Image;
+  motion: SceneryMotion;
+  copy: number;
+  seed: number;
+  /** The picture's own place, its turn point's place and the box's size, all in world pixels. */
+  at: { x: number; y: number };
+  anchor: { x: number; y: number };
+  box: { w: number; h: number };
+  scale: number;
+}
+
+const motionOfScene = new WeakMap<Phaser.Scene, Part[]>();
+const still = (): boolean => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || navigator.webdriver;
+
+/** The scene's moving parts, and its one timer, made the first time a part is added. */
+function partsOf(scene: Phaser.Scene): Part[] {
+  let parts = motionOfScene.get(scene);
+  if (parts) return parts;
+  const made: Part[] = [];
+  motionOfScene.set(scene, made);
+  const timer = scene.time.addEvent({ delay: 1000 / STEPS_A_SECOND, loop: true, callback: () => pose(made, scene.time.now / 1000) });
+  scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => timer.remove());
+  parts = made;
+  return parts;
+}
+
+/** Poses every part for this moment; parts whose chunk went away are let go. */
+function pose(parts: Part[], seconds: number): void {
+  for (let i = parts.length - 1; i >= 0; i--) {
+    const p = parts[i]!;
+    if (!p.image.active) {
+      parts.splice(i, 1);
+      continue;
+    }
+    if (!p.image.visible) continue;
+    const q = motionPose(p.motion, seconds, p.copy, p.seed);
+    // Turned and stretched about the anchor, which itself slides by the pose's move.
+    const rad = Phaser.Math.DegToRad(q.angle);
+    const [ox, oy] = [(p.at.x - p.anchor.x) * q.scaleX, (p.at.y - p.anchor.y) * q.scaleY];
+    const ax = p.anchor.x + q.dx * p.box.w;
+    const ay = p.anchor.y + q.dy * p.box.h;
+    p.image.setPosition(ax + ox * Math.cos(rad) - oy * Math.sin(rad), ay + ox * Math.sin(rad) + oy * Math.cos(rad));
+    p.image.setScale(p.scale * q.scaleX, p.scale * q.scaleY).setRotation(rad).setAlpha(q.alpha);
+  }
+}
+
+/**
+ * Sets a standing picture's moving parts going, if it has any; returns the
+ * copies laid over it, to be kept and hidden with it. Nothing moves, and
+ * nothing is added, while motion is held still.
+ */
+export function moveScenery(scene: Phaser.Scene, img: Phaser.GameObjects.Image, asset: string): Phaser.GameObjects.Image[] {
+  const motions = motionsOf(asset);
+  if (!motions.length || still()) return [];
+  const frame = img.frame;
+  const [w, h] = [frame.realWidth, frame.realHeight];
+  const seed = (Math.abs(Math.round(img.x * 7 + img.y * 13)) % 97) / 97;
+  const parts = partsOf(scene);
+  const made: Phaser.GameObjects.Image[] = [];
+  for (const motion of motions) {
+    const [l, t, r, b] = motion.box;
+    const [fx, fy] = motionAnchor(motion.kind);
+    // The anchor in the picture's own pixels, then in the world (a mirrored picture shows its pixels the other way across).
+    const px = (l + (r - l) * fx) * w;
+    const py = (t + (b - t) * fy) * h;
+    const local = { x: (img.flipX ? w - px : px) - img.originX * w, y: py - img.originY * h };
+    const anchor = { x: img.x + local.x * img.scaleX, y: img.y + local.y * img.scaleY };
+    for (let copy = 0; copy < motionCopies(motion.kind); copy++) {
+      const part = scene.add.image(img.x, img.y, img.texture.key, frame.name)
+        .setOrigin(img.originX, img.originY)
+        .setFlipX(img.flipX)
+        .setScale(img.scaleX, img.scaleY)
+        .setDepth(img.depth + 0.001)
+        .setVisible(img.visible)
+        .setCrop(l * w, t * h, (r - l) * w, (b - t) * h);
+      if (img.pipeline) part.setPipeline(img.pipeline);
+      parts.push({ image: part, motion, copy, seed, at: { x: img.x, y: img.y }, anchor, box: { w: (r - l) * w * img.scaleX, h: (b - t) * h * img.scaleY }, scale: img.scaleX });
+      made.push(part);
+    }
+  }
+  return made;
+}

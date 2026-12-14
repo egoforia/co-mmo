@@ -17,7 +17,7 @@ import { PrayerUi } from './prayer-ui.ts';
 import { artSrc, knowArt, lookArt, onContent, playerArt, updateContent } from './wished.ts';
 import { GameSound, soundControls } from './sound.ts';
 import { WorldScene } from './world-scene.ts';
-import { setSceneryMotions } from './world-scene/scenery-motion.ts';
+import { knowClips, setSceneryMotions } from './world-scene/scenery-motion.ts';
 import { EditorUi } from './editor/in-game.ts';
 import { MiniMap } from './mini-map.ts';
 import { chooseCamera } from './camera.ts';
@@ -196,6 +196,7 @@ function play(token: string): void {
   }));
   const art = allArt();
   void art.then(knowArt);
+  void art.then(knowClips);
 
   const connection = new GameConnection(token, onMessage, (reason, code) => {
     if (code === 4003) {

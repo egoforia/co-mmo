@@ -1,7 +1,9 @@
 import Phaser from 'phaser';
-import { motionAnchor, motionCopies, motionPose, type SceneryMotion } from '@co-mmo/shared';
+import { motionAnchor, motionCopies, motionPose, type ArtManifest, type SceneryMotion } from '@co-mmo/shared';
 
-// Scenery that moves (shared scenery-motion.ts): for each moving part of a
+// Scenery that moves, two ways. Filmed (server scenery-clips.ts): a strip of
+// frames the size of the picture, `<asset>-clip`, plays in its place.
+// Otherwise (shared scenery-motion.ts): for each moving part of a
 // standing picture, copies of that part of the SAME painted picture (cropped
 // to its box) lie over it and are turned, stretched, slid and faded a few
 // times a second. Nothing new is drawn. One timer per scene moves them all;
@@ -19,9 +21,25 @@ export function setSceneryMotions(motions: Record<string, SceneryMotion[]>): voi
   kept = motions;
 }
 
+let clipSeconds: Record<string, number> = {};
+
+/** The filmed pictures' strips and how long each loop takes, from the art manifest. */
+export function knowClips(art: ArtManifest): void {
+  clipSeconds = Object.fromEntries(Object.entries(art).filter(([, e]) => e.kind === 'clip').map(([id, e]) => [id, e.cycleSeconds ?? 5]));
+}
+
 /** A picture's moving parts, none for a still one. */
 export function motionsOf(asset: string): SceneryMotion[] {
   return kept[asset] ?? [];
+}
+
+/** A filmed picture playing its strip in place of the still picture. */
+interface Film {
+  image: Phaser.GameObjects.Image;
+  key: string;
+  frames: number;
+  seconds: number;
+  seed: number;
 }
 
 interface Part {
@@ -37,6 +55,7 @@ interface Part {
 }
 
 const motionOfScene = new WeakMap<Phaser.Scene, Part[]>();
+const filmsOfScene = new WeakMap<Phaser.Scene, Film[]>();
 const still = (): boolean => (typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches) || navigator.webdriver;
 
 /** The scene's moving parts, and its one timer, made the first time a part is added. */
@@ -45,7 +64,9 @@ function partsOf(scene: Phaser.Scene): Part[] {
   if (parts) return parts;
   const made: Part[] = [];
   motionOfScene.set(scene, made);
-  const timer = scene.time.addEvent({ delay: 1000 / STEPS_A_SECOND, loop: true, callback: () => pose(made, scene.time.now / 1000) });
+  const films: Film[] = [];
+  filmsOfScene.set(scene, films);
+  const timer = scene.time.addEvent({ delay: 1000 / STEPS_A_SECOND, loop: true, callback: () => (pose(made, scene.time.now / 1000), play(films, scene.time.now / 1000)) });
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => timer.remove());
   parts = made;
   return parts;
@@ -71,6 +92,15 @@ function pose(parts: Part[], seconds: number): void {
   }
 }
 
+/** Shows each filmed picture's frame for this moment; pictures whose chunk went away are let go. */
+function play(films: Film[], seconds: number): void {
+  for (let i = films.length - 1; i >= 0; i--) {
+    const f = films[i]!;
+    if (!f.image.active) films.splice(i, 1);
+    else if (f.image.visible) f.image.setFrame(Math.floor(((seconds / f.seconds + f.seed) % 1) * f.frames));
+  }
+}
+
 /**
  * Sets a standing picture's moving parts going, if it has any; returns the
  * copies laid over it, to be kept and hidden with it. Nothing moves, and
@@ -78,7 +108,17 @@ function pose(parts: Part[], seconds: number): void {
  */
 export function moveScenery(scene: Phaser.Scene, img: Phaser.GameObjects.Image, asset: string): Phaser.GameObjects.Image[] {
   const motions = motionsOf(asset);
-  if (!motions.length || still()) return [];
+  const film = `${asset}-clip`;
+  if (still()) return [];
+  // Filmed: the strip plays in the still picture's place, its frames the picture's size.
+  if (clipSeconds[film] && scene.textures.exists(film)) {
+    partsOf(scene);
+    const frames = scene.textures.get(film).frameTotal - 1;
+    img.setTexture(film, 0);
+    filmsOfScene.get(scene)!.push({ image: img, key: film, frames, seconds: clipSeconds[film]!, seed: (Math.abs(Math.round(img.x * 7 + img.y * 13)) % 97) / 97 });
+    return [];
+  }
+  if (!motions.length) return [];
   const frame = img.frame;
   const [w, h] = [frame.realWidth, frame.realHeight];
   const seed = (Math.abs(Math.round(img.x * 7 + img.y * 13)) % 97) / 97;

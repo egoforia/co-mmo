@@ -5,10 +5,12 @@
 // parts of the painted picture as the game will. Each part can be changed by
 // hand: its way of moving, strength, speed, and its box, drawn on the
 // picture. Saved, every player sees it move; nothing new is ever drawn.
+// Or it can be filmed by the video model (scenery-film.ts).
 
 import { MOTION_KINDS, MOTION_WORDS, motionAnchor, motionCopies, motionPose, type SceneryMotion } from '@co-mmo/shared';
 import { escapeHtml } from '../ui.ts';
 import type { StudioAsset } from './browser.ts';
+import { loadFilm } from './scenery-film.ts';
 
 /** Groups whose pictures stand still in the world and can be set moving. */
 export const MOTION_GROUPS = ['scenery', 'pieces', 'spots'];
@@ -56,6 +58,7 @@ export function sceneryPageHtml(a: StudioAsset, words: string, motions: readonly
       <p><button type="button" class="quiet" data-motion-add>Add a moving part</button></p>
       <p><button type="button" data-motion-save>Save, so the game moves it</button>${saved ? ' <button type="button" class="quiet" data-motion-clear>Stop it moving</button>' : ''}</p>
       <p class="note">The game moves these parts of the painted picture and draws nothing new. Players who ask for less motion see it still.</p>
+      <section class="film-box"><h3>Or film it</h3><p class="note">The video model films it moving as your words say, as a loop the game plays in its place.</p><div class="film-body"><p class="note">Looking…</p></div></section>
     </div></section>`;
 }
 
@@ -78,6 +81,7 @@ export async function drawSceneryPage(main: HTMLElement, nav: string, a: StudioA
     page.addEventListener('input', (e) => (e.target as HTMLElement).matches('[data-part-strength]') && edit(e.target as HTMLElement));
     page.addEventListener('click', (e) => void click(e.target as HTMLElement));
     drawBoxes(page);
+    void loadFilm(page.querySelector<HTMLElement>('.film-box')!, a.id, () => state.words, api, toast);
   };
   const edit = (el: HTMLElement): boolean => {
     const m = state.motions[Number(el.closest<HTMLElement>('[data-part]')?.dataset.part)];

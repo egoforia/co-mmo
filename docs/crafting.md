@@ -18,6 +18,7 @@ changing a mastery costs gold and a craft's levels, and tools wear out.
 | Crafted copies: maker, quality, binding | `shared/src/copies.ts` |
 | Recipes, recipe tiers, crafting, quality | `shared/src/kit.ts` |
 | The starting recipes and unique pieces | `shared/src/recipes.ts` |
+| Weapons, shields, tomes, orbs and charms every craft can start on | `shared/src/crafted-gear.ts` |
 | Gathering spots and gathered materials | `shared/src/gathering.ts` |
 | Gathering on the server | `server/src/region/gathering.ts` |
 | Crafting, shops and masteries on the server | `server/src/region/kit.ts` |
@@ -117,6 +118,12 @@ The starting recipes (`recipes.ts`) are:
 - every craft's tools in three tiers;
 - common recipes from each land's materials, gathered ones most of all;
 - two rare recipes;
+- twenty pieces of gear in `crafted-gear.ts`, levels 1 to 9: every craft
+  has a level 1 recipe, and every Calling a weapon it is trained in by
+  level 3 of some craft (bows, javelins and slings; staffs, wands, a tome
+  and an orb; a hand bell, bell-mace and censer; axe, sword, twin blades
+  and shields). Each shows its family's held picture until its own icon is
+  painted;
 - one unique piece for each big boss: the Hoarfrost Roc, the Rootless King, the Chained Demon, the wyrm and the Sanctum Relic.
 
 ## The Crafting book

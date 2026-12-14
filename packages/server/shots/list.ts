@@ -873,6 +873,25 @@ export const SHOTS: Shot[] = [
     mustSee: ['two cards outlined in blue', 'a bar along the bottom: "2 picked", "Add 2 to the queue · about $0.078", Review and paint 2, Clear', 'the strip along the bottom shows "Today $0.00/$10 · Month $0.00/$70" beside Queue and jobs'],
   },
   {
+    name: 'art-studio-saved-words',
+    about: 'Saved words in the paint review: two phrases saved, one clicked into "Anything to change?".',
+    page: '/art-studio.html#art/items',
+    ready: '.art-item .card-paint',
+    open: async (page) => {
+      const saved = await page.evaluate(async () => (await fetch('/api/admin/art/saved-words', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${localStorage.getItem('co-mmo.token') ?? ''}` }, body: JSON.stringify({ words: ['no floor under it', 'darker, cooler shadows'] }) })).status);
+      if (saved !== 200) throw new Error(`Saving the words answered ${saved}.`);
+      await page.route('**/api/admin/art/review', (route) => route.fulfill({ json: {
+        title: 'Paint Holy Water', estimateUsd: 0.047, fingerprint: 'shot-saved-words',
+        parts: [{ name: 'Holy Water', recipe: { at: 0, steps: [{ label: 'Holy Water', media: 'picture', provider: 'replicate', model: 'openai/gpt-image-2', prompt: 'Subject: Holy Water, a small glass flask of glowing blessed water.', pictures: [], settings: ['1:1', '1K'], usd: 0.047 }] } }],
+      } }));
+      await page.click('.art-item .card-paint[data-note="yes"]');
+      await page.waitForSelector('.saved-words [data-saved-word="0"]');
+      await page.click('.saved-words [data-saved-word="0"]');
+      await page.waitForFunction(() => document.querySelector<HTMLTextAreaElement>('form.review-note textarea')?.value === 'no floor under it');
+    },
+    mustSee: ['the review dialog with a "Saved words" row: "no floor under it" and "darker, cooler shadows" chips, each with ×, and Save these words', '"no floor under it" written in Anything to change?'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

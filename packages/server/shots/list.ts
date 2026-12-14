@@ -892,6 +892,41 @@ export const SHOTS: Shot[] = [
     mustSee: ['the review dialog with a "Saved words" row: "no floor under it" and "darker, cooler shadows" chips, each with ×, and Save these words', '"no floor under it" written in Anything to change?'],
   },
   {
+    name: 'art-studio-objects',
+    about: "The Inspector's Objects section for the Sanctum shrine: what a vision model found (answered here as the server would keep it), with the candles hovered and lit on the picture.",
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas',
+    open: async (page) => {
+      // The shot server has no judge model: the kept list is answered as the server shapes it.
+      await page.route((url) => url.pathname === '/api/admin/art/objects', (route) => route.fulfill({ json: { model: 'gemini-3.8-flash', usd: 0.0008, objects: [
+        { name: 'crystal', box: [0.36, 0.02, 0.64, 0.2] },
+        { name: 'shrine arch', box: [0.3, 0.15, 0.7, 0.62] },
+        { name: 'candle', box: [0.16, 0.5, 0.26, 0.68] },
+        { name: 'candle', box: [0.74, 0.5, 0.84, 0.68] },
+        { name: 'stone steps', box: [0.08, 0.55, 0.92, 0.95] },
+      ] } }));
+      // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.studio-canvas');
+      // Picked again, so the Inspector asks for the list through the answer above.
+      await page.evaluate(() => (location.hash = '#art/items'));
+      await page.waitForSelector('.art-item');
+      await page.evaluate(() => (location.hash = '#art/canvas?asset=sanctum-shrine'));
+      // The Inspector is drawn again when the shrine's base check comes back; wait for that to settle.
+      await page.waitForLoadState('networkidle');
+      await page.waitForSelector('.objects-list li');
+      await page.evaluate(() => document.querySelector('.objects-panel')?.scrollIntoView({ block: 'start' }));
+      await page.hover('.objects-list li[data-objs="2,3"]');
+      await page.waitForSelector('.objects-panel.lit .obj-box.on');
+    },
+    mustSee: ['an Objects section in the Inspector with the shrine picture', 'name chips: crystal, shrine arch, candle ×2, stone steps', 'the two candle boxes outlined in gold, the others faded', '"Found by gemini-3.8-flash"'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

@@ -6,7 +6,8 @@
 // shadow's edge), and its middle is what goes on the middle of the tiles.
 
 import sharp from 'sharp';
-import { measureFeet, type BaseVerdict, type Feet } from '../assets/feet.ts';
+import { artFootprint } from '@co-mmo/shared';
+import { judgeBase, measureFeet, type BaseVerdict, type Feet } from '../assets/feet.ts';
 
 /** How solid a pixel must be to count, of 255. */
 const SOLID = 32;
@@ -92,4 +93,21 @@ export function measureAlpha(alpha: Uint8Array, width: number, height: number): 
 export async function measureBase(png: Buffer): Promise<BaseMeasure | undefined> {
   const { data, info } = await sharp(png).ensureAlpha().extractChannel('alpha').raw().toBuffer({ resolveWithObject: true });
   return measureAlpha(new Uint8Array(data.buffer, data.byteOffset, data.length), info.width, info.height);
+}
+
+/** Where each picture meets the ground, for auto-centre, with its base judged against its tiles when it stands on some; or why it cannot be read. */
+export async function measureAssets(assets: string[], picture: (asset: string) => Promise<Buffer | undefined>): Promise<Record<string, BaseMeasure | { why: string }>> {
+  const out: Record<string, BaseMeasure | { why: string }> = {};
+  for (const asset of assets) {
+    const png = await picture(asset);
+    if (!png) {
+      out[asset] = { why: 'Its picture could not be read here.' };
+      continue;
+    }
+    const m = await measureBase(png).catch(() => undefined);
+    // A picture that stands on tiles is also checked against them: its base's angle and which way it runs.
+    const footprint = artFootprint(asset);
+    out[asset] = m ? { ...m, ...(footprint ? { verdict: judgeBase(m.feet, footprint) } : {}) } : { why: 'It has no see-through edges to find its foot from.' };
+  }
+  return out;
 }

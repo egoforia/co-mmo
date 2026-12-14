@@ -5,6 +5,7 @@ import { handleSky } from './sky-settings.ts';
 import { adminAi } from './admin/ai.ts';
 import { adminArt } from './admin/art.ts';
 import { adminArtWords } from './admin/art-words.ts';
+import { adminArtObjects } from './admin/art-objects.ts';
 import { adminDebug } from './admin/debug.ts';
 import { adminPeople } from './admin/people.ts';
 import { adminServers } from './admin/servers.ts';
@@ -14,7 +15,7 @@ import type { AdminCall, AdminContext, AdminRoutes } from './admin/types.ts';
 export type { AdminContext } from './admin/types.ts';
 
 /** God's View route groups, each in its own file under `admin/`, asked in turn. */
-const GROUPS: AdminRoutes[] = [adminDebug, adminWishes, adminPeople, adminAi, adminArtWords, adminArt, adminServers];
+const GROUPS: AdminRoutes[] = [adminDebug, adminWishes, adminPeople, adminAi, adminArtWords, adminArtObjects, adminArt, adminServers];
 
 /**
  * God's View API (design doc, God's View). The Owner sees everything;

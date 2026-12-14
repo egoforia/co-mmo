@@ -823,3 +823,13 @@
 .saved-word { display: inline-flex; border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; }
 .saved-word button { border: 0; border-radius: 0; font-size: 12px; padding: 2px 8px; }
 .saved-word button.forget { padding: 2px 6px; color: var(--muted); }
+
+/* The Inspector's Objects section (objects-panel.ts): the picture with each thing's box, lit when its name is hovered. */
+.objects-view { position: relative; display: inline-block; max-width: 100%; background: rgba(255, 255, 255, 0.04); }
+.objects-view img { display: block; max-width: 100%; max-height: 220px; }
+.objects-view .obj-box { position: absolute; border: 1px dashed rgba(242, 220, 107, 0.35); pointer-events: none; }
+.objects-panel.lit .obj-box { opacity: 0.15; }
+.objects-panel.lit .obj-box.on { opacity: 1; border: 2px solid var(--gold); background: rgba(242, 220, 107, 0.12); }
+.objects-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.objects-list li { padding: 2px 8px; border: 1px solid var(--edge); border-radius: 10px; font-size: 12px; cursor: default; }
+.objects-list li:hover { border-color: var(--gold); color: var(--gold); }

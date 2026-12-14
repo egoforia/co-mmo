@@ -36,6 +36,21 @@ describe('moving a picture along the isometric grid', () => {
     expect(at).toEqual([W * 4, H * 4]);
   });
 
+  it('keeps the quarter when stepping a whole tile', () => {
+    const from = stepOffset([0, 0], { grid: [1, 0], screen: [1, 0], size: 'quarter' }, 1);
+    const g = toGrid(...stepOffset(from, { grid: [1, 0], screen: [1, 0], size: 'tile' }, 1));
+    expect(g.east).toBeCloseTo(1.25);
+  });
+
+  it('keeps whole picture pixels, and a pixel step there and back returns to the start', () => {
+    for (const scale of [0.4, 0.8, 1.15]) {
+      const there = stepOffset([0, 0], { grid: [1, 0], screen: [1, 0], size: 'pixel' }, scale);
+      expect(stepOffset(there, { grid: [-1, 0], screen: [-1, 0], size: 'pixel' }, scale)).toEqual([0, 0]);
+      const snapped = snapOffset([W * 0.3, H * 0.3], scale);
+      expect(snapped.every(Number.isInteger)).toBe(true);
+    }
+  });
+
   it('says the move in tiles', () => {
     expect(moveWords([W / 4, H / 4], 1)).toBe('0.25 tiles east');
     expect(moveWords([W, -H], 1)).toBe('1 tile north');

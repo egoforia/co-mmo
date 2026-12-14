@@ -862,3 +862,22 @@
 .angle-slot figcaption { display: grid; gap: 2px; font-size: 11px; }
 .angle-slot figcaption small { color: var(--muted, #a9a3b8); }
 .angle-slot button { font-size: 11px; padding: 2px 6px; }
+
+/* Scenery motion (scenery-page.ts): the picture with its moving parts, and the parts' rows. */
+.scenery-page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.motion-stage { display: grid; place-items: center; min-height: 420px; padding: 12px; border: 1px solid var(--edge); border-radius: 8px; background: repeating-conic-gradient(#2a2733 0 25%, #24212c 0 50%) 0 0 / 20px 20px; }
+.motion-pic { position: relative; display: inline-block; cursor: crosshair; user-select: none; }
+.motion-pic img { display: block; max-height: 460px; max-width: 100%; }
+.motion-part { position: absolute; display: block; background-repeat: no-repeat; pointer-events: none; will-change: transform, opacity; }
+.motion-box { position: absolute; border: 1px dashed rgba(242, 220, 107, 0.45); pointer-events: none; }
+.motion-box.picked { border: 2px solid var(--gold); }
+.motion-side h2 { margin: 0 0 8px; font-size: 16px; }
+.motion-words { display: grid; gap: 4px; font-size: 13px; }
+.motion-words textarea { width: 100%; resize: vertical; }
+.motion-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.motion-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px; border: 1px solid var(--edge); border-radius: 6px; font-size: 12px; cursor: pointer; }
+.motion-row.picked { border-color: var(--gold); }
+.motion-row input[type='number'] { width: 56px; }
+.motion-row input[type='range'] { width: 80px; vertical-align: middle; }
+.motion-row [data-part-drop] { margin-left: auto; padding: 1px 7px; }
+.motion-row select { max-width: 84px; }

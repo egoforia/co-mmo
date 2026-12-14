@@ -983,6 +983,30 @@ export const SHOTS: Shot[] = [
     mustSee: ['an Angles section with four slots in two rows', 'Towards us as painted (the shrine), Towards us mirrored (the shrine flipped, "Mirrored, free")', 'Away and Away mirrored with "?" and "Not painted"', 'a Paint · $… button under each slot but the first', 'a note that R turns a piece in the world editor'],
   },
   {
+    name: 'art-studio-scenery-motion',
+    about: "The Animate workspace's Scenery motion page for the Sanctum shrine: the Owner's words, the parts a model worked out (crystal glows, candle flames flicker, sparks rise), outlined on the picture and held in one pose of their motion.",
+    page: '/art-studio.html#art/scenery?asset=sanctum-shrine',
+    ready: '.studio-top',
+    open: async (page) => {
+      // The shot server has no judge model: the kept motion is answered as the server shapes it.
+      await page.route((url) => url.pathname === '/api/admin/art/motion', (route) => route.fulfill({ json: { words: 'Make the crystal glow, the candles flicker, and a few sparks rise from the crystal', at: 0, motions: [
+        { kind: 'pulse', box: [0.36, 0.02, 0.64, 0.2], strength: 0.6, seconds: 2.5 },
+        { kind: 'flicker', box: [0.15, 0.58, 0.24, 0.7], strength: 0.6, seconds: 0.9 },
+        { kind: 'flicker', box: [0.76, 0.58, 0.85, 0.7], strength: 0.6, seconds: 0.9 },
+        { kind: 'drift', box: [0.44, 0.04, 0.56, 0.12], strength: 0.5, seconds: 3, up: true },
+      ] } }));
+      // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.scenery-page .motion-row');
+    },
+    mustSee: ['the Animate workspace marked, with a Scenery motion tab', 'the shrine large on a checkerboard, four dashed boxes (crystal, two candles, sparks), the first in gold', 'the crystal, candle flames and a spark copy held mid-motion', 'the words box, "Work out the motion · under $0.01", four part rows (Pulse, Flicker, Flicker, Drift with Rises ticked)', '"Save, so the game moves it" and "Stop it moving"'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

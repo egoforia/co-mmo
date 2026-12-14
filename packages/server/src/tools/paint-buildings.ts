@@ -17,7 +17,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BUILDING_STYLES, type ArtManifest } from '@co-mmo/shared';
+import { angleArt, BUILDING_STYLES, PIECE_ANGLES, type ArtManifest } from '@co-mmo/shared';
 import { buildingArtJobs, paintBuildingArt, processBuildingArt, type BuildingArtDirs } from '../assets/building-art.ts';
 import { imageUsd } from '../assets/wish-art.ts';
 import { loadEnv, toolImageProvider } from './saved-model.ts';
@@ -59,6 +59,14 @@ for (const job of jobs) {
     if (!raw) continue;
     manifest[job.id] = await processBuildingArt(job, raw, dirs.outDir);
     console.info(`processed ${job.id}`);
+    // A piece's other ways painted as pictures of their own (piece-angles.ts), like the tomb's canopic jars.
+    for (const way of PIECE_ANGLES) {
+      const id = angleArt(job.id, way);
+      const wayRaw = way === 'painted' ? undefined : await readFile(resolve(dirs.rawDir, `${id}.png`)).catch(() => undefined);
+      if (!wayRaw) continue;
+      manifest[id] = await processBuildingArt({ ...job, id }, wayRaw, dirs.outDir);
+      console.info(`processed ${id}`);
+    }
     continue;
   }
   try {

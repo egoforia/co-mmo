@@ -5,6 +5,7 @@
 // scattering a kind of creature over a land.
 
 import { furnitureArt } from '../buildings.ts';
+import { turnedFootprint, type PieceAngle } from '../piece-angles.ts';
 import { rand2 } from '../random.ts';
 import { Tile, type RegionMap } from './map.ts';
 
@@ -21,8 +22,25 @@ export const INN_SIZE = { width: 14, height: 10 };
 
 /** Places a building style's furniture as landmarks, from its floor's top-left tile. */
 export function placer(map: RegionMap, style: string, fx: number, fy: number) {
-  return (key: string, x: number, y: number, width: number, height: number) =>
-    map.landmarks.push({ asset: furnitureArt(style, key), x: fx + x, y: fy + y, footprint: { width, height } });
+  return (key: string, x: number, y: number, width: number, height: number, how: FurnishHow = {}) =>
+    map.landmarks.push({
+      asset: furnitureArt(style, key),
+      x: fx + x,
+      y: fy + y,
+      footprint: turnedFootprint({ width, height }, how.angle),
+      ...(how.angle && how.angle !== 'painted' ? { angle: how.angle } : {}),
+      ...(how.id ? { id: how.id } : {}),
+    });
+}
+
+/**
+ * How a laid piece of furniture stands: the way it faces (piece-angles.ts),
+ * and a name of its own for a piece added beside an old one, so the pieces
+ * laid after it keep the names saved edits point at (world-edits/names.ts).
+ */
+export interface FurnishHow {
+  angle?: PieceAngle;
+  id?: string;
 }
 
 /** Old Bramble's cottage: its floor is this many tiles square, inside the walls. */

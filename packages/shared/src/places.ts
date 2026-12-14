@@ -1,5 +1,5 @@
 import type { BiomeId } from './biomes.ts';
-import { placer, creatures } from './world/layout-kit.ts';
+import { placer, creatures, type FurnishHow } from './world/layout-kit.ts';
 import { block, building, disc, road, Tile, type RegionMap } from './world/map.ts';
 import { SEA_CAVE_SIZE, buildSeaCave, seaCaveBuilt } from './sea-cave.ts';
 import { layGalleon } from './galleon.ts';
@@ -10,8 +10,8 @@ import { layGalleon } from './galleon.ts';
 // people. Places are data, laid out the same on server and client; their
 // pictures are painted from BUILDING_STYLES and the anchors like all art.
 
-/** A piece of furniture inside a building: its key in the style, where on the floor, and its footprint. */
-type Furnish = [key: string, x: number, y: number, width: number, height: number];
+/** A piece of furniture inside a building: its key in the style, where on the floor (its bottom row's middle), its footprint, and how it stands. */
+type Furnish = [key: string, x: number, y: number, width: number, height: number, how?: FurnishHow];
 
 /** Creatures that live at a place: on its floor when it is a building, else around it. */
 interface Den {
@@ -116,10 +116,12 @@ export const BIOME_PLACES: Partial<Record<BiomeId, Place[]>> = {
       kind: 'building', style: 'desert-tomb', at: [44, 44], floor: [16, 12],
       furniture: [
         ['sarcophagus', 7, 1, 2, 2],
-        ['canopic-jar-falcon-front-right', 2, 2, 1, 1],
-        ['canopic-jar-jackal-front-right', 3, 2, 1, 1],
-        ['canopic-jar-cat-front-left', 12, 2, 1, 1],
-        ['canopic-jar-hound-front-left', 13, 2, 1, 1],
+        // Two pairs of jars on the tiles the old two-jar rows stood on, turned to face the aisle.
+        // The second of each pair has a name of its own, so the statues keep theirs.
+        ['canopic-jar-falcon', 1.5, 2, 1, 1, { angle: 'mirrored' }],
+        ['canopic-jar-jackal', 2.5, 2, 1, 1, { angle: 'mirrored', id: 'gen:landmark:tomb-jackal-jar' }],
+        ['canopic-jar-cat', 11.5, 2, 1, 1],
+        ['canopic-jar-hound', 12.5, 2, 1, 1, { id: 'gen:landmark:tomb-hound-jar' }],
         ['sun-statue', 1, 8, 1, 1],
         ['sun-statue', 14, 8, 1, 1],
       ],
@@ -158,7 +160,7 @@ export function layPlaces(map: RegionMap, c: number): void {
       map.buildings.push(b);
       road(map, b.door.x, b.door.y + 1, c, c);
       const put = placer(map, place.style, left + 1, top + 1);
-      for (const [key, x, y, w, h] of place.furniture ?? []) put(key, x, y, w, h);
+      for (const [key, x, y, w, h, how] of place.furniture ?? []) put(key, x, y, w, h, how);
       if (place.npc) map.npcs.push({ id: place.npc.id, name: place.npc.name, asset: place.npc.asset, x: left + 1 + place.npc.x, y: top + 1 + place.npc.y });
       if (place.den) indoors(map, b.x + 1, b.y + 1, b.width - 2, b.height - 2, place.den);
     } else {

@@ -58,12 +58,13 @@ const LANDS: RegionDef[] = [...WORLD_REGIONS, ARCH_TESTBED_REGION];
 // 100% walkable Tile.Floor and native cutaway edge walls along their perimeter.
 // Updated again: the undead were renamed (Brine-Corsair, Jackal Sentinel, Ossuary Antler-Warden), which the
 // creatures' names and pictures carry; no tile moved.
-// Updated again: Mirage Desert's Tomb of the Sun King split its two 2x1 canopic-jars into four directional 1x1 canopic-jar-*-* pieces facing the central aisle.
+// Updated again: Mirage Desert's Tomb of the Sun King split its two 2x1 canopic-jars into four 1x1 jars on the same
+// tiles, the left pair turned (piece-angles.ts) to face the central aisle.
 const EXPECTED: Record<string, number> = {
   sanctum: 1135126894,
   woods: 868971857,
   shore: 4214622821,
-  desert: 861716227,
+  desert: 1522541777,
   frostpeak: 627671598,
   'mushroom-hollow': 3079168074,
   'arch-testbed': 2836699154,

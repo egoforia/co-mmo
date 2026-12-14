@@ -7,11 +7,12 @@ describe('the tiles a picture stands on', () => {
     expect(artFootprint('sanctum-shrine')).toEqual({ width: 2, height: 1 });
     expect(artFootprint('bramble-cottage-furniture-bed')).toEqual({ width: 2, height: 2 });
     for (const lid of ['falcon', 'jackal', 'cat', 'hound']) {
-      for (const way of ['front-left', 'front-right', 'back-left', 'back-right']) {
-        expect(artFootprint(`desert-tomb-furniture-canopic-jar-${lid}-${way}`)).toEqual({ width: 1, height: 1 });
+      for (const way of ['', '--mirrored', '--behind', '--behind-mirrored']) {
+        expect(artFootprint(`desert-tomb-furniture-canopic-jar-${lid}${way}`)).toEqual({ width: 1, height: 1 });
       }
     }
-    expect(artFootprint('desert-tomb-furniture-canopic-jars')).toBeUndefined();
+    // The old row of four stays, for jars laid before the split.
+    expect(artFootprint('desert-tomb-furniture-canopic-jars')).toEqual({ width: 2, height: 1 });
     expect(artFootprint('sea-cave-boulder')).toEqual({ width: 2, height: 1 });
   });
 

@@ -180,6 +180,22 @@ export class ArtStudio {
 
   /** The picture the game shows for `asset` now, as PNG bytes, or nothing when it cannot be read here (object list, recolour). */
   picture = async (asset: string): Promise<Buffer | undefined> => { const f = await this.catalog.pictureFile(asset); return f && this.options.readArt ? this.options.readArt(f).catch(() => undefined) : undefined; };
+  /** An earlier version's bytes (a history id, or "shipped"), for bringing a hidden thing back. */
+  versionPicture = async (asset: string, version: string): Promise<Buffer | undefined> => { const f = version === 'shipped' ? (await this.options.shipped())[asset]?.file : (await this.history.versions(asset)).find((v) => v.id === version)?.url; return f && this.options.readArt ? this.options.readArt(f).catch(() => undefined) : undefined; };
+  /** Saves a game picture changed here for free (art-studio/object-edit.ts) as its new picture; the one it replaces is kept, and its version returned. */
+  async saveEdit(asset: string, png: Buffer): Promise<string> {
+    await this.load();
+    const shipped = (await this.options.shipped())[asset];
+    const now = this.redone[asset] ?? shipped;
+    if (!now || asset.includes(':')) throw new ArtRequestError('Only the game\'s own pictures can be changed here.');
+    const kept = this.redone[asset] ? await this.history.keep(asset, await this.catalog.currentFile(asset) ?? '', await this.catalog.recipeOf(asset)) : 'shipped';
+    const { width = now.width, height = now.height } = await sharp(png).metadata();
+    await mkdir(this.redoneDir, { recursive: true });
+    await writeFile(resolve(this.redoneDir, `${asset}.png`), png);
+    this.redone[asset] = { ...now, file: `${REDONE_ART_PATH}/${asset}.png?v=${Date.now().toString(36)}`, width, height, redone: Date.now() };
+    await this.saveRedone();
+    return kept ?? 'shipped';
+  }
   /** The Inspector's free Ground checks on a ground's game copy or an earlier version (art-studio/ground-check.ts); undefined for other pictures. */
   groundCheck = (asset: string, version = 'current'): Promise<GroundCheck | undefined> => checkGround(asset, version, this.catalog, this.options.readArt);
 

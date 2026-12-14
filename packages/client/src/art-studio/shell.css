@@ -881,3 +881,12 @@
 .motion-row input[type='range'] { width: 80px; vertical-align: middle; }
 .motion-row [data-part-drop] { margin-left: auto; padding: 1px 7px; }
 .motion-row select { max-width: 84px; }
+
+/* Filmed scenery (scenery-film.ts). */
+.film-box { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.film-box h3 { margin: 0 0 4px; font-size: 14px; }
+.film-loop { width: 160px; background-repeat: no-repeat; animation-name: film-play; animation-timing-function: steps(var(--frames), jump-none); animation-iteration-count: infinite; }
+@keyframes film-play { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.film-first img { max-width: 240px; display: block; }
+.film-prompt { white-space: pre-wrap; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .film-loop { animation: none; } }

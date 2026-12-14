@@ -1007,6 +1007,30 @@ export const SHOTS: Shot[] = [
     mustSee: ['the Animate workspace marked, with a Scenery motion tab', 'the shrine large on a checkerboard, four dashed boxes (crystal, two candles, sparks), the first in gold', 'the crystal, candle flames and a spark copy held mid-motion', 'the words box, "Work out the motion · under $0.01", four part rows (Pulse, Flicker, Flicker, Drift with Rises ticked)', '"Save, so the game moves it" and "Stop it moving"'],
   },
   {
+    name: 'art-studio-scenery-film',
+    about: "Filming scenery with the video model: the review the Owner sees before paying, with the start frame (the shrine on the key colour), the words sent, the model and the price.",
+    page: '/art-studio.html#art/scenery?asset=sanctum-shrine',
+    ready: '.studio-top',
+    open: async (page) => {
+      await page.route((url) => url.pathname === '/api/admin/art/motion', (route) => route.fulfill({ json: { words: 'Make the candle flames flicker', at: 0, motions: [] } }));
+      // The shot server has no video model: the review is answered as the server shapes it.
+      await page.route((url) => url.pathname === '/api/admin/art/scenery-clip', (route) => route.fulfill({ json: route.request().method() === 'GET' ? {} : {
+        model: 'minimax/h3-lite', seconds: 5, estimateUsd: 0.2, fingerprint: 'shot', first: '/art/sanctum-shrine.png',
+        prompt: 'Animate this game picture: Make the candle flames flicker. Only that moves, gently and in a seamless loop: the last frame matches the first. The camera does not move or zoom. Everything else stays exactly in place, the same size, shape and colours. The flat magenta background stays flat, plain and still: no shadows, light or anything else on it.',
+      } }));
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.film-box [data-film-review]');
+      await page.click('.film-box [data-film-review]');
+      await page.waitForSelector('#art-dialog[open] [data-film-go]');
+    },
+    mustSee: ['a dialog "Film it with minimax/h3-lite"', 'the start and end frame picture', 'the whole prompt sent', '"5 s of video · about $0.20" and that it counts against the day\'s clips', 'Cancel and "Film it · about $0.20"'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

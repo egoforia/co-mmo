@@ -21,6 +21,7 @@ const ROUTES: ArtRoute[] = [
   { pattern: /^\/wished-art\/walks\/raw\/([\w-]+\.mp4)$/, file: (m) => ['walks', 'raw', m[1]!] },
   { pattern: /^\/wished-art\/walks\/views\/([\w-]+\.png)$/, file: (m) => ['walks', 'views', m[1]!] },
   { pattern: /^\/wished-art\/redone\/([\w-]+\.png)$/, file: (m) => ['redone', m[1]!] },
+  { pattern: /^\/wished-art\/scenery-clips\/([\w-]+\.png)$/, file: (m) => ['scenery-clips', m[1]!] },
   { pattern: /^\/wished-art\/history\/([\w~-]+)\/([0-9a-z]+\.(?:png|webp))$/, file: (m) => ['history', m[1]!, m[2]!] },
   { pattern: /^\/wished-art\/history\/([\w~-]+)\/([0-9a-z]+)\/strip\.png$/, file: (m) => ['history', m[1]!, m[2]!, 'strip.png'] },
   { pattern: /^\/wished-art\/recipes\/pictures\/([0-9a-f]+\.webp)$/, file: (m) => ['recipes', 'pictures', m[1]!] },

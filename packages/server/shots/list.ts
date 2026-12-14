@@ -927,6 +927,37 @@ export const SHOTS: Shot[] = [
     mustSee: ['an Objects section in the Inspector with the shrine picture', 'name chips: crystal, shrine arch, candle ×2, stone steps', 'crystal with a Hide button (free), the others with Paint out', 'a dashed "moss hidden" chip with Show', 'the two candle boxes outlined in gold, the others faded', '"Found by gemini-3.8-flash"'],
   },
   {
+    name: 'art-studio-palette',
+    about: "The Inspector's Palette section for the Sanctum shrine: its main colours, two picked and turned round the hue wheel, the picture beside the code preview, and the repaint button the preview guides.",
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas',
+    open: async (page) => {
+      // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.route((url) => url.pathname === '/api/admin/art', async (route) => {
+        const body = (await (await route.fetch()).json()) as { items: { id: string; url?: string; repaintable?: boolean; standIn?: unknown }[] };
+        for (const i of body.items) if (i.id === 'sanctum-shrine') Object.assign(i, { url: '/art/sanctum-shrine.png', repaintable: true, standIn: undefined });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.studio-canvas');
+      await page.waitForLoadState('networkidle');
+      await page.waitForSelector('.palette-panel .swatch');
+      await page.evaluate(() => document.querySelector('.palette-panel')?.scrollIntoView({ block: 'start' }));
+      await page.click('.palette-panel .swatch >> nth=0');
+      await page.click('.palette-panel .swatch >> nth=1');
+      await page.$eval('.palette-panel [data-shift="hue"]', (el) => {
+        (el as HTMLInputElement).value = '120';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    },
+    mustSee: ['a Palette section with up to 8 colour swatches', 'the first two swatches outlined in gold, each with its new colour beside it', 'Hue, Saturation and Lightness sliders', 'the shrine as it is beside a preview with those colours turned', '"Repaint like this · about $…"', 'a note that the preview never reaches the game'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

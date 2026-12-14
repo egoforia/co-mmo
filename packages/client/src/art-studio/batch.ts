@@ -6,6 +6,7 @@
 
 import { artState, usd, type ArtItem, type UpNextState } from '../art-ui/state.ts';
 import { api, toast } from '../gods-view/core.ts';
+import { sentAlong } from './create-dock.ts';
 
 const picked = new Set<string>();
 
@@ -14,12 +15,33 @@ export function batched(): string[] {
   return [...picked];
 }
 
-/** The batch's paints for the queue: each picked picture that can be painted, as an Up Next entry. */
-export function batchEntries(items: readonly ArtItem[], ids: readonly string[]): { kind: 'paint'; targetId: string; label: string; category: string; estimateUsd: number }[] {
+/** One Up Next entry; a recolour carries its words in `ask`. */
+export interface BatchEntry {
+  kind: 'paint';
+  targetId: string;
+  label: string;
+  category: string;
+  estimateUsd: number;
+  ask?: { kind: 'paint'; asset: string; note: string };
+}
+
+/** What each picture of a batch recolour is asked, from the Owner's colour words. */
+export function recolourAllWords(words: string): string {
+  return `Change its colours: ${words.trim()}. Paint the new colours properly, with the same light, shading and texture. Keep everything else exactly the same: the same shape, size, position and angle.`;
+}
+
+/**
+ * The batch's paints for the queue: each picked picture that can be painted,
+ * as an Up Next entry. With colour words, only pictures painted again from
+ * themselves (so they keep all but their colours), each told the words.
+ */
+export function batchEntries(items: readonly ArtItem[], ids: readonly string[], colours?: string): BatchEntry[] {
   return ids
     .map((id) => items.find((i) => i.id === id))
-    .filter((i): i is ArtItem => !!i?.repaintable)
-    .map((i) => ({ kind: 'paint', targetId: i.id, label: `${i.source === 'missing' || i.standIn ? 'Paint' : 'Repaint'} ${i.name}`, category: i.place.page, estimateUsd: i.estimateUsd }));
+    .filter((i): i is ArtItem => !!i?.repaintable && (!colours || (!!i.url && !i.standIn && sentAlong(i.id))))
+    .map((i) => colours
+      ? { kind: 'paint', targetId: i.id, label: `Recolour ${i.name}`, category: i.place.page, estimateUsd: i.estimateUsd, ask: { kind: 'paint', asset: i.id, note: recolourAllWords(colours) } }
+      : { kind: 'paint', targetId: i.id, label: `${i.source === 'missing' || i.standIn ? 'Paint' : 'Repaint'} ${i.name}`, category: i.place.page, estimateUsd: i.estimateUsd });
 }
 
 /** The bar along the bottom of the page, or nothing when the batch is empty. */
@@ -30,7 +52,11 @@ export function batchBarHtml(items: readonly ArtItem[], ids: readonly string[]):
   const paints = entries.length
     ? `<button type="button" data-batch="queue">Add ${entries.length} to the queue · about ${usd(cost)}</button><button type="button" class="quiet" data-batch="review">Review and paint ${entries.length}</button>`
     : '<span class="note">None of these can be painted here.</span>';
-  return `<b>${ids.length} picked</b>${paints}<button type="button" class="quiet" data-batch="clear">Clear</button><span class="note">Shift or Ctrl click a card to add or take it out.</span>`;
+  const recolours = batchEntries(items, ids, 'x').length;
+  const recolour = recolours
+    ? `<span class="batch-recolour"><input type="text" class="batch-colours" maxlength="200" placeholder="New colours, like autumn reds and golds" aria-label="New colours for all of them" /><button type="button" class="quiet" data-batch="recolour">Recolour ${recolours}</button></span>`
+    : '';
+  return `<b>${ids.length} picked</b>${paints}${recolour}<button type="button" class="quiet" data-batch="clear">Clear</button><span class="note">Shift or Ctrl click a card to add or take it out.</span>`;
 }
 
 /** Marks the batched cards on the page and draws the bar; call after the page is drawn. */
@@ -51,8 +77,10 @@ export function batchClick(e: MouseEvent, main: HTMLElement): boolean {
   const target = e.target as HTMLElement;
   const act = target.closest<HTMLButtonElement>('.batch-bar [data-batch]')?.dataset.batch;
   if (act) {
+    const colours = main.querySelector<HTMLInputElement>('.batch-colours')?.value.trim() ?? '';
     if (act === 'clear') picked.clear();
-    else void queueAll(act === 'review');
+    else if (act === 'recolour' && !colours) return toast('Write the new colours first.'), true;
+    else void queueAll(act === 'review' || act === 'recolour', act === 'recolour' ? colours : undefined);
     markBatch(main);
     return true;
   }
@@ -68,8 +96,8 @@ export function batchClick(e: MouseEvent, main: HTMLElement): boolean {
 }
 
 /** Stages the batch's paints in the Up Next queue; with `review`, opens the queue to check their words and run them. */
-async function queueAll(review: boolean): Promise<void> {
-  const entries = batchEntries(artState.data?.items ?? [], batched());
+async function queueAll(review: boolean, colours?: string): Promise<void> {
+  const entries = batchEntries(artState.data?.items ?? [], batched(), colours);
   if (!entries.length) return;
   try {
     artState.upNext = await api<UpNextState>('art/queue', 'POST', { action: 'add', items: entries });

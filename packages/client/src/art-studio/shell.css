@@ -816,3 +816,10 @@
 .spend-meter.spent { color: var(--bad); border-color: var(--bad); }
 #strip .spend-meter { margin-left: auto; }
 #strip .spend-meter + .strip-queue { margin-left: 12px; }
+
+/* Saved words in the paint review (art-ui/saved-words.ts). */
+.saved-words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; font-size: 13px; }
+.saved-words-title { font-weight: 600; margin-right: 4px; }
+.saved-word { display: inline-flex; border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; }
+.saved-word button { border: 0; border-radius: 0; font-size: 12px; padding: 2px 8px; }
+.saved-word button.forget { padding: 2px 6px; color: var(--muted); }

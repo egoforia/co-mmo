@@ -200,6 +200,8 @@ export async function openReview(ask: Ask, takesNote: boolean, note = ''): Promi
   const asset = ask.what === 'paint' ? ask.asset : undefined;
   // The Ground words form loads only when a ground is reviewed (art-ui/ground-words.ts).
   if (review.ground && asset) void import('./ground-words.ts').then((m) => m.showGroundWords(d, review.ground!, (words) => void ctx.api('art/ground-words', 'POST', { asset, words }).then(() => openReview(ask, takesNote, note), (err: Error) => ctx.toast(err.message))));
+  // The Owner's saved phrases, as chips over the note (art-ui/saved-words.ts).
+  void import('./saved-words.ts').then((m) => m.showSavedWords(d, ctx));
   d.querySelector('form.review-prompt')?.addEventListener('submit', (e) => {
     e.preventDefault();
     const words = String(new FormData(e.target as HTMLFormElement).get('prompt') ?? '').trim();

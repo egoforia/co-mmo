@@ -114,7 +114,15 @@ export const BIOME_PLACES: Partial<Record<BiomeId, Place[]>> = {
     },
     {
       kind: 'building', style: 'desert-tomb', at: [44, 44], floor: [16, 12],
-      furniture: [['sarcophagus', 7, 1, 2, 2], ['canopic-jars', 2, 2, 2, 1], ['canopic-jars', 12, 2, 2, 1], ['sun-statue', 1, 8, 1, 1], ['sun-statue', 14, 8, 1, 1]],
+      furniture: [
+        ['sarcophagus', 7, 1, 2, 2],
+        ['canopic-jar-falcon', 2, 2, 1, 1],
+        ['canopic-jar-jackal', 3, 2, 1, 1],
+        ['canopic-jar-cat', 12, 2, 1, 1],
+        ['canopic-jar-hound', 13, 2, 1, 1],
+        ['sun-statue', 1, 8, 1, 1],
+        ['sun-statue', 14, 8, 1, 1],
+      ],
       den: MUMMIES,
     },
     { kind: 'landmark', asset: 'desert-pyramid', at: [74, -50], footprint: [6, 3], clearing: 5, den: MUMMIES },

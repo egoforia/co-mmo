@@ -421,11 +421,33 @@
     "width": 128,
     "height": 128
   },
-  "desert-tomb-furniture-canopic-jars": {
-    "file": "art/desert-tomb-furniture-canopic-jars.png",
+  "desert-tomb-furniture-canopic-jar-cat": {
+    "file": "art/desert-tomb-furniture-canopic-jar-cat.png",
     "kind": "furniture",
-    "width": 256,
-    "height": 232
+    "width": 160,
+    "height": 200,
+    "view": "isometric"
+  },
+  "desert-tomb-furniture-canopic-jar-falcon": {
+    "file": "art/desert-tomb-furniture-canopic-jar-falcon.png",
+    "kind": "furniture",
+    "width": 160,
+    "height": 208,
+    "view": "isometric"
+  },
+  "desert-tomb-furniture-canopic-jar-hound": {
+    "file": "art/desert-tomb-furniture-canopic-jar-hound.png",
+    "kind": "furniture",
+    "width": 160,
+    "height": 236,
+    "view": "isometric"
+  },
+  "desert-tomb-furniture-canopic-jar-jackal": {
+    "file": "art/desert-tomb-furniture-canopic-jar-jackal.png",
+    "kind": "furniture",
+    "width": 160,
+    "height": 236,
+    "view": "isometric"
   },
   "desert-tomb-furniture-sarcophagus": {
     "file": "art/desert-tomb-furniture-sarcophagus.png",

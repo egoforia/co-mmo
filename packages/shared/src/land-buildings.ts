@@ -245,7 +245,10 @@ export const LAND_BUILDING_STYLES: Record<string, BuildingStyle> = {
     door: 'a black-obsidian tomb sill dusted with burnt-ochre sand',
     furniture: {
       sarcophagus: { name: 'sarcophagus', look: 'a faceted black-obsidian and tarnished-gold jackal-king sarcophagus resting on a carved stone bier', width: 2 },
-      'canopic-jars': { name: 'canopic jars', look: 'four carved basalt and alabaster funerary jars crowned with beastfolk lids and turquoise seals', width: 2 },
+      'canopic-jar-falcon': { name: 'falcon canopic jar', look: 'a single carved basalt and alabaster funerary jar crowned with a falcon-headed lid, red-and-gold nemes collar, and turquoise seal', width: 1 },
+      'canopic-jar-jackal': { name: 'jackal canopic jar', look: 'a single carved basalt and alabaster funerary jar crowned with a tall-eared jackal-headed lid, red-and-gold nemes collar, and turquoise seal', width: 1 },
+      'canopic-jar-cat': { name: 'cat canopic jar', look: 'a single carved basalt and alabaster funerary jar crowned with a feline-headed lid, gold ear-discs and nemes collar, and turquoise seal', width: 1 },
+      'canopic-jar-hound': { name: 'hound canopic jar', look: 'a single carved basalt and alabaster funerary jar crowned with a slender hound-headed lid, gold ear-discs, red-and-gold nemes collar, and turquoise seal', width: 1 },
       'sun-statue': { name: 'sun statue', look: 'a carved black-obsidian jackal sentinel statue holding aloft a tarnished eclipse-gold disc', width: 1 },
     },
   },

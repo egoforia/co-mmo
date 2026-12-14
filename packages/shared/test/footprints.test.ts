@@ -6,6 +6,11 @@ describe('the tiles a picture stands on', () => {
     expect(artFootprint('sanctum-standing-stones')).toEqual({ width: 4, height: 2 });
     expect(artFootprint('sanctum-shrine')).toEqual({ width: 2, height: 1 });
     expect(artFootprint('bramble-cottage-furniture-bed')).toEqual({ width: 2, height: 2 });
+    expect(artFootprint('desert-tomb-furniture-canopic-jar-falcon')).toEqual({ width: 1, height: 1 });
+    expect(artFootprint('desert-tomb-furniture-canopic-jar-jackal')).toEqual({ width: 1, height: 1 });
+    expect(artFootprint('desert-tomb-furniture-canopic-jar-cat')).toEqual({ width: 1, height: 1 });
+    expect(artFootprint('desert-tomb-furniture-canopic-jar-hound')).toEqual({ width: 1, height: 1 });
+    expect(artFootprint('desert-tomb-furniture-canopic-jars')).toBeUndefined();
     expect(artFootprint('sea-cave-boulder')).toEqual({ width: 2, height: 1 });
   });
 

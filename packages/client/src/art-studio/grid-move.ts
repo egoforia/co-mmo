@@ -46,21 +46,32 @@ export interface GridStep {
 
 /**
  * Where an offset (picture pixels, drawn at `scale`) lands after one step:
- * on the grid's marks for its size, or one screen pixel over for a pixel step.
+ * a quarter or whole tile along the grid, ending on the nearest quarter mark
+ * (so a whole-tile step from a quarter mark keeps the quarter), or one screen
+ * pixel over for a pixel step. The result is in whole picture pixels, as fits
+ * are kept, rounded once here so a step there and back returns to the start.
  */
 export function stepOffset(offset: [number, number], step: GridStep, scale: number): [number, number] {
-  if (step.size === 'pixel') return [offset[0] + step.screen[0] / scale, offset[1] + step.screen[1] / scale];
+  if (step.size === 'pixel') {
+    // At least one picture pixel, the same size each way, so Alt there-and-back never drifts.
+    const by = (n: number) => (n ? Math.sign(n) * Math.max(1, Math.round(Math.abs(n) / scale)) : 0);
+    return [offset[0] + by(step.screen[0]), offset[1] + by(step.screen[1])];
+  }
   const q = TILES[step.size];
   const g = toGrid(offset[0] * scale, offset[1] * scale);
-  const to = fromGrid(snap(g.east + step.grid[0] * q, q), snap(g.south + step.grid[1] * q, q));
-  return [to.x / scale, to.y / scale];
+  return onMark(g.east + step.grid[0] * q, g.south + step.grid[1] * q, scale);
 }
 
 /** An offset snapped to the grid's quarter marks, for a drag with Shift held. */
 export function snapOffset(offset: [number, number], scale: number): [number, number] {
   const g = toGrid(offset[0] * scale, offset[1] * scale);
-  const to = fromGrid(snap(g.east, 0.25), snap(g.south, 0.25));
-  return [to.x / scale, to.y / scale];
+  return onMark(g.east, g.south, scale);
+}
+
+/** The whole picture pixel nearest the quarter mark closest to a place on the grid. */
+function onMark(east: number, south: number, scale: number): [number, number] {
+  const to = fromGrid(snap(east, 0.25), snap(south, 0.25));
+  return [Math.round(to.x / scale), Math.round(to.y / scale)];
 }
 
 /** A move in words, by tiles along the grid: "0.25 tile east, 0.5 tile north", or "on its tiles". */

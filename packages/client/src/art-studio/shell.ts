@@ -31,6 +31,8 @@ import { inspectorClick, inspectorHtml } from './inspector.ts';
 import { loadReferences, referencesPanelHtml } from './reference-tool.ts';
 import { groundPanelHtml } from './ground-panel.ts';
 import { studioKey, typingIn } from './keys.ts';
+import { showKeys } from './keys-help.ts';
+import { canMove } from './grid-move.ts';
 import { stripHtml } from './strip.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
 import { FrameStrip, spotStatesHtml } from './frame-strip.ts';
@@ -89,7 +91,8 @@ export class StudioShell {
       else if (input.name.startsWith('fit-') && this.draft) {
         this.draft.set(fitFromFields($('dock-right'), this.draft.state));
         this.canvas?.draw();
-        this.drawFitWords();
+        if (input.name === 'fit-movable') this.drawFitPanel();
+        else this.drawFitWords();
       } else if (input.name.startsWith('light-') && this.draft && this.selected) {
         this.draft.set(lightFromFields($('dock-right'), this.draft.state, glowOf(this.selected)));
         this.canvas?.draw();
@@ -209,16 +212,21 @@ export class StudioShell {
     if (document.querySelector('dialog[open]')) return;
     const k = studioKey(e, typingIn(document.activeElement));
     if (!k) return;
-    // The arrows, B, C and Ctrl Z belong to the page unless a picture is being fitted.
-    if (('nudge' in k || 'undo' in k || 'centre' in k || 'hitbox' in k) && !this.draft) return;
+    // The moving keys, B, C and Ctrl Z belong to the page unless a picture is being fitted.
+    if (('step' in k || 'undo' in k || 'centre' in k || 'hitbox' in k) && !this.draft) return;
     e.preventDefault();
+    if ('help' in k) return showKeys();
     if ('centre' in k) return void this.centreOne();
     if ('hitbox' in k) return this.toggleHitbox();
     if ('hands' in k) return void $('dock-right').querySelector<HTMLAnchorElement>('a[data-hands-to]')?.click();
-    if ('nudge' in k || 'undo' in k) {
-      if (!this.draft || !this.canvas) return;
-      if ('nudge' in k) this.draft.nudge(k.nudge[0], k.nudge[1]);
-      else this.draft.undo();
+    if ('step' in k || 'undo' in k) {
+      const a = this.browser.all.find((x) => x.id === this.selected);
+      if (!this.draft || !this.canvas || !a) return;
+      if ('step' in k) {
+        const scale = this.canvas.pictureScale;
+        if (!canMove(a.group, this.draft.state) || !scale) return;
+        this.draft.step(k.step, scale);
+      } else this.draft.undo();
       this.canvas.draw();
       this.drawFitPanel();
       return;
@@ -292,7 +300,7 @@ export class StudioShell {
   private fitHtml(a: StudioAsset, draft: FitDraft): string {
     const hitbox = HITBOX_GROUPS.includes(a.group) ? hitboxPanelHtml(a, draft, this.hitbox, alikeAssets(a, this.browser.shown()).length) : '';
     const light = LIGHT_GROUPS.includes(a.group) ? `<section class="light-panel">${lightPanelHtml(a, draft)}</section>` : '';
-    return fitPanelHtml(a, draft, hitbox + light);
+    return fitPanelHtml(a, draft, hitbox + light, this.canvas?.pictureScale);
   }
 
   /** Turns the Hitbox tool on or off, for a set piece on the canvas. */
@@ -321,7 +329,7 @@ export class StudioShell {
     fresh.innerHTML = this.fitHtml(a, this.draft);
     panel.querySelector('.fit-words')!.replaceWith(fresh.querySelector('.fit-words')!);
     panel.querySelector('[data-fit-save]')!.replaceWith(fresh.querySelector('[data-fit-save]')!);
-    for (const sel of ['.light-words', '[data-light-usual]', '[data-light-off]']) {
+    for (const sel of ['.move-words', '.light-words', '[data-light-usual]', '[data-light-off]']) {
       const now = fresh.querySelector(sel);
       if (now) panel.querySelector(sel)?.replaceWith(now);
     }
@@ -428,7 +436,7 @@ export class StudioShell {
   private saveFit(asset: string, reset: boolean, button: HTMLButtonElement): void {
     if (reset && !confirm('Put this picture back where it was painted, for everyone?')) return;
     button.disabled = true;
-    const body = reset ? { asset } : { asset, offset: this.draft?.state.offset, scale: this.draft?.state.scale, blocks: this.draft?.state.blocks, light: this.draft?.state.light };
+    const body = reset ? { asset } : { asset, offset: this.draft?.state.offset, scale: this.draft?.state.scale, blocks: this.draft?.state.blocks, light: this.draft?.state.light, fixed: this.draft?.state.fixed };
     void api('art/fit', reset ? 'DELETE' : 'POST', body).then(
       () => {
         toast(reset ? 'Back where it was painted. Players see it at once.' : 'Fit saved. Players see it at once; undo it in God\'s View like any wish.');

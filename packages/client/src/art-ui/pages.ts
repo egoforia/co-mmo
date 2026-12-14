@@ -1,10 +1,11 @@
 // Sub-tab renderers for the AI Art Studio: Painting now (jobs), Items (with Region
 // Fashion Style & Stand-In filters, Craft Tools, Boss Uniques), Biomes (Gathering Spots,
 // Scenery & Buildings across all lands including Frostpeak & Mushroom Hollow),
-// Building looks (texture sheets), Sounds & music, and item/normal-map cards.
+// Building looks (texture sheets) and Sounds & music. A picture's card is item-card.ts.
 
 import { BUILDING_STYLES } from '@co-mmo/shared';
 import { lookBiomePreviewHtml } from './look-preview.ts';
+import { itemHtml } from './item-card.ts';
 import { queueButtonHtml } from './queue.ts';
 import {
   ASKED,
@@ -12,11 +13,9 @@ import {
   type ArtItem,
   type ArtJob,
   type Budget,
-  HOLDABLE,
   ITEM_ORDER,
   type KitSheetView,
   MEDIA,
-  SOURCE,
   STATUS,
   type SoundItem,
   artState,
@@ -24,7 +23,6 @@ import {
   budgetLine,
   esc,
   isOpen,
-  lightButton,
   pagesNav,
   usd,
   when,
@@ -188,60 +186,6 @@ export function sectionHtml(title: string | null, items: ArtItem[], tag = 'h2'):
   const again = items.filter((i) => i.repaintable && i.source !== 'missing');
   const button = group && again.length > 1 ? `<button type="button" class="quiet" data-art-review="${esc(JSON.stringify({ what: 'paint-group', group: group.id }))}">Paint all ${again.length} again · about ${usd(again.reduce((n, i) => n + i.estimateUsd, 0))}</button>` : '';
   return `${title ? `<${tag}>${esc(title)}</${tag}>` : ''}${button}<div class="art-grid">${items.map(itemHtml).join('')}</div>`;
-}
-
-export function itemHtml(item: ArtItem): string {
-  const picture = item.url ? `<img src="${esc(item.url)}" alt="" loading="lazy">` : '<span class="ph">?</span>';
-  const model = item.recipe?.steps.at(-1)?.model;
-  const check = item.reused ? `<br><small>Shows the picture of ${esc(item.reused)}</small>`
-    : item.check && !item.check.pass ? `<br><small class="bad">Style check not passed after ${item.check.tries} ${item.check.tries === 1 ? 'try' : 'tries'}: ${esc(item.check.why ?? '')}</small>`
-    : item.check ? `<br><small>Style check passed${item.check.tries > 1 ? ` on try ${item.check.tries}` : ''}</small>` : '';
-  const standInNote = item.standIn
-    ? `<br><small class="standin-badge">Stand-in: <b>${esc(item.standIn.name ?? item.standIn.id)}</b></small>`
-    : '';
-  const tags = [
-    item.fashionStyle ? `<span class="tag-pill">${esc(item.fashionStyle)}</span>` : '',
-    item.slot ? `<span class="tag-pill">${esc(item.slot)}</span>` : '',
-    item.category === 'boss-unique' ? '<span class="tag-pill unique-pill">Boss Unique</span>' : '',
-    item.category === 'craft-tool' ? '<span class="tag-pill">Craft Tool</span>' : '',
-  ]
-    .filter(Boolean)
-    .join(' ');
-  const isHoldable = item.place.tab === 'items' && HOLDABLE.includes(item.place.page);
-  const grip = isHoldable ? artState.points[item.id]?.grip : undefined;
-  const gripHtml = isHoldable && item.url
-    ? `<br><small>${grip ? `Grip: [${grip[0].toFixed(2)}, ${grip[1].toFixed(2)}]` : 'Grip: not found yet'}</small>`
-    : '';
-  const older = (item.versions?.length ?? 0) + (item.shipped ? 1 : 0);
-  const paint = item.repaintable
-    ? `<button type="button" data-art-review="${esc(JSON.stringify({ what: 'paint', asset: item.id }))}" data-note="${item.takesNote ? 'yes' : ''}">${item.source === 'missing' ? 'Paint' : item.standIn ? 'Paint Dedicated' : 'Paint again'} · about ${usd(item.estimateUsd)}</button>`
-    : item.why ? `<small>${esc(item.why)}</small>` : '';
-  const queueBtn = item.repaintable
-    ? queueButtonHtml({
-        kind: 'paint',
-        targetId: item.id,
-        label: `${item.source === 'missing' || item.standIn ? 'Paint' : 'Repaint'} ${item.name}`,
-        category: item.place.page,
-        estimateUsd: item.estimateUsd,
-      })
-    : '';
-  const findGripBtn = isHoldable && item.url && !grip
-    ? `<button type="button" class="quiet" data-hands-find="${esc(JSON.stringify({ ids: [item.id] }))}">Find grip</button>`
-    : '';
-  const details = item.source !== 'missing' ? `<button type="button" class="quiet" data-art-versions="${esc(item.id)}">${older ? `Versions (${older + 1})` : 'What made it'}</button>` : '';
-  return `<figure class="art-item ${item.source}${item.standIn ? ' standin' : ''}${item.check && !item.check.pass ? ' flagged' : ''}" data-asset-card="${esc(item.id)}">${picture}<figcaption><b>${esc(item.name)}</b> ${tags}<br><small>${SOURCE[item.source]}${model ? ` · ${esc(model)}` : ''}</small>${standInNote}${check}${gripHtml}<div class="card-actions">${paint}${queueBtn}${findGripBtn}${details}</div>${normalHtml(item)}</figcaption></figure>`;
-}
-
-/** Its normal map: worked out by the game, or painted, with buttons to paint one or go back. */
-export function normalHtml(item: ArtItem): string {
-  if (!item.normalPaintable) return '';
-  const paint = `<button type="button" class="quiet" data-art-review="${esc(JSON.stringify({ what: 'normal', asset: item.id }))}">${item.normalMap ? 'Paint the normal map again' : 'Paint a normal map'} · about ${usd(item.estimateUsd)}</button>`;
-  const back = item.normalMap ? `<button type="button" class="quiet" data-normal-drop="${esc(item.id)}">Use the worked-out map</button>` : '';
-  const look = item.normalMap
-    ? `<a href="${esc(item.normalMap)}" target="_blank" rel="noopener"><img class="normal-map" src="${esc(item.normalMap)}" alt="Its painted normal map" loading="lazy"></a>`
-    : item.url ? `<button type="button" class="quiet" data-normal-show="${esc(item.url)}">Show the worked-out map</button>` : '';
-  const light = item.url ? lightButton(item.url, item.normalMap, false) : '';
-  return `<div class="normal">${look}<small>${item.normalMap ? 'Normal map: painted' : 'Normal map: worked out by the game, free'}</small><div class="card-actions">${light}${paint}${back}</div></div>`;
 }
 
 /** The building kit's looks: what each paints, how its textures fared, and buttons to paint a sheet. */

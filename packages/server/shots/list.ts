@@ -299,6 +299,14 @@ export const SHOTS: Shot[] = [
     mustSee: ['dunes in three close shades, no stray rocks in the ground texture', 'cacti and ruins sit on the sand'],
   },
   {
+    name: 'desert-tomb-inside',
+    hideUi: true,
+    about: 'Inside the Tomb of the Sun King: four canopic jars, each pair turned to face the aisle.',
+    region: 'desert',
+    at: inside('desert-tomb'),
+    mustSee: ['the falcon and jackal jars at the left face right, the cat and hound jars at the right face left', 'each jar stands on one tile of its own', 'no piece overlaps another'],
+  },
+  {
     name: 'desert-sandstorm',
     about: 'Mirage Desert in a sandstorm.',
     region: 'desert',

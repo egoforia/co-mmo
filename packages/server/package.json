@@ -15,12 +15,12 @@
     "region-server": "tsx src/region-main.ts"
   },
   "dependencies": {
-    "@electric-sql/pglite": "^0.6.1",
+    "@electric-sql/pglite": "^0.6.3",
     "ioredis": "^5.11.1",
     "pg": "^8.23.1",
     "quickjs-emscripten": "^0.32.0",
     "sharp": "^0.35.6",
-    "ws": "^8.23.0"
+    "ws": "^8.23.2"
   },
   "devDependencies": {
     "@types/pg": "^8.23.1"

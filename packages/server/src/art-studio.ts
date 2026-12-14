@@ -10,7 +10,6 @@ import { resolve } from 'node:path';
 import sharp from 'sharp';
 import {
   BODY_TYPES,
-  artFootprint,
   BUILDING_STYLES,
   generateAngleTurnaroundPrompt,
   walkArt,
@@ -27,8 +26,7 @@ import { plain, type ArtJob, type ArtJobHandle } from './art-jobs.ts';
 import { keepingImage } from './art-recipes.ts';
 import { ArtDirector } from './art-studio/art-director.ts';
 import { studioAssets, type StudioAsset } from './art-studio/assets.ts';
-import { measureBase, type BaseMeasure } from './art-studio/auto-fit.ts';
-import { judgeBase } from './assets/feet.ts';
+import { measureAssets, type BaseMeasure } from './art-studio/auto-fit.ts';
 import { ArtCatalog } from './art-studio/catalog.ts';
 import { normalAsk, referenceInfos, reviewAsk, sheetAsk } from './art-studio/review.ts';
 import { annotateReview, ReferenceChoice } from './art-studio/reference-choice.ts';
@@ -53,10 +51,7 @@ import {
 } from './art-studio/types.ts';
 import type { KitSheetView } from './assets/building-kit/kit-sheets.ts';
 import type { KitAsset } from './assets/kit.ts';
-import { seaCaveBox } from './assets/sea-cave-kit.ts';
-import { rampBox } from './assets/ramp-kit.ts';
-import { galleonBox } from './assets/galleon-kit.ts';
-import { homeLandBox } from './assets/home-land-art.ts';
+import { paintBox } from './art-studio/angles.ts';
 import { KEY_COLOR } from './assets/style.ts';
 import { paintKitAsset, resolveReferenceImage } from './assets/wild-kit.ts';
 import { estimateImageUsd, imageUsd } from './assets/wish-art.ts';
@@ -178,23 +173,26 @@ export class ArtStudio {
   }
 
   /** Where each picture meets the ground (art-studio/auto-fit.ts), for auto-centre; or why it cannot be read. */
-  async measure(assets: string[]): Promise<Record<string, BaseMeasure | { why: string }>> {
-    const out: Record<string, BaseMeasure | { why: string }> = {};
-    for (const asset of assets) {
-      const file = await this.catalog.pictureFile(asset);
-      const png = file && this.options.readArt ? await this.options.readArt(file).catch(() => undefined) : undefined;
-      if (!png) {
-        out[asset] = { why: 'Its picture could not be read here.' };
-        continue;
-      }
-      const m = await measureBase(png).catch(() => undefined);
-      // A picture that stands on tiles is also checked against them: its base's angle and which way it runs.
-      const footprint = artFootprint(asset);
-      out[asset] = m ? { ...m, ...(footprint ? { verdict: judgeBase(m.feet, footprint) } : {}) } : { why: 'It has no see-through edges to find its foot from.' };
-    }
-    return out;
-  }
+  measure = (assets: string[]): Promise<Record<string, BaseMeasure | { why: string }>> => measureAssets(assets, this.picture);
 
+  /** The picture the game shows for `asset` now, as PNG bytes, or nothing when it cannot be read here (object list, recolour). */
+  picture = async (asset: string): Promise<Buffer | undefined> => { const f = await this.catalog.pictureFile(asset); return f && this.options.readArt ? this.options.readArt(f).catch(() => undefined) : undefined; };
+  /** An earlier version's bytes (a history id, or "shipped"), for bringing a hidden thing back. */
+  versionPicture = async (asset: string, version: string): Promise<Buffer | undefined> => { const f = version === 'shipped' ? (await this.options.shipped())[asset]?.file : (await this.history.versions(asset)).find((v) => v.id === version)?.url; return f && this.options.readArt ? this.options.readArt(f).catch(() => undefined) : undefined; };
+  /** Saves a game picture changed here for free (art-studio/object-edit.ts) as its new picture; the one it replaces is kept, and its version returned. */
+  async saveEdit(asset: string, png: Buffer): Promise<string> {
+    await this.load();
+    const shipped = (await this.options.shipped())[asset];
+    const now = this.redone[asset] ?? shipped;
+    if (!now || asset.includes(':')) throw new ArtRequestError('Only the game\'s own pictures can be changed here.');
+    const kept = this.redone[asset] ? await this.history.keep(asset, await this.catalog.currentFile(asset) ?? '', await this.catalog.recipeOf(asset)) : 'shipped';
+    const { width = now.width, height = now.height } = await sharp(png).metadata();
+    await mkdir(this.redoneDir, { recursive: true });
+    await writeFile(resolve(this.redoneDir, `${asset}.png`), png);
+    this.redone[asset] = { ...now, file: `${REDONE_ART_PATH}/${asset}.png?v=${Date.now().toString(36)}`, width, height, redone: Date.now() };
+    await this.saveRedone();
+    return kept ?? 'shipped';
+  }
   /** The Inspector's free Ground checks on a ground's game copy or an earlier version (art-studio/ground-check.ts); undefined for other pictures. */
   groundCheck = (asset: string, version = 'current'): Promise<GroundCheck | undefined> => checkGround(asset, version, this.catalog, this.options.readArt);
 
@@ -360,7 +358,7 @@ export class ArtStudio {
       return { estimateUsd };
     }
     if (!kit) throw new ArtRequestError('There is no picture by that name.');
-    const shipped = (await this.options.shipped())[asset] ?? seaCaveBox(asset) ?? galleonBox(asset) ?? homeLandBox(asset) ?? rampBox(asset);
+    const shipped = paintBox(await this.options.shipped(), asset);
     if (!shipped) throw new ArtRequestError('That picture is not part of the game yet.');
     const handle = this.options.jobs.add(asset, kit.name ?? asset, 'picture', 'gods-view', estimateUsd);
     this.enqueue(async () => {

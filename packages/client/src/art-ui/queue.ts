@@ -24,24 +24,7 @@ export async function loadUpNext(): Promise<UpNextState> {
   return state;
 }
 
-/** One-click button to stage any paint/view/clip/sound/normal/sheet request into the "Up Next" queue. */
-export function queueButtonHtml(
-  entry: {
-    kind: UpNextEntry['kind'];
-    targetId: string;
-    label: string;
-    category: string;
-    direction?: Facing;
-    body?: string;
-    estimateUsd: number;
-  },
-  text = '+ Queue',
-): string {
-  const staged = artState.upNext?.items.some(
-    (i) => i.kind === entry.kind && i.targetId === entry.targetId && i.direction === entry.direction && i.status === 'staged',
-  );
-  return `<button type="button" class="quiet queue-add-btn${staged ? ' staged' : ''}" data-queue-add="${esc(JSON.stringify(entry))}">${staged ? '✓ In Queue' : esc(text)}</button>`;
-}
+export { queueButtonHtml } from './queue-button.ts';
 
 export function queuePage(): string {
   const data = artState.data!;

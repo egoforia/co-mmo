@@ -3,6 +3,7 @@
 
 import Phaser from 'phaser';
 import {
+  angleShown,
   fitOf,
   piecePicture,
   Tile,
@@ -25,6 +26,7 @@ import {
 } from '@co-mmo/shared';
 import { type HouseArt, type HouseSource, standHouse, standOnTiles } from '../kit-house-view.ts';
 import { fittedAt, followFit, standing } from '../tile-stand.ts';
+import { moveScenery } from './scenery-motion.ts';
 import { dropLight, makeLight, placeLight } from '../lights.ts';
 import { standEdgeWalls } from './edge-walls.ts';
 import { stateOf, standSpot, type SpotView } from './spot-views.ts';
@@ -132,6 +134,11 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       setDepthShade(img, groundDelta);
       if (shadow) objects.push(shadow);
       objects.push(img.setVisible(currentFloor >= 0));
+      // A tree that sways (scenery-motion.ts): copies of its painted branches laid over it.
+      for (const part of moveScenery(scene, img, key)) {
+        setDepthShade(part, groundDelta);
+        objects.push(part);
+      }
     }
   }
   markScenery([layer, ...objects]);
@@ -336,11 +343,15 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
     const floor = l.floor ?? 0;
     const lift = floorLift(floor);
     const depthOff = floorDepthOffset(floor);
-    const parts = standOnTiles(scene, l.asset, tiles, art[l.asset]?.view === 'isometric');
+    // Standing the way it was turned: its own picture for that way, or its partner's mirrored (piece-angles.ts).
+    const shown = angleShown(l.asset, l.angle, (id) => scene.textures.exists(id));
+    const parts = standOnTiles(scene, shown.art, tiles, art[shown.art]?.view === 'isometric' || art[l.asset]?.view === 'isometric', shown.flip);
     for (const part of parts) {
       part.y -= lift;
       part.setDepth(part.depth + depthOff);
     }
+    // Its moving parts (scenery-motion.ts), laid over it once it stands where it stays.
+    parts.push(...parts.filter((p): p is Phaser.GameObjects.Image => p instanceof Phaser.GameObjects.Image && p.texture.key === shown.art).flatMap((p) => moveScenery(scene, p, l.asset)));
     if (parts.length > 0) {
       const centre = PROJECTION.toScreen((tiles.left + tiles.right) * 0.5, (tiles.top + tiles.bottom) * 0.5);
       const shadowSpan = Math.min(Math.max(pic.width, pic.height), 4) * T * 1.15;

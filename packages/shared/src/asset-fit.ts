@@ -7,6 +7,8 @@
 // and undone like any wish. The newest choice that stands wins. "Back to the
 // painter's place" is a newer choice with no offset.
 
+import { angleOf } from './piece-angles.ts';
+
 /** The most a picture moves, in its own pixels, either way. */
 export const FIT_OFFSET_MOST = 256;
 /**
@@ -32,6 +34,8 @@ export interface AssetFit {
   blocks?: [number, number][];
   /** Its own light, changed from the one its kind gives (lighting.ts glowFor). */
   light?: FitLight;
+  /** True when the Studio may not move it by dragging or the grid keys (the Owner's "Can be moved" switch off), so a picture set just so is not knocked out of place. */
+  fixed?: boolean;
 }
 
 /**
@@ -81,12 +85,14 @@ export function validateFit(raw: unknown): FitWish | string {
   if (typeof blocks === 'string') return blocks;
   const light = d.light === undefined || d.light === null ? undefined : lightOf(d.light);
   if (typeof light === 'string') return light;
+  if (d.fixed !== undefined && d.fixed !== null && typeof d.fixed !== 'boolean') return 'Choose whether it can be moved again.';
   const fit: AssetFit = {
     asset,
     offset: [offset[0] as number, offset[1] as number],
     ...(scale !== undefined ? { scale: Math.round(scale * 1000) / 1000 } : {}),
     ...(blocks?.length ? { blocks } : {}),
     ...(light ? { light } : {}),
+    ...(d.fixed === true ? { fixed: true } : {}),
   };
   const moved = changes(fit);
   return {
@@ -123,7 +129,7 @@ function blocksOf(raw: unknown): [number, number][] | string {
 
 /** True when a fit changes anything from how the picture was painted. */
 function changes(fit: AssetFit): boolean {
-  return !!(fit.offset[0] || fit.offset[1] || fit.scale || fit.blocks || fit.light);
+  return !!(fit.offset[0] || fit.offset[1] || fit.scale || fit.blocks || fit.light || fit.fixed);
 }
 
 /** A light made clean (whole pixels, a colour, bounds kept), nothing when it changes nothing, or what is wrong with it. */
@@ -173,7 +179,7 @@ export function lightWords(light: FitLight): string {
 }
 
 /** A fit in words: "6 px left, 3 px down, at 95 %". */
-export function fitWords(fit: Pick<AssetFit, 'offset' | 'scale' | 'blocks' | 'light'>): string {
+export function fitWords(fit: Pick<AssetFit, 'offset' | 'scale' | 'blocks' | 'light' | 'fixed'>): string {
   const [x, y] = fit.offset;
   const parts = [
     ...(x ? [`${Math.abs(x)} px ${x < 0 ? 'left' : 'right'}`] : []),
@@ -181,6 +187,7 @@ export function fitWords(fit: Pick<AssetFit, 'offset' | 'scale' | 'blocks' | 'li
     ...(fit.scale && fit.scale !== 1 ? [`at ${Math.round(fit.scale * 100)} %`] : []),
     ...(fit.blocks?.length ? [`blocking ${fit.blocks.length} ${fit.blocks.length === 1 ? 'tile' : 'tiles'}`] : []),
     ...(fit.light ? [lightWords(fit.light)] : []),
+    ...(fit.fixed ? ['kept from being moved'] : []),
   ];
   return parts.join(', ') || 'where it was painted';
 }
@@ -227,12 +234,12 @@ export function hitboxAssets(): string[] {
  * How a picture sits now: the newest choice that stands, else none. A spot's
  * state picture (`spot-x-picked`, `spot-x-growing`) has the fit of its Ready
  * picture (`spot-x`) until it is given its own, since all three are painted
- * from it.
+ * from it. A way's own picture (`x--behind`, piece-angles.ts) has its piece's fit too.
  */
 export function fitOf(asset: string): AssetFit | undefined {
   let newest: FitChange | undefined;
   for (const c of CHANGES.values()) if (c.fit.asset === asset && (!newest || c.at >= newest.at)) newest = c;
   if (newest) return changes(newest.fit) ? newest.fit : undefined;
-  const ready = /^(spot-.+)-(?:picked|growing)$/.exec(asset)?.[1];
+  const ready = /^(spot-.+)-(?:picked|growing)$/.exec(asset)?.[1] ?? angleOf(asset)?.asset;
   return ready ? fitOf(ready) : undefined;
 }

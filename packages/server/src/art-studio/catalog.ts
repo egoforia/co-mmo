@@ -24,9 +24,11 @@ import {
   type ItemWish,
   type PicturedWish,
 } from '@co-mmo/shared';
+import { angleOf } from '@co-mmo/shared';
 import type { ArtHistory } from '../art-history.ts';
 import type { GroundWords } from '@co-mmo/shared';
 import { plainGround, withWords } from './ground-words.ts';
+import { angleKit } from './angles.ts';
 import { buildingPlace, landName, shippedPlace, wishedPlace, type ArtPlace } from '../art-places.ts';
 import type { Recipe } from '../art-recipes.ts';
 import { ANCHORS } from '../assets/anchors.ts';
@@ -320,6 +322,8 @@ export class ArtCatalog {
 
   /** A shipped scenery piece, character, item or effect that can be painted again, with the Owner's ground words when it has some. */
   kitAsset(asset: string): KitAsset | undefined {
+    const angle = angleOf(asset);
+    if (angle) return angleKit(this.kitAsset(angle.asset), angle.angle);
     const kit = this.shippedKit(asset);
     const words = this.groundWords.get(asset);
     return kit && words && plainGround(kit) ? withWords(kit, words) : kit;

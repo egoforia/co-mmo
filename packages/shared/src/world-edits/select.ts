@@ -191,7 +191,7 @@ export function copyDraft(map: RegionMap, p: Picked, to: TilePoint): WorldEditDr
       const l = landmarkAt(map, [x, y], p.level);
       if (!l) return undefined;
       const level = p.level ? { level: p.level } : {};
-      if (setPiece(l.asset)) return { kind: 'piece', piece: l.asset, at: [x + dx, y + dy + l.footprint.height - 1], ...level };
+      if (setPiece(l.asset)) return { kind: 'piece', piece: l.asset, at: [x + dx, y + dy + l.footprint.height - 1], ...(l.angle ? { angle: l.angle } : {}), ...level };
       // It was walked through when the tiles under it are not blocked.
       const walkable = tileOn(map, [x, y], p.level) !== Tile.Blocked;
       return { kind: 'furniture', asset: l.asset, at: [l.x + dx, l.y + dy], footprint: [l.footprint.width, l.footprint.height], ...(walkable ? { walkable: true } : {}), ...level };

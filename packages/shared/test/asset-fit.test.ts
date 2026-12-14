@@ -21,6 +21,10 @@ describe('asset fits', () => {
     expect(typeof validateFit({ asset: 'a', offset: [0.5, 0] })).toBe('string');
     expect(typeof validateFit({ asset: 'a', offset: [FIT_OFFSET_MOST + 1, 0] })).toBe('string');
     expect(typeof validateFit({ asset: 'a', offset: [0, 0], scale: 1.5 })).toBe('string');
+    // The "Can be moved" switch off is kept, and is a change of its own.
+    expect(validateFit({ asset: 'a', offset: [0, 0], fixed: true })).toMatchObject({ fit: { fixed: true }, description: 'a fitted on its tiles: kept from being moved.' });
+    expect((validateFit({ asset: 'a', offset: [0, 0], fixed: false }) as { fit: object }).fit).not.toHaveProperty('fixed');
+    expect(typeof validateFit({ asset: 'a', offset: [0, 0], fixed: 'yes' })).toBe('string');
     expect(validateFit({ asset: 'a', offset: [0, 0], scale: 0.3 })).toMatchObject({ fit: { scale: 0.3 } });
     expect(validateFit({ asset: 'a', offset: [0, 0], scale: 0.2 })).toBe('Its size can be set between 25 % and 115 %.');
     expect(validateFit({ asset: 'a', offset: [0, 0], scale: 1 })).toMatchObject({ fit: { asset: 'a', offset: [0, 0] }, description: 'a back where it was painted.' });

@@ -190,8 +190,8 @@ export class WorldScene extends Phaser.Scene {
   preload(): void {
     for (const [id, entry] of Object.entries(this.options.art)) {
       if (this.textures.exists(id)) continue;
-      // A walk strip is one cycle's frames, side by side.
-      if (entry.kind === 'walk') this.load.spritesheet(id, entry.file, { frameWidth: entry.width / (entry.frames ?? WALK_FRAMES), frameHeight: entry.height });
+      // A walk strip, or filmed scenery (scenery-motion.ts), is one cycle's frames, side by side.
+      if (entry.kind === 'walk' || entry.kind === 'clip') this.load.spritesheet(id, entry.file, { frameWidth: entry.width / (entry.frames ?? WALK_FRAMES), frameHeight: entry.height });
       else this.load.image(id, entry.file);
     }
   }

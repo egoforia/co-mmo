@@ -848,6 +848,189 @@ export const SHOTS: Shot[] = [
     mustSee: ['a picture card on the Items page outlined in gold', "the Inspector on the right shows that picture's name, id and kind", 'the address ends with ?asset= and its id'],
   },
   {
+    name: 'art-studio-card-menu',
+    about: "The Paint workspace's tidy cards: the second card's ⋯ menu open, and the card bar set to Large. The shot server has no painted item pictures, so cards show a ?.",
+    page: '/art-studio.html#art/items',
+    ready: '.art-item[data-asset-card]',
+    open: async (page) => {
+      await page.click('.card-bar [data-card-size="large"]');
+      await page.waitForFunction(() => document.querySelector<HTMLElement>('#main')?.style.getPropertyValue('--card-width') === '240px');
+      await page.locator('.art-item[data-asset-card] .card-more summary').first().click();
+      await page.waitForSelector('.card-more[open] .card-menu');
+    },
+    mustSee: ['large cards, each with a picture, a name, small badges and one Paint again button with its price', 'one card\'s ⋯ menu open with Add to queue', 'a bar over the cards with Small, Medium, Large (Large marked) and Needs attention only'],
+  },
+  {
+    name: 'art-studio-batch',
+    about: 'Several cards at once: two item cards Ctrl-clicked into the batch, the batch bar with the total price at the bottom, and the spend meter in the bottom strip.',
+    page: '/art-studio.html#art/items',
+    ready: '.art-item[data-asset-card]',
+    open: async (page) => {
+      const cards = page.locator('.art-item[data-asset-card]:has(.card-paint)');
+      for (const i of [0, 1]) await cards.nth(i).locator('.ph, img').first().click({ modifiers: ['Control'] });
+      await page.waitForFunction(() => document.querySelectorAll('.art-item[data-batched]').length === 2);
+    },
+    mustSee: ['two cards outlined in blue', 'a bar along the bottom: "2 picked", "Add 2 to the queue · about $0.078", Review and paint 2, Clear', 'the strip along the bottom shows "Today $0.00/$10 · Month $0.00/$70" beside Queue and jobs'],
+  },
+  {
+    name: 'art-studio-saved-words',
+    about: 'Saved words in the paint review: two phrases saved, one clicked into "Anything to change?".',
+    page: '/art-studio.html#art/items',
+    ready: '.art-item .card-paint',
+    open: async (page) => {
+      const saved = await page.evaluate(async () => (await fetch('/api/admin/art/saved-words', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `Bearer ${localStorage.getItem('co-mmo.token') ?? ''}` }, body: JSON.stringify({ words: ['no floor under it', 'darker, cooler shadows'] }) })).status);
+      if (saved !== 200) throw new Error(`Saving the words answered ${saved}.`);
+      await page.route('**/api/admin/art/review', (route) => route.fulfill({ json: {
+        title: 'Paint Holy Water', estimateUsd: 0.047, fingerprint: 'shot-saved-words',
+        parts: [{ name: 'Holy Water', recipe: { at: 0, steps: [{ label: 'Holy Water', media: 'picture', provider: 'replicate', model: 'openai/gpt-image-2', prompt: 'Subject: Holy Water, a small glass flask of glowing blessed water.', pictures: [], settings: ['1:1', '1K'], usd: 0.047 }] } }],
+      } }));
+      await page.click('.art-item .card-paint[data-note="yes"]');
+      await page.waitForSelector('.saved-words [data-saved-word="0"]');
+      await page.click('.saved-words [data-saved-word="0"]');
+      await page.waitForFunction(() => document.querySelector<HTMLTextAreaElement>('form.review-note textarea')?.value === 'no floor under it');
+    },
+    mustSee: ['the review dialog with a "Saved words" row: "no floor under it" and "darker, cooler shadows" chips, each with ×, and Save these words', '"no floor under it" written in Anything to change?'],
+  },
+  {
+    name: 'art-studio-objects',
+    about: "The Inspector's Objects section for the Sanctum shrine: what a vision model found (answered here as the server would keep it), with the candles hovered and lit on the picture.",
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas',
+    open: async (page) => {
+      // The shot server has no judge model: the kept list is answered as the server shapes it.
+      await page.route((url) => url.pathname === '/api/admin/art/objects', (route) => route.fulfill({ json: { model: 'gemini-3.8-flash', usd: 0.0008, objects: [
+        { name: 'crystal', box: [0.36, 0.02, 0.64, 0.2] },
+        { name: 'shrine arch', box: [0.3, 0.15, 0.7, 0.62] },
+        { name: 'candle', box: [0.16, 0.5, 0.26, 0.68] },
+        { name: 'candle', box: [0.74, 0.5, 0.84, 0.68] },
+        { name: 'stone steps', box: [0.08, 0.55, 0.92, 0.95] },
+      ], cut: [0], hidden: [{ name: 'moss', box: [0.1, 0.8, 0.3, 0.95], from: 'shipped' }] } }));
+      // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.studio-canvas');
+      // Picked again, so the Inspector asks for the list through the answer above.
+      await page.evaluate(() => (location.hash = '#art/items'));
+      await page.waitForSelector('.art-item');
+      await page.evaluate(() => (location.hash = '#art/canvas?asset=sanctum-shrine'));
+      // The Inspector is drawn again when the shrine's base check comes back; wait for that to settle.
+      await page.waitForLoadState('networkidle');
+      await page.waitForSelector('.objects-list li');
+      await page.evaluate(() => document.querySelector('.objects-panel')?.scrollIntoView({ block: 'start' }));
+      await page.hover('.objects-list li[data-objs="2,3"]');
+      await page.waitForSelector('.objects-panel.lit .obj-box.on');
+    },
+    mustSee: ['an Objects section in the Inspector with the shrine picture', 'name chips: crystal, shrine arch, candle ×2, stone steps', 'crystal with a Hide button (free), the others with Paint out', 'a dashed "moss hidden" chip with Show', 'the two candle boxes outlined in gold, the others faded', '"Found by gemini-3.8-flash"'],
+  },
+  {
+    name: 'art-studio-palette',
+    about: "The Inspector's Palette section for the Sanctum shrine: its main colours, two picked and turned round the hue wheel, the picture beside the code preview, and the repaint button the preview guides.",
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas',
+    open: async (page) => {
+      // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.route((url) => url.pathname === '/api/admin/art', async (route) => {
+        const body = (await (await route.fetch()).json()) as { items: { id: string; url?: string; repaintable?: boolean; standIn?: unknown }[] };
+        for (const i of body.items) if (i.id === 'sanctum-shrine') Object.assign(i, { url: '/art/sanctum-shrine.png', repaintable: true, standIn: undefined });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.studio-canvas');
+      await page.waitForLoadState('networkidle');
+      await page.waitForSelector('.palette-panel .swatch');
+      await page.evaluate(() => document.querySelector('.palette-panel')?.scrollIntoView({ block: 'start' }));
+      await page.click('.palette-panel .swatch >> nth=0');
+      await page.click('.palette-panel .swatch >> nth=1');
+      await page.$eval('.palette-panel [data-shift="hue"]', (el) => {
+        (el as HTMLInputElement).value = '120';
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      });
+    },
+    mustSee: ['a Palette section with up to 8 colour swatches', 'the first two swatches outlined in gold, each with its new colour beside it', 'Hue, Saturation and Lightness sliders', 'the shrine as it is beside a preview with those colours turned', '"Repaint like this · about $…"', 'a note that the preview never reaches the game'],
+  },
+  {
+    name: 'art-studio-angles',
+    about: "The Inspector's Angles section for the Sanctum shrine: the four ways it can stand, the mirror shown for free, away not painted yet, and a paint button beside each.",
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas',
+    open: async (page) => {
+      // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.route((url) => url.pathname === '/api/admin/art', async (route) => {
+        const body = (await (await route.fetch()).json()) as { items: { id: string; url?: string; repaintable?: boolean; standIn?: unknown }[] };
+        for (const i of body.items) if (i.id === 'sanctum-shrine') Object.assign(i, { url: '/art/sanctum-shrine.png', repaintable: true, standIn: undefined });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.studio-canvas');
+      await page.waitForLoadState('networkidle');
+      await page.waitForSelector('.angles-panel .angle-slot');
+      await page.evaluate(() => document.querySelector('.angles-panel')?.scrollIntoView({ block: 'start' }));
+    },
+    mustSee: ['an Angles section with four slots in two rows', 'Towards us as painted (the shrine), Towards us mirrored (the shrine flipped, "Mirrored, free")', 'Away and Away mirrored with "?" and "Not painted"', 'a Paint · $… button under each slot but the first', 'a note that R turns a piece in the world editor'],
+  },
+  {
+    name: 'art-studio-scenery-motion',
+    about: "The Animate workspace's Scenery motion page for the Sanctum shrine: the Owner's words, the parts a model worked out (crystal glows, candle flames flicker, sparks rise), outlined on the picture and held in one pose of their motion.",
+    page: '/art-studio.html#art/scenery?asset=sanctum-shrine',
+    ready: '.studio-top',
+    open: async (page) => {
+      // The shot server has no judge model: the kept motion is answered as the server shapes it.
+      await page.route((url) => url.pathname === '/api/admin/art/motion', (route) => route.fulfill({ json: { words: 'Make the crystal glow, the candles flicker, and a few sparks rise from the crystal', at: 0, motions: [
+        { kind: 'pulse', box: [0.36, 0.02, 0.64, 0.2], strength: 0.6, seconds: 2.5 },
+        { kind: 'flicker', box: [0.15, 0.58, 0.24, 0.7], strength: 0.6, seconds: 0.9 },
+        { kind: 'flicker', box: [0.76, 0.58, 0.85, 0.7], strength: 0.6, seconds: 0.9 },
+        { kind: 'drift', box: [0.44, 0.04, 0.56, 0.12], strength: 0.5, seconds: 3, up: true },
+      ] } }));
+      // The shot server has no art manifest, so the shrine is given its picture as a painted one has, and the Studio reloaded.
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.scenery-page .motion-row');
+    },
+    mustSee: ['the Animate workspace marked, with a Scenery motion tab', 'the shrine large on a checkerboard, four dashed boxes (crystal, two candles, sparks), the first in gold', 'the crystal, candle flames and a spark copy held mid-motion', 'the words box, "Work out the motion · under $0.01", four part rows (Pulse, Flicker, Flicker, Drift with Rises ticked)', '"Save, so the game moves it" and "Stop it moving"'],
+  },
+  {
+    name: 'art-studio-scenery-film',
+    about: "Filming scenery with the video model: the review the Owner sees before paying, with the start frame (the shrine on the key colour), the words sent, the model and the price.",
+    page: '/art-studio.html#art/scenery?asset=sanctum-shrine',
+    ready: '.studio-top',
+    open: async (page) => {
+      await page.route((url) => url.pathname === '/api/admin/art/motion', (route) => route.fulfill({ json: { words: 'Make the candle flames flicker', at: 0, motions: [] } }));
+      // The shot server has no video model: the review is answered as the server shapes it.
+      await page.route((url) => url.pathname === '/api/admin/art/scenery-clip', (route) => route.fulfill({ json: route.request().method() === 'GET' ? {} : {
+        model: 'minimax/h3-lite', seconds: 5, estimateUsd: 0.2, fingerprint: 'shot', first: '/art/sanctum-shrine.png',
+        prompt: 'Animate this game picture: Make the candle flames flicker. Only that moves, gently and in a seamless loop: the last frame matches the first. The camera does not move or zoom. Everything else stays exactly in place, the same size, shape and colours. The flat magenta background stays flat, plain and still: no shadows, light or anything else on it.',
+      } }));
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string }[] };
+        for (const a of body.assets) if (a.id === 'sanctum-shrine') Object.assign(a, { thumb: '/art/sanctum-shrine.png', status: 'painted' });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.film-box [data-film-review]');
+      await page.click('.film-box [data-film-review]');
+      await page.waitForSelector('#art-dialog[open] [data-film-go]');
+    },
+    mustSee: ['a dialog "Film it with minimax/h3-lite"', 'the start and end frame picture', 'the whole prompt sent', '"5 s of video · about $0.20" and that it counts against the day\'s clips', 'Cancel and "Film it · about $0.20"'],
+  },
+  {
     name: 'art-studio-canvas',
     about: 'The Studio canvas: the Sanctum shrine standing on its 2 by 1 tiles at game size, a player beside it, lit at dusk.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
@@ -859,16 +1042,57 @@ export const SHOTS: Shot[] = [
     mustSee: ['the shrine stands on two outlined tile diamonds, on painted Sanctum meadow', 'a player figure stands beside it at game size', 'the Place workspace and its Canvas tab are marked', 'the Inspector shows the shrine'],
   },
   {
+    name: 'art-studio-in-land',
+    about: 'The Studio canvas with "In its land" on: the Sanctum shrine among the land\'s own painted trees and a rock, a player beside it, at midday.',
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas',
+    open: async (page) => {
+      await page.click('.canvas-bar [data-hour="12.5"]');
+      await page.waitForSelector('.studio-canvas[data-lit="12.5"]');
+      await page.click('.canvas-bar [data-land]');
+      await page.waitForSelector('.studio-canvas[data-land="true"]');
+    },
+    mustSee: ['"In its land" pressed in the canvas bar', 'Sanctum trees standing behind the shrine on both sides, one tree and a rock in front to the right', 'the ground reaches further around', 'the player beside the shrine, the trees overlapping it in the right order'],
+  },
+  {
     name: 'art-studio-offset',
-    about: 'The Offset tool: the shrine nudged 20 px left on the canvas, not saved yet.',
+    about: 'Placing on the grid: the shrine stepped a whole tile west (Shift A), then a quarter tile back east (D), not saved yet.',
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
     ready: '.studio-canvas[data-lit="none"]',
     open: async (page) => {
-      await page.keyboard.press('Shift+ArrowLeft');
-      await page.keyboard.press('Shift+ArrowLeft');
-      await page.waitForSelector('.fit-panel input[name=fit-x][value="-20"]');
+      await page.keyboard.press('Shift+KeyA');
+      await page.keyboard.press('KeyD');
+      await page.waitForFunction(() => document.querySelector('.fit-panel .move-words')?.textContent === '0.75 tiles west');
     },
-    mustSee: ['the shrine stands 20 px left of where it did, an orange cross at its anchor', 'the Inspector\'s Offset section shows x -20 and "not saved yet"', 'Save the fit is enabled'],
+    mustSee: ['the shrine stands three quarters of a tile up and to the left of its outlined tiles, an orange cross at its anchor', 'the Inspector\'s Offset section shows "Can be moved" ticked and "0.75 tiles west" in gold', 'Save the fit is enabled, "not saved yet"'],
+  },
+  {
+    name: 'art-studio-drag',
+    about: 'Dragging on the Place canvas: the shrine picked up and carried right, a faint copy where it started.',
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas[data-lit="none"]',
+    open: async (page) => {
+      const r = await page.locator('.studio-canvas').boundingBox();
+      if (!r) throw new Error('No canvas');
+      // The middle of its tiles sits at the canvas middle, 62 % down: a press there is on its own tiles.
+      const [x, y] = [r.x + r.width / 2, r.y + r.height * 0.62];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x + 60, y + 10, { steps: 4 });
+      await page.waitForSelector('.studio-canvas[data-dragging="true"]');
+    },
+    mustSee: ['the shrine drawn 60 px right of its tiles', 'a faint see-through copy of the shrine still on its outlined tiles', 'the Offset section counts the move in tiles, "not saved yet"'],
+  },
+  {
+    name: 'art-studio-keys',
+    about: 'The ? key: every Studio key listed over the Place canvas.',
+    page: '/art-studio.html#art/canvas?asset=sanctum-shrine',
+    ready: '.studio-canvas[data-lit="none"]',
+    open: async (page) => {
+      await page.keyboard.press('Shift+Slash');
+      await page.waitForSelector('dialog.keys-dialog[open]');
+    },
+    mustSee: ['a dialog titled "Studio keys" with a gold border', 'rows for W A S D or arrows, Shift, Alt, dragging, C, B, Ctrl Z and ?', 'the Studio dimmed behind it'],
   },
   {
     name: 'art-studio-hitbox',

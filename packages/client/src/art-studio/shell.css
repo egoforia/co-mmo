@@ -757,3 +757,136 @@
 .repeat-dialog .repeat-view { max-width: 100%; max-height: calc(100vh - 260px); }
 .repeat-pick { display: flex; flex-wrap: wrap; gap: 6px; }
 .repeat-pick button[aria-pressed="false"] { background: transparent; color: var(--ink); border: 1px solid var(--edge); }
+
+/* Place: the picture can be picked up where the hand shows (grid-move.ts). */
+.studio-canvas[data-grab="true"] { cursor: grab; }
+.studio-canvas[data-dragging="true"] { cursor: grabbing; }
+.fit-movable { display: flex; gap: 6px; align-items: center; font-weight: 600; }
+.move-words { color: var(--gold); }
+
+/* The ? key's list of Studio keys. */
+.keys-dialog { width: min(560px, calc(100vw - 32px)); padding: 12px 18px; background: var(--bg); color: var(--ink); border: 1px solid var(--gold); }
+.keys-dialog::backdrop { background: rgba(10, 8, 20, 0.75); }
+.keys-dialog header { display: flex; justify-content: space-between; align-items: center; }
+.keys-dialog header h2 { margin: 0; }
+.keys-table { border-collapse: collapse; width: 100%; }
+.keys-table th { text-align: left; padding: 4px 12px 4px 0; white-space: nowrap; font-weight: normal; }
+.keys-table td { padding: 4px 0; }
+
+/* Picture cards (art-ui/item-card.ts): the picture, its name, badges, one paint button and a ⋯ menu. */
+#main .art-grid { grid-template-columns: repeat(auto-fill, minmax(var(--card-width, 170px), 1fr)); }
+#main .art-item { display: flex; flex-direction: column; padding: 6px; }
+#main .art-item img, #main .art-item .ph { height: calc(var(--card-width, 170px) * 0.8); }
+#main .art-item figcaption { display: flex; flex-direction: column; gap: 4px; flex: 1; }
+#main .art-item .card-name { line-height: 1.25; }
+#main .art-item .badges { display: flex; flex-wrap: wrap; gap: 3px; }
+#main .art-item .badge { font-size: 11px; line-height: 1; padding: 3px 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.07); color: #c0cbdc; cursor: help; }
+#main .art-item .badge.ok { color: #7fd49b; }
+#main .art-item .badge.bad { color: var(--bad); background: rgba(229, 72, 77, 0.12); }
+#main .art-item .badge.gold { color: var(--gold); }
+#main .art-item .card-actions { margin-top: auto; flex-wrap: nowrap; align-items: stretch; }
+#main .art-item .card-paint { flex: 1; min-width: 0; }
+#main .card-more { position: relative; }
+#main .card-more summary { list-style: none; cursor: pointer; padding: 4px 9px; border: 1px solid var(--edge); border-radius: 4px; height: 100%; box-sizing: border-box; }
+#main .card-more summary::-webkit-details-marker { display: none; }
+#main .card-more[open] summary { border-color: var(--gold); color: var(--gold); }
+#main .card-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 5; display: flex; flex-direction: column; gap: 4px; min-width: 150px; padding: 6px; background: var(--bg); border: 1px solid var(--gold); }
+#main .card-menu button { text-align: left; }
+#main[data-needs-attention="true"] .art-item:not(.needs) { display: none; }
+
+/* The bar over the Paint workspace's cards: their size, and Needs attention only. */
+.card-bar { display: flex; gap: 14px; align-items: center; margin: 4px 0 10px; font-size: 13px; }
+.card-sizes { display: inline-flex; }
+.card-sizes button { font-size: 12px; padding: 3px 10px; border-radius: 0; background: transparent; color: var(--ink); border: 1px solid var(--edge); }
+.card-sizes button[aria-pressed="true"] { background: var(--gold); color: #1c1830; border-color: var(--gold); }
+.card-bar label { display: inline-flex; gap: 6px; align-items: center; }
+
+/* The Inspector's Normal map and light section. */
+#dock-right .normal img.normal-map { max-width: 100%; height: 90px; object-fit: contain; }
+#dock-right .normal .card-actions { flex-direction: column; align-items: flex-start; }
+
+/* Batch: cards picked with Shift or Ctrl click, and the bar of what to do with them (batch.ts). */
+#main .art-item[data-batched] { outline: 3px solid #7fb7ff; outline-offset: 2px; }
+.batch-bar { position: sticky; bottom: 0; z-index: 6; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; padding: 8px 12px; background: var(--bg); border: 1px solid #7fb7ff; }
+.batch-bar[hidden] { display: none; }
+.batch-recolour { display: inline-flex; gap: 4px; align-items: center; }
+.batch-colours { width: 240px; }
+
+/* The spend meter in the top bar (spend-meter.ts). */
+.spend-meter { font-size: 12px; padding: 2px 8px; border: 1px solid var(--edge); border-radius: 10px; color: var(--muted); white-space: nowrap; }
+.spend-meter.near { color: #ffb347; border-color: #ffb347; }
+.spend-meter.spent { color: var(--bad); border-color: var(--bad); }
+#strip .spend-meter { margin-left: auto; }
+#strip .spend-meter + .strip-queue { margin-left: 12px; }
+
+/* Saved words in the paint review (art-ui/saved-words.ts). */
+.saved-words { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 8px 0 4px; font-size: 13px; }
+.saved-words-title { font-weight: 600; margin-right: 4px; }
+.saved-word { display: inline-flex; border: 1px solid var(--edge); border-radius: 12px; overflow: hidden; }
+.saved-word button { border: 0; border-radius: 0; font-size: 12px; padding: 2px 8px; }
+.saved-word button.forget { padding: 2px 6px; color: var(--muted); }
+
+/* The Inspector's Objects section (objects-panel.ts): the picture with each thing's box, lit when its name is hovered. */
+.objects-view { position: relative; display: inline-block; max-width: 100%; background: rgba(255, 255, 255, 0.04); }
+.objects-view img { display: block; max-width: 100%; max-height: 220px; }
+.objects-view .obj-box { position: absolute; border: 1px dashed rgba(242, 220, 107, 0.35); pointer-events: none; }
+.objects-panel.lit .obj-box { opacity: 0.15; }
+.objects-panel.lit .obj-box.on { opacity: 1; border: 2px solid var(--gold); background: rgba(242, 220, 107, 0.12); }
+.objects-list { list-style: none; padding: 0; margin: 6px 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.objects-list li { padding: 2px 8px; border: 1px solid var(--edge); border-radius: 10px; font-size: 12px; cursor: default; }
+.objects-list li:hover { border-color: var(--gold); color: var(--gold); }
+.objects-list li { display: inline-flex; align-items: center; gap: 4px; }
+.objects-list .obj-eye { padding: 0 6px; font-size: 11px; line-height: 16px; border-radius: 8px; }
+.objects-list li.obj-hidden { opacity: 0.6; border-style: dashed; }
+.objects-list li.obj-hidden:hover { opacity: 1; }
+
+/* Palette (palette-panel.ts): swatches, sliders, the picture beside its preview. */
+.swatches { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.swatch { display: inline-flex; width: auto; min-width: 0; padding: 2px; border: 1px solid var(--edge); border-radius: 6px; background: transparent; cursor: pointer; }
+.swatch i { display: block; flex: none; width: 20px; height: 20px; border-radius: 3px; }
+.swatch.on { border-color: var(--gold); box-shadow: 0 0 0 1px var(--gold); }
+.swatch.on i + i { margin-left: 2px; }
+.palette-sliders { display: grid; gap: 2px; font-size: 12px; }
+.palette-sliders label { display: grid; grid-template-columns: 74px 1fr; align-items: center; }
+.palette-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.palette-pair figure { margin: 0; text-align: center; background: repeating-conic-gradient(#2a2733 0 25%, #24212c 0 50%) 0 0 / 16px 16px; border-radius: 4px; }
+.palette-pair img, .palette-pair canvas { display: block; width: 100%; height: 120px; object-fit: contain; }
+.palette-pair figcaption { font-size: 11px; color: var(--muted, #a9a3b8); padding: 2px; background: rgba(0, 0, 0, 0.3); }
+
+/* Angles (angles-panel.ts): the four ways a piece can stand. */
+.angle-slots { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 6px 0; }
+.angle-slot { margin: 0; padding: 4px; border: 1px solid var(--edge); border-radius: 6px; text-align: center; }
+.angle-slot img { display: block; width: 100%; height: 90px; object-fit: contain; }
+.angle-slot img.flipped { transform: scaleX(-1); }
+.angle-slot .angle-empty { display: grid; place-items: center; height: 90px; color: var(--muted, #a9a3b8); font-size: 22px; }
+.angle-slot figcaption { display: grid; gap: 2px; font-size: 11px; }
+.angle-slot figcaption small { color: var(--muted, #a9a3b8); }
+.angle-slot button { font-size: 11px; padding: 2px 6px; }
+
+/* Scenery motion (scenery-page.ts): the picture with its moving parts, and the parts' rows. */
+.scenery-page { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 16px; align-items: start; }
+.motion-stage { display: grid; place-items: center; min-height: 420px; padding: 12px; border: 1px solid var(--edge); border-radius: 8px; background: repeating-conic-gradient(#2a2733 0 25%, #24212c 0 50%) 0 0 / 20px 20px; }
+.motion-pic { position: relative; display: inline-block; cursor: crosshair; user-select: none; }
+.motion-pic img { display: block; max-height: 460px; max-width: 100%; }
+.motion-part { position: absolute; display: block; background-repeat: no-repeat; pointer-events: none; will-change: transform, opacity; }
+.motion-box { position: absolute; border: 1px dashed rgba(242, 220, 107, 0.45); pointer-events: none; }
+.motion-box.picked { border: 2px solid var(--gold); }
+.motion-side h2 { margin: 0 0 8px; font-size: 16px; }
+.motion-words { display: grid; gap: 4px; font-size: 13px; }
+.motion-words textarea { width: 100%; resize: vertical; }
+.motion-list { list-style: none; padding: 0; margin: 8px 0; display: grid; gap: 6px; }
+.motion-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; padding: 6px; border: 1px solid var(--edge); border-radius: 6px; font-size: 12px; cursor: pointer; }
+.motion-row.picked { border-color: var(--gold); }
+.motion-row input[type='number'] { width: 56px; }
+.motion-row input[type='range'] { width: 80px; vertical-align: middle; }
+.motion-row [data-part-drop] { margin-left: auto; padding: 1px 7px; }
+.motion-row select { max-width: 84px; }
+
+/* Filmed scenery (scenery-film.ts). */
+.film-box { margin-top: 14px; padding-top: 10px; border-top: 1px solid var(--edge); }
+.film-box h3 { margin: 0 0 4px; font-size: 14px; }
+.film-loop { width: 160px; background-repeat: no-repeat; animation-name: film-play; animation-timing-function: steps(var(--frames), jump-none); animation-iteration-count: infinite; }
+@keyframes film-play { from { background-position: 0 0; } to { background-position: 100% 0; } }
+.film-first img { max-width: 240px; display: block; }
+.film-prompt { white-space: pre-wrap; font-size: 12px; }
+@media (prefers-reduced-motion: reduce) { .film-loop { animation: none; } }

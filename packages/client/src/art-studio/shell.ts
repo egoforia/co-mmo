@@ -24,6 +24,7 @@ import { centreFit, type BaseMeasure } from './auto-centre.ts';
 import { CANVAS_GROUPS, StudioCanvas, canvasFloor } from './canvas.ts';
 import { centreHtml, centreIntroHtml, centreTargets, proposals, type Proposal } from './centre-page.ts';
 import { FIT_GROUPS, FitDraft, SCALE_GROUPS, fitFromFields, fitPanelHtml } from './fit-tool.ts';
+import { saveFit } from './fit-save.ts';
 import { HITBOX_GROUPS, alikeAssets, hitboxPanelHtml, saveTiles } from './hitbox-tool.ts';
 import { LIGHT_GROUPS, lightButton, lightFromFields, lightPanelHtml } from './light-tool.ts';
 import { showPane, wireDocks } from './docks.ts';
@@ -31,7 +32,17 @@ import { inspectorClick, inspectorHtml } from './inspector.ts';
 import { loadReferences, referencesPanelHtml } from './reference-tool.ts';
 import { groundPanelHtml } from './ground-panel.ts';
 import { studioKey, typingIn } from './keys.ts';
+import { showKeys } from './keys-help.ts';
+import { canMove } from './grid-move.ts';
 import { stripHtml } from './strip.ts';
+import { applyCardBar, cardBarEvent, cardBarHtml } from './card-bar.ts';
+import { batchClick, markBatch } from './batch.ts';
+import { spendMeterHtml } from './spend-meter.ts';
+import { loadObjects, objectsPanelHtml } from './objects-panel.ts';
+import { loadPalette, palettePanelHtml } from './palette-panel.ts';
+import { anglesPanelHtml, loadAngles } from './angles-panel.ts';
+import { drawSceneryPage, MOTION_GROUPS } from './scenery-page.ts';
+import { normalPanelHtml } from '../art-ui/item-card.ts';
 import { createDockHtml, spotKindOf } from './create-dock.ts';
 import { FrameStrip, spotStatesHtml } from './frame-strip.ts';
 import { versionsHtml, versionsOf } from './versions.ts';
@@ -66,6 +77,7 @@ export class StudioShell {
     wireDocks(this.frame);
     this.drawTop();
     this.main.addEventListener('click', (e) => {
+      if (cardBarEvent(e.target as HTMLElement, this.main) || batchClick(e, this.main)) return;
       artClick(e.target as HTMLElement);
       this.pickCard(e.target as HTMLElement);
     });
@@ -75,6 +87,7 @@ export class StudioShell {
     });
     this.main.addEventListener('change', (e) => {
       if ((e.target as HTMLInputElement).name === 'centre') return this.countTicked();
+      if (cardBarEvent(e.target as HTMLElement, this.main)) return;
       artChange(e.target as HTMLElement);
     });
     this.main.addEventListener('click', (e) => this.centreClick(e.target as HTMLElement));
@@ -89,7 +102,8 @@ export class StudioShell {
       else if (input.name.startsWith('fit-') && this.draft) {
         this.draft.set(fitFromFields($('dock-right'), this.draft.state));
         this.canvas?.draw();
-        this.drawFitWords();
+        if (input.name === 'fit-movable') this.drawFitPanel();
+        else this.drawFitWords();
       } else if (input.name.startsWith('light-') && this.draft && this.selected) {
         this.draft.set(lightFromFields($('dock-right'), this.draft.state, glowOf(this.selected)));
         this.canvas?.draw();
@@ -133,9 +147,12 @@ export class StudioShell {
       const nav = this.pagesNav(space, page);
       if (page === 'canvas') await this.drawCanvas(nav);
       else if (page === 'centre') this.drawCentre(nav);
+      else if (page === 'scenery') await drawSceneryPage(this.main, nav, this.browser.all.find((x) => x.id === this.selected), api, toast);
       else if (!typing) {
         this.canvas = this.draft = undefined;
-        this.main.innerHTML = nav + html;
+        this.main.innerHTML = nav + cardBarHtml(space) + html;
+        applyCardBar(this.main);
+        markBatch(this.main);
         afterArtRender();
       }
       this.drawInspector();
@@ -167,6 +184,7 @@ export class StudioShell {
     // In the Place workspace an asset opens on the canvas; elsewhere on its page.
     const onCanvas = workspaceOf(hashPage(location.hash, where().sub))?.id === 'place' && CANVAS_GROUPS.includes(a.group);
     if (onCanvas) location.hash = canvasHash(a.id);
+    else if (hashPage(location.hash, where().sub) === 'scenery' && MOTION_GROUPS.includes(a.group)) location.hash = `#art/scenery?asset=${encodeURIComponent(a.id)}`;
     else if (a.place.page || a.group === 'sounds') location.hash = placeHash(a.place);
     if (this.frame.dataset.pane === 'assets') showPane(this.frame, 'inspector');
   }
@@ -209,16 +227,21 @@ export class StudioShell {
     if (document.querySelector('dialog[open]')) return;
     const k = studioKey(e, typingIn(document.activeElement));
     if (!k) return;
-    // The arrows, B, C and Ctrl Z belong to the page unless a picture is being fitted.
-    if (('nudge' in k || 'undo' in k || 'centre' in k || 'hitbox' in k) && !this.draft) return;
+    // The moving keys, B, C and Ctrl Z belong to the page unless a picture is being fitted.
+    if (('step' in k || 'undo' in k || 'centre' in k || 'hitbox' in k) && !this.draft) return;
     e.preventDefault();
+    if ('help' in k) return showKeys();
     if ('centre' in k) return void this.centreOne();
     if ('hitbox' in k) return this.toggleHitbox();
     if ('hands' in k) return void $('dock-right').querySelector<HTMLAnchorElement>('a[data-hands-to]')?.click();
-    if ('nudge' in k || 'undo' in k) {
-      if (!this.draft || !this.canvas) return;
-      if ('nudge' in k) this.draft.nudge(k.nudge[0], k.nudge[1]);
-      else this.draft.undo();
+    if ('step' in k || 'undo' in k) {
+      const a = this.browser.all.find((x) => x.id === this.selected);
+      if (!this.draft || !this.canvas || !a) return;
+      if ('step' in k) {
+        const scale = this.canvas.pictureScale;
+        if (!canMove(a.group, this.draft.state) || !scale) return;
+        this.draft.step(k.step, scale);
+      } else this.draft.undo();
       this.canvas.draw();
       this.drawFitPanel();
       return;
@@ -248,8 +271,11 @@ export class StudioShell {
     this.markCard();
     const item = a && artState.data?.items.find((i) => i.id === a.id);
     const fit = a && this.draft ? `<section class="fit-panel">${this.fitHtml(a, this.draft)}</section>` : '';
-    $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + groundPanelHtml(a) + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + versionsHtml(item, this.version);
+    $('dock-right').innerHTML = inspectorHtml(a, a && this.baseOf(a)) + fit + groundPanelHtml(a) + referencesPanelHtml(a) + createDockHtml(a, artState.data ?? undefined) + objectsPanelHtml(a) + anglesPanelHtml(a, item) + palettePanelHtml(a, item) + normalPanelHtml(item) + versionsHtml(item, this.version);
     void loadReferences(a, this.context, this.browser.all);
+    void loadObjects(a, api, toast, () => void this.render(true));
+    void loadPalette(a, item, api, toast);
+    void loadAngles(a, item, api);
     // Loaded only when a painted ground is selected (ground-panel.ts).
     if (a?.surface && a.status === 'painted') void import('./ground-tool.ts').then((m) => m.loadGroundChecks(a, this.context, this.browser.all, item ? versionsOf(item) : [], this.version ?? item?.versions?.[0]?.id));
     const walker = a && artState.data?.walkers.find((w) => w.id === a.id);
@@ -292,7 +318,7 @@ export class StudioShell {
   private fitHtml(a: StudioAsset, draft: FitDraft): string {
     const hitbox = HITBOX_GROUPS.includes(a.group) ? hitboxPanelHtml(a, draft, this.hitbox, alikeAssets(a, this.browser.shown()).length) : '';
     const light = LIGHT_GROUPS.includes(a.group) ? `<section class="light-panel">${lightPanelHtml(a, draft)}</section>` : '';
-    return fitPanelHtml(a, draft, hitbox + light);
+    return fitPanelHtml(a, draft, hitbox + light, this.canvas?.pictureScale);
   }
 
   /** Turns the Hitbox tool on or off, for a set piece on the canvas. */
@@ -321,7 +347,7 @@ export class StudioShell {
     fresh.innerHTML = this.fitHtml(a, this.draft);
     panel.querySelector('.fit-words')!.replaceWith(fresh.querySelector('.fit-words')!);
     panel.querySelector('[data-fit-save]')!.replaceWith(fresh.querySelector('[data-fit-save]')!);
-    for (const sel of ['.light-words', '[data-light-usual]', '[data-light-off]']) {
+    for (const sel of ['.move-words', '.light-words', '[data-light-usual]', '[data-light-off]']) {
       const now = fresh.querySelector(sel);
       if (now) panel.querySelector(sel)?.replaceWith(now);
     }
@@ -331,7 +357,9 @@ export class StudioShell {
   private pagesNav(space: Workspace | undefined, page: string): string {
     if (!space || !space.pages.some((p) => SHELL_PAGES.some(([id]) => id === p))) return '';
     const label = (id: string) => SHELL_PAGES.find(([x]) => x === id)?.[1] ?? SUBTABS.find(([x]) => x === id)?.[1] ?? id;
-    return `<nav class="subtabs">${space.pages.map((p) => `<a href="${pageHash(p)}"${p === page ? ' aria-current="page"' : ''}>${escapeHtml(label(p))}</a>`).join('')}</nav>`;
+    // A walker's own pages (characters, monsters) sit under its list's tab (entities).
+    const shown = space.pages.filter((p) => SHELL_PAGES.some(([id]) => id === p) || SUBTABS.some(([id]) => id === p));
+    return `<nav class="subtabs">${shown.map((p) => `<a href="${pageHash(p)}"${p === page || (p === 'entities' && (page === 'characters' || page === 'monsters')) ? ' aria-current="page"' : ''}>${escapeHtml(label(p))}</a>`).join('')}</nav>`;
   }
 
   /** The canvas page: the selected asset on its tiles, or how to pick one. */
@@ -406,7 +434,7 @@ export class StudioShell {
       let saved = 0;
       for (const p of chosen) {
         try {
-          await api('art/fit', 'POST', { asset: p.asset.id, offset: p.fit!.offset, scale: p.fit!.scale, blocks: p.asset.fit?.blocks, light: p.asset.fit?.light });
+          await api('art/fit', 'POST', { asset: p.asset.id, offset: p.fit!.offset, scale: p.fit!.scale, blocks: p.asset.fit?.blocks, light: p.asset.fit?.light, fixed: p.asset.fit?.fixed });
           saved++;
         } catch (err) {
           toast(`${p.asset.name}: ${(err as Error).message}`);
@@ -424,27 +452,10 @@ export class StudioShell {
     if (save) save.textContent = `Save the ${n} ticked`;
   }
 
-  /** Saves the fit being changed, or puts the picture back where it was painted: players see it at once. */
-  private saveFit(asset: string, reset: boolean, button: HTMLButtonElement): void {
-    if (reset && !confirm('Put this picture back where it was painted, for everyone?')) return;
-    button.disabled = true;
-    const body = reset ? { asset } : { asset, offset: this.draft?.state.offset, scale: this.draft?.state.scale, blocks: this.draft?.state.blocks, light: this.draft?.state.light };
-    void api('art/fit', reset ? 'DELETE' : 'POST', body).then(
-      () => {
-        toast(reset ? 'Back where it was painted. Players see it at once.' : 'Fit saved. Players see it at once; undo it in God\'s View like any wish.');
-        void this.render(true);
-      },
-      (err: Error) => {
-        button.disabled = false;
-        toast(err.message);
-      },
-    );
-  }
-
   /** The Versions dock's buttons: lay a version against the one shown now, or put it back. */
   private versionClick(target: HTMLElement): void {
-    // Create with AI opens the same review as the pages (art-ui/dialogs.ts).
-    if (target.closest('[data-art-review]')) return void artClick(target);
+    // Create with AI opens the same review as the pages (art-ui/dialogs.ts); so do the normal map's buttons.
+    if (target.closest('[data-art-review], [data-normal-show], [data-normal-drop], [data-light-preview]')) return void artClick(target);
     // Hands and gear leads to the walker's page and opens its hand workbench there.
     if (target.closest('a[data-art-go]')) return void artClick(target);
     if (target.closest('[data-fit-centre]')) return void this.centreOne();
@@ -466,7 +477,7 @@ export class StudioShell {
     if (alike && picked) return this.saveAlike(picked, alike);
     const save = target.closest<HTMLButtonElement>('[data-fit-save]');
     const reset = target.closest<HTMLButtonElement>('[data-fit-reset]');
-    if ((save || reset) && this.selected) return this.saveFit(this.selected, !!reset, (save ?? reset)!);
+    if ((save || reset) && this.selected) return saveFit(this.selected, this.draft?.state, !!reset, (save ?? reset)!, () => void this.render(true));
     const pick = target.closest<HTMLElement>('[data-version]');
     if (pick) {
       this.version = pick.dataset.version;
@@ -489,6 +500,6 @@ export class StudioShell {
   }
 
   private drawStrip(): void {
-    $('strip').innerHTML = stripHtml(artState.data?.jobs ?? []);
+    $('strip').innerHTML = stripHtml(artState.data?.jobs ?? [], spendMeterHtml(artState.data?.budget));
   }
 }

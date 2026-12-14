@@ -107,7 +107,7 @@ export async function saveTiles(
   let saved = 0;
   for (const x of assets) {
     try {
-      await api('art/fit', 'POST', { asset: x.id, offset: x.fit?.offset ?? [0, 0], scale: x.fit?.scale, blocks, light: x.fit?.light });
+      await api('art/fit', 'POST', { asset: x.id, offset: x.fit?.offset ?? [0, 0], scale: x.fit?.scale, blocks, light: x.fit?.light, fixed: x.fit?.fixed });
       saved++;
     } catch (err) {
       toast(`${x.name}: ${(err as Error).message}`);

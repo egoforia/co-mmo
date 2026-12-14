@@ -17,7 +17,7 @@ import {
   type IsoWay,
 } from '@co-mmo/shared';
 import { handWorkbenchHtml } from './hand-editor.ts';
-import { itemHtml } from './pages.ts';
+import { itemHtml } from './item-card.ts';
 import { queueButtonHtml } from './queue.ts';
 import { skillStageHtml } from './skill-stage.ts';
 import {

@@ -13,6 +13,9 @@ import { handleWorldEdits } from './world-edit-routes.ts';
 import type { Account, Store } from './store.ts';
 import { dailyClips, stashSlots } from './settings.ts';
 import { AiServices } from './ai/services.ts';
+import { sceneryClips } from './art-studio/scenery-clips.ts';
+import { videoFrames } from './assets/walk-video.ts';
+import { sceneryMotions } from './art-studio/scenery-motions.ts';
 import { Budget } from './budget.ts';
 import { OfflineGod } from './god.ts';
 import { OfflineCompiler } from './compiler.ts';
@@ -343,6 +346,8 @@ export function createApp(options: AppOptions): App {
   });
   // Held items: where each walker's free hand is and where each weapon or charm is gripped.
   const paintedArt = async (): Promise<ArtManifest> => ({ ...(await wishes.kitManifest()), ...buildingPainter.manifest(), ...(await walkPainter.standingManifest()), ...walkPainter.manifest(), ...(await artStudio.manifest()) });
+  // Scenery filmed by the video model (art-studio/scenery-clips.ts), played by the game in the picture's place.
+  const filmed = sceneryClips(store, { artDir: options.wishes.artDir, budget, video: () => ai.video(), toFrames: options.videoFrames ?? videoFrames });
   const handFinder = new HandFinder({
     artDir: options.wishes.artDir,
     kept: store.kept,
@@ -411,9 +416,11 @@ export function createApp(options: AppOptions): App {
     if (await handleWorldEdits(req, res, url, authenticate(req), worldEditor, { ai, budget })) return;
 
     // Building art and wished biomes' kits painted here, beyond what ships with the game.
-    if (path === '/api/art' && req.method === 'GET') return json(res, 200, await paintedArt());
+    if (path === '/api/art' && req.method === 'GET') return json(res, 200, { ...(await paintedArt()), ...(await filmed.manifest()) });
     // Where hands and grips are in painted pictures, for held items.
     if (path === '/api/art-points' && req.method === 'GET') return json(res, 200, await handFinder.manifest());
+    // Scenery that moves, and how (art-studio/scenery-motions.ts).
+    if (path === '/api/art-motion' && req.method === 'GET') return json(res, 200, await sceneryMotions(store, budget).all());
     // Sound effects and each land's music, made here.
     if (path === '/api/sounds' && req.method === 'GET') return json(res, 200, await sounds.manifest());
     if (path.startsWith('/api/')) return json(res, 404, { error: 'not_found' });

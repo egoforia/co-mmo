@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import type { ArtManifest, ArtPointsManifest, Character, ContentEntry, DraftView, ServerMessage, SoundId, WelcomeMessage } from '@co-mmo/shared';
+import type { ArtManifest, ArtPointsManifest, Character, SceneryMotion, ContentEntry, DraftView, ServerMessage, SoundId, WelcomeMessage } from '@co-mmo/shared';
 import { ITEMS, isTonic, MAX_LOOK_LENGTH, MAX_NAME_LENGTH, goldOf, nearStashChest, heldItem, isSafe, offHandItem, sensesSpots } from '@co-mmo/shared';
 import { acceptInvite, accountInfo, checkInvite, clearToken, createInvite, kitHouses, listCharacters, loadToken, perfStats, redeemLogin, rejoinWhenBack, reloadWhenBack, saveToken } from './api.ts';
 import { AccountWindow, showSignIn } from './account-ui.ts';
@@ -17,6 +17,7 @@ import { PrayerUi } from './prayer-ui.ts';
 import { artSrc, knowArt, lookArt, onContent, playerArt, updateContent } from './wished.ts';
 import { GameSound, soundControls } from './sound.ts';
 import { WorldScene } from './world-scene.ts';
+import { knowClips, setSceneryMotions } from './world-scene/scenery-motion.ts';
 import { EditorUi } from './editor/in-game.ts';
 import { MiniMap } from './mini-map.ts';
 import { chooseCamera } from './camera.ts';
@@ -186,13 +187,16 @@ function play(token: string): void {
   // Hands and grips found since: a newly painted look or a new sword shows in hand without a reload.
   setInterval(() => void points().then((p) => scene?.setPoints(p)), 3 * 60_000);
   // Shipped art wins over painted art, except what the Owner had painted again in God's View.
-  const allArt = (): Promise<ArtManifest> => Promise.all([manifest('/api/art'), manifest('/art/manifest.json')]).then(([painted, shipped]) => ({
+  // Scenery that moves, read with the pictures so the first land stood already knows (scenery-motion.ts).
+  const motions = fetch('/api/art-motion').then((r) => (r.ok ? r.json() : {}), () => ({})).then((m: Record<string, SceneryMotion[]>) => setSceneryMotions(m));
+  const allArt = (): Promise<ArtManifest> => Promise.all([manifest('/api/art'), manifest('/art/manifest.json'), motions]).then(([painted, shipped]) => ({
     ...painted,
     ...shipped,
     ...Object.fromEntries(Object.entries(painted).filter(([, e]) => e.redone)),
   }));
   const art = allArt();
   void art.then(knowArt);
+  void art.then(knowClips);
 
   const connection = new GameConnection(token, onMessage, (reason, code) => {
     if (code === 4003) {

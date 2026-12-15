@@ -534,7 +534,8 @@ export class ArtStudio {
     const found = this.catalog.walkerList().find((w) => w.id === walkerId);
     if (!found) throw new ArtRequestError('There is nothing by that name that walks.');
     const facing = this.catalog.facing(direction);
-    const back = version !== 'shipped' ? ((await this.options.walks.restore(found, facing, version)) ? 'done' : 'gone') : (await this.options.shipped())[walkArt(found.id, facing)] ? await this.options.walks.restoreShipped(found, facing, paintedAt) : 'unshipped';
+    const id = walkArt(found.id, facing), shipped = version === 'shipped' && !!(await this.options.shipped())[id];
+    const back = version !== 'shipped' ? ((await this.options.walks.restore(found, facing, version)) ? 'done' : 'gone') : !shipped ? 'unshipped' : this.options.jobs.open().some((j) => j.asset === id) ? 'busy' : await this.options.walks.restoreShipped(found, facing, paintedAt);
     if (back !== 'done') throw new ArtRequestError(WALK_NOT_BACK[back]);
   }
 

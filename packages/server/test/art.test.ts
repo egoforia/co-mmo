@@ -277,7 +277,18 @@ describe('the Art tab', () => {
     expect((await toShipped()).body.message).toMatch(/being made right now/);
     finish();
     await making;
-    expect((await toShipped({ paintedAt: (await manifest())[id].redone })).status).toBe(200);
+    // A read of the manifest that the switch overtakes does not bring the walk back, and a
+    // clip started while the switch is under way waits for it to finish.
+    const walks = (app!.art as any).options.walks;
+    const scarabWalker = (app!.art as any).catalog.walkerList().find((w: any) => w.id === 'desert-scarab');
+    const reading = walks.load();
+    const switching = walks.restoreShipped(scarabWalker, 'front-left', (await manifest())[id].redone);
+    await new Promise((next) => setImmediate(next));
+    const seen = walks.working('desert-scarab', async () => (await manifest())[id]);
+    expect(await switching).toBe('done');
+    await reading;
+    expect(await seen).toBeUndefined();
+    expect(walks.painted[id]).toBeUndefined();
     expect((await manifest())[id]).toBeUndefined();
     expect((await toShipped()).body.message).toMatch(/already is the one the game ships/);
     const scarab = (await api(base, '/api/admin/art', owner.token)).body.walkers.find((w: any) => w.id === 'desert-scarab');

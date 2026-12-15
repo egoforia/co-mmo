@@ -15,7 +15,7 @@ import { plain, type ArtJobHandle } from './art-jobs.ts';
 import { ArtHistory, historyFolder, type ArtVersion } from './art-history.ts';
 import { type Recipe } from './art-recipes.ts';
 import { PaintStopped, watched } from './paint-queue.ts';
-import { Busy, clearPutAside, markPutAside, rawDenied, Serial, writeWhole, type DeniedWalkClip } from './walk-painter/clips.ts';
+import { Busy, clearPutAside, markPutAside, rawDenied, Serial, walkVersions, writeWhole, type DeniedWalkClip, type WalkVersion } from './walk-painter/clips.ts';
 import type { BuildingPainterOptions } from './building-painter.ts';
 
 /** Where painted walk strips are served from, under the wished-art directory. */
@@ -45,22 +45,7 @@ export interface Walker {
   body: string;
 }
 
-/** An earlier walk in one direction, kept so it can be put back. */
-export interface WalkVersion {
-  id: string;
-  /** Its walk strip, as it was. */
-  url: string;
-  frames: number;
-  width: number;
-  height: number;
-  cycleSeconds: number;
-  recipe?: Recipe;
-}
-
-export type { DeniedWalkClip } from './walk-painter/clips.ts';
-
-/** Where earlier walks are served from, under the wished-art directory. */
-export const WALK_HISTORY_PATH = 'wished-art/history';
+export { WALK_HISTORY_PATH, type DeniedWalkClip, type WalkVersion } from './walk-painter/clips.ts';
 
 /** A picture a standing picture can be painted from: the approved picture, or the standing picture of a way. */
 export type ViewSource = 'approved' | Facing;
@@ -162,10 +147,14 @@ export class WalkPainter {
    */
   private serial = new Serial();
   private busy = new Busy();
+  /** Counts manifest writes, so a read they overtook is not kept (load). */
+  private written = 0;
 
   async load(): Promise<void> {
+    const written = this.written;
     const painted = JSON.parse(await readFile(resolve(this.dir, 'manifest.json'), 'utf8').catch(() => '{}')) as ArtManifest;
-    this.painted = Object.fromEntries(Object.entries(painted).filter(([id]) => !isRetiredArt(id)));
+    // A read that a write overtook is stale: the map the write made is newer.
+    if (written === this.written) this.painted = Object.fromEntries(Object.entries(painted).filter(([id]) => !isRetiredArt(id)));
   }
 
   private async run(): Promise<void> {
@@ -180,7 +169,7 @@ export class WalkPainter {
    * (an earlier version put back) is left as it is.
    */
   recut(): Promise<void> {
-    return this.busy.run('*', () => this.recutNow());
+    return this.working('*', () => this.recutNow());
   }
 
   private async recutNow(): Promise<void> {
@@ -359,7 +348,12 @@ export class WalkPainter {
    * stays as it was. The walk strips of every way that walks are made again.
    */
   makeClip(walker: Walker, direction: IsoWay, prompt: string | undefined, handle?: ArtJobHandle): Promise<boolean> {
-    return this.busy.run(walker.id, () => this.makeClipNow(walker, direction, prompt, handle));
+    return this.working(walker.id, () => this.makeClipNow(walker, direction, prompt, handle));
+  }
+
+  /** Marks a walker busy at once, then waits for a switch already under way to finish before working. */
+  private working<T>(walkerId: string, step: () => Promise<T>): Promise<T> {
+    return this.busy.run(walkerId, () => this.serial.run(async () => undefined).then(step));
   }
 
   private async makeClipNow(walker: Walker, direction: IsoWay, prompt: string | undefined, handle?: ArtJobHandle): Promise<boolean> {
@@ -396,18 +390,8 @@ export class WalkPainter {
   }
 
   /** A walk direction's earlier versions, newest first. */
-  async versions(walkerId: string, direction: Facing): Promise<WalkVersion[]> {
-    const id = walkArt(walkerId, direction);
-    const dir = resolve(this.options.artDir, 'history', historyFolder(id));
-    const names = (await readdir(dir).catch(() => [] as string[])).filter((n) => /^[0-9a-z]+$/.test(n));
-    const out: WalkVersion[] = [];
-    for (const name of names.sort((a, b) => Number.parseInt(b, 36) - Number.parseInt(a, 36))) {
-      const meta = JSON.parse(await readFile(resolve(dir, name, 'meta.json'), 'utf8').catch(() => 'null')) as Omit<WalkVersion, 'id' | 'url' | 'recipe'> | null;
-      if (!meta) continue;
-      const recipe = await this.options.recipes?.ofVersion(id, name);
-      out.push({ id: name, url: `/${WALK_HISTORY_PATH}/${historyFolder(id)}/${name}/strip.png`, ...meta, ...(recipe ? { recipe } : {}) });
-    }
-    return out;
+  versions(walkerId: string, direction: Facing): Promise<WalkVersion[]> {
+    return walkVersions(this.options.artDir, walkArt(walkerId, direction), this.options.recipes);
   }
 
   /**
@@ -460,6 +444,7 @@ export class WalkPainter {
       // Its frames go too, so the walker's other ways are never drawn again with this one.
       await rm(resolve(this.dir, 'frames', `${id}.json`), { force: true });
       await this.load();
+      this.written++;
       delete this.painted[id];
       await writeWhole(resolve(this.dir, 'manifest.json'), JSON.stringify(this.painted, null, 2));
       this.options.onPainted?.([id]);
@@ -493,7 +478,7 @@ export class WalkPainter {
    * when the Owner approves the raw video clip.
    */
   adoptDeniedClip(walker: Walker, direction: IsoWay, useRetry = false): Promise<boolean> {
-    return this.busy.run(walker.id, () => this.adoptNow(walker, direction, useRetry));
+    return this.working(walker.id, () => this.adoptNow(walker, direction, useRetry));
   }
 
   private async adoptNow(walker: Walker, direction: IsoWay, useRetry: boolean): Promise<boolean> {
@@ -648,14 +633,18 @@ export class WalkPainter {
     const { strips, frameWidth, frameHeight } = await normalizeWalk(walks.map(([, frames]) => frames));
     await mkdir(this.dir, { recursive: true });
     const now = Date.now();
+    const fresh: ArtManifest = {};
     for (const [i, [direction]] of walks.entries()) {
       const id = walkArt(walker.id, direction);
       await writeFile(resolve(this.dir, `${id}.png`), strips[i]!);
       const file = `${WALK_ART_PATH}/${id}.png`;
       // A repaint keeps the file name, so the address changes to make browsers fetch it again.
-      this.painted[id] = { file: redone ? `${file}?v=${now.toString(36)}` : file, kind: 'walk', width: frameWidth * body.frames, height: frameHeight, frames: body.frames, cycleSeconds: body.cycleSeconds, ...(redone ? { redone: now } : {}) };
+      fresh[id] = { file: redone ? `${file}?v=${now.toString(36)}` : file, kind: 'walk', width: frameWidth * body.frames, height: frameHeight, frames: body.frames, cycleSeconds: body.cycleSeconds, ...(redone ? { redone: now } : {}) };
     }
-    await writeFile(resolve(this.dir, 'manifest.json'), JSON.stringify(this.painted, null, 2));
+    // Added and written in one step, so no read in between can drop them (load).
+    this.written++;
+    this.painted = { ...this.painted, ...fresh };
+    await writeWhole(resolve(this.dir, 'manifest.json'), JSON.stringify(this.painted, null, 2));
     this.options.onPainted?.(walks.map(([d]) => walkArt(walker.id, d)));
   }
 

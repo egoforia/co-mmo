@@ -2,10 +2,10 @@
 // older than the ones the game ships now (server art-studio/older-repaints.ts):
 // those still show in the game and hide the newer shipped pictures. "Pick
 // them all" puts every such picture in the batch, whose bar then offers "Use
-// the shipped picture" for free. Walks and standing pictures are kept apart
-// from the Studio's pictures, so they are only named.
+// the shipped picture" for free. Walks are kept apart from the Studio's
+// pictures, so they have their own button that puts the shipped walks back.
 
-import type { OlderRepaint } from '@co-mmo/shared';
+import { movingArt, type OlderRepaint } from '@co-mmo/shared';
 import type { ArtItem } from '../art-ui/state.ts';
 import { escapeHtml } from '../ui.ts';
 import type { Workspace } from './workspaces.ts';
@@ -17,6 +17,14 @@ export function olderSplit(items: readonly Pick<ArtItem, 'id' | 'shippedNewer'>[
   return { cards, others: older.filter((o) => !carded.has(o.id)) };
 }
 
+/** The older pictures that are walk strips, each with its walker and way, for "Use the shipped walks". */
+export function olderWalks(others: readonly OlderRepaint[]): { id: string; walker: string; direction: string; paintedAt: number }[] {
+  return others.flatMap((o) => {
+    const m = movingArt(o.id);
+    return m?.noun === 'walk' ? [{ id: o.id, walker: m.look, direction: m.facing, paintedAt: o.paintedAt }] : [];
+  });
+}
+
 /** The notice's HTML on the Paint and Animate workspaces, or nothing when no picture is older than its shipped one. */
 export function olderNoticeHtml(space: Pick<Workspace, 'id'> | undefined, items: readonly Pick<ArtItem, 'id' | 'shippedNewer'>[], older: readonly OlderRepaint[] = []): string {
   if (space?.id !== 'paint' && space?.id !== 'animate') return '';
@@ -24,8 +32,11 @@ export function olderNoticeHtml(space: Pick<Workspace, 'id'> | undefined, items:
   if (!cards.length && !others.length) return '';
   const count = cards.length + others.length;
   const pick = cards.length ? ` <button type="button" class="quiet" data-older="pick">Pick ${cards.length === 1 ? 'it' : `all ${cards.length}`} for the batch</button>` : '';
+  // The button carries the walks it was drawn with, so a click acts on what the Owner saw.
+  const walks = olderWalks(others);
+  const back = walks.length ? ` <button type="button" class="quiet" data-older="walks" data-walks="${escapeHtml(JSON.stringify(walks))}">Use the shipped ${walks.length === 1 ? 'walk' : `walks for these ${walks.length}`}</button>` : '';
   const rest = others.length
-    ? ` <details><summary>${others.length} ${others.length === 1 ? 'walk or view' : 'walks and views'} too, not switched from here</summary><p class="note">${others.map((o) => escapeHtml(o.id)).join(', ')}</p></details>`
+    ? `${back} <details><summary>${others.length} ${others.length === 1 ? 'walk or other picture' : 'walks and other pictures'} without a card</summary><p class="note">${others.map((o) => escapeHtml(o.id)).join(', ')}</p></details>`
     : '';
-  return `<div class="older-notice" role="status"><b>${count} ${count === 1 ? 'picture' : 'pictures'} painted here ${count === 1 ? 'is' : 'are'} older than the picture the game ships now.</b> The game still shows ${count === 1 ? 'it' : 'them'} in place of the newer one.${pick}${rest}</div>`;
+  return `<div class="older-notice" role="status"><b>${count} ${count === 1 ? 'picture' : 'pictures'} painted here ${count === 1 ? 'is' : 'are'} older than the picture the game ships now.</b> The game still shows ${count === 1 ? 'it' : 'them'} in place of the newer one. In the Assets list, choose “Out of date” to see ${count === 1 ? 'it' : 'them all'}.${pick}${rest}</div>`;
 }

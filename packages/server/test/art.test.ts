@@ -217,7 +217,8 @@ describe('the Art tab', () => {
     const anchors = await tmp();
     await mkdir(join(anchors, 'raw'), { recursive: true });
     await writeFile(join(anchors, 'raw', 'desert-scarab.png'), await figure(300, 300, 150, 280));
-    const { base, store, artDir } = await start({ shippedArt: await shippedManifest(await tmp()), anchorDir: anchors, painter: figurePainter(), video: clips, frames });
+    const shippedArt = await shippedManifest(await tmp());
+    const { base, store, artDir } = await start({ shippedArt, anchorDir: anchors, painter: figurePainter(), video: clips, frames });
     const owner = account(store, 'Ego', 'owner');
     const way = { walker: 'desert-scarab', body: 'six-legged', direction: 'front-left' };
     expect((await ask(base, owner.token, 'view', { walker: 'desert-scarab', direction: 'front-left' })).status).toBe(202);
@@ -262,6 +263,61 @@ describe('the Art tab', () => {
     expect(clips.asked).toHaveLength(2);
     expect((await walk()).versions).toHaveLength(2);
     expect(Buffer.compare(await readFile(strip), first)).toBe(0);
+    // The shipped walk can show again for free; the one painted here is kept to put back.
+    const id = walkArt('desert-scarab', 'front-left');
+    const manifest = async () => JSON.parse(await readFile(join(artDir, 'walks', 'manifest.json'), 'utf8'));
+    const toShipped = (more: object = {}) => api(base, '/api/admin/art/restore-walk', owner.token, 'POST', { walker: 'desert-scarab', direction: 'front-left', version: 'shipped', ...more });
+    expect((await toShipped()).body.message).toMatch(/No walk ships with the game that way/);
+    await writeFile(shippedArt, JSON.stringify({ ...JSON.parse(await readFile(shippedArt, 'utf8')), [id]: { file: `art/${id}.png`, kind: 'walk', width: 1200, height: 168, frames: 12 } }));
+    // Only the walk the Owner looked at: not one made again since.
+    expect((await toShipped({ paintedAt: 1 })).body.message).toMatch(/made again since you looked/);
+    // Never while a walk of the same creature is being made.
+    let finish!: () => void;
+    const making = (app!.art as any).options.walks.busy.run('desert-scarab', () => new Promise<void>((done) => (finish = done)));
+    expect((await toShipped()).body.message).toMatch(/being made right now/);
+    finish();
+    await making;
+    // A read of the manifest that the switch overtakes does not bring the walk back, and a
+    // clip started while the switch is under way waits for it to finish.
+    const walks = (app!.art as any).options.walks;
+    const scarabWalker = (app!.art as any).catalog.walkerList().find((w: any) => w.id === 'desert-scarab');
+    // The switch is held just after its busy check, while it keeps the walk's version.
+    const keep = walks.keepVersion.bind(walks);
+    let entered!: () => void, release!: () => void;
+    const inside = new Promise<void>((done) => (entered = done)), gate = new Promise<void>((done) => (release = done));
+    walks.keepVersion = async (...args: unknown[]) => (entered(), await gate, keep(...args));
+    const reading = walks.load();
+    const switching = walks.restoreShipped(scarabWalker, 'front-left', (await manifest())[id].redone);
+    await inside;
+    let clipRan = false;
+    const seen = walks.working('desert-scarab', async () => ((clipRan = true), (await manifest())[id]));
+    await new Promise((next) => setTimeout(next, 50));
+    expect(clipRan).toBe(false);
+    release();
+    walks.keepVersion = keep;
+    // And a read made while the new manifest is being written is not kept either.
+    const write = walks.writeManifest;
+    let writing!: () => void, written!: () => void;
+    const mid = new Promise<void>((done) => (writing = done)), done = new Promise<void>((go) => (written = go));
+    walks.writeManifest = async (text: string) => (writing(), await done, write(text));
+    await mid;
+    await walks.load();
+    written();
+    walks.writeManifest = write;
+    expect(await switching).toBe('done');
+    await reading;
+    expect(await seen).toBeUndefined();
+    expect(walks.painted[id]).toBeUndefined();
+    expect((await manifest())[id]).toBeUndefined();
+    expect((await toShipped()).body.message).toMatch(/already is the one the game ships/);
+    const scarab = (await api(base, '/api/admin/art', owner.token)).body.walkers.find((w: any) => w.id === 'desert-scarab');
+    // Its clip is still on disk, but it was put aside on purpose, so it is not shown as denied.
+    expect(scarab.denied?.['front-left']).toBeUndefined();
+    const kept = scarab.walks['front-left'].versions;
+    expect(kept).toHaveLength(3);
+    expect((await api(base, '/api/admin/art/restore-walk', owner.token, 'POST', { walker: 'desert-scarab', direction: 'front-left', version: kept[0].id })).status).toBe(200);
+    expect((await manifest())[id]).toBeDefined();
+    expect(clips.asked).toHaveLength(2);
 
     // Walkers are painted in the isometric ways only: no top-down walks, pictures or clips.
     expect((await api(base, '/api/admin/art/review', owner.token, 'POST', { what: 'walk', walker: 'desert-scarab', body: 'six-legged' })).status).toBe(400);

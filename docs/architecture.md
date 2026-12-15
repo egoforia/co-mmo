@@ -221,7 +221,7 @@ tab API facade) + `art-studio/`: `types.ts` (studio interfaces), `catalog.ts`
 `review.ts` (dry-run review preview registry `REVIEW_HANDLERS`, single-item
 review and missing-art batch estimator) and `older-repaints.ts` (pictures painted
 here before the game shipped a newer one, found from main's git dates and flagged
-in the Studio, whose batch puts the shipped one back), `building-painter.ts`, `walk-painter.ts`, `hand-finder.ts` +
+in the Studio, whose batch puts the shipped one back), `building-painter.ts`, `walk-painter.ts` (+ `walk-painter/clips.ts`: denied and put-aside clips, one-at-a-time publishing), `hand-finder.ts` +
 `hand-sources.ts`, `sound-maker.ts`, `normal-painter.ts` (painted normal
 maps), `paint-requests.ts` (resume after restart). `assets/style.ts` names the active profile's words for the
 prompt builders; never write style sentences anywhere else.

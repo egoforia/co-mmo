@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { batchBarHtml, shippedBackIds } from '../src/art-studio/batch.ts';
-import { olderNoticeHtml, olderSplit } from '../src/art-studio/older-notice.ts';
+import { olderNoticeHtml, olderSplit, olderWalks } from '../src/art-studio/older-notice.ts';
 import { cardBadges, needsAttention } from '../src/art-ui/item-card.ts';
 import type { ArtItem } from '../src/art-ui/state.ts';
 
@@ -25,7 +25,9 @@ describe('pictures painted here that hide a newer shipped one', () => {
     const html = olderNoticeHtml({ id: 'paint' }, items, list);
     expect(html).toContain('2 pictures painted here are older than the picture the game ships now.');
     expect(html).toContain('Pick it for the batch');
-    expect(html).toContain('1 walk or view too');
+    expect(html).toContain('1 walk or other picture without a card');
+    expect(html).toMatch(/data-older="walks" data-walks="[^"]*bramble-ursine-walk-front-left[^"]*">Use the shipped walk</);
+    expect(olderWalks(list)).toEqual([{ id: 'bramble-ursine-walk-front-left', walker: 'bramble-ursine', direction: 'front-left', paintedAt: 1 }]);
     expect(html).toContain('bramble-ursine-walk-front-left');
     expect(olderNoticeHtml({ id: 'animate' }, items, list)).toContain('older-notice');
     expect(olderNoticeHtml({ id: 'sound' }, items, list)).toBe('');

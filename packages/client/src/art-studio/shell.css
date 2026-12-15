@@ -233,6 +233,7 @@
 }
 
 .asset-list small.missing { color: var(--bad); }
+.asset-list small .older { color: var(--bad); }
 .asset-list small.stand-in { color: var(--gold); }
 
 .asset-more {

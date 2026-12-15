@@ -7,6 +7,7 @@
 import { artState, usd, type ArtItem, type UpNextState } from '../art-ui/state.ts';
 import { api, toast } from '../gods-view/core.ts';
 import { sentAlong } from './create-dock.ts';
+import type { olderWalks } from './older-notice.ts';
 import { angleArt } from '@co-mmo/shared';
 
 const picked = new Set<string>();
@@ -103,6 +104,11 @@ export function markBatch(main: HTMLElement): void {
 /** A click on the page: Shift or Ctrl on a card toggles it, the bar's buttons act. True when it was the batch's. */
 export function batchClick(e: MouseEvent, main: HTMLElement): boolean {
   const target = e.target as HTMLElement;
+  const walksButton = target.closest<HTMLElement>('[data-older="walks"]');
+  if (walksButton) {
+    void putShippedWalksBack(JSON.parse(walksButton.dataset.walks ?? '[]') as ReturnType<typeof olderWalks>);
+    return true;
+  }
   if (target.closest('[data-older="pick"]')) {
     // The older-repaints notice (older-notice.ts): every card older than its shipped picture.
     pickAll((artState.data?.items ?? []).filter((i) => i.shippedNewer).map((i) => i.id));
@@ -167,5 +173,30 @@ async function putShippedBack(): Promise<void> {
     restoring = false;
   }
   toast(done === ids.length ? `The shipped picture is back for ${done}. Yours are kept in Versions.` : `The shipped picture is back for ${done} of ${ids.length}.`);
+  artState.ctx.rerender(true);
+}
+
+/**
+ * Puts the shipped walk back for each walk the notice listed (older-notice.ts);
+ * each one painted here is kept in its versions, and one painted again since
+ * is left alone. The walks left as they are are named, with why.
+ */
+async function putShippedWalksBack(walks: readonly ReturnType<typeof olderWalks>[number][]): Promise<void> {
+  if (restoring || !walks.length) return;
+  const left: string[] = [];
+  restoring = true;
+  try {
+    for (const w of walks) {
+      try {
+        await api('art/restore-walk', 'POST', { walker: w.walker, direction: w.direction, version: 'shipped', paintedAt: w.paintedAt });
+      } catch (err) {
+        left.push(`${w.id}: ${(err as Error).message}`);
+      }
+    }
+  } finally {
+    restoring = false;
+  }
+  const done = walks.length - left.length;
+  toast(left.length ? `The shipped walk is back for ${done} of ${walks.length}. Left as they are: ${left.join(' ')}` : `The shipped walk is back for ${done}. Yours are kept in their versions.`);
   artState.ctx.rerender(true);
 }

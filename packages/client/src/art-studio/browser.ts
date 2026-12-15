@@ -28,6 +28,8 @@ export interface StudioAsset {
   sizes?: StudioSize[];
   /** A ground, water or building floor, measured by the Inspector's Ground checks (ground-tool.ts). */
   surface?: true;
+  /** Painted here before the game shipped a newer picture of it (server art-studio/older-repaints.ts). */
+  older?: true;
 }
 
 /** One size the Studio can choose: a monster kind drawn with the picture, or one person drawn with it (server art-studio/assets.ts). */
@@ -58,7 +60,7 @@ export function filterAssets(assets: readonly StudioAsset[], f: BrowserFilter): 
   return assets.filter((a) => {
     if (f.group !== 'all' && a.group !== f.group) return false;
     if (f.land !== 'all' && a.land !== f.land) return false;
-    if (f.status !== 'all' && a.status !== f.status) return false;
+    if (f.status === 'older' ? !a.older : f.status !== 'all' && a.status !== f.status) return false;
     const text = `${a.name} ${a.id} ${a.land ?? ''}`.toLowerCase();
     return words.every((w) => text.includes(w));
   });
@@ -137,6 +139,9 @@ export class AssetBrowser {
     const counts = groupCounts(this.assets);
     const lands = [...new Set(this.assets.map((a) => a.land).filter((l): l is string => !!l))].sort();
     const f = this.filter;
+    const olderCount = this.assets.filter((a) => a.older).length;
+    // Once the last out-of-date picture is put right the choice goes, so the list stops filtering by it.
+    if (!olderCount && f.status === 'older') f.status = 'all';
     const option = (value: string, label: string, on: string) => `<option value="${escapeHtml(value)}"${value === on ? ' selected' : ''}>${escapeHtml(label)}</option>`;
     this.el.innerHTML = `
       <h2 class="dock-title">Assets</h2>
@@ -144,7 +149,7 @@ export class AssetBrowser {
       <input type="search" name="search" placeholder="Search names and ids  ( / )" value="${escapeHtml(f.search)}" aria-label="Search assets" />
       <div class="asset-selects">
         <select name="land" aria-label="Land">${option('all', 'Every land', f.land)}${lands.map((l) => option(l, l.replace(/-/g, ' '), f.land)).join('')}</select>
-        <select name="status" aria-label="Painted or not">${option('all', 'Any state', f.status)}${option('painted', 'Painted', f.status)}${option('stand-in', 'Stand-in shown', f.status)}${option('missing', 'Not painted yet', f.status)}</select>
+        <select name="status" aria-label="Painted or not">${option('all', 'Any state', f.status)}${option('painted', 'Painted', f.status)}${option('stand-in', 'Stand-in shown', f.status)}${option('missing', 'Not painted yet', f.status)}${olderCount ? option('older', `Out of date (${olderCount})`, f.status) : ''}</select>
       </div>
       <ul class="asset-list" aria-label="Assets"></ul>
       <p class="note asset-more"></p>`;
@@ -159,7 +164,8 @@ export class AssetBrowser {
     list.innerHTML = kept.slice(0, SHOWN).map((a) => {
       const thumb = a.thumb ? `<img src="${escapeHtml(a.thumb)}" alt="" loading="lazy" />` : `<span class="no-thumb" aria-hidden="true">${a.group === 'sounds' ? '♪' : '?'}</span>`;
       const feet = a.footprint ? ` · ${a.footprint.width} × ${a.footprint.height}` : '';
-      return `<li><button type="button" data-asset="${escapeHtml(a.id)}" class="${a.id === this.selected ? 'selected' : ''}">${thumb}<span><b>${escapeHtml(a.name)}</b><small class="${a.status}">${STATUS_WORDS[a.status]}${feet}</small></span></button></li>`;
+      const older = a.older ? ' · <span class="older">older than shipped</span>' : '';
+      return `<li><button type="button" data-asset="${escapeHtml(a.id)}" class="${a.id === this.selected ? 'selected' : ''}">${thumb}<span><b>${escapeHtml(a.name)}</b><small class="${a.status}">${STATUS_WORDS[a.status]}${feet}${older}</small></span></button></li>`;
     }).join('');
     this.filtered();
     more.textContent = !kept.length ? 'Nothing matches.' : kept.length > SHOWN ? `Showing ${SHOWN} of ${kept.length}. Search to narrow them.` : `${kept.length} shown.`;

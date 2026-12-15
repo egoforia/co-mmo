@@ -1,6 +1,6 @@
 ---
 name: phaser4-core
-description: "The rules every piece of Phaser 4 code must follow, and a map of which Phaser skill to load for each task. Use at the start of any Phaser 4 work: making a new game, adding a Scene, porting from Phaser 3, or when unsure which skill applies. Corrects the v3 habits that break v4 code: preFX, postFX, pipelines, setPipeline, BitmapMask, setMask, Geom.Point, Math.PI2, Mesh and Plane don't exist; setTintFill only logs an error; Math.TAU is now 2 PI; the default game size is 1024x768; roundPixels defaults to false; WebGL-only features need a Canvas guard. Triggers on: Phaser, Phaser 4, phaser game, new game, game config, scene, which skill, v3 code in a v4 project."
+description: "The rules every piece of Phaser 4 code must follow, and a map of which Phaser skill to load for each task. Use at the start of any Phaser 4 work: making a new game, adding a Scene, porting from Phaser 3, or when unsure which skill applies. Corrects the v3 habits that break v4 code: preFX, postFX, pipelines, setPipeline, BitmapMask, Geom.Point, Math.PI2, Mesh and Plane don't exist; setMask works only in Canvas; setTintFill only logs an error; Math.TAU is now 2 PI; the default game size is 1024x768; roundPixels defaults to false; WebGL-only features need a Canvas guard. Triggers on: Phaser, Phaser 4, phaser game, new game, game config, scene, which skill, v3 code in a v4 project."
 metadata:
   phaser-version: "4.3.0"
 ---
@@ -52,7 +52,7 @@ new Phaser.Game({
 
 ### 1. These v3 APIs don't exist in v4
 
-Don't write them, and replace them when porting:
+Don't write them, and replace them when porting. The one exception is `setMask` with a GeometryMask: it still works in Canvas, so keep it as the Canvas fallback, as the table says:
 
 | v3 | v4 |
 | --- | --- |

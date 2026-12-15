@@ -185,14 +185,20 @@ if (!this.textures.exists('wipe-black')) {
     this.textures.addDynamicTexture('wipe-black', 4, 4).fill(0x000000).render();
 }
 
-const wipe = this.cameras.main.filters.external.addWipe(0.1, 0, 0, 0, 'wipe-black');
+const next = () => this.scene.start('Level2');
 
-this.tweens.add({
-    targets: wipe,
-    progress: 1,
-    duration: 1000,
-    onComplete: () => this.scene.start('Level2')
-});
+if (this.renderer.type === Phaser.WEBGL)
+{
+    const wipe = this.cameras.main.filters.external.addWipe(0.1, 0, 0, 0, 'wipe-black');
+
+    this.tweens.add({ targets: wipe, progress: 1, duration: 1000, onComplete: next });
+}
+else
+{
+    //  Canvas has no filters: fade instead.
+    this.cameras.main.fadeOut(1000, 0, 0, 0);
+    this.cameras.main.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, next);
+}
 ```
 
 `setLeftToRight()`, `setRightToLeft()`, `setTopToBottom()` and `setBottomToTop()` set the direction. `setWipeEffect()` and `setRevealEffect()` reset `progress` to 0, and `setRevealEffect()` also resets the texture, so call `setTexture(key)` after it.

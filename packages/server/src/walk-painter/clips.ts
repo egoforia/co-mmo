@@ -77,8 +77,14 @@ let written = 0;
 export async function writeWhole(path: string, text: string): Promise<void> {
   // Its own name each time, so two writes never rename each other's file.
   const next = `${path}.${process.pid}-${Date.now().toString(36)}-${(++written).toString(36)}.new`;
-  await writeFile(next, text);
-  await rename(next, path);
+  try {
+    await writeFile(next, text);
+    await rename(next, path);
+  } catch (error) {
+    // A failed write leaves no half file behind; the first error is the one reported.
+    await rm(next, { force: true }).catch(() => undefined);
+    throw error;
+  }
 }
 
 const markFile = (walksDir: string, id: string) => resolve(walksDir, 'raw', `${id}.put-aside`);

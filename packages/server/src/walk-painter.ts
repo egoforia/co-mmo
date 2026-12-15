@@ -150,11 +150,11 @@ export class WalkPainter {
   /** Odd while the manifest is being written, bumped at its start and end, so a read it overlapped is not kept (load). */
   private written = 0;
 
-  /** Writes the map as it is now, at once and whole; call it right after changing the map. */
-  private async saveManifest(): Promise<void> {
+  /** Writes `painted` (the live map unless given) whole; a caller may swap its map in only once that worked. */
+  private async saveManifest(painted = this.painted): Promise<void> {
     this.written++;
     try {
-      await this.writeManifest(JSON.stringify(this.painted, null, 2));
+      await this.writeManifest(JSON.stringify(painted, null, 2));
     } finally {
       this.written++;
     }
@@ -456,8 +456,9 @@ export class WalkPainter {
       // Its frames go too, so the walker's other ways are never drawn again with this one.
       await rm(resolve(this.dir, 'frames', `${id}.json`), { force: true });
       await this.load();
-      delete this.painted[id];
-      await this.saveManifest();
+      const rest = Object.fromEntries(Object.entries(this.painted).filter(([key]) => key !== id));
+      await this.saveManifest(rest);
+      this.painted = rest;
       this.options.onPainted?.([id]);
       return 'done';
     });

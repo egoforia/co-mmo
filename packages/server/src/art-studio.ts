@@ -213,9 +213,9 @@ export class ArtStudio {
     const now = Date.now();
     let catalog = this.cachedCatalog;
     if (!catalog || now - this.cachedAt > TTL_MS) {
-      const asked = this.catalogAsked;
-      catalog = await (this.catalogPromise ??= this.buildCatalogData().finally(() => (this.catalogPromise = null)));
-      // One invalidated while it was built may miss what changed meanwhile: shown once, not kept.
+      // A build clears the shared promise only while it is still its own, never a newer one's.
+      const asked = this.catalogAsked, build: Promise<typeof catalog & object> = (this.catalogPromise ??= this.buildCatalogData().finally(() => this.catalogPromise === build && (this.catalogPromise = null)));
+      catalog = await build;
       if (asked === this.catalogAsked) [this.cachedCatalog, this.cachedAt] = [catalog, Date.now()];
     }
     return {

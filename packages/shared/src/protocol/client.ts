@@ -217,6 +217,13 @@ export interface ChoosePathMessage {
   path: string;
 }
 
+/** Ask the person beside you one of their questions (lore/index.ts); they answer in a `dialogue` message. */
+export interface AskNpcMessage {
+  t: 'askNpc';
+  npc: string;
+  topic: string;
+}
+
 /** Place one free attribute point (docs/attributes.md, How attributes grow). */
 export interface SpendPointMessage {
   t: 'spendPoint';
@@ -299,6 +306,7 @@ export type ClientMessage =
   | SpendPointMessage
   | ChooseCallingMessage
   | ChoosePathMessage
+  | AskNpcMessage
   | AbilityMessage
   | HotbarMessage
   | BeltMessage

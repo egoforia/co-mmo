@@ -112,6 +112,8 @@ export interface Character {
   homeTools?: boolean;
   /** When each gathering spot they emptied grows back for them, by land and spot (spot-states.ts regrowKey). */
   regrow?: Record<string, number>;
+  /** Passages people told this character when asked, as `npc:topic` keys (lore/index.ts). */
+  heard?: string[];
 }
 
 /** Favor a new character starts with: enough for a first small wish or two. */

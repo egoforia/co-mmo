@@ -632,6 +632,9 @@ export class Region {
       case 'choosePath':
         this.quests.choosePath(p, message.npc, message.path);
         break;
+      case 'askNpc':
+        this.quests.ask(p, message.npc, message.topic);
+        break;
       case 'spendPoint':
         this.kit.placePoint(p, message.stat);
         break;

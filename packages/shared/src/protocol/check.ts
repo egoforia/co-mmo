@@ -65,6 +65,7 @@ export function isClientMessage(value: unknown): value is ClientMessage {
   if (m.t === 'spendPoint') return isStat(m.stat);
   if (m.t === 'chooseCalling') return isRace(m.race) && isCalling(m.calling);
   if (m.t === 'choosePath') return isId(m.npc) && isId(m.path);
+  if (m.t === 'askNpc') return isId(m.npc) && isId(m.topic);
   if (m.t === 'ability') return isId(m.ability) && (m.target === undefined || isId(m.target));
   if (m.t === 'belt') {
     const key = Number.isInteger(m.key) && (m.key as number) >= 0 && (m.key as number) < 3;

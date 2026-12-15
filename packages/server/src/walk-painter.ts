@@ -147,14 +147,26 @@ export class WalkPainter {
    */
   private serial = new Serial();
   private busy = new Busy();
-  /** Counts manifest writes, so a read they overtook is not kept (load). */
+  /** Odd while the manifest is being written, bumped at its start and end, so a read it overlapped is not kept (load). */
   private written = 0;
+
+  /** Writes the map as it is now, at once and whole; call it right after changing the map. */
+  private async saveManifest(): Promise<void> {
+    this.written++;
+    try {
+      await this.writeManifest(JSON.stringify(this.painted, null, 2));
+    } finally {
+      this.written++;
+    }
+  }
+
+  private writeManifest = (text: string): Promise<void> => writeWhole(resolve(this.dir, 'manifest.json'), text);
 
   async load(): Promise<void> {
     const written = this.written;
     const painted = JSON.parse(await readFile(resolve(this.dir, 'manifest.json'), 'utf8').catch(() => '{}')) as ArtManifest;
     // A read that a write overtook is stale: the map the write made is newer.
-    if (written === this.written) this.painted = Object.fromEntries(Object.entries(painted).filter(([id]) => !isRetiredArt(id)));
+    if (written === this.written && written % 2 === 0) this.painted = Object.fromEntries(Object.entries(painted).filter(([id]) => !isRetiredArt(id)));
   }
 
   private async run(): Promise<void> {
@@ -444,9 +456,8 @@ export class WalkPainter {
       // Its frames go too, so the walker's other ways are never drawn again with this one.
       await rm(resolve(this.dir, 'frames', `${id}.json`), { force: true });
       await this.load();
-      this.written++;
       delete this.painted[id];
-      await writeWhole(resolve(this.dir, 'manifest.json'), JSON.stringify(this.painted, null, 2));
+      await this.saveManifest();
       this.options.onPainted?.([id]);
       return 'done';
     });
@@ -642,9 +653,8 @@ export class WalkPainter {
       fresh[id] = { file: redone ? `${file}?v=${now.toString(36)}` : file, kind: 'walk', width: frameWidth * body.frames, height: frameHeight, frames: body.frames, cycleSeconds: body.cycleSeconds, ...(redone ? { redone: now } : {}) };
     }
     // Added and written in one step, so no read in between can drop them (load).
-    this.written++;
     this.painted = { ...this.painted, ...fresh };
-    await writeWhole(resolve(this.dir, 'manifest.json'), JSON.stringify(this.painted, null, 2));
+    await this.saveManifest();
     this.options.onPainted?.(walks.map(([d]) => walkArt(walker.id, d)));
   }
 

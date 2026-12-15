@@ -295,6 +295,15 @@ describe('the Art tab', () => {
     expect(clipRan).toBe(false);
     release();
     walks.keepVersion = keep;
+    // And a read made while the new manifest is being written is not kept either.
+    const write = walks.writeManifest;
+    let writing!: () => void, written!: () => void;
+    const mid = new Promise<void>((done) => (writing = done)), done = new Promise<void>((go) => (written = go));
+    walks.writeManifest = async (text: string) => (writing(), await done, write(text));
+    await mid;
+    await walks.load();
+    written();
+    walks.writeManifest = write;
     expect(await switching).toBe('done');
     await reading;
     expect(await seen).toBeUndefined();

@@ -957,6 +957,25 @@ export const SHOTS: Shot[] = [
     mustSee: ['the smithing, tailoring and fletching tool cards with a red "older than shipped" badge, marked as picked', 'a batch bar along the bottom with "3 picked" and "Use the shipped picture for 3"'],
   },
   {
+    name: 'art-studio-older-walks',
+    about: 'The notice over the Paint cards when, as on the laptop after "Use the shipped picture", only walk strips painted before the shipped ones are left: its "Use the shipped walks" button.',
+    page: '/art-studio.html#art/items/Craft%20tools',
+    ready: '.asset-list button',
+    open: async (page) => {
+      // The shot server has no git dates, so two walkers' strips are answered as older repaints.
+      const walks = ['bramble-ursine', 'tide-lutran'].flatMap((w) => ['front-left', 'front-right'].map((d) => `${w}-walk-${d}`));
+      await page.route((url) => url.pathname === '/api/admin/art', async (route) => {
+        const body = (await (await route.fetch()).json()) as { olderRepaints?: unknown[] };
+        body.olderRepaints = walks.map((id) => ({ id, kind: 'walk', paintedAt: Date.parse('2026-11-05'), shippedAt: Date.parse('2026-12-01') }));
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.older-notice [data-older="walks"]');
+      await page.click('.older-notice details summary');
+    },
+    mustSee: ['a red-edged notice over the cards: "4 pictures painted here are older than the picture the game ships now."', 'a "Use the shipped walks for these 4" button and no "Pick" button', 'the open list "4 walks and other pictures without a card" naming the bramble-ursine and tide-lutran walk strips'],
+  },
+  {
     name: 'art-studio-older-filter',
     about: 'The asset browser filtered to "Out of date": every picture painted here before the game shipped a newer one, in one list.',
     page: '/art-studio.html#art/items/Craft%20tools',

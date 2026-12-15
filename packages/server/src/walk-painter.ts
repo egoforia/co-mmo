@@ -435,6 +435,24 @@ export class WalkPainter {
     return true;
   }
 
+  /**
+   * Lets the walk that ships with the game show again in one direction, for
+   * free: the one painted here is put aside in its versions first, so
+   * restore() can bring it back (older-repaints.ts). False when none was painted here.
+   */
+  async restoreShipped(walker: Walker, direction: Facing): Promise<boolean> {
+    const id = walkArt(walker.id, direction);
+    await this.load();
+    if (!this.painted[id]) return false;
+    await this.keepVersion(walker, direction);
+    delete this.painted[id];
+    // Its frames go too, so the walker's other ways are never drawn again with this one.
+    await rm(resolve(this.dir, 'frames', `${id}.json`), { force: true });
+    await writeFile(resolve(this.dir, 'manifest.json'), JSON.stringify(this.painted, null, 2));
+    this.options.onPainted?.([id]);
+    return true;
+  }
+
   /** Saves a denied walk clip record for inspection and potential override by Owner. */
   async saveDenied(walkerId: string, direction: IsoWay, denied: DeniedWalkClip): Promise<void> {
     const id = walkArt(walkerId, direction);

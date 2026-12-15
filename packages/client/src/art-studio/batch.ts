@@ -7,6 +7,7 @@
 import { artState, usd, type ArtItem, type UpNextState } from '../art-ui/state.ts';
 import { api, toast } from '../gods-view/core.ts';
 import { sentAlong } from './create-dock.ts';
+import { olderSplit, olderWalks } from './older-notice.ts';
 import { angleArt } from '@co-mmo/shared';
 
 const picked = new Set<string>();
@@ -103,6 +104,10 @@ export function markBatch(main: HTMLElement): void {
 /** A click on the page: Shift or Ctrl on a card toggles it, the bar's buttons act. True when it was the batch's. */
 export function batchClick(e: MouseEvent, main: HTMLElement): boolean {
   const target = e.target as HTMLElement;
+  if (target.closest('[data-older="walks"]')) {
+    void putShippedWalksBack();
+    return true;
+  }
   if (target.closest('[data-older="pick"]')) {
     // The older-repaints notice (older-notice.ts): every card older than its shipped picture.
     pickAll((artState.data?.items ?? []).filter((i) => i.shippedNewer).map((i) => i.id));
@@ -167,5 +172,28 @@ async function putShippedBack(): Promise<void> {
     restoring = false;
   }
   toast(done === ids.length ? `The shipped picture is back for ${done}. Yours are kept in Versions.` : `The shipped picture is back for ${done} of ${ids.length}.`);
+  artState.ctx.rerender(true);
+}
+
+/** Puts the shipped walk back for every walk painted here before the game shipped a newer one (older-notice.ts); each one painted here is kept in its versions. */
+async function putShippedWalksBack(): Promise<void> {
+  if (restoring) return;
+  const data = artState.data;
+  const walks = olderWalks(olderSplit(data?.items ?? [], data?.olderRepaints ?? []).others);
+  let done = 0;
+  restoring = true;
+  try {
+    for (const w of walks) {
+      try {
+        await api('art/restore-walk', 'POST', { walker: w.walker, direction: w.direction, version: 'shipped' });
+        done++;
+      } catch (err) {
+        toast(`${w.id}: ${(err as Error).message}`);
+      }
+    }
+  } finally {
+    restoring = false;
+  }
+  toast(done === walks.length ? `The shipped walk is back for ${done}. Yours are kept in their versions.` : `The shipped walk is back for ${done} of ${walks.length}.`);
   artState.ctx.rerender(true);
 }

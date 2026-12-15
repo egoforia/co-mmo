@@ -533,7 +533,8 @@ export class ArtStudio {
     this.invalidateOverview();
     const found = this.catalog.walkerList().find((w) => w.id === walkerId);
     if (!found) throw new ArtRequestError('There is nothing by that name that walks.');
-    if (!(await this.options.walks.restore(found, this.catalog.facing(direction), version))) throw new ArtRequestError('That earlier walk is not there any more.');
+    const facing = this.catalog.facing(direction);
+    if (!(await (version === 'shipped' ? this.options.walks.restoreShipped(found, facing) : this.options.walks.restore(found, facing, version)))) throw new ArtRequestError('That earlier walk is not there any more.');
   }
 
   /** Puts an earlier standing picture back in one direction, for free; its walk clip is not made again. */

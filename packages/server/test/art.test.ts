@@ -262,6 +262,18 @@ describe('the Art tab', () => {
     expect(clips.asked).toHaveLength(2);
     expect((await walk()).versions).toHaveLength(2);
     expect(Buffer.compare(await readFile(strip), first)).toBe(0);
+    // The shipped walk can show again for free; the one painted here is kept to put back.
+    const manifest = async () => JSON.parse(await readFile(join(artDir, 'walks', 'manifest.json'), 'utf8'));
+    expect((await api(base, '/api/admin/art/restore-walk', owner.token, 'POST', { walker: 'desert-scarab', direction: 'front-left', version: 'shipped' })).status).toBe(200);
+    expect((await manifest())[walkArt('desert-scarab', 'front-left')]).toBeUndefined();
+    expect((await api(base, '/api/admin/art/restore-walk', owner.token, 'POST', { walker: 'desert-scarab', direction: 'front-left', version: 'shipped' })).status).toBe(409);
+    // With no shipped walk here, its versions are listed as the way's earlier walks.
+    const scarab = (await api(base, '/api/admin/art', owner.token)).body.walkers.find((w: any) => w.id === 'desert-scarab');
+    const kept = scarab.walks['front-left']?.versions ?? scarab.lost['front-left'] ?? [];
+    expect(kept.length).toBeGreaterThanOrEqual(3);
+    expect((await api(base, '/api/admin/art/restore-walk', owner.token, 'POST', { walker: 'desert-scarab', direction: 'front-left', version: kept[0].id })).status).toBe(200);
+    expect((await manifest())[walkArt('desert-scarab', 'front-left')]).toBeDefined();
+    expect(clips.asked).toHaveLength(2);
 
     // Walkers are painted in the isometric ways only: no top-down walks, pictures or clips.
     expect((await api(base, '/api/admin/art/review', owner.token, 'POST', { what: 'walk', walker: 'desert-scarab', body: 'six-legged' })).status).toBe(400);

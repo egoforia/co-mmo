@@ -3,7 +3,7 @@
 A browser MMORPG whose players change the game by making wishes to an
 in-game God. TypeScript end to end: `packages/shared` (code both sides run),
 `packages/server` (Node HTTP + WebSocket, authoritative simulation),
-`packages/client` (Phaser 3).
+`packages/client` (Phaser 4).
 
 ## Skills & Reference Guides
 
@@ -21,6 +21,7 @@ Read the matching skill or guide before making changes:
 | Product decisions, Wish Workshop, mods & milestones | `docs/design.md`, `docs/building-wishes.md`, `docs/sign-in.md` |
 | Gathering, crafts, recipes & crafted copies | `docs/crafting.md` |
 | The world editor (edit mode, cameras, keys) | `docs/world-editor.md`, `docs/architecture.md` |
+| Phaser 4 APIs (official skills, checked against Phaser 4.3.0; start with `phaser4-core`) | `.claude/skills/phaser4-core`, `v3-to-v4-migration`, `lighting`, `custom-rendering`, `cameras`, `scenes`, `tilemaps` and the others copied from `node_modules/phaser/skills/` |
 
 ## Checks
 

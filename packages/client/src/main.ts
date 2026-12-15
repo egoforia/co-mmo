@@ -24,7 +24,7 @@ import { chooseCamera } from './camera.ts';
 import { PerfOverlay } from './perf-overlay.ts';
 import { FallenUi } from './fallen-ui.ts';
 import { GaugeUi } from './gauge-ui.ts';
-import { LIT, LIT_FIGURE, LitFigurePipeline, LitPipeline } from './lit-pipeline.ts';
+import { LIT_NODES } from './lit-pipeline.ts';
 import { handler } from './async-handler.ts';
 import { setUpBelt, type BeltStrip } from './inventory/belt-strip.ts';
 
@@ -523,8 +523,7 @@ function play(token: string): void {
       antialias: true,
       // The world's lighting: the sun, the sky and lamps, with a rim light on characters.
       // Room for the lamps, fires and lit windows near us, not just a few.
-      render: { maxLights: 16 },
-      pipeline: { [LIT]: LitPipeline, [LIT_FIGURE]: LitFigurePipeline } as unknown as Phaser.Types.Core.PipelineConfig,
+      render: { maxLights: 16, renderNodes: LIT_NODES },
       scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
       // Phaser keeps a frame slower than 5 a second at a sixtieth of a second, so the
       // world ran in slow motion on a machine that slow (walking at a twentieth of its

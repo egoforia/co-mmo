@@ -1,55 +1,70 @@
 import Phaser from 'phaser';
 import { RIM_LIGHT, type Sun } from '@co-mmo/shared';
 
-// The shader every world picture is drawn with: Phaser's Light2D, plus the
-// sun or moon shining from one side and a rim light on characters. Each
-// pixel is its painted colour times the sky's colour (all round, and more on
-// the side facing the sun), plus lamps nearby, plus the rim on outlines. The
-// same sum is `lightOn` in @co-mmo/shared, which God's View previews with.
+// How every world picture is lit: Phaser's lighting, plus the sun or moon
+// shining from one side and a rim light on characters. Each pixel is its
+// painted colour times the sky's colour (all round, and more on the side
+// facing the sun), plus lamps nearby, plus the rim on outlines. The same sum
+// is `lightOn` in @co-mmo/shared, which God's View previews with.
+//
+// Phaser 4 draws through render nodes. Our nodes are Phaser's own quad and
+// tile batchers with three of their lighting shader parts swapped for ours
+// (docs: node_modules/phaser/skills/custom-rendering), so batching, tints
+// and Phaser's lamps keep working. A Phaser.Game registers them with
+// `render: { renderNodes: LIT_NODES }`; `lights.ts` gives them to pictures.
 
-/** The pipeline for scenery, ground and buildings. */
-export const LIT = 'Lit';
-/** The pipeline for characters, creatures and what they hold: the same, with a rim light. */
-export const LIT_FIGURE = 'LitFigure';
+/** The batcher for scenery and buildings. */
+export const LIT = 'CoMmoLit';
+/** The batcher for characters, creatures and what they hold: the same, with a rim light. */
+export const LIT_FIGURE = 'CoMmoLitFigure';
+/** The batcher for tile layers (the ground). */
+export const LIT_TILES = 'CoMmoLitTiles';
+/** The submitter that tells the shader when a picture is shown mirrored. */
+export const LIT_SUBMITTER = 'CoMmoLitSubmitter';
 
-const FRAG = `
-#define SHADER_NAME CO_MMO_LIT_FS
-precision mediump float;
+// Phaser passes each picture's turn (radians, within ±2π) to the shader in
+// one number. A mirrored picture's normal map must face the other way too,
+// so its turn is sent FLIP higher and the vertex shader takes it back off.
+const FLIP = 100;
 
-struct Light { vec2 position; vec3 color; float intensity; float radius; };
-const int kMaxLights = %LIGHT_COUNT%;
+/** Reads the turn and the mirror flag out of Phaser's rotation number. */
+const ROTATION = {
+  name: 'CoMmoRotDatum',
+  replaces: 'RotDatum',
+  additions: {
+    vertexProcess: `float rotation = inTexDatum;
+    outFlipX = 1.0;
+    if (rotation > ${FLIP / 2}.0) { rotation -= ${FLIP}.0; outFlipX = -1.0; }`,
+    outVariables: 'varying float outFlipX;',
+  },
+  tags: ['LIGHTING'],
+};
 
-uniform vec4 uCamera;
-uniform vec2 uResolution;
-uniform sampler2D uMainSampler;
-uniform sampler2D uNormSampler;
-uniform vec3 uAmbientLightColor;
-uniform Light uLights[kMaxLights];
-uniform mat3 uInverseRotationMatrix;
-uniform int uLightCount;
-uniform vec3 uSunDir;
+/** Reads the normal map, mirrored with its picture; its alpha holds how much the pixel glows by itself. */
+const NORMAL = {
+  name: 'CoMmoNormalMap',
+  replaces: 'NormalMap',
+  additions: {
+    fragmentProcess: `vec4 normTex = texture2D(uNormSampler, texCoord);
+    vec3 facing = normTex.rgb * 2.0 - 1.0;
+    facing.x *= outFlipX;
+    vec3 normal = normalize(outInverseRotationMatrix * facing);`,
+  },
+  tags: ['LIGHTING'],
+};
+
+/** The light that reaches a pixel: sky, sun or moon, lamps and rim. */
+const APPLY = {
+  name: 'CoMmoLighting',
+  replaces: 'ApplyLighting',
+  additions: {
+    fragmentHeader: `uniform vec3 uSunDir;
 uniform vec3 uSunColor;
 uniform float uFill;
 uniform vec3 uRim;
-uniform float uFlipX;
 
-varying vec2 outTexCoord;
-varying float outTexId;
-varying float outTintEffect;
-varying vec4 outTint;
-
-void main ()
+vec4 coMmoLight (vec4 color, vec3 normal, float glow)
 {
-    vec4 texel = vec4(outTint.bgr * outTint.a, outTint.a);
-    vec4 texture = texture2D(uMainSampler, outTexCoord);
-    vec4 color = texture * texel;
-    if (outTintEffect == 1.0) color.rgb = mix(texture.rgb, outTint.bgr * outTint.a, texture.a);
-    else if (outTintEffect == 2.0) color = texel;
-
-    vec4 normTex = texture2D(uNormSampler, outTexCoord);
-    vec3 facing = normTex.rgb * 2.0 - 1.0;
-    facing.x *= uFlipX;
-    vec3 normal = normalize(uInverseRotationMatrix * facing);
     vec2 res = vec2(min(uResolution.x, uResolution.y)) * uCamera.w;
 
     // The sky all round, and the sun or moon on the side facing it.
@@ -74,14 +89,16 @@ void main ()
     light += uRim * edge * edge;
 
     // Crisp self-lit cores (flames, Wishstuff orbs, runes, spore-veins) packed
-    // inverted in uNormSampler.a (1.0 = matte, 0.0 = full glow), zero post-FX bloom.
-    float emissive = 1.0 - normTex.a;
-    vec3 litRgb = color.rgb * light;
-    gl_FragColor = vec4(mix(litRgb, max(litRgb, color.rgb), emissive), color.a);
-}
-`;
+    // inverted in the normal map's alpha (1.0 = matte, 0.0 = full glow), no bloom.
+    vec3 lit = color.rgb * light;
+    return vec4(mix(lit, max(lit, color.rgb), glow), color.a);
+}`,
+    fragmentProcess: 'fragColor = coMmoLight(fragColor, normal, 1.0 - normTex.a);',
+  },
+  tags: ['LIGHTING'],
+};
 
-/** The sun or moon and how much the sky lights all round, shared by every lit pipeline. */
+/** The sun or moon and how much the sky lights all round, shared by every lit batcher. */
 const sky = { sun: { dir: [0, 0, 1], color: [0, 0, 0] } as Sun, fill: 1 };
 
 /** Sets the sun or moon and the sky's all-round share for this frame. */
@@ -90,45 +107,86 @@ export function setSun(sun: Sun, fill: number): void {
   sky.fill = fill;
 }
 
-/** Light2D with the sun, the sky's fill and, for characters, a rim light. */
-export class LitPipeline extends Phaser.Renderer.WebGL.Pipelines.LightPipeline {
-  protected rim: [number, number, number] = [0, 0, 0];
-  /** -1 while drawing a picture shown mirrored, whose normal map must face the other way too. */
-  private flip = 1;
+type Quad = Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad;
 
-  constructor(game: Phaser.Game, name = LIT) {
-    super({ game, name, fragShader: FRAG } as Phaser.Types.Renderer.WebGL.WebGLPipelineConfig);
+/**
+ * Swaps our shader parts into a Phaser batcher, in the places of the parts
+ * they replace. They have names of their own, because Phaser keeps compiled
+ * shaders by the names of their parts.
+ */
+function useOurLighting(node: Quad): void {
+  for (const { replaces, ...part } of [ROTATION, NORMAL, APPLY]) {
+    // Phaser switches LIGHTING parts on and off together, so ours start in the state of the part they replace.
+    const old = node.programManager.getAddition(replaces);
+    if (!old) throw new Error(`Phaser's lighting shader has no ${replaces} part to replace`);
+    node.programManager.replaceAddition(replaces, { ...part, disable: !!old.disable } as Phaser.Types.Renderer.WebGL.ShaderAdditionConfig);
+  }
+}
+
+/** Sends the sun, sky and rim to the shader while it draws lit pictures. */
+function setLightUniforms(node: Quad, rim: readonly number[]): void {
+  if (!node.renderOptions.lighting) return;
+  const { dir, color } = sky.sun;
+  const set = node.programManager.setUniform.bind(node.programManager);
+  set('uSunDir', [dir[0], dir[1], dir[2]]);
+  set('uSunColor', [color[0], color[1], color[2]]);
+  set('uFill', sky.fill);
+  set('uRim', [rim[0], rim[1], rim[2]]);
+}
+
+const NO_RIM = [0, 0, 0];
+
+/** Pictures of scenery and buildings, lit by the sky, sun and lamps. */
+export class LitQuad extends Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad {
+  protected rim: readonly number[] = NO_RIM;
+
+  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager, name = LIT) {
+    super(manager, { name });
+    useOurLighting(this);
   }
 
-  override onRender(scene: Phaser.Scene, camera: Phaser.Cameras.Scene2D.Camera): void {
-    super.onRender(scene, camera);
-    if (!this.lightsActive) return;
-    const { dir, color } = sky.sun;
-    this.set3f('uSunDir', dir[0], dir[1], dir[2]);
-    this.set3f('uSunColor', color[0], color[1], color[2]);
-    this.set1f('uFill', sky.fill);
-    this.set3f('uRim', this.rim[0], this.rim[1], this.rim[2]);
-    this.set1f('uFlipX', this.flip);
-  }
-
-  // Light2D turns normal maps with their picture but does not mirror them, so
-  // a picture shown flipped would be lit from the wrong side.
-  override setGameObject(gameObject: Phaser.GameObjects.GameObject, frame?: Phaser.Textures.Frame): number {
-    const unit = super.setGameObject(gameObject, frame);
-    const flip = (gameObject as Phaser.GameObjects.Image).flipX ? -1 : 1;
-    if (flip !== this.flip) {
-      if (this.vertexCount > 0) this.flush();
-      this.flip = flip;
-      this.set1f('uFlipX', flip);
-    }
-    return unit;
+  override setupUniforms(drawingContext: Phaser.Renderer.WebGL.DrawingContext): void {
+    super.setupUniforms(drawingContext);
+    setLightUniforms(this, this.rim);
   }
 }
 
 /** The same, with the rim light that keeps characters readable. */
-export class LitFigurePipeline extends LitPipeline {
-  constructor(game: Phaser.Game) {
-    super(game, LIT_FIGURE);
+export class LitFigureQuad extends LitQuad {
+  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager) {
+    super(manager, LIT_FIGURE);
     this.rim = RIM_LIGHT;
   }
 }
+
+/** Tile layers (the ground), lit the same way as scenery. */
+export class LitTiles extends Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTileSprite {
+  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager) {
+    super(manager, { name: LIT_TILES });
+    useOurLighting(this);
+  }
+
+  override setupUniforms(drawingContext: Phaser.Renderer.WebGL.DrawingContext): void {
+    super.setupUniforms(drawingContext);
+    setLightUniforms(this, NO_RIM);
+  }
+}
+
+/** What Phaser's quad submitter keeps for lighting; not in its published types. */
+interface LightingOptions { _lightingOptions: { normalMapRotation: number } }
+
+/** Phaser's quad submitter, which also marks pictures shown mirrored so their normal maps turn round with them. */
+export class LitSubmitter extends Phaser.Renderer.WebGL.RenderNodes.SubmitterQuad {
+  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager) {
+    super(manager, { name: LIT_SUBMITTER });
+  }
+
+  override setRenderOptions(gameObject: Phaser.GameObjects.GameObject, normalMap?: Phaser.Renderer.WebGL.Wrappers.WebGLTextureWrapper, normalMapRotation?: number): void {
+    super.setRenderOptions(gameObject, normalMap, normalMapRotation);
+    const pic = gameObject as Phaser.GameObjects.Image;
+    if (pic.lighting && pic.flipX) (this as unknown as LightingOptions)._lightingOptions.normalMapRotation += FLIP;
+  }
+}
+
+/** The render nodes the game registers at boot. */
+export const LIT_NODES = { [LIT]: LitQuad, [LIT_FIGURE]: LitFigureQuad, [LIT_TILES]: LitTiles, [LIT_SUBMITTER]: LitSubmitter };

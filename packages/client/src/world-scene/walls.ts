@@ -46,7 +46,8 @@ export function diamondLayer(
   const tilemap = new Phaser.Tilemaps.Tilemap(scene, data);
   const tileset = tilemap.addTilesetImage(key, key, w, h, DIAMOND_PAD, DIAMOND_PAD * 2)!;
   // Phaser stands each diamond's box, not its top corner, at the tile's place.
-  return tilemap.createLayer(0, tileset, top.x - w / 2, top.y)!;
+  // A plain tile layer: Phaser's GPU layer draws only square grids.
+  return tilemap.createLayer(0, tileset, top.x - w / 2, top.y, false) as Phaser.Tilemaps.TilemapLayer;
 }
 
 /** A tile layer of the rows given, its top-left tile at world (x, y), from the tile strip `key`. */

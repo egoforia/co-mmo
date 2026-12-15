@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { motionAnchor, motionCopies, motionPose, type ArtManifest, type SceneryMotion } from '@co-mmo/shared';
+import { lightLike } from '../lights.ts';
 
 // Scenery that moves, two ways. Filmed (server scenery-clips.ts): a strip of
 // frames the size of the picture, `<asset>-clip`, plays in its place.
@@ -140,7 +141,7 @@ export function moveScenery(scene: Phaser.Scene, img: Phaser.GameObjects.Image, 
         .setDepth(img.depth + 0.001)
         .setVisible(img.visible)
         .setCrop(l * w, t * h, (r - l) * w, (b - t) * h);
-      if (img.pipeline) part.setPipeline(img.pipeline);
+      lightLike(img, part);
       parts.push({ image: part, motion, copy, seed, at: { x: img.x, y: img.y }, anchor, box: { w: (r - l) * w * img.scaleX, h: (b - t) * h * img.scaleY }, scale: img.scaleX });
       made.push(part);
     }

@@ -10,10 +10,22 @@ import { sentAlong } from './create-dock.ts';
 import { angleArt } from '@co-mmo/shared';
 
 const picked = new Set<string>();
+/** True while the shipped pictures are being put back, so a second click cannot start the same batch again. */
+let restoring = false;
 
 /** The cards in the batch now. */
 export function batched(): string[] {
   return [...picked];
+}
+
+/** Adds these cards to the batch (the older-repaints notice's "Pick them all"). */
+export function pickAll(ids: readonly string[]): void {
+  for (const id of ids) picked.add(id);
+}
+
+/** The picked pictures painted again here whose shipped picture can be put back, for free. */
+export function shippedBackIds(items: readonly ArtItem[], ids: readonly string[]): string[] {
+  return ids.filter((id) => items.find((i) => i.id === id)?.shipped);
 }
 
 /** One Up Next entry; a recolour carries its words in `ask`. */
@@ -70,7 +82,9 @@ export function batchBarHtml(items: readonly ArtItem[], ids: readonly string[]):
     : '';
   const far = farSideEntries(items, ids).length;
   const behind = far ? `<button type="button" class="quiet" data-batch="behind">Paint ${far} from behind</button>` : '';
-  return `<b>${ids.length} picked</b>${paints}${recolour}${behind}<button type="button" class="quiet" data-batch="clear">Clear</button><span class="note">Shift or Ctrl click a card to add or take it out.</span>`;
+  const back = shippedBackIds(items, ids).length;
+  const shipped = back ? `<button type="button" class="quiet" data-batch="shipped" title="Free: the pictures painted here stay in Versions"${restoring ? ' disabled' : ''}>${restoring ? 'Putting the shipped pictures back…' : `Use the shipped picture for ${back}`}</button>` : '';
+  return `<b>${ids.length} picked</b>${paints}${recolour}${behind}${shipped}<button type="button" class="quiet" data-batch="clear">Clear</button><span class="note">Shift or Ctrl click a card to add or take it out.</span>`;
 }
 
 /** Marks the batched cards on the page and draws the bar; call after the page is drawn. */
@@ -89,10 +103,17 @@ export function markBatch(main: HTMLElement): void {
 /** A click on the page: Shift or Ctrl on a card toggles it, the bar's buttons act. True when it was the batch's. */
 export function batchClick(e: MouseEvent, main: HTMLElement): boolean {
   const target = e.target as HTMLElement;
+  if (target.closest('[data-older="pick"]')) {
+    // The older-repaints notice (older-notice.ts): every card older than its shipped picture.
+    pickAll((artState.data?.items ?? []).filter((i) => i.shippedNewer).map((i) => i.id));
+    markBatch(main);
+    return true;
+  }
   const act = target.closest<HTMLButtonElement>('.batch-bar [data-batch]')?.dataset.batch;
   if (act) {
     const colours = main.querySelector<HTMLInputElement>('.batch-colours')?.value.trim() ?? '';
     if (act === 'clear') picked.clear();
+    else if (act === 'shipped') void putShippedBack();
     else if (act === 'recolour' && !colours) return toast('Write the new colours first.'), true;
     else void queueAll(act === 'review' || act === 'recolour' || act === 'behind', act === 'recolour' ? colours : undefined, act === 'behind');
     markBatch(main);
@@ -122,4 +143,29 @@ async function queueAll(review: boolean, colours?: string, behind = false): Prom
   } catch (err) {
     toast((err as Error).message);
   }
+}
+
+/** Puts the shipped picture back for every picked picture painted again here; each one painted here is kept in its Versions. */
+async function putShippedBack(): Promise<void> {
+  if (restoring) return;
+  const ids = shippedBackIds(artState.data?.items ?? [], batched());
+  let done = 0;
+  restoring = true;
+  try {
+    for (const asset of ids) {
+      try {
+        // The picture the Owner saw when picking it: the server refuses if another was painted since.
+        const seen = artState.data?.items.find((i) => i.id === asset)?.url;
+        await api('art/restore', 'POST', { asset, version: 'shipped', ...(seen ? { picked: seen } : {}) });
+        picked.delete(asset);
+        done++;
+      } catch (err) {
+        toast(`${asset}: ${(err as Error).message}`);
+      }
+    }
+  } finally {
+    restoring = false;
+  }
+  toast(done === ids.length ? `The shipped picture is back for ${done}. Yours are kept in Versions.` : `The shipped picture is back for ${done} of ${ids.length}.`);
+  artState.ctx.rerender(true);
 }

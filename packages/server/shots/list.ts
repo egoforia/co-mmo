@@ -935,6 +935,28 @@ export const SHOTS: Shot[] = [
     mustSee: ['an Objects section in the Inspector with the shrine picture', 'name chips: crystal, shrine arch, candle ×2, stone steps', 'crystal with a Hide button (free), the others with Paint out', 'a dashed "moss hidden" chip with Show', 'the two candle boxes outlined in gold, the others faded', '"Found by gemini-3.8-flash"'],
   },
   {
+    name: 'art-studio-older-repaints',
+    about: 'The Paint workspace when pictures painted on the laptop are older than the ones the game ships now (as found on 2026-12-14), after "Pick all" in the notice over the cards: the cards flagged, and the batch bar offering the shipped pictures back.',
+    page: '/art-studio.html#art/items/Craft%20tools',
+    ready: '.asset-list button',
+    open: async (page) => {
+      // The shot server paints nothing and has no git dates, so three craft tools are answered as repaints older than their shipped pictures, as on the laptop, and one walk.
+      const older = ['item-tool-smithing', 'item-tool-tailoring', 'item-tool-fletching'];
+      await page.route((url) => url.pathname === '/api/admin/art', async (route) => {
+        const body = (await (await route.fetch()).json()) as { items: { id: string }[]; olderRepaints?: unknown[] };
+        for (const i of body.items) if (older.includes(i.id)) Object.assign(i, { url: `/art/${i.id}.png`, source: 'redone', shipped: { url: `/art/${i.id}.png` }, shippedNewer: true, repaintable: true, standIn: undefined });
+        body.olderRepaints = [...older.map((id) => ({ id, kind: 'item', paintedAt: Date.parse('2026-11-12'), shippedAt: Date.parse('2026-12-01') })), { id: 'bramble-ursine-walk-front-left', kind: 'walk', paintedAt: Date.parse('2026-11-05'), shippedAt: Date.parse('2026-12-01') }];
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.older-notice');
+      await page.click('.older-notice [data-older="pick"]');
+      await page.waitForSelector('.batch-bar [data-batch="shipped"]');
+      await page.evaluate(() => document.querySelector('.art-item[data-batched]')?.scrollIntoView({ block: 'start' }));
+    },
+    mustSee: ['the smithing, tailoring and fletching tool cards with a red "older than shipped" badge, marked as picked', 'a batch bar along the bottom with "3 picked" and "Use the shipped picture for 3"'],
+  },
+  {
     name: 'art-studio-palette',
     about: "The Inspector's Palette section for the Sanctum shrine: its main colours, two picked and turned round the hue wheel, the picture beside the code preview, and the repaint button the preview guides.",
     page: '/art-studio.html#art/canvas?asset=sanctum-shrine',

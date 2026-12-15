@@ -20,8 +20,8 @@ describe('asking people questions', () => {
     region.handle('a', { t: 'interact' });
     const talk = of(conn, 'dialogue').at(-1)!;
     expect(talk.role).toBe('Night-blooming saguaro sage · The Oasis, Mirage Desert');
-    expect(talk.topics!.map((t) => t.id)).toEqual(['self', 'sun-king']);
-    expect(talk.topics![1]!.tale).toEqual({ title: TALES['sun-king']!.title, heard: 0, of: tellingsOf('sun-king').length });
+    expect(talk.topics!.map((t) => t.id)).toEqual(['self', 'oasis', 'sun-king']);
+    expect(talk.topics![2]!.tale).toEqual({ title: TALES['sun-king']!.title, heard: 0, of: tellingsOf('sun-king').length });
   });
 
   it('answers, writes the passage down once, and opens its follow-ups first', () => {
@@ -31,7 +31,7 @@ describe('asking people questions', () => {
     expect(said.asked).toBe('sun-king');
     expect(said.text).toBe(LORE['cactus-elder']!.topics.find((t) => t.id === 'sun-king')!.says);
     expect(said.note).toMatch(/^A telling of The Sun King's Wish, 1 of \d+ heard\./);
-    expect(said.topics!.map((t) => [t.id, !!t.heard])).toEqual([['tomb', false], ['self', false], ['sun-king', true]]);
+    expect(said.topics!.map((t) => [t.id, !!t.heard])).toEqual([['tomb', false], ['self', false], ['oasis', false], ['sun-king', true]]);
     expect(me().heard).toEqual(['cactus-elder:sun-king']);
     region.handle('a', { t: 'askNpc', npc: 'cactus-elder', topic: 'sun-king' });
     expect(me().heard).toEqual(['cactus-elder:sun-king']);

@@ -27,7 +27,7 @@ describe('pictures painted here that hide a newer shipped one', () => {
     expect(html).toContain('Pick it for the batch');
     expect(html).toContain('1 walk or other picture without a card');
     expect(html).toContain('data-older="walks">Use the shipped walk<');
-    expect(olderWalks(list)).toEqual([{ id: 'bramble-ursine-walk-front-left', walker: 'bramble-ursine', direction: 'front-left' }]);
+    expect(olderWalks(list)).toEqual([{ id: 'bramble-ursine-walk-front-left', walker: 'bramble-ursine', direction: 'front-left', paintedAt: 1 }]);
     expect(html).toContain('bramble-ursine-walk-front-left');
     expect(olderNoticeHtml({ id: 'animate' }, items, list)).toContain('older-notice');
     expect(olderNoticeHtml({ id: 'sound' }, items, list)).toBe('');

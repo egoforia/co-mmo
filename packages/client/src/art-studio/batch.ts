@@ -175,7 +175,7 @@ async function putShippedBack(): Promise<void> {
   artState.ctx.rerender(true);
 }
 
-/** Puts the shipped walk back for every walk painted here before the game shipped a newer one (older-notice.ts); each one painted here is kept in its versions. */
+/** Puts the shipped walk back for every walk painted here before the game shipped a newer one (older-notice.ts); each one painted here is kept in its versions, and one painted again since the list was read is left alone. */
 async function putShippedWalksBack(): Promise<void> {
   if (restoring) return;
   const data = artState.data;
@@ -185,7 +185,7 @@ async function putShippedWalksBack(): Promise<void> {
   try {
     for (const w of walks) {
       try {
-        await api('art/restore-walk', 'POST', { walker: w.walker, direction: w.direction, version: 'shipped' });
+        await api('art/restore-walk', 'POST', { walker: w.walker, direction: w.direction, version: 'shipped', paintedAt: w.paintedAt });
         done++;
       } catch (err) {
         toast(`${w.id}: ${(err as Error).message}`);

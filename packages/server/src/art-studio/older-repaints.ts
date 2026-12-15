@@ -101,3 +101,12 @@ export function pickedIsStale(now: ArtEntry | undefined, picked: string | undefi
   if (!picked || !now || `/${now.file}` === picked) return undefined;
   return 'That picture was painted again since you picked it. Look at the new one first.';
 }
+
+/** Why a walk was not put back as asked, in the Owner's words (WalkPainter.restore and restoreShipped). */
+export const WALK_NOT_BACK = {
+  gone: 'That earlier walk is not there any more.',
+  none: 'That walk already is the one the game ships.',
+  changed: 'That walk was made again since you looked, so it was left as it is. Look again and choose.',
+  unkept: 'That walk could not be put aside in its versions, so it was left as it is.',
+  unshipped: 'No walk ships with the game that way, so there is nothing to switch back to.',
+} as const;

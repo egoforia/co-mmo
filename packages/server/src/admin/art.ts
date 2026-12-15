@@ -162,7 +162,7 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
         return json(res, 200, { ok: true }), true;
       }
       if (route === 'art/restore-walk' && method === 'POST') {
-        await ctx.art.restoreWalk(String(body?.walker ?? ''), String(body?.direction ?? ''), String(body?.version ?? ''));
+        await ctx.art.restoreWalk(String(body?.walker ?? ''), String(body?.direction ?? ''), String(body?.version ?? ''), typeof body?.paintedAt === 'number' ? body.paintedAt : undefined);
         return json(res, 200, { ok: true }), true;
       }
       if (route === 'art/view' && method === 'POST') {

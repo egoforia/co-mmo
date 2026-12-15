@@ -18,10 +18,10 @@ export function olderSplit(items: readonly Pick<ArtItem, 'id' | 'shippedNewer'>[
 }
 
 /** The older pictures that are walk strips, each with its walker and way, for "Use the shipped walks". */
-export function olderWalks(others: readonly OlderRepaint[]): { id: string; walker: string; direction: string }[] {
+export function olderWalks(others: readonly OlderRepaint[]): { id: string; walker: string; direction: string; paintedAt: number }[] {
   return others.flatMap((o) => {
     const m = movingArt(o.id);
-    return m?.noun === 'walk' ? [{ id: o.id, walker: m.look, direction: m.facing }] : [];
+    return m?.noun === 'walk' ? [{ id: o.id, walker: m.look, direction: m.facing, paintedAt: o.paintedAt }] : [];
   });
 }
 

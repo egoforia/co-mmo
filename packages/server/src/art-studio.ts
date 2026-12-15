@@ -59,7 +59,7 @@ import { estimateImageUsd, imageUsd } from './assets/wish-art.ts';
 import type { BudgetState } from './budget.ts';
 import { fitNormalMap, normalMapId } from './normal-painter.ts';
 import { watched } from './paint-queue.ts';
-import { flagOlder, pickedIsStale, repaintEntry, restoreTarget } from './art-studio/older-repaints.ts';
+import { flagOlder, pickedIsStale, repaintEntry, restoreTarget, WALK_NOT_BACK } from './art-studio/older-repaints.ts';
 import type { PaintRequest } from './paint-requests.ts';
 import type { ArtUse } from './settings.ts';
 import type { SoundItem } from './sound-maker.ts';
@@ -528,13 +528,14 @@ export class ArtStudio {
     } else await this.options.buildings.touch(asset);
   }
 
-  /** Puts a walk in one direction back as it was in an earlier version, for free. */
-  async restoreWalk(walkerId: string, direction: string, version: string): Promise<void> {
+  /** Puts a walk in one direction back as it was in an earlier version, or as shipped (only where one ships), for free. */
+  async restoreWalk(walkerId: string, direction: string, version: string, paintedAt?: number): Promise<void> {
     this.invalidateOverview();
     const found = this.catalog.walkerList().find((w) => w.id === walkerId);
     if (!found) throw new ArtRequestError('There is nothing by that name that walks.');
     const facing = this.catalog.facing(direction);
-    if (!(await (version === 'shipped' ? this.options.walks.restoreShipped(found, facing) : this.options.walks.restore(found, facing, version)))) throw new ArtRequestError('That earlier walk is not there any more.');
+    const back = version !== 'shipped' ? ((await this.options.walks.restore(found, facing, version)) ? 'done' : 'gone') : (await this.options.shipped())[walkArt(found.id, facing)] ? await this.options.walks.restoreShipped(found, facing, paintedAt) : 'unshipped';
+    if (back !== 'done') throw new ArtRequestError(WALK_NOT_BACK[back]);
   }
 
   /** Puts an earlier standing picture back in one direction, for free; its walk clip is not made again. */

@@ -140,6 +140,8 @@ export class AssetBrowser {
     const lands = [...new Set(this.assets.map((a) => a.land).filter((l): l is string => !!l))].sort();
     const f = this.filter;
     const olderCount = this.assets.filter((a) => a.older).length;
+    // Once the last out-of-date picture is put right the choice goes, so the list stops filtering by it.
+    if (!olderCount && f.status === 'older') f.status = 'all';
     const option = (value: string, label: string, on: string) => `<option value="${escapeHtml(value)}"${value === on ? ' selected' : ''}>${escapeHtml(label)}</option>`;
     this.el.innerHTML = `
       <h2 class="dock-title">Assets</h2>

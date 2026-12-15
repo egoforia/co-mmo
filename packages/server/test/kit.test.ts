@@ -374,7 +374,7 @@ describe('people from the world editor', () => {
     besideNpc(region, 'a', 'e1:person');
     region.handle('a', { t: 'interact' });
     expect(of(conn, 'dialogue').at(-1)).toMatchObject({ offer: { quest: 'e2:quest', title: 'Crabs Again' } });
-    expect(of(conn, 'dialogue').at(-1)!.text).toContain('The crabs are back.');
+    expect(of(conn, 'dialogue').at(-1)!.offer?.words).toContain('The crabs are back.');
     region.handle('a', { t: 'accept', quest: 'e2:quest' });
     expect(region.character('a')!.quests.map((q) => q.id)).toContain('e2:quest');
   });

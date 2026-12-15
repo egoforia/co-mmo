@@ -10,6 +10,7 @@ import {
   xpToNext,
   type Character,
   type DialogueMessage,
+  type NpcState,
   type OwnerEntry,
   type ShopDef,
   type EquipSlot,
@@ -211,6 +212,11 @@ export class RpgUi {
   /** Shows what someone near the player says (dialogue/dialogue.ts). */
   showDialogue(d: DialogueMessage): void {
     this.dialogue.show(d);
+  }
+
+  /** Ends the talk once the player walks away from who they talk to (each snapshot). */
+  followTalk(npcs: readonly NpcState[], me: { x: number; y: number }): void {
+    this.dialogue.follow(npcs, me);
   }
 
   private onKey(e: KeyboardEvent): void {

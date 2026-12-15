@@ -1,6 +1,7 @@
 // Drawing regions, distance-streamed ground chunks, landmarks, stairs, lamps,
 // kit houses, and multi-storey cutaway visibility.
 
+import { UI_FONT } from '../fonts.ts';
 import Phaser from 'phaser';
 import {
   angleShown,
@@ -427,7 +428,7 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
       }
       const arrow = isUp ? '▲' : '▼';
       const label = scene.add.text(at.x, at.y - lift - T * 0.75, `${arrow} ${stairsLabel(s, floor)}`, {
-        fontFamily: 'sans-serif',
+        fontFamily: UI_FONT,
         fontSize: '18px',
         fontStyle: 'bold',
         color: isUp ? '#ffd359' : '#8ee8f5',

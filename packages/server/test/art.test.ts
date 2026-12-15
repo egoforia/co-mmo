@@ -140,10 +140,19 @@ describe('the Art tab', () => {
     expect((await item()).versions).toHaveLength(2);
     expect((await api(base, '/api/admin/art/restore', owner.token, 'POST', { asset: 'sanctum-rock', version: 'nope' })).body.message).toMatch(/not there/);
 
-    expect((await api(base, '/api/admin/art/restore', owner.token, 'POST', { asset: 'sanctum-rock', version: 'shipped' })).status).toBe(200);
+    // A batch names the picture the Owner saw: one painted since is not replaced.
+    expect((await api(base, '/api/admin/art/restore', owner.token, 'POST', { asset: 'sanctum-rock', version: 'shipped', picked: '/wished-art/redone/sanctum-rock.png?v=old' })).body.message).toMatch(/painted again since you picked it/);
+    expect((await api(base, '/api/admin/art/restore', owner.token, 'POST', { asset: 'sanctum-rock', version: 'shipped', picked: (await item()).url })).status).toBe(200);
     expect(await item()).toMatchObject({ source: 'shipped' });
     const { body: art } = await api(base, '/api/art', owner.token);
     expect(art['sanctum-rock']).toBeUndefined();
+
+    // And back again: a repaint put aside when the shipped picture came back is shown again (the older-repaints batch says so).
+    const aside = (await item()).versions as { id: string }[];
+    const second = aside.find((v) => v.id !== after.versions[0].id)!;
+    expect((await api(base, '/api/admin/art/restore', owner.token, 'POST', { asset: 'sanctum-rock', version: second.id })).status).toBe(200);
+    expect(await item()).toMatchObject({ source: 'redone', shippedBack: true });
+    expect((await api(base, '/api/art', owner.token)).body['sanctum-rock']).toMatchObject({ file: expect.stringMatching(/^wished-art\/redone\/sanctum-rock\.png\?v=/), redone: expect.any(Number) });
   }, 30_000);
 
   it('paints a normal map for a picture from the picture itself, serves it beside it, and goes back to the worked-out one', async () => {

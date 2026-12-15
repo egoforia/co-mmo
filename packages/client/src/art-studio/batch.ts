@@ -10,6 +10,8 @@ import { sentAlong } from './create-dock.ts';
 import { angleArt } from '@co-mmo/shared';
 
 const picked = new Set<string>();
+/** True while the shipped pictures are being put back, so a second click cannot start the same batch again. */
+let restoring = false;
 
 /** The cards in the batch now. */
 export function batched(): string[] {
@@ -81,7 +83,7 @@ export function batchBarHtml(items: readonly ArtItem[], ids: readonly string[]):
   const far = farSideEntries(items, ids).length;
   const behind = far ? `<button type="button" class="quiet" data-batch="behind">Paint ${far} from behind</button>` : '';
   const back = shippedBackIds(items, ids).length;
-  const shipped = back ? `<button type="button" class="quiet" data-batch="shipped" title="Free: the pictures painted here stay in Versions">Use the shipped picture for ${back}</button>` : '';
+  const shipped = back ? `<button type="button" class="quiet" data-batch="shipped" title="Free: the pictures painted here stay in Versions"${restoring ? ' disabled' : ''}>${restoring ? 'Putting the shipped pictures back…' : `Use the shipped picture for ${back}`}</button>` : '';
   return `<b>${ids.length} picked</b>${paints}${recolour}${behind}${shipped}<button type="button" class="quiet" data-batch="clear">Clear</button><span class="note">Shift or Ctrl click a card to add or take it out.</span>`;
 }
 
@@ -145,16 +147,24 @@ async function queueAll(review: boolean, colours?: string, behind = false): Prom
 
 /** Puts the shipped picture back for every picked picture painted again here; each one painted here is kept in its Versions. */
 async function putShippedBack(): Promise<void> {
+  if (restoring) return;
   const ids = shippedBackIds(artState.data?.items ?? [], batched());
   let done = 0;
-  for (const asset of ids) {
-    try {
-      await api('art/restore', 'POST', { asset, version: 'shipped' });
-      picked.delete(asset);
-      done++;
-    } catch (err) {
-      toast(`${asset}: ${(err as Error).message}`);
+  restoring = true;
+  try {
+    for (const asset of ids) {
+      try {
+        // The picture the Owner saw when picking it: the server refuses if another was painted since.
+        const seen = artState.data?.items.find((i) => i.id === asset)?.url;
+        await api('art/restore', 'POST', { asset, version: 'shipped', ...(seen ? { picked: seen } : {}) });
+        picked.delete(asset);
+        done++;
+      } catch (err) {
+        toast(`${asset}: ${(err as Error).message}`);
+      }
     }
+  } finally {
+    restoring = false;
   }
   toast(done === ids.length ? `The shipped picture is back for ${done}. Yours are kept in Versions.` : `The shipped picture is back for ${done} of ${ids.length}.`);
   artState.ctx.rerender(true);

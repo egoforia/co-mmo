@@ -59,7 +59,7 @@ import { estimateImageUsd, imageUsd } from './assets/wish-art.ts';
 import type { BudgetState } from './budget.ts';
 import { fitNormalMap, normalMapId } from './normal-painter.ts';
 import { watched } from './paint-queue.ts';
-import { flagOlder } from './art-studio/older-repaints.ts';
+import { flagOlder, pickedIsStale, repaintEntry, restoreTarget } from './art-studio/older-repaints.ts';
 import type { PaintRequest } from './paint-requests.ts';
 import type { ArtUse } from './settings.ts';
 import type { SoundItem } from './sound-maker.ts';
@@ -498,11 +498,13 @@ export class ArtStudio {
    * Puts an earlier version of a picture back, or with `version` "shipped"
    * the picture that shipped with the game. The one it replaces is kept.
    */
-  async restore(asset: string, version: string): Promise<void> {
+  async restore(asset: string, version: string, picked?: string): Promise<void> {
     this.invalidateOverview();
     if (version === 'shipped') {
       if (!(await this.options.shipped())[asset]) throw new ArtRequestError('That picture did not ship with the game.');
       await this.load();
+      const stale = pickedIsStale(this.redone[asset], picked);
+      if (stale) throw new ArtRequestError(stale);
       const file = await this.catalog.currentFile(asset);
       if (file) await this.history.keep(asset, file, await this.catalog.recipeOf(asset));
       await this.options.recipes.forget(asset);
@@ -514,12 +516,14 @@ export class ArtStudio {
       }
       return;
     }
-    const file = await this.catalog.currentFile(asset);
+    const current = await this.catalog.currentFile(asset);
+    const shipped = current || asset.includes(':') ? undefined : (await this.options.shipped())[asset];
+    const file = await restoreTarget(asset, current, shipped, this.redoneDir);
     if (!file || !(await this.history.restore(asset, version, file, await this.catalog.recipeOf(asset)))) throw new ArtRequestError('That earlier version is not there any more.');
     const [wishId, pictureId] = asset.includes(':') ? asset.split(':', 2) : [];
     if (wishId && pictureId) this.options.wishes.touchArt(wishId, pictureId);
-    else if (this.redone[asset]) {
-      this.redone[asset] = { ...this.redone[asset]!, file: `${this.redone[asset]!.file.split('?')[0]}?v=${Date.now().toString(36)}`, redone: Date.now() };
+    else if (shipped || this.redone[asset]) {
+      this.redone[asset] = shipped ? await repaintEntry(asset, shipped, file) : { ...this.redone[asset]!, file: `${this.redone[asset]!.file.split('?')[0]}?v=${Date.now().toString(36)}`, redone: Date.now() };
       await this.saveRedone();
     } else await this.options.buildings.touch(asset);
   }

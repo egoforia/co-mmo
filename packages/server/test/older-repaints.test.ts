@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ArtManifest } from '@co-mmo/shared';
-import { flagOlder, lastChanges, olderRepaints, shippedChanges } from '../src/art-studio/older-repaints.ts';
+import { flagOlder, lastChanges, olderRepaints, pickedIsStale, shippedChanges } from '../src/art-studio/older-repaints.ts';
 import type { ArtItem } from '../src/art-studio/types.ts';
 
 const DAY = 86_400_000;
@@ -51,5 +51,13 @@ describe('pictures painted here that are older than the shipped ones', () => {
     expect(asked).toBe(2);
     expect(await shippedChanges('/game/public', async () => 'true\n')()).toEqual({});
     expect(await shippedChanges('/game/public', () => Promise.reject(new Error('no git')))()).toEqual({});
+  });
+
+  it('refuses to put the shipped picture over a repaint painted after the Owner picked it', () => {
+    const now = { file: 'wished-art/redone/hollow-mycelid.png?v=b', kind: 'monster', width: 128, height: 128, redone: 2 };
+    expect(pickedIsStale(now, '/wished-art/redone/hollow-mycelid.png?v=b')).toBeUndefined();
+    expect(pickedIsStale(now, '/wished-art/redone/hollow-mycelid.png?v=a')).toMatch(/painted again since you picked it/);
+    expect(pickedIsStale(now, undefined)).toBeUndefined();
+    expect(pickedIsStale(undefined, '/wished-art/redone/hollow-mycelid.png?v=a')).toBeUndefined();
   });
 });

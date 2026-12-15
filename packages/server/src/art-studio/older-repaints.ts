@@ -1,7 +1,10 @@
 import { execFile } from 'node:child_process';
+import { mkdir, rm } from 'node:fs/promises';
+import { resolve } from 'node:path';
 import { promisify } from 'node:util';
-import type { ArtManifest, OlderRepaint } from '@co-mmo/shared';
-import type { ArtItem } from './types.ts';
+import type { ArtEntry, ArtManifest, OlderRepaint } from '@co-mmo/shared';
+import sharp from 'sharp';
+import { REDONE_ART_PATH, type ArtItem } from './types.ts';
 
 // Pictures painted again here win over the ones that ship with the game, for
 // good. When the game later ships a new picture of the same thing (Style
@@ -65,4 +68,36 @@ export function flagOlder(items: ArtItem[], shipped: ArtManifest, painted: ArtMa
   const ids = new Set(older.map((o) => o.id));
   for (const item of items) if (ids.has(item.id) && item.shippedBack) item.shippedNewer = true;
   return older;
+}
+
+/**
+ * Where an earlier version is put back: the picture's own file, or, for a
+ * game picture showing its shipped one again (after "Use the shipped
+ * picture"), a fresh file in `redoneDir`, so a repaint kept in Versions can
+ * be brought back. Any old file there was put aside when the shipped one came
+ * back, so it is cleared first and not kept twice.
+ */
+export async function restoreTarget(asset: string, current: string | undefined, shipped: ArtEntry | undefined, redoneDir: string): Promise<string | undefined> {
+  if (current || !shipped) return current;
+  const file = resolve(redoneDir, `${asset}.png`);
+  await rm(file, { force: true });
+  await mkdir(redoneDir, { recursive: true });
+  return file;
+}
+
+/** The entry that shows a repaint brought back over its shipped picture, as saveEdit keeps one. */
+export async function repaintEntry(asset: string, shipped: ArtEntry, file: string): Promise<ArtEntry> {
+  const { width = shipped.width, height = shipped.height } = await sharp(file).metadata();
+  return { ...shipped, file: `${REDONE_ART_PATH}/${asset}.png?v=${Date.now().toString(36)}`, width, height, redone: Date.now() };
+}
+
+/**
+ * Why the shipped picture must not replace this repaint now: the Owner picked
+ * the one served from `picked`, and another was painted since (a paint that
+ * finished while a batch ran, or a request sent again). Nothing when it is
+ * the same, or when no pick was named.
+ */
+export function pickedIsStale(now: ArtEntry | undefined, picked: string | undefined): string | undefined {
+  if (!picked || !now || `/${now.file}` === picked) return undefined;
+  return 'That picture was painted again since you picked it. Look at the new one first.';
 }

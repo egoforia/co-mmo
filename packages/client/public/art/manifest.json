@@ -280,8 +280,8 @@
   "desert-oasis": {
     "file": "art/desert-oasis.png",
     "kind": "tile",
-    "width": 128,
-    "height": 128
+    "width": 1024,
+    "height": 1024
   },
   "desert-obelisk": {
     "file": "art/desert-obelisk.png",
@@ -975,8 +975,8 @@
   "frostpeak-water": {
     "file": "art/frostpeak-water.png",
     "kind": "tile",
-    "width": 128,
-    "height": 128
+    "width": 1024,
+    "height": 1024
   },
   "frostpeak-whiteledge-house-door": {
     "file": "art/frostpeak-whiteledge-house-door.png",
@@ -1992,8 +1992,8 @@
   "murkmire-swamp-water": {
     "file": "art/murkmire-swamp-water.png",
     "kind": "tile",
-    "width": 128,
-    "height": 128
+    "width": 1024,
+    "height": 1024
   },
   "mushroom-hollow-ground": {
     "file": "art/mushroom-hollow-ground.png",
@@ -2022,8 +2022,8 @@
   "mushroom-hollow-water": {
     "file": "art/mushroom-hollow-water.png",
     "kind": "tile",
-    "width": 128,
-    "height": 128
+    "width": 1024,
+    "height": 1024
   },
   "ramp-earth-2-away": {
     "file": "art/ramp-earth-2-away.png",
@@ -2707,8 +2707,8 @@
   "shore-sea": {
     "file": "art/shore-sea.png",
     "kind": "tile",
-    "width": 128,
-    "height": 128
+    "width": 1024,
+    "height": 1024
   },
   "shore-sea-cave-door": {
     "file": "art/shore-sea-cave-door.png",
@@ -4333,8 +4333,8 @@
   "verdant-meadows-water": {
     "file": "art/verdant-meadows-water.png",
     "kind": "tile",
-    "width": 128,
-    "height": 128
+    "width": 1024,
+    "height": 1024
   },
   "woods-bark-golem": {
     "file": "art/woods-bark-golem.png",

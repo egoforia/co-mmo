@@ -5,26 +5,27 @@
     "name": "Oasis water",
     "kind": "tile",
     "biome": "mirage-desert",
-    "silhouetteHook": "clear jade-turquoise oasis water with gentle shimmer",
+    "span": 8,
+    "silhouetteHook": "deep obsidian-jade desert oasis spring water with faint softly feathered underwater teal current veils and subtle murky mineral depth",
     "body": "flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point",
-    "centerCrop": 0.5,
+    "water": true,
     "materials": [
-      "water"
+      "sacred oasis water"
     ],
     "colors": {
-      "main": "jade turquoise",
-      "secondary": "deep teal",
-      "accent": "warm gold glints"
+      "main": "deep obsidian-jade (#183d3b)",
+      "secondary": "abyssal mineral teal (#142d33), almost the same lightness"
     },
     "details": [
-      "soft ripple strokes evenly spread"
+      "faint softly feathered underwater current veils dissolving smoothly into dark oasis water",
+      "no glint dots, no shimmer specks, nothing floating on it, very low contrast"
     ],
-    "mood": "cool, inviting"
+    "mood": "hushed, sacred, nocturnal, still"
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Mirage Desert. Palette leans on its key colours; light tint and mood of Mirage Desert.\nSubject: Oasis water (tile). Most recognisable feature: clear jade-turquoise oasis water with gentle shimmer. Body and shape: flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point. Materials: water. Colours: main jade turquoise, secondary deep teal, small accent of warm gold glints. Details: soft ripple strokes evenly spread. Mood: cool, inviting.\nAvoid: photorealistic, 3D render, anime cel shading, vector art, flat design, thick black outlines, pure black, pure white, harsh contrast, neon, lens flare, blur, noise, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.",
-  "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
-  "styleVersion": 2,
+  "prompt": "Stylised luminous dark-fantasy game art (\"Twilight Mythic\"), light-neutral, painted as deep calm water seen straight from above.\nSoftly graded translucent liquid depth, never flat cutout shapes or crisp-edged ribbons: subtle murky tonal shifts and faint feathered submerged current veils blend smoothly into the dark body with no hard borders, outlines, facets or surface noise.\nNO BAKED LIGHTING: all tonal shifts belong to the water's own depth and current, with no sun glare, specular highlight, sky reflection, cast shadow, glow or vignette; keep values above pure black (L >= 24). Zero humans. No writing anywhere.\nA water texture tile: deep calm open water seen from directly above, as if cut from the middle of a large dark lake or mill race at night, filling the entire square frame edge to edge.\nNo shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.\nDark water, as a mill race, slow river or murky bog at night: one deep muted body colour with broad, barely perceptible deeper hollows and a few faint, wispy, softly feathered underwater current or silt drifts all flowing gently the same way, only a shade apart and dissolving smoothly into the dark water with zero sharp edges. Calm and quiet across the whole surface, with no scattered dots, flecks or ripple lattice.\nA different colour or darkness from the land of its biome (such as muted slate-teal, deep blue or murky bog-green) so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.\nBiome: Mirage Desert. Palette leans on its key colours and the mood of Mirage Desert; keep this surface's own darkness.\nSubject: Oasis water (tile). Most recognisable feature: deep obsidian-jade desert oasis spring water with faint softly feathered underwater teal current veils and subtle murky mineral depth. Body and shape: flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point. Materials: sacred oasis water. Colours: main deep obsidian-jade (#183d3b), secondary abyssal mineral teal (#142d33), almost the same lightness. Details: faint softly feathered underwater current veils dissolving smoothly into dark oasis water; no glint dots, no shimmer specks, nothing floating on it, very low contrast. Mood: hushed, sacred, nocturnal, still.\nDarkness: a very dark surface, about 20% of the way from black to white, as dark as its main colour #183d3b; the lightest shapes stay close to it. Keep it this dark whatever the light or mood of its biome.\nAvoid: hard edges, crisp cutouts, flat vector shapes, posterized blobs, camouflage pattern, marbling, oil slick, toothpaste ribbons, wavy stripes, cel shading, outlines, facets, polygonal shards, stained glass, cobbles, grid, floating dots, confetti specks, glitter, fine high-contrast noise, photo water, raised block, diamond shape, floating island, tile sides, perspective horizon, shoreline, sand bank, foam, ripple rings, whirlpool, reflections, sun glare, specular highlights, caustics, cast shadow, glow, vignette, pure black, pure white, neon, saturated bright blue, text, letters, watermark, border.",
+  "provider": "ide-subagent",
+  "model": "image-generator",
+  "styleVersion": 4,
   "mimeType": "image/png",
-  "createdAt": "2026-10-14T18:32:06.500Z"
+  "createdAt": "2026-12-14T20:19:47.777Z"
 }

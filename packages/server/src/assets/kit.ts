@@ -35,13 +35,13 @@ export const BIOME_KIT: KitAsset[] = [
   },
   {
     id: 'sanctum-pond', name: 'Sanctum pond water', kind: 'tile', biome: 'sanctum',
-    // One picture over 8x8 tiles, uncropped, so its long currents run on from tile to tile (Sanctum water round 1, try 1).
+    // One picture over 8x8 tiles, uncropped, with softly feathered submerged current veils and no static glint pellets.
     span: 8,
-    silhouetteHook: 'dark cool slate-teal sacred water with a few long soft current streaks and sparse cyan wishstuff glints',
+    silhouetteHook: 'deep still slate-teal sacred water with faint softly feathered submerged current veils and subtle murky depth',
     body: OPEN_WATER, water: true,
     materials: ['sacred dark water'],
-    colors: { main: 'dark cool slate-teal (#203e4d)', secondary: 'a barely darker slate-blue (#1e3b49), almost the same lightness', accent: 'sparse cyan wishstuff glints' },
-    details: ['three to five long soft current streaks, very low contrast'], mood: 'still, solemn, sacred',
+    colors: { main: 'dark cool slate-teal (#203e4d)', secondary: 'a barely darker slate-blue (#1e3b49), almost the same lightness' },
+    details: ['faint softly feathered current veils dissolving smoothly into dark water', 'nothing floating on it, very low contrast'], mood: 'still, solemn, sacred',
   },
   {
     id: 'sanctum-blossom-tree-a', name: 'Blossom tree', kind: 'prop', biome: 'sanctum', references: ['sanctum-shrine', 'sanctum-pilgrim'],
@@ -79,11 +79,11 @@ export const BIOME_KIT: KitAsset[] = [
   },
   {
     id: 'woods-pool', name: 'Dark forest pool water', kind: 'tile', biome: 'whispering-woods',
-    // One picture over 8x8 tiles, uncropped, so its long currents run on from tile to tile (Woods water round 2, try 3).
+    // One picture over 8x8 tiles, uncropped, with softly feathered submerged forest-stream veils and no static firefly glint dots.
     span: 8,
-    silhouetteHook: 'dark cool slate-teal forest water with a few long soft current streaks and firefly glints', body: OPEN_WATER, water: true,
-    materials: ['dark forest water'], colors: { main: 'dark cool slate-teal (#1e3a4a)', secondary: 'a barely darker slate-blue (#1c3746), almost the same lightness', accent: 'warm amber firefly glints' },
-    details: ['three to five long soft current streaks, very low contrast'], mood: 'hushed, mysterious',
+    silhouetteHook: 'deep still pine-slate-teal forest pool water with faint softly feathered underwater current veils and murky woodland depth', body: OPEN_WATER, water: true,
+    materials: ['dark forest water'], colors: { main: 'deep pine-slate-teal (#1b3844)', secondary: 'murky nocturnal forest slate-blue (#18323e), almost the same lightness' },
+    details: ['faint softly feathered underwater current veils dissolving smoothly into dark forest water', 'no firefly dots, no leaves, nothing floating on it, very low contrast'], mood: 'hushed, mysterious, ancient, still',
   },
   {
     id: 'woods-tree-a', name: 'Twisting forest tree', kind: 'prop', biome: 'whispering-woods', references: ['woods-tree-house', 'woods-mushroom'],
@@ -106,9 +106,11 @@ export const BIOME_KIT: KitAsset[] = [
   // Sunlit Shore
   {
     id: 'shore-sea', name: 'Shallow sea water', kind: 'tile', biome: 'sunlit-shore',
-    silhouetteHook: 'deep nocturnal teal-indigo sea water with long soft swell streaks and a few bioluminescent cyan glints', body: OPEN_WATER, centerCrop: 0.5, water: true,
-    materials: ['abyssal sea water'], colors: { main: 'deep abyssal teal (#183b4a)', secondary: 'midnight ocean slate (#1f2d42)', accent: 'bioluminescent cyan glints (#5ef2e4)' },
-    details: ['three to five long soft swell streaks, very low contrast'], mood: 'nocturnal, oceanic, luminous',
+    // One picture over 8x8 tiles, uncropped, with softly feathered submerged ocean swell veils and no static glint pellets.
+    span: 8,
+    silhouetteHook: 'deep nocturnal ocean teal-slate sea water with faint softly feathered underwater swell veils and subtle abyssal depth', body: OPEN_WATER, water: true,
+    materials: ['abyssal sea water'], colors: { main: 'deep abyssal ocean teal (#183b4a)', secondary: 'midnight ocean slate-blue (#1f2d42), almost the same lightness' },
+    details: ['faint softly feathered underwater swell veils dissolving smoothly into dark ocean water', 'no glint dots, no foam, nothing floating on it, very low contrast'], mood: 'nocturnal, oceanic, hushed, deep',
   },
   {
     id: 'shore-palm-a', name: 'Leaning palm', kind: 'prop', biome: 'sunlit-shore', references: ['shore-lighthouse', 'shore-crab-knight'],
@@ -131,9 +133,11 @@ export const BIOME_KIT: KitAsset[] = [
   // Mirage Desert
   {
     id: 'desert-oasis', name: 'Oasis water', kind: 'tile', biome: 'mirage-desert',
-    silhouetteHook: 'deep obsidian-jade oasis water with turquoise soul-fire shimmer', body: OPEN_WATER, centerCrop: 0.5, water: true,
-    materials: ['sacred oasis water'], colors: { main: 'deep obsidian-jade (#183d3b)', secondary: 'abyssal teal (#142d33)', accent: 'turquoise soul-fire and tarnished gold glints (#4de8d2)' },
-    details: ['three to five long soft current streaks, very low contrast'], mood: 'hushed, sacred, nocturnal',
+    // One picture over 8x8 tiles, uncropped, with softly feathered submerged spring-current veils and no static glint pellets.
+    span: 8,
+    silhouetteHook: 'deep obsidian-jade desert oasis spring water with faint softly feathered underwater teal current veils and subtle murky mineral depth', body: OPEN_WATER, water: true,
+    materials: ['sacred oasis water'], colors: { main: 'deep obsidian-jade (#183d3b)', secondary: 'abyssal mineral teal (#142d33), almost the same lightness' },
+    details: ['faint softly feathered underwater current veils dissolving smoothly into dark oasis water', 'no glint dots, no shimmer specks, nothing floating on it, very low contrast'], mood: 'hushed, sacred, nocturnal, still',
   },
   {
     id: 'desert-cactus-a', name: 'Arm cactus', kind: 'prop', biome: 'mirage-desert', references: ['desert-ruin', 'desert-cactus-folk'],

@@ -18,6 +18,7 @@ export const NEGATIVE_PROMPT = STYLE.negatives;
 const SPRITE_NEGATIVE = STYLE.sprite.negatives;
 const TILE_NEGATIVE = STYLE.tile.negatives;
 const WATER_NEGATIVE = STYLE.water.negatives;
+const OTHER_LIQUID_NEGATIVE = STYLE.water.otherNegatives;
 
 /** A prop is scenery the biome is built from: trees, palms, cacti, rocks. An effect is a flash of action, such as a sword slash. */
 export type AssetKind = 'player' | 'npc' | 'monster' | 'item' | 'set-piece' | 'prop' | 'tile' | 'effect' | 'decal';
@@ -89,11 +90,13 @@ export const FOOTPRINT_GUIDE_WORDS = "The last image is a footprint guide: on ma
 export function buildPrompt(d: AssetDescription, footprint?: Footprint): string {
   const tile = d.kind === 'tile';
   const water = tile && d.water === true;
+  const realWater = water && !d.notWater;
   // Flat surfaces seen straight from above get no camera angle in their words (docs/ground-and-water.md).
   const surface = tile || Boolean(d.patches);
-  // A tile with its own framing (a wall face) keeps the shared style; a plain ground gets the ground's own words.
+  // A tile with its own framing (a wall face) keeps the shared style; plain ground and open water each get their own base words.
   const ground = tile && !water && !d.framing;
-  const lines = [ground ? STYLE.groundBase : surface && !d.framing ? STYLE.surfaceBase : BASE_PROMPT, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? (d.notWater ? OTHER_LIQUID_FRAMING : WATER_FRAMING) : tile ? TILE_FRAMING : SPRITE_FRAMING)];
+  const base = ground ? STYLE.groundBase : realWater ? STYLE.waterBase : surface && !d.framing ? STYLE.surfaceBase : BASE_PROMPT;
+  const lines = [base, d.framing ?? (d.patches ? patchesFraming(d.patches) : water ? (d.notWater ? OTHER_LIQUID_FRAMING : WATER_FRAMING) : tile ? TILE_FRAMING : SPRITE_FRAMING)];
   if (tile && !water && d.span && d.span > 1) lines.push(wideGroundWords(d.span));
   if (d.biome !== 'any') {
     const b = BIOMES[d.biome];
@@ -119,7 +122,8 @@ export function buildPrompt(d: AssetDescription, footprint?: Footprint): string 
   if (darkness) lines.push(darkness);
   if (footprint) lines.push(footprintWords(footprint));
   if (ground) lines.push(`Avoid: ${STYLE.groundNegatives.join(', ')}.`);
-  else lines.push(`Avoid: ${[...NEGATIVE_PROMPT.filter((w) => !surface || w !== 'top-down view'), ...(d.patches ? STYLE.patches.negatives : water ? WATER_NEGATIVE : tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);
+  else if (realWater) lines.push(`Avoid: ${WATER_NEGATIVE.join(', ')}.`);
+  else lines.push(`Avoid: ${[...NEGATIVE_PROMPT.filter((w) => !surface || w !== 'top-down view'), ...(d.patches ? STYLE.patches.negatives : water ? OTHER_LIQUID_NEGATIVE : tile ? TILE_NEGATIVE : SPRITE_NEGATIVE)].join(', ')}.`);
   return lines.join('\n');
 }
 

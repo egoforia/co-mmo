@@ -5,26 +5,27 @@
     "name": "Shallow sea water",
     "kind": "tile",
     "biome": "sunlit-shore",
-    "silhouetteHook": "bright turquoise shallow sea water with soft white ripple glints",
+    "span": 8,
+    "silhouetteHook": "deep nocturnal ocean teal-slate sea water with faint softly feathered underwater swell veils and subtle abyssal depth",
     "body": "flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point",
-    "centerCrop": 0.5,
+    "water": true,
     "materials": [
-      "water"
+      "abyssal sea water"
     ],
     "colors": {
-      "main": "turquoise",
-      "secondary": "ocean blue",
-      "accent": "white glints"
+      "main": "deep abyssal ocean teal (#183b4a)",
+      "secondary": "midnight ocean slate-blue (#1f2d42), almost the same lightness"
     },
     "details": [
-      "soft ripple strokes evenly spread"
+      "faint softly feathered underwater swell veils dissolving smoothly into dark ocean water",
+      "no glint dots, no foam, nothing floating on it, very low contrast"
     ],
-    "mood": "bright, carefree"
+    "mood": "nocturnal, oceanic, hushed, deep"
   },
-  "prompt": "Hand-painted 2D game art in the style of a 1999 storybook RPG.\nSoft watercolour and gouache shading with visible brush texture and 3 to 5 value steps per colour.\nWarm golden key light from the upper left, blue-violet shadows.\nSelective coloured outlines, rounded organic shapes, whimsical fairy-tale mood. Softened saturation.\nNo writing anywhere: labels, signs and covers are blank or carry simple symbols.\nA ground texture tile: flat ground seen from directly above, filling the entire square frame edge to edge.\nNot a block, diamond, island or platform: no sides, thickness, border, frame or horizon.\nEven lighting and low contrast across the whole tile; small details spread evenly with no clumps, patches or single large feature, so it repeats seamlessly on all four edges.\nBiome: Sunlit Shore. Palette leans on its key colours; light tint and mood of Sunlit Shore.\nSubject: Shallow sea water (tile). Most recognisable feature: bright turquoise shallow sea water with soft white ripple glints. Body and shape: flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point. Materials: water. Colours: main turquoise, secondary ocean blue, small accent of white glints. Details: soft ripple strokes evenly spread. Mood: bright, carefree.\nAvoid: photorealistic, 3D render, anime cel shading, vector art, flat design, thick black outlines, pure black, pure white, harsh contrast, neon, lens flare, blur, noise, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, isometric block, diamond shape, floating island, tile sides, drop shadow, perspective horizon.",
-  "provider": "gemini",
-  "model": "gemini-2.5-flash-image",
-  "styleVersion": 2,
+  "prompt": "Stylised luminous dark-fantasy game art (\"Twilight Mythic\"), light-neutral, painted as deep calm water seen straight from above.\nSoftly graded translucent liquid depth, never flat cutout shapes or crisp-edged ribbons: subtle murky tonal shifts and faint feathered submerged current veils blend smoothly into the dark body with no hard borders, outlines, facets or surface noise.\nNO BAKED LIGHTING: all tonal shifts belong to the water's own depth and current, with no sun glare, specular highlight, sky reflection, cast shadow, glow or vignette; keep values above pure black (L >= 24). Zero humans. No writing anywhere.\nA water texture tile: deep calm open water seen from directly above, as if cut from the middle of a large dark lake or mill race at night, filling the entire square frame edge to edge.\nNo shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.\nDark water, as a mill race, slow river or murky bog at night: one deep muted body colour with broad, barely perceptible deeper hollows and a few faint, wispy, softly feathered underwater current or silt drifts all flowing gently the same way, only a shade apart and dissolving smoothly into the dark water with zero sharp edges. Calm and quiet across the whole surface, with no scattered dots, flecks or ripple lattice.\nA different colour or darkness from the land of its biome (such as muted slate-teal, deep blue or murky bog-green) so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.\nBiome: Sunlit Shore. Palette leans on its key colours and the mood of Sunlit Shore; keep this surface's own darkness.\nSubject: Shallow sea water (tile). Most recognisable feature: deep nocturnal ocean teal-slate sea water with faint softly feathered underwater swell veils and subtle abyssal depth. Body and shape: flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border or ripple rings, no centre point. Materials: abyssal sea water. Colours: main deep abyssal ocean teal (#183b4a), secondary midnight ocean slate-blue (#1f2d42), almost the same lightness. Details: faint softly feathered underwater swell veils dissolving smoothly into dark ocean water; no glint dots, no foam, nothing floating on it, very low contrast. Mood: nocturnal, oceanic, hushed, deep.\nDarkness: a dark surface, about 20% of the way from black to white, as dark as its main colour #183b4a; the lightest shapes stay close to it. Keep it this dark whatever the light or mood of its biome.\nAvoid: hard edges, crisp cutouts, flat vector shapes, posterized blobs, camouflage pattern, marbling, oil slick, toothpaste ribbons, wavy stripes, cel shading, outlines, facets, polygonal shards, stained glass, cobbles, grid, floating dots, confetti specks, glitter, fine high-contrast noise, photo water, raised block, diamond shape, floating island, tile sides, perspective horizon, shoreline, sand bank, foam, ripple rings, whirlpool, reflections, sun glare, specular highlights, caustics, cast shadow, glow, vignette, pure black, pure white, neon, saturated bright blue, text, letters, watermark, border.",
+  "provider": "ide-subagent",
+  "model": "image-generator",
+  "styleVersion": 4,
   "mimeType": "image/png",
-  "createdAt": "2026-10-14T18:31:59.952Z"
+  "createdAt": "2026-12-14T13:30:45.758Z"
 }

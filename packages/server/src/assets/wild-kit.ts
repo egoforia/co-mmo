@@ -18,12 +18,13 @@ import { fitToBox, scaleToFootprint } from './wish-art.ts';
 // by the image model chosen in God's View, the first time a region of that
 // biome is wished, and every later region of the biome reuses it.
 
-const OPEN_WATER = 'flat open surface seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; any small marks spread evenly';
+const OPEN_WATER = 'flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point';
+const OPEN_SURFACE = 'flat open surface seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; any small marks spread evenly';
 
 /** What each kit piece looks like, per biome (Style Bible, biome signatures). */
 interface KitLook {
   ground: Pick<KitAsset, 'silhouetteHook' | 'body' | 'materials' | 'colors' | 'details' | 'mood'>;
-  water: Pick<KitAsset, 'name' | 'silhouetteHook' | 'colors' | 'details' | 'mood' | 'notWater'>;
+  water: Pick<KitAsset, 'name' | 'silhouetteHook' | 'colors' | 'details' | 'mood' | 'notWater' | 'span' | 'centerCrop' | 'framing'>;
   trees: [Pick<KitAsset, 'name' | 'silhouetteHook' | 'body' | 'materials' | 'colors' | 'details' | 'mood'>, Pick<KitAsset, 'name' | 'silhouetteHook' | 'body' | 'materials' | 'colors' | 'details' | 'mood'>];
   rock: Pick<KitAsset, 'name' | 'silhouetteHook' | 'body' | 'materials' | 'colors' | 'details' | 'mood'>;
 }
@@ -35,7 +36,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['twilight turf', 'dark clover'], colors: { main: 'deep barrow moss-green (#2d4530)', secondary: 'muted slate-green (#243628)', accent: 'sparse moon-ivory and tarnished gold buds' },
       details: ['dark clover leaves', 'sparse moon-daisies'], mood: 'wistful, ancient',
     },
-    water: { name: 'Barrow pond water', silhouetteHook: 'deep twilight slate-blue water with a few long soft current streaks', colors: { main: 'deep slate-blue (#203345)', secondary: 'abyssal teal (#192a38)', accent: 'pale silver glints' }, details: ['three to five long soft current streaks, very low contrast'], mood: 'hushed, still' },
+    water: { name: 'Barrow pond water', span: 8, centerCrop: undefined, silhouetteHook: 'deep still slate-teal barrow water with faint softly feathered submerged current veils and subtle murky depth', colors: { main: 'dark cool slate-teal (#1f3c4b)', secondary: 'a barely darker slate-blue (#1c3846), almost the same lightness' }, details: ['faint softly feathered current veils dissolving smoothly into dark water', 'nothing floating on it, very low contrast'], mood: 'hushed, ancient, still' },
     trees: [
       { name: 'Ancient barrow oak', silhouetteHook: 'a gnarled dark-barked oak with a broad sculpted crown of deep twilight green', body: 'stout furrowed trunk, wide faceted canopy', materials: ['charcoal oak bark', 'foliage'], colors: { main: 'deep moss-green (#2f4d34)', secondary: 'smoked oak trunk (#382b22)', accent: 'tarnished amber acorns' }, details: ['carved root flare'], mood: 'ancient, steadfast' },
       { name: 'Blackthorn shrub', silhouetteHook: 'a sculpted dark blackthorn shrub dotted with moon-pale buds', body: 'low wide thorny bush', materials: ['thorny branches', 'leaves'], colors: { main: 'dark pine-green (#263d2c)', secondary: 'charcoal twigs', accent: 'pale ivory blossoms' }, details: ['dark thorns'], mood: 'folkloric' },
@@ -48,7 +49,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['dark soil', 'mycelium'], colors: { main: 'deep velvet-indigo (#241c36)', secondary: 'dark plum-slate (#322345)', accent: 'crisp cyan bioluminescent specks (#5cf2e8)' },
       details: ['fine silver-cyan mycelium threads', 'dark spore clusters'], mood: 'uncanny, enchanted',
     },
-    water: { name: 'Hollow pool water', silhouetteHook: 'abyssal indigo cavern water with bioluminescent cyan and cerise glimmers', colors: { main: 'abyssal indigo (#181830)', secondary: 'deep violet-slate (#261e3d)', accent: 'cyan spore glimmers (#5cf2e8)' }, details: ['three to five long soft current streaks, very low contrast'], mood: 'uncanny, luminous' },
+    water: { name: 'Hollow pool water', span: 8, centerCrop: undefined, silhouetteHook: 'deep bioluminescent cavern cyan-teal water with faint softly feathered underwater cyan-teal current veils and subtle murky subterranean depth', colors: { main: 'deep bioluminescent cavern cyan-teal (#153944)', secondary: 'muted subterranean mineral teal (#1b4652), barely a shade lighter' }, details: ['faint softly feathered underwater cyan-teal current veils dissolving smoothly into dark cavern water', 'no spore dots, no glitter specks, nothing floating on it, very low contrast'], mood: 'uncanny, hushed, subterranean, softly luminous' },
     trees: [
       { name: 'Giant capped mushroom', silhouetteHook: 'a towering dark velvet-plum mushroom cap with glowing cyan and cerise gill-veins on a smoked-ivory stalk', body: 'tall sculpted stalk, broad faceted cap', materials: ['fungal cap', 'glowing gills'], colors: { main: 'deep plum-indigo (#3b244f)', secondary: 'smoked bone stalk (#b8b0a4)', accent: 'luminous cyan (#5cf2e8) and cerise (#d94c8f) gill-veins' }, details: ['glowing under-gills'], mood: 'uncanny, wondrous' },
       { name: 'Mushroom cluster', silhouetteHook: 'three tiered dark-indigo spiral mushrooms with glowing cyan rims', body: 'low wide faceted cluster', materials: ['fungal flesh'], colors: { main: 'deep violet-slate (#2f2245)', secondary: 'dark burgundy', accent: 'bioluminescent cyan rim (#5cf2e8)' }, details: ['faceted spiral caps'], mood: 'enchanted, strange' },
@@ -61,8 +62,29 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['storm slate', 'rime frost'], colors: { main: 'dark storm-slate (#364254)', secondary: 'muted rime-blue (#5c6f87)', accent: 'faint aurora-mint ice veins (#6ef0d6)' },
       details: ['wind-sheared slate facets', 'thin rime-silver seams'], mood: 'austere, windswept, ancient',
     },
-    // Was bright mint shards on dark water, too contrasty (spread 25); repainted by the ground rules (docs/ground-and-water.md).
-    water: { name: 'Glacial fissure water', silhouetteHook: 'still black-slate glacial water, deep and cold, with three or four long faint pale-teal current streaks', colors: { main: 'abyssal glacial slate, nearly black (#151f2b)', secondary: 'a barely lighter storm-slate (#1a2836)', accent: 'faint dull pale-teal streaks (#3a5e68), never bright' }, details: ['nothing floating on it', 'very low contrast'], mood: 'bitter, silent, deep' },
+    // One picture over 8x8 tiles, uncropped: frozen dark translucent glacier black-ice tarn with soft cloudy sub-ice frost veils and sparse hairline freeze fractures (docs/ground-and-water.md).
+    water: {
+      name: 'Frozen glacial tarn',
+      span: 8,
+      centerCrop: undefined,
+      framing: [
+        'A frozen water texture tile: a smooth continuous sheet of dark translucent glacier black-ice over deep frozen alpine water, seen from directly above and filling the entire square frame edge to edge.',
+        'No shore, bank, snowdrift rim, border, open liquid waves, ripple rings or centre point, so it repeats seamlessly on all four edges.',
+        'Dark translucent black-ice at night: one deep cold glacier blue-teal ice body with softly clouded sub-surface rime-frost haze trapped inside the ice and only four to six long, faint, delicate branching hairline frost-stress fracture veins across the whole expanse, muted and low in contrast, with wide calm stretches of smooth dark black-ice between them (never a shattered cobble grid or bright white cracks).',
+        'Clearly darker and more glacier-teal than Frostpeak\'s grey slate crags so the frozen shore reads at a glance by day and by night. No sun glare, specular highlight or sky reflection.',
+      ].join('\n'),
+      silhouetteHook: 'smooth dark translucent glacier black-ice frozen solid over deep alpine water, clouded with faint sub-surface rime-frost veils and a few long delicate muted ice-cyan hairline freeze fractures',
+      colors: {
+        main: 'deep translucent glacier black-ice teal-navy (#173245)',
+        secondary: 'cloudy sub-surface rime-frost blue-teal (#214359), barely a shade lighter',
+        accent: 'sparse faint muted ice-cyan hairline frost-fracture veins (#436e82), subtle and never bright white',
+      },
+      details: [
+        'four to six long thin faintly branching hairline freeze-stress veins trapped inside smooth dark translucent black-ice, with wide calm dark ice expanses between them',
+        'softly feathered cloudy rime-frost haze suspended beneath the frozen surface, no flowing liquid waves, no snow piles, very low contrast',
+      ],
+      mood: 'frozen, silent, bitter, crystalline, deep',
+    },
     trees: [
       { name: 'Rime-clad pine', silhouetteHook: 'a tall storm-bent dark spruce dusted with rime-silver frost', body: 'slim angular evergreen', materials: ['dark spruce needles', 'rime frost'], colors: { main: 'deep slate-pine (#1f3633)', secondary: 'muted rime-silver (#b8c8dc)', accent: 'aurora-cyan icicles (#6ef0d6)' }, details: ['crystalline icicles on lower boughs'], mood: 'vigilant, cold' },
       { name: 'Aurora ice monolith', silhouetteHook: 'jutting faceted shards of dark glacier ice veined with luminous aurora-cyan', body: 'tall angular crystal cluster', materials: ['glacier ice', 'storm slate'], colors: { main: 'deep glacier blue-slate (#2e465e)', secondary: 'rime-silver (#b8cce0)', accent: 'luminous aurora-mint core (#6ef0d6)' }, details: ['wind-carved facets'], mood: 'arcane, alpine' },
@@ -91,7 +113,7 @@ const LOOKS: Partial<Record<BiomeId, KitLook>> = {
       materials: ['peat mud'], colors: { main: 'dark peat-olive mud (#30352a)', secondary: 'a barely different wet olive-black (#2b3026), almost the same lightness' },
       details: ['very low contrast: the whole picture stays within the two colours given, so the streaks are only just visible', 'as plain and calm as a flat wet sand shore, but foul and still'], mood: 'hushed, eerie, damp, oppressive',
     },
-    water: { name: 'Swamp water', silhouetteHook: 'abyssal bog-black teal water dotted with dark lily pads and faint witchlight bubbles', colors: { main: 'abyssal bog-teal (#152826)', secondary: 'peat-black (#1a1814)', accent: 'pale witchlight green bubbles (#9ce06c)' }, details: ['dark lily pads spread evenly'], mood: 'eerie, still' },
+    water: { name: 'Swamp water', span: 8, centerCrop: undefined, silhouetteHook: 'turbid dark muddy bog-moss green swamp water clouded with faint softly feathered underwater drifts of suspended olive-brown peat silt', colors: { main: 'dark murky bog-moss green (#1b321e), green and muddy with no blue', secondary: 'turbid muddy olive-silt green (#20331d), barely a shade warmer and muddier' }, details: ['faint softly feathered clouds and current veils of suspended muddy olive peat-silt dissolving smoothly into murky dark green bog water', 'turbid stagnant bog water, green and muddy rather than blue or clear teal', 'nothing floating on it, no lily pads, very low contrast'], mood: 'eerie, hushed, stagnant, murky' },
     trees: [
       { name: 'Hanging moss tree', silhouetteHook: 'a crooked bog cypress draped in long curtains of dark witch-moss', body: 'twisted dark trunk on buttress roots', materials: ['bog bark', 'moss'], colors: { main: 'deep bog-olive (#2c3b28)', secondary: 'charred bark (#29221c)', accent: 'witchlight green moss tips (#9ce06c)' }, details: ['draped moss curtains'], mood: 'haunted, folkloric' },
       { name: 'Dead snag', silhouetteHook: 'a skeletal split bog-snag hung with a tarnished brass ward-lantern', body: 'thin crooked dead trunk', materials: ['weathered bog wood', 'vines'], colors: { main: 'weathered ash-umber (#3b342d)', secondary: 'dark teal vines', accent: 'warm amber ward-lantern (#ffb35c)' }, details: ['tiny brass ward-bell'], mood: 'eerie, warded' },
@@ -126,7 +148,7 @@ export function wildKit(biome: BiomeId): KitAsset[] {
   const ids = biomeLook(biome);
   return [
     { id: ids.ground, name: `${biome} ground`, kind: 'tile', biome, ...look.ground },
-    { id: ids.water, kind: 'tile', biome, body: OPEN_WATER, centerCrop: 0.5, water: true, ...look.water },
+    { id: ids.water, kind: 'tile', biome, body: look.water.notWater ? OPEN_SURFACE : OPEN_WATER, centerCrop: 0.5, water: true, ...look.water },
     ...look.trees.map((tree, i) => ({ id: ids.trees[i]!, kind: 'prop' as const, biome, references: PROP_REFERENCES, ...tree })),
     { id: ids.rocks[0]!, kind: 'prop', biome, references: ROCK_REFERENCES, ...look.rock },
   ];

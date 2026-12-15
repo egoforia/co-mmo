@@ -281,10 +281,20 @@ describe('the Art tab', () => {
     // clip started while the switch is under way waits for it to finish.
     const walks = (app!.art as any).options.walks;
     const scarabWalker = (app!.art as any).catalog.walkerList().find((w: any) => w.id === 'desert-scarab');
+    // The switch is held just after its busy check, while it keeps the walk's version.
+    const keep = walks.keepVersion.bind(walks);
+    let entered!: () => void, release!: () => void;
+    const inside = new Promise<void>((done) => (entered = done)), gate = new Promise<void>((done) => (release = done));
+    walks.keepVersion = async (...args: unknown[]) => (entered(), await gate, keep(...args));
     const reading = walks.load();
     const switching = walks.restoreShipped(scarabWalker, 'front-left', (await manifest())[id].redone);
-    await new Promise((next) => setImmediate(next));
-    const seen = walks.working('desert-scarab', async () => (await manifest())[id]);
+    await inside;
+    let clipRan = false;
+    const seen = walks.working('desert-scarab', async () => ((clipRan = true), (await manifest())[id]));
+    await new Promise((next) => setTimeout(next, 50));
+    expect(clipRan).toBe(false);
+    release();
+    walks.keepVersion = keep;
     expect(await switching).toBe('done');
     await reading;
     expect(await seen).toBeUndefined();

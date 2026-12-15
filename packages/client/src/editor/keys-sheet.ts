@@ -23,6 +23,7 @@ export const KEY_LISTS: [string, [string, string][]][] = [
     ['M', 'Move it'],
     ['Ctrl C', 'Copy it'],
     ['Delete', 'Take it away'],
+    ['R, Shift R', 'Turn a piece to stand the next way, or back'],
   ]],
   ['Editor', [
     ['Ctrl K, /', 'Find a tool, a place or an action, or ask the Architect'],

@@ -1550,6 +1550,50 @@ export const SHOTS: Shot[] = [
     ],
   },
   {
+    name: 'editor-turn-piece',
+    about: 'Select picks the Sanctum bell tower (a landmark the land was made with), then R turns it: the tower stands mirrored as a draft and the inspector\'s Way it stands fold shows the new way.',
+    region: 'sanctum',
+    at: (map) => {
+      const tower = map.landmarks.find((l) => l.asset === 'sanctum-bell-tower');
+      if (!tower) throw new Error('There is no bell tower here.');
+      return { x: Math.floor(tower.x) + 2, y: Math.floor(tower.y) + 1 };
+    },
+    open: async (page) => {
+      await page.click('#edit-world-button');
+      await page.waitForSelector('#editor:not([hidden])');
+      // A point on the screen over the tower's tiles (the game puts its scene on window for checks like this).
+      const at = await page.evaluate(() => {
+        const scene = (window as unknown as { scene: any }).scene;
+        const box = scene.game.canvas.getBoundingClientRect();
+        for (let r = 0; r < 400; r += 8) {
+          for (let a = 0; a < 16; a++) {
+            const x = box.left + box.width / 2 + Math.cos((a * Math.PI) / 8) * r;
+            const y = box.top + box.height / 2 + Math.sin((a * Math.PI) / 8) * r;
+            const t = scene.tileAt(x, y);
+            const tower = t?.map.landmarks.find((l: any) => l.asset === 'sanctum-bell-tower');
+            if (!tower) continue;
+            const [w, h] = [tower.footprint.width, tower.footprint.height];
+            if (t.x >= tower.x - w / 2 && t.x < tower.x + w / 2 && t.y >= tower.y - h && t.y < tower.y) return { x, y };
+          }
+        }
+        return undefined;
+      });
+      if (!at) throw new Error('The bell tower is not in view.');
+      await page.mouse.click(at.x, at.y);
+      await page.waitForSelector('#editor details[data-section="turn"]');
+      await page.keyboard.press('r');
+      await page.waitForSelector('[data-undo]:not([disabled])', { timeout: 15_000 });
+      await page.waitForSelector('#editor details[data-section="turn"][open]');
+      await page.mouse.move(1000, 700);
+      await page.waitForTimeout(1200);
+    },
+    mustSee: [
+      'the bell tower outlined in green, drawn mirrored (its door and windows on the other side from editor-inspector\'s Sanctum and main)',
+      'the inspector: "A piece" with "Piece" beside it, Move, Copy and Take away, and a "Way it stands" section open with "Towards us, mirrored" chosen and a "Turn it" button',
+      'the top bar\'s drafts pill counting 1 draft',
+    ],
+  },
+  {
     name: 'editor-monster',
     about: "The world editor after clicking a wandering walking mushroom: its home is picked, and the inspector links to the monster's size and loot in God's View.",
     region: 'woods',

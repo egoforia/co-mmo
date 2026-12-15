@@ -109,6 +109,16 @@ kind, so every monster of a kind stays the same size wherever it lives. The
 home's **Size and loot in God's View** link opens that monster's card on
 God's View's **Monsters** tab in a new tab.
 
+**Turning a piece.** A picked set piece, piece of furniture or landmark (a
+bell tower the land was made with, too) has a **Way it stands** fold, the
+same four ways the Set piece tool offers: towards us or away, as painted or
+mirrored. Choose one and press **Turn it**, or press **R** (Shift R turns it
+back) to turn it at once. Each turn is a draft like any other change. A
+mirrored way swaps the tiles it blocks across and deep, its picture's foot
+kept where it was, so a turn that would reach a wall or something else is
+refused until it is moved. Away from us shows its own painted picture from
+behind when the Art Studio has one, and the picture towards us until then.
+
 ## The land panel
 
 With nothing picked, the panel shows the land in five tabs:
@@ -136,7 +146,7 @@ changes go live at once.
 ## Keys
 
 Press **?** (or **Keys** in the status strip) for the sheet of every key.
-**R** turns the Wall tool's side.
+**R** turns the Wall tool's side, or the way a picked piece stands.
 **Ctrl K** or **/** opens the finder: type a few letters to choose a tool,
 go to a bookmark or do one of the editor's actions. **Esc** first stops what
 a tool is part way through, then closes the editor.

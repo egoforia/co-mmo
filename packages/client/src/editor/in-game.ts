@@ -171,7 +171,13 @@ export class EditorUi {
     else if ('camera' in action) this.chooseCamera(this.cameras.other());
     else if ('pick' in action) void this.step(this.core.pickAction(action.pick));
     else if ('tool' in action) this.chooseTool(action.tool);
-    else if ('turn' in action) this.render(`Side: ${this.core.turn(action.turn)}.`);
+    else if ('turn' in action) {
+      // One turn at a time: the next is worked out from the piece as the last one left it.
+      if (this.edits.busy && this.core.turns() && this.core.tool === 'select') return;
+      const turned = this.core.turnPick(action.turn);
+      if (turned) void this.step(turned);
+      else this.render(`Side: ${this.core.turn(action.turn)}.`);
+    }
     else if ('home' in action) this.cameras.home();
     else if ('zoom' in action) this.cameras.zoom(action.zoom);
     else if ('bookmark' in action) void this.land.bookmarkView();
@@ -355,8 +361,14 @@ export class EditorUi {
     if (here) here.textContent = words || 'Point at the world';
   }
 
-  private step(step: ToolStep): Promise<void> {
-    return this.edits.step(step, this.core.holding());
+  private async step(step: ToolStep): Promise<void> {
+    await this.edits.step(step, this.core.holding());
+    // A change made from the Select card: the card shows the pick as it now stands.
+    const map = step.region && (step.draft || step.drafts) && this.core.tool === 'select' ? this.mapOf(step.region) : undefined;
+    if (map && step.region) {
+      this.core.inspector.refresh(step.region, map);
+      this.render();
+    }
   }
 
   /** The floor chosen (or the one we stand on), in our own land and the land the plan shows; the ground in the lands drawn around it. */

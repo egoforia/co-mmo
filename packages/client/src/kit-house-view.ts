@@ -144,8 +144,23 @@ export function standOnTiles(scene: Phaser.Scene, texture: string, floor: Floor,
   // Moved and trimmed as the Owner fitted it in the Art Studio; it still sorts by its tiles.
   const at = fittedAt(plan, fitOf(texture), mirrored);
   return plan.strips.map((s) => {
+    // Mirrored in strips: Phaser flips a cropped picture's strip in place (its
+    // own columns, mirrored where they stand), so each strip is a frame of
+    // its own, cut from the columns that show there once the whole picture
+    // is mirrored, and flipped by itself.
+    if (mirrored && plan.strips.length > 1) {
+      const from = frame.width - s.x0 - s.width;
+      const key = `mirror-strip:${from}:${s.width}`;
+      const source = scene.textures.get(texture);
+      if (!source.has(key)) {
+        // Adding a frame makes it the texture's default in Phaser; the whole picture stays the default.
+        const first = source.firstFrame;
+        source.add(key, 0, frame.cutX + from, frame.cutY, s.width, frame.height);
+        source.firstFrame = first;
+      }
+      return scene.add.image(at.x + (s.x0 - frame.width / 2) * at.scale, at.y, texture, key).setOrigin(0, plan.originY).setScale(at.scale).setFlipX(true).setDepth(s.depth);
+    }
     const img = scene.add.image(at.x, at.y, texture).setOrigin(0.5, plan.originY).setScale(at.scale).setFlipX(mirrored);
-    // Flipped first: Phaser then reads the crop on the picture as shown, so each strip keeps its place on screen.
     if (plan.strips.length > 1) img.setCrop(s.x0, 0, s.width, frame.height);
     return img.setDepth(s.depth);
   });

@@ -9,7 +9,7 @@ metadata:
 
 A `Tilemap` holds the parsed map data and is not drawn. Its layers, `TilemapLayer` (CPU, every renderer and orientation) or `TilemapGPULayer` (WebGL, orthogonal), are the Game Objects that draw tiles. Most tile methods live on `TilemapLayerBase`, shared by both.
 
-Source: `src/tilemaps/Tilemap.js`, `src/tilemaps/TilemapLayerBase.js`, `src/tilemaps/TilemapLayer.js`, `src/tilemaps/TilemapGPULayer.js`, `src/tilemaps/Tile.js`, `src/tilemaps/Tileset.js`, `src/tilemaps/components/`, `src/tilemaps/parsers/tiled/`. Related: [physics-arcade](../physics-arcade/SKILL.md), [physics-matter](../physics-matter/SKILL.md), [loading-assets](../loading-assets/SKILL.md), [cameras](../cameras/SKILL.md).
+Source: `src/tilemaps/Tilemap.js`, `src/tilemaps/TilemapLayerBase.js`, `src/tilemaps/TilemapLayer.js`, `src/tilemaps/TilemapGPULayer.js`, `src/tilemaps/Tile.js`, `src/tilemaps/Tileset.js`, `src/tilemaps/components/`, `src/tilemaps/parsers/tiled/`. Related: [physics-arcade](../../../node_modules/phaser/skills/physics-arcade/SKILL.md), [physics-matter](../../../node_modules/phaser/skills/physics-matter/SKILL.md), [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md), [cameras](../cameras/SKILL.md).
 
 ## Quick start
 
@@ -176,9 +176,9 @@ this.physics.add.overlap(this.player, ground, (player, tile) => {
 - Tile callbacks: `layer.setTileIndexCallback(indexes, callback, context)`, `layer.setTileLocationCallback(tileX, tileY, width, height, callback, context)` and `tile.setCollisionCallback(callback, context)`. They run only while a collider or overlap exists between the body and the layer: for colliding tiles with a collider, and for every tile with an overlap. A tile callback which returns `true` cancels the collision with that tile.
 - Only the index methods record indexes for tiles placed later. `setCollisionByExclusion` records only the indexes in the layer when it's called. `setCollisionByProperty` and `setCollisionFromCollisionGroup` record nothing, so set `tile.setCollision(true)` on tiles you place.
 - One-way tile: `tile.setCollision(false, false, true, false)` (left, right, up, down) collides on the top face only.
-- A layer has `collisionCategory` and `collisionMask` like a body, both 1 by default. See [physics-arcade](../physics-arcade/SKILL.md).
+- A layer has `collisionCategory` and `collisionMask` like a body, both 1 by default. See [physics-arcade](../../../node_modules/phaser/skills/physics-arcade/SKILL.md).
 - Arcade treats each tile as a box, so tile collision is only correct on orthogonal maps.
-- Matter: call `this.matter.world.convertTilemapLayer(ground)` after setting collision. See [physics-matter](../physics-matter/SKILL.md).
+- Matter: call `this.matter.world.convertTilemapLayer(ground)` after setting collision. See [physics-matter](../../../node_modules/phaser/skills/physics-matter/SKILL.md).
 
 ```js
 const debug = this.add.graphics().setDepth(100);

@@ -9,7 +9,7 @@ metadata:
 
 Drawing into textures at runtime: the DynamicTexture (a texture in the Texture Manager) and the RenderTexture (an Image that owns a DynamicTexture and proxies its drawing methods).
 
-Source: `src/textures/DynamicTexture.js`, `src/gameobjects/rendertexture/RenderTexture.js`, `src/renderer/webgl/renderNodes/DynamicTextureHandler.js`, `src/textures/typedefs/StampConfig.js`, `src/textures/typedefs/CaptureConfig.js`. Related: [graphics-and-shapes](../graphics-and-shapes/SKILL.md), [cameras](../cameras/SKILL.md), [masks-and-stencils](../masks-and-stencils/SKILL.md), [sprites-and-images](../sprites-and-images/SKILL.md).
+Source: `src/textures/DynamicTexture.js`, `src/gameobjects/rendertexture/RenderTexture.js`, `src/renderer/webgl/renderNodes/DynamicTextureHandler.js`, `src/textures/typedefs/StampConfig.js`, `src/textures/typedefs/CaptureConfig.js`. Related: [graphics-and-shapes](../../../node_modules/phaser/skills/graphics-and-shapes/SKILL.md), [cameras](../cameras/SKILL.md), [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md), [sprites-and-images](../sprites-and-images/SKILL.md).
 
 ## Quick start
 
@@ -89,7 +89,7 @@ rt.render();
 - Game Objects use their own alpha, tint and blend mode. The `alpha` and `tint` arguments of `draw` only apply to texture keys and Frames. `tint` is WebGL only.
 - A Group, Container, Layer or display list only draws children whose `willRender` passes. Direct entries and arrays are always drawn.
 - An object you only want in the texture shouldn't be on the display list: `this.make.image({ key: 'brush', add: false })`.
-- An external Mask filter's mask object, or an internal one on a Graphics, Shape, Layer or unsized Container, is placed in world space, so it doesn't follow the draw offset. Move the mask object by the same amount before `render()` and back after. See [masks-and-stencils](../masks-and-stencils/SKILL.md).
+- An external Mask filter's mask object, or an internal one on a Graphics, Shape, Layer or unsized Container, is placed in world space, so it doesn't follow the draw offset. Move the mask object by the same amount before `render()` and back after. See [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md).
 - A DynamicTexture skips itself. Don't draw a RenderTexture into its own texture.
 - `capture` config: `x`, `y`, `alpha`, `tint`, `angle` (a non-zero angle beats `rotation`), `rotation`, `scale`, `scaleX`, `scaleY`, `originX`, `originY`, `blendMode`, `camera` (render through another Camera), and `transform`. `transform` defaults to `'world'`, which includes the transform of the object's parent Container; pass `'local'` to use the object's own. It can also be a `TransformMatrix`.
 
@@ -167,7 +167,10 @@ dt.render();
 - WebGL context loss wipes the contents. Redraw them when the renderer is restored:
 
 ```js
-const dt = this.textures.addDynamicTexture('backdrop', 512, 512);
+//  Textures outlive the Scene, so reuse the one a restarted Scene made before.
+const dt = this.textures.exists('backdrop')
+    ? this.textures.get('backdrop')
+    : this.textures.addDynamicTexture('backdrop', 512, 512);
 const redraw = () => dt.clear().fill(0x000011).render();
 redraw();
 this.renderer.on(Phaser.Renderer.Events.RESTORE_WEBGL, redraw);

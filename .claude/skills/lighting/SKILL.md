@@ -7,9 +7,9 @@ metadata:
 
 # Lighting
 
-Per-pixel lights in WebGL. A Scene's lights shade every Game Object which has lighting turned on, using its normal map if it has one. This skill also covers the PointLight Game Object and the ImageLight filter, which are separate from the lights. The lights of a World3D are separate too: see [world3d](../world3d/SKILL.md).
+Per-pixel lights in WebGL. A Scene's lights shade every Game Object which has lighting turned on, using its normal map if it has one. This skill also covers the PointLight Game Object and the ImageLight filter, which are separate from the lights. The lights of a World3D are separate too: see [world3d](../../../node_modules/phaser/skills/world3d/SKILL.md).
 
-Source: `src/gameobjects/lights/LightsManager.js`, `src/gameobjects/lights/Light.js`, `src/gameobjects/components/Lighting.js`, `src/gameobjects/pointlight/PointLight.js`, `src/filters/ImageLight.js`, `docs/Phaser 4 Cone Lights/`. Related: [loading-assets](../loading-assets/SKILL.md), [filters-and-postfx](../filters-and-postfx/SKILL.md), [tilemaps](../tilemaps/SKILL.md), [particles](../particles/SKILL.md), [phaser4-core](../phaser4-core/SKILL.md).
+Source: `src/gameobjects/lights/LightsManager.js`, `src/gameobjects/lights/Light.js`, `src/gameobjects/components/Lighting.js`, `src/gameobjects/pointlight/PointLight.js`, `src/filters/ImageLight.js`, `docs/Phaser 4 Cone Lights/`. Related: [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md), [filters-and-postfx](../filters-and-postfx/SKILL.md), [tilemaps](../tilemaps/SKILL.md), [particles](../../../node_modules/phaser/skills/particles/SKILL.md), [phaser4-core](../phaser4-core/SKILL.md).
 
 ## Quick start
 
@@ -101,7 +101,7 @@ Not lit: Container and Layer (light their children instead), NineSlice, Rope, Sh
 
 ## Normal maps
 
-Pass the normal map as the second URL, or as `normalMap` in a config object. Image, spritesheet, atlas, multiatlas (a `normalMap` entry in each texture of the JSON), unityAtlas, aseprite and bitmapFont files support this. See [loading-assets](../loading-assets/SKILL.md).
+Pass the normal map as the second URL, or as `normalMap` in a config object. Image, spritesheet, atlas, multiatlas (a `normalMap` entry in each texture of the JSON), unityAtlas, aseprite and bitmapFont files support this. See [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md).
 
 ```js
 this.load.image('rock', [ 'rock.png', 'rock_n.png' ]);

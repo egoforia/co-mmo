@@ -9,7 +9,7 @@ metadata:
 
 Image, Sprite and the other texture-based display objects. The shared components (transform, alpha, tint, origin, depth, flip, scroll factor, blend mode) are covered once in [game-object-components](../game-object-components/SKILL.md); this skill covers what is specific to these objects.
 
-Source: `src/gameobjects/image/Image.js`, `src/gameobjects/sprite/Sprite.js`, `src/gameobjects/components/TextureCrop.js`, `src/gameobjects/nineslice/NineSlice.js`, `src/gameobjects/tilesprite/TileSprite.js`, `src/gameobjects/blitter/`. Related: [game-object-components](../game-object-components/SKILL.md), [animations](../animations/SKILL.md), [loading-assets](../loading-assets/SKILL.md), [physics-arcade](../physics-arcade/SKILL.md), [v4-new-features](../v4-new-features/SKILL.md).
+Source: `src/gameobjects/image/Image.js`, `src/gameobjects/sprite/Sprite.js`, `src/gameobjects/components/TextureCrop.js`, `src/gameobjects/nineslice/NineSlice.js`, `src/gameobjects/tilesprite/TileSprite.js`, `src/gameobjects/blitter/`. Related: [game-object-components](../game-object-components/SKILL.md), [animations](../../../node_modules/phaser/skills/animations/SKILL.md), [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md), [physics-arcade](../../../node_modules/phaser/skills/physics-arcade/SKILL.md), [v4-new-features](../v4-new-features/SKILL.md).
 
 ## Quick start
 

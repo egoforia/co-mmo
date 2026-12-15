@@ -9,7 +9,7 @@ metadata:
 
 Filters are Phaser 4's shader effects. Each one takes the image of a Game Object or Camera and draws a new one. They replace v3's preFX, postFX and post pipelines. This skill owns the list of filters.
 
-Source: `src/filters/`, `src/gameobjects/components/Filters.js`, `src/gameobjects/components/FilterList.js`, `src/actions/AddEffectBloom.js`, `src/actions/AddEffectShine.js`. Related: [masks-and-stencils](../masks-and-stencils/SKILL.md), [custom-rendering](../custom-rendering/SKILL.md), [cameras](../cameras/SKILL.md), [lighting](../lighting/SKILL.md), [phaser4-core](../phaser4-core/SKILL.md).
+Source: `src/filters/`, `src/gameobjects/components/Filters.js`, `src/gameobjects/components/FilterList.js`, `src/actions/AddEffectBloom.js`, `src/actions/AddEffectShine.js`. Related: [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md), [custom-rendering](../custom-rendering/SKILL.md), [cameras](../cameras/SKILL.md), [lighting](../lighting/SKILL.md), [phaser4-core](../phaser4-core/SKILL.md).
 
 ## Quick start
 
@@ -123,7 +123,7 @@ All are in `Phaser.Filters` and are added through a `FilterList`. Defaults are s
 | GradientMap | `addGradientMap({ ramp, dither, colorFactor, alpha })` | Recolors by brightness through a `ColorRamp`. |
 | ImageLight | `addImageLight(config)` | Image-based lighting from an environment map. See [lighting](../lighting/SKILL.md). |
 | Key | `addKey({ color, threshold = 0.0625, feather = 0, isolate = false })` | Chroma key: removes, or keeps only, one color. |
-| Mask | `addMask(mask = '__WHITE', invert = false, viewCamera, viewTransform = 'world', scaleFactor = 1)` | See [masks-and-stencils](../masks-and-stencils/SKILL.md). |
+| Mask | `addMask(mask = '__WHITE', invert = false, viewCamera, viewTransform = 'world', scaleFactor = 1)` | See [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md). |
 | NormalTools | `addNormalTools(config)` | Rotates or reshapes normal maps. |
 | PanoramaBlur | `addPanoramaBlur(config)` | Prepares a panorama for ImageLight. Very slow. |
 | ParallelFilters | `addParallelFilters()` | Runs its `top` and `bottom` FilterLists on the same input, then `blend`s them. |
@@ -178,10 +178,14 @@ cm.colorMatrix.brightness(0.8, true);   //  combined with the grayscale
 
 Presets on `colorMatrix`: `brightness`, `saturate`, `desaturate`, `hue`, `grayscale`, `blackWhite`, `black`, `contrast`, `negative`, `desaturateLuminance`, `sepia`, `night`, `lsd`, `brown`, `vintagePinhole`, `kodachrome`, `technicolor`, `polaroid`, `shiftToBGR`, the alpha and brightness swaps, and `reset()`. See `src/display/ColorMatrix.js`.
 
-A wipe to black, then the next Scene:
+A wipe to black, then the next Scene. The default wipe texture, `'__DEFAULT'`, is transparent, so a wipe to black needs an opaque black texture:
 
 ```js
-const wipe = this.cameras.main.filters.external.addWipe(0.1);
+if (!this.textures.exists('wipe-black')) {
+    this.textures.addDynamicTexture('wipe-black', 4, 4).fill(0x000000).render();
+}
+
+const wipe = this.cameras.main.filters.external.addWipe(0.1, 0, 0, 0, 'wipe-black');
 
 this.tweens.add({
     targets: wipe,
@@ -221,7 +225,7 @@ water.filters.internal.addDisplacement('waves', 0.01, 0.01);
 
 ## Masks and custom filters
 
-- Masking is done with the Mask filter, `filters.internal.addMask(textureKeyOrGameObject)`, or with a Stencil. See [masks-and-stencils](../masks-and-stencils/SKILL.md).
+- Masking is done with the Mask filter, `filters.internal.addMask(textureKeyOrGameObject)`, or with a Stencil. See [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md).
 - A custom filter is a `Controller` subclass and a render node. See [custom-rendering](../custom-rendering/SKILL.md).
 
 ## Performance

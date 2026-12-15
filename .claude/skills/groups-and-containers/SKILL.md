@@ -9,7 +9,7 @@ metadata:
 
 Three ways to collect Game Objects. A Group is a list with pooling. A Container is a parent with a transform. A Layer is a bucket that sets draw order.
 
-Source: `src/gameobjects/group/Group.js`, `src/gameobjects/group/typedefs/`, `src/gameobjects/container/Container.js`, `src/gameobjects/layer/Layer.js`, `src/actions/`. Related: [physics-arcade](../physics-arcade/SKILL.md) (physics groups), [actions-and-utilities](../actions-and-utilities/SKILL.md), [cameras](../cameras/SKILL.md) (HUD cameras), [input-keyboard-mouse-touch](../input-keyboard-mouse-touch/SKILL.md).
+Source: `src/gameobjects/group/Group.js`, `src/gameobjects/group/typedefs/`, `src/gameobjects/container/Container.js`, `src/gameobjects/layer/Layer.js`, `src/actions/`. Related: [physics-arcade](../../../node_modules/phaser/skills/physics-arcade/SKILL.md) (physics groups), [actions-and-utilities](../../../node_modules/phaser/skills/actions-and-utilities/SKILL.md), [cameras](../cameras/SKILL.md) (HUD cameras), [input-keyboard-mouse-touch](../../../node_modules/phaser/skills/input-keyboard-mouse-touch/SKILL.md).
 
 ## Quick start
 
@@ -83,7 +83,7 @@ if (bullet)    // null when all 30 are in use
 - `classType` defaults to `Phaser.GameObjects.Sprite`, and is made with `new classType(scene, x, y, key, frame)`. `defaultKey` and `defaultFrame` are used when `get` or `create` aren't given a key.
 - `getFirstDead(createIfNull, x, y)`, `getFirstAlive()`, `getFirst(active, createIfNull, ...)`, `getLast(...)`, `countActive(true)`, `getTotalUsed()`, `getTotalFree()`, `isFull()`.
 - `kill(obj)` sets it inactive. `killAndHide(obj)` also hides it. Neither removes it from the Group.
-- For a pool with Arcade bodies use `this.physics.add.group({ classType, maxSize })` and `enableBody` / `disableBody`, because `killAndHide` leaves the body colliding. See [physics-arcade](../physics-arcade/SKILL.md).
+- For a pool with Arcade bodies use `this.physics.add.group({ classType, maxSize })` and `enableBody` / `disableBody`, because `killAndHide` leaves the body colliding. See [physics-arcade](../../../node_modules/phaser/skills/physics-arcade/SKILL.md).
 
 ### Making members
 
@@ -120,7 +120,7 @@ Phaser.Actions.SetScale(coins.getChildren(), 2);    // Groups have no setScale
 - `group.setActive()` and `group.setName()` set the Group's own properties, not the members'. An inactive Group doesn't run `runChildUpdate`.
 - `getChildren()` returns the members as an array. They are stored in a Set, so there's no index. `getMatching('active', true)` filters them.
 - `shuffle()` changes the members' order. It did nothing before 4.3.
-- For anything else, use `Phaser.Actions` on `group.getChildren()`. See [actions-and-utilities](../actions-and-utilities/SKILL.md).
+- For anything else, use `Phaser.Actions` on `group.getChildren()`. See [actions-and-utilities](../../../node_modules/phaser/skills/actions-and-utilities/SKILL.md).
 
 ## Containers
 

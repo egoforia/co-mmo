@@ -9,7 +9,7 @@ metadata:
 
 How to run your own GLSL in Phaser 4: a Shader Game Object, a custom filter, a custom render node or a RenderStep. All of it is WebGL only.
 
-Source: `src/gameobjects/shader/`, `src/filters/Controller.js`, `src/renderer/webgl/renderNodes/`, `src/renderer/webgl/ProgramManager.js`, `src/renderer/webgl/shaders/`, `src/gameobjects/components/RenderSteps.js`; the guides in `docs/Phaser 4 Shader Guide/` and `docs/Phaser 4 Rendering Concepts/`. Built-in uniforms, template points, default additions and node roles: [REFERENCE.md](references/REFERENCE.md). Related: [filters-and-postfx](../filters-and-postfx/SKILL.md), [masks-and-stencils](../masks-and-stencils/SKILL.md), [v3-to-v4-migration](../v3-to-v4-migration/SKILL.md).
+Source: `src/gameobjects/shader/`, `src/filters/Controller.js`, `src/renderer/webgl/renderNodes/`, `src/renderer/webgl/ProgramManager.js`, `src/renderer/webgl/shaders/`, `src/gameobjects/components/RenderSteps.js`; the guides in `docs/Phaser 4 Shader Guide/` and `docs/Phaser 4 Rendering Concepts/`. Built-in uniforms, template points, default additions and node roles: [REFERENCE.md](references/REFERENCE.md). Related: [filters-and-postfx](../filters-and-postfx/SKILL.md), [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md), [v3-to-v4-migration](../v3-to-v4-migration/SKILL.md).
 
 ## Quick start
 
@@ -54,7 +54,7 @@ In Canvas, `this.add.shader()` throws, `this.renderer.renderNodes` is undefined,
 | Change what an object or Camera drew: CRT, distortion, color grade, outline | Custom filter |
 | A different shader on many sprites, still batched | Custom BatchHandler render node |
 | Code around one object's draw, such as a different DrawingContext | RenderStep |
-| A different DrawingContext for a group of objects | CustomContext ([masks-and-stencils](../masks-and-stencils/SKILL.md)) |
+| A different DrawingContext for a group of objects | CustomContext ([masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md)) |
 | Raw `gl` calls, or a 3D library | Extern |
 
 Each Shader ends the current batch and is a draw call of its own. Each active filter adds a framebuffer and a draw call. A render node keeps batching.
@@ -264,7 +264,9 @@ class BatchHandlerGray extends Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQua
 // After registering it, as for a filter:
 sprite.setRenderNodeRole('BatchHandler', 'BatchHandlerGray');
 this.renderer.renderNodes.getNode('BatchHandlerGray').gray = 0.5; // Every object using the node
-sprite.setRenderNodeRole('BatchHandler', null); // Back to the default
+
+// Later, once the effect should end:
+this.time.delayedCall(2000, () => sprite.setRenderNodeRole('BatchHandler', null)); // Back to the default
 ```
 
 - Your addition goes last, so `fragColor` is already textured, tinted and lit, with premultiplied alpha.

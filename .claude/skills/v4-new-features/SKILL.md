@@ -63,11 +63,11 @@ create ()
 | --- | --- | --- |
 | Render nodes replace pipelines | `setRenderNodeRole`, `render.renderNodes` config, `addRenderStep` | [custom-rendering](../custom-rendering/SKILL.md) |
 | Filters replace preFX, postFX and FX | `enableFilters()`, `filters.internal`, `filters.external` | [filters-and-postfx](../filters-and-postfx/SKILL.md) |
-| The Mask filter replaces BitmapMask | `filters.internal.addMask()`, `Phaser.Actions.AddMaskShape` | [masks-and-stencils](../masks-and-stencils/SKILL.md) |
-| Effect Actions | `Phaser.Actions.AddEffectBloom`, `AddEffectShine`, `FitToRegion` | [filters-and-postfx](../filters-and-postfx/SKILL.md), [actions-and-utilities](../actions-and-utilities/SKILL.md) |
+| The Mask filter replaces BitmapMask | `filters.internal.addMask()`, `Phaser.Actions.AddMaskShape` | [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md) |
+| Effect Actions | `Phaser.Actions.AddEffectBloom`, `AddEffectShine`, `FitToRegion` | [filters-and-postfx](../filters-and-postfx/SKILL.md), [actions-and-utilities](../../../node_modules/phaser/skills/actions-and-utilities/SKILL.md) |
 | Lighting component | `setLighting(true)`, `setSelfShadow()`, lights have `z` | [lighting](../lighting/SKILL.md) |
 | Tint modes | `setTintMode(Phaser.TintModes.FILL)` and others | [game-object-components](../game-object-components/SKILL.md) |
-| Vertex rounding | `vertexRoundMode`, `roundPixels` defaults to `false`, `smoothPixelArt` | [phaser4-core](../phaser4-core/SKILL.md), [scale-and-responsive](../scale-and-responsive/SKILL.md) |
+| Vertex rounding | `vertexRoundMode`, `roundPixels` defaults to `false`, `smoothPixelArt` | [phaser4-core](../phaser4-core/SKILL.md), [scale-and-responsive](../../../node_modules/phaser/skills/scale-and-responsive/SKILL.md) |
 | CaptureFrame | `this.add.captureFrame(key)`: copies what's drawn so far to a texture | [filters-and-postfx](../filters-and-postfx/SKILL.md) |
 | Gradient, Noise | `this.add.gradient`, `this.add.noise` and the other five | Quick start above |
 | SpriteGPULayer | `this.add.spriteGPULayer(texture, size)` | Quick start above |
@@ -76,9 +76,9 @@ create ()
 | Dynamic Texture changes | `render()` runs the queued draws; `preserve`, `callback`, `capture`; Render Texture `renderMode` | [render-textures](../render-textures/SKILL.md) |
 | TileSprite | Uses atlas frames; `tileRotation` | [sprites-and-images](../sprites-and-images/SKILL.md) |
 | NineSlice | `tileX`, `tileY` arguments tile the edges | [sprites-and-images](../sprites-and-images/SKILL.md) |
-| Compact texture atlas | `this.load.atlasPCT(key, url)`: a small text atlas format | [loading-assets](../loading-assets/SKILL.md) |
-| Hash noise in JS | `Phaser.Math.Hash`, `HashCell`, `HashSimplex` | [geometry-and-math](../geometry-and-math/SKILL.md) |
-| Color ramps | `Phaser.Display.ColorBand`, `ColorRamp`; `Color` helpers can write to an existing `Color` | [geometry-and-math](../geometry-and-math/SKILL.md) |
+| Compact texture atlas | `this.load.atlasPCT(key, url)`: a small text atlas format | [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md) |
+| Hash noise in JS | `Phaser.Math.Hash`, `HashCell`, `HashSimplex` | [geometry-and-math](../../../node_modules/phaser/skills/geometry-and-math/SKILL.md) |
+| Color ramps | `Phaser.Display.ColorBand`, `ColorRamp`; `Color` helpers can write to an existing `Color` | [geometry-and-math](../../../node_modules/phaser/skills/geometry-and-math/SKILL.md) |
 | Destroyed flag | `gameObject.isDestroyed` | [game-object-components](../game-object-components/SKILL.md) |
 
 ## 4.1 (Salusa)
@@ -92,14 +92,14 @@ create ()
 
 | Feature | API | Skill |
 | --- | --- | --- |
-| Stencil | `this.add.stencil(x, y, children, options)`: a Container which writes to the stencil buffer, a fast lasting mask | [masks-and-stencils](../masks-and-stencils/SKILL.md) |
-| StencilReference | `this.add.stencilreference(stencil, options)`: draws a Stencil again with other settings | [masks-and-stencils](../masks-and-stencils/SKILL.md) |
-| CustomContext | `this.add.customcontext(x, y, children, callback)`: a Container which changes the DrawingContext, such as the scissor or stencil test | [masks-and-stencils](../masks-and-stencils/SKILL.md) |
-| Alpha strategies | `render.alphaStrategy` (`'keep'`), `render.stencil` (`true`), `render.stencilAlphaStrategy` (`'dither'`); strategies `keep`, `dither`, `threshold` | [masks-and-stencils](../masks-and-stencils/SKILL.md) |
+| Stencil | `this.add.stencil(x, y, children, options)`: a Container which writes to the stencil buffer, a fast lasting mask | [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md) |
+| StencilReference | `this.add.stencilreference(stencil, options)`: draws a Stencil again with other settings | [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md) |
+| CustomContext | `this.add.customcontext(x, y, children, callback)`: a Container which changes the DrawingContext, such as the scissor or stencil test | [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md) |
+| Alpha strategies | `render.alphaStrategy` (`'keep'`), `render.stencil` (`true`), `render.stencilAlphaStrategy` (`'dither'`); strategies `keep`, `dither`, `threshold` | [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md) |
 | Mesh2D | `this.add.mesh2d(x, y, texture, vertices, indices)`: textured triangles which batch with sprites. Vertices are `x, y, u, v`; indices are `a, b, c, page`. Supports lighting | `src/gameobjects/mesh2d/Mesh2D.js` |
 | Cone lights | `this.lights.addConeLight(...)`, `light.setCone()`, `setConeRotation`, `setConeAngles`, `disableCone` | [lighting](../lighting/SKILL.md) |
 | Second tint | `TintModes.MULTIPLY_TWO`, `setTint2()`, `tint2TopLeft` and the other corners | [game-object-components](../game-object-components/SKILL.md) |
-| FPS limit at runtime | `this.game.loop.setFPSLimit(30)`; 0 removes the limit | [game-setup-and-config](../game-setup-and-config/SKILL.md) |
+| FPS limit at runtime | `this.game.loop.setFPSLimit(30)`; 0 removes the limit | [game-setup-and-config](../../../node_modules/phaser/skills/game-setup-and-config/SKILL.md) |
 
 - The filters render step now runs just before the object's own render step, so other render steps can run first.
 - `inTintEffect` in the tint shader changed from a `float` to a `vec4`. Only custom shaders which read it are affected.
@@ -108,7 +108,7 @@ create ()
 
 ## 4.3 (Arrakis)
 
-Graphics and Shapes, all in [graphics-and-shapes](../graphics-and-shapes/SKILL.md):
+Graphics and Shapes, all in [graphics-and-shapes](../../../node_modules/phaser/skills/graphics-and-shapes/SKILL.md):
 
 - **SDF shapes.** WebGL draws circles, ellipses, arcs, rounded rectangles, strokes and lines with signed distance fields. They're round and smooth at any zoom, and look different from 4.2. `render.sdfShapes: false` goes back to triangles.
 - **Joins.** Stroked paths now have pointed joins, as in Canvas. `lineJoin` (`'miter'`, `'bevel'`, `'round'`) and `miterLimit` (default 10) on Graphics, `setLineJoin` and `setMiterLimit` on Shapes.
@@ -122,25 +122,25 @@ Other features:
 | --- | --- | --- |
 | Two-color tint | `TintModes.MULTIPLY_ADD`, with `setTint2()` | [game-object-components](../game-object-components/SKILL.md) |
 | Sky and stars | `this.add.sky(colors)`, `sky.addStars(config)`: banded backdrops and starfields | Quick start above |
-| World3D | `this.add.world3D(x, y, width, height)`: a small, fast 3D world in one Game Object, with models built from shapes, 3D lights, a 3D camera, terrain, particles and decals. WebGL only | [world3d](../world3d/SKILL.md) |
-| WebGL to Canvas fallback | `type: Phaser.AUTO` falls back to Canvas if the WebGL Renderer can't be created. `Phaser.WEBGL` still throws | [game-setup-and-config](../game-setup-and-config/SKILL.md) |
-| Abort loading | `this.load.xhr.signal = controller.signal`, or `signal` in a file's XHR settings | [loading-assets](../loading-assets/SKILL.md) |
-| Loader prefix in config | `loader: { prefix: 'LEVEL1.' }` | [loading-assets](../loading-assets/SKILL.md) |
+| World3D | `this.add.world3D(x, y, width, height)`: a small, fast 3D world in one Game Object, with models built from shapes, 3D lights, a 3D camera, terrain, particles and decals. WebGL only | [world3d](../../../node_modules/phaser/skills/world3d/SKILL.md) |
+| WebGL to Canvas fallback | `type: Phaser.AUTO` falls back to Canvas if the WebGL Renderer can't be created. `Phaser.WEBGL` still throws | [game-setup-and-config](../../../node_modules/phaser/skills/game-setup-and-config/SKILL.md) |
+| Abort loading | `this.load.xhr.signal = controller.signal`, or `signal` in a file's XHR settings | [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md) |
+| Loader prefix in config | `loader: { prefix: 'LEVEL1.' }` | [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md) |
 | TilemapGPULayer rotation | Tiles rotated in multiples of 90 degrees | [tilemaps](../tilemaps/SKILL.md) |
 | Isometric shape queries | `getTilesWithinShape` on isometric layers | [tilemaps](../tilemaps/SKILL.md) |
-| CSS-transformed canvas | Pointer positions are right under a CSS `rotate`; `this.scale.transformXY(pageX, pageY)` | [input-keyboard-mouse-touch](../input-keyboard-mouse-touch/SKILL.md) |
-| Arcade wrap | `this.physics.world.wrap(object, padding, paddingY)` | [physics-arcade](../physics-arcade/SKILL.md) |
-| Matter fixed rotation | `setFixedRotation(false)` lets a body turn again | [physics-matter](../physics-matter/SKILL.md) |
-| Spatial sound | A Sound which follows an object also tracks its `z` | [audio-and-sound](../audio-and-sound/SKILL.md) |
-| TypeScript | Event constants have literal types; tile lookups and `Structs.Map.get` are nullable | [events-system](../events-system/SKILL.md) |
+| CSS-transformed canvas | Pointer positions are right under a CSS `rotate`; `this.scale.transformXY(pageX, pageY)` | [input-keyboard-mouse-touch](../../../node_modules/phaser/skills/input-keyboard-mouse-touch/SKILL.md) |
+| Arcade wrap | `this.physics.world.wrap(object, padding, paddingY)` | [physics-arcade](../../../node_modules/phaser/skills/physics-arcade/SKILL.md) |
+| Matter fixed rotation | `setFixedRotation(false)` lets a body turn again | [physics-matter](../../../node_modules/phaser/skills/physics-matter/SKILL.md) |
+| Spatial sound | A Sound which follows an object also tracks its `z` | [audio-and-sound](../../../node_modules/phaser/skills/audio-and-sound/SKILL.md) |
+| TypeScript | Event constants have literal types; tile lookups and `Structs.Map.get` are nullable | [events-system](../../../node_modules/phaser/skills/events-system/SKILL.md) |
 
 4.3 changes which alter how existing code behaves:
 
 - Camera follow `lerp` is frame-rate independent: the value is the amount moved per frame at 60 fps. See [cameras](../cameras/SKILL.md).
-- The Loader waits before each retry (100 ms, doubling, up to 5 s), and a file loads from the `baseURL` set when it was added. See [loading-assets](../loading-assets/SKILL.md).
-- A Timeline completes once its Tweens have finished. `TweenChain.remove` is now `TweenChain.removeTween`. See [time-and-timers](../time-and-timers/SKILL.md) and [tweens](../tweens/SKILL.md).
-- `dragend` gives the same `dragX` and `dragY` as `drag`. See [input-keyboard-mouse-touch](../input-keyboard-mouse-touch/SKILL.md).
-- Matter `restingThresh` defaults changed, and `gravityScale` works again. See [physics-matter](../physics-matter/SKILL.md).
+- The Loader waits before each retry (100 ms, doubling, up to 5 s), and a file loads from the `baseURL` set when it was added. See [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md).
+- A Timeline completes once its Tweens have finished. `TweenChain.remove` is now `TweenChain.removeTween`. See [time-and-timers](../../../node_modules/phaser/skills/time-and-timers/SKILL.md) and [tweens](../../../node_modules/phaser/skills/tweens/SKILL.md).
+- `dragend` gives the same `dragX` and `dragY` as `drag`. See [input-keyboard-mouse-touch](../../../node_modules/phaser/skills/input-keyboard-mouse-touch/SKILL.md).
+- Matter `restingThresh` defaults changed, and `gravityScale` works again. See [physics-matter](../../../node_modules/phaser/skills/physics-matter/SKILL.md).
 - In Canvas, a Dynamic Texture's `draw(entries, x, y)` adds `x` and `y` to each object's position, as WebGL does.
 - Self-shadowing reads `penumbra` and `diffuseFlatThreshold` the right way round, and `setSelfShadow` affects only its own object. See [lighting](../lighting/SKILL.md).
 - `Display.Color.GetColor32` returns an unsigned integer.

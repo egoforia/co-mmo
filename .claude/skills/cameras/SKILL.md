@@ -9,7 +9,7 @@ metadata:
 
 Every Scene has a CameraManager (`this.cameras`) with one camera, `this.cameras.main`. This covers scrolling, following, effects, extra cameras for a HUD or minimap, and turning screen positions into world positions.
 
-Source: `src/cameras/2d/CameraManager.js`, `src/cameras/2d/BaseCamera.js` (scroll, zoom, bounds, ignore), `src/cameras/2d/Camera.js` (follow, effects, filters), `src/cameras/2d/effects/`, `src/cameras/2d/events/`, `src/cameras/controls/`. Related: [filters-and-postfx](../filters-and-postfx/SKILL.md), [masks-and-stencils](../masks-and-stencils/SKILL.md), [scale-and-responsive](../scale-and-responsive/SKILL.md), [groups-and-containers](../groups-and-containers/SKILL.md) (Layers for a HUD).
+Source: `src/cameras/2d/CameraManager.js`, `src/cameras/2d/BaseCamera.js` (scroll, zoom, bounds, ignore), `src/cameras/2d/Camera.js` (follow, effects, filters), `src/cameras/2d/effects/`, `src/cameras/2d/events/`, `src/cameras/controls/`. Related: [filters-and-postfx](../filters-and-postfx/SKILL.md), [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md), [scale-and-responsive](../../../node_modules/phaser/skills/scale-and-responsive/SKILL.md), [groups-and-containers](../groups-and-containers/SKILL.md) (Layers for a HUD).
 
 ## Quick start
 
@@ -164,7 +164,7 @@ if (this.renderer.type === Phaser.WEBGL)
 }
 ```
 
-The filter list, padding and `getPaddingWrapper` are in [filters-and-postfx](../filters-and-postfx/SKILL.md). `cam.setMask` takes only a GeometryMask and works only in Canvas. In WebGL use a Mask filter: see [masks-and-stencils](../masks-and-stencils/SKILL.md). `cam.setForceComposite(true)` renders the camera through a framebuffer even with no filters.
+The filter list, padding and `getPaddingWrapper` are in [filters-and-postfx](../filters-and-postfx/SKILL.md). `cam.setMask` takes only a GeometryMask and works only in Canvas. In WebGL use a Mask filter: see [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md). `cam.setForceComposite(true)` renders the camera through a framebuffer even with no filters.
 
 ## Keyboard camera controls
 

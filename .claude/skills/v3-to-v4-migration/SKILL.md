@@ -9,7 +9,7 @@ metadata:
 
 What to change when moving code from Phaser 3 to Phaser 4.3. This skill holds the v3 to v4 tables; other skills link here.
 
-Source: `changelog/v4/4.0/MIGRATION-GUIDE.md` (the full 4.0 guide, for reading only), `changelog/v4/4.0/CHANGELOG-v4.0.0.md`, and the 4.1, 4.2 and 4.3 change logs in `changelog/v4/`. Related: [phaser4-core](../phaser4-core/SKILL.md), [v4-new-features](../v4-new-features/SKILL.md), [filters-and-postfx](../filters-and-postfx/SKILL.md), [masks-and-stencils](../masks-and-stencils/SKILL.md), [lighting](../lighting/SKILL.md), [custom-rendering](../custom-rendering/SKILL.md).
+Source: `changelog/v4/4.0/MIGRATION-GUIDE.md` (the full 4.0 guide, for reading only), `changelog/v4/4.0/CHANGELOG-v4.0.0.md`, and the 4.1, 4.2 and 4.3 change logs in `changelog/v4/`. Related: [phaser4-core](../phaser4-core/SKILL.md), [v4-new-features](../v4-new-features/SKILL.md), [filters-and-postfx](../filters-and-postfx/SKILL.md), [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md), [lighting](../lighting/SKILL.md), [custom-rendering](../custom-rendering/SKILL.md).
 
 ## Quick start
 
@@ -84,17 +84,21 @@ const { width, height } = this.scale;
 const sprite = this.add.sprite(width / 2, height / 2, 'player');
 
 //  v3: sprite.setMask(shape.createGeometryMask());
-//  v4, WebGL. this.make.graphics() doesn't add the Graphics to the display list.
-const circle = this.make.graphics().fillCircle(width / 2, height / 2, 100);
+//  v4: the Mask filter in WebGL, GeometryMask in Canvas. this.make.graphics() doesn't add the Graphics to the display list.
+const circle = this.make.graphics().fillStyle(0xffffff).fillCircle(width / 2, height / 2, 100);
 
 if (this.renderer.type === Phaser.WEBGL)
 {
     sprite.enableFilters();
     sprite.filters.external.addMask(circle);
 }
+else
+{
+    sprite.setMask(sprite.createGeometryMask(circle)); //  Canvas still uses GeometryMask
+}
 ```
 
-See [filters-and-postfx](../filters-and-postfx/SKILL.md) for filters and [masks-and-stencils](../masks-and-stencils/SKILL.md) for masks.
+See [filters-and-postfx](../filters-and-postfx/SKILL.md) for filters and [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md) for masks.
 
 ## Tint
 
@@ -176,7 +180,7 @@ See [render-textures](../render-textures/SKILL.md) and [custom-rendering](../cus
 | Rectangle Shape had square corners | `setRounded(radius)` |
 | DOMElement failed quietly with no container | Throws without `dom: { createContainer: true }` and a `parent` |
 
-From 4.3, WebGL draws Graphics and Shapes with signed distance fields. Edges are smoother, and the joins of stroked paths come to a point, so shapes look different from v3. `render: { sdfShapes: false }` draws with triangles again, and a miter limit of 1 (`shape.setMiterLimit(1)`, `this.add.graphics({ miterLimit: 1 })`) cuts the joins off. See [graphics-and-shapes](../graphics-and-shapes/SKILL.md).
+From 4.3, WebGL draws Graphics and Shapes with signed distance fields. Edges are smoother, and the joins of stroked paths come to a point, so shapes look different from v3. `render: { sdfShapes: false }` draws with triangles again, and a miter limit of 1 (`shape.setMiterLimit(1)`, `this.add.graphics({ miterLimit: 1 })`) cuts the joins off. See [graphics-and-shapes](../../../node_modules/phaser/skills/graphics-and-shapes/SKILL.md).
 
 ## Removed
 
@@ -207,7 +211,7 @@ The full lists are in [v4-new-features](../v4-new-features/SKILL.md) and the cha
 
 ## Checklist
 
-1. Search for `preFX`, `postFX`, `setPipeline`, `setPostPipeline`, `pipelines`, `BitmapMask`, `createBitmapMask` and `setMask`. Replace them with filters, `setLighting` or the Mask filter, behind a WebGL guard.
+1. Search for `preFX`, `postFX`, `setPipeline`, `setPostPipeline`, `pipelines`, `BitmapMask`, `createBitmapMask` and `setMask`. Replace them with filters, `setLighting` or the Mask filter, behind a WebGL guard. Keep `setMask(geometryMask)` in the Canvas branch, where it still works and the Mask filter doesn't.
 2. Search for `setTintFill` and `tintFill`.
 3. Search for `Geom.Point`, `PI2` and `TAU`.
 4. Search for `Structs.Set`, `children.entries`, `children.iterate` and `.contains(` on Sets.

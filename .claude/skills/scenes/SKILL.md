@@ -9,7 +9,7 @@ metadata:
 
 How Scenes start and stop, how to run several at once, pass data between them, and clean up when one shuts down.
 
-Source: `src/scene/ScenePlugin.js` (`this.scene`), `src/scene/SceneManager.js`, `src/scene/Systems.js` (`this.sys`), `src/scene/Settings.js`, `src/scene/typedefs/SettingsConfig.js`, `src/scene/events/`. Related: [phaser4-core](../phaser4-core/SKILL.md), [game-setup-and-config](../game-setup-and-config/SKILL.md), [events-system](../events-system/SKILL.md), [data-manager](../data-manager/SKILL.md), [loading-assets](../loading-assets/SKILL.md).
+Source: `src/scene/ScenePlugin.js` (`this.scene`), `src/scene/SceneManager.js`, `src/scene/Systems.js` (`this.sys`), `src/scene/Settings.js`, `src/scene/typedefs/SettingsConfig.js`, `src/scene/events/`. Related: [phaser4-core](../phaser4-core/SKILL.md), [game-setup-and-config](../../../node_modules/phaser/skills/game-setup-and-config/SKILL.md), [events-system](../../../node_modules/phaser/skills/events-system/SKILL.md), [data-manager](../../../node_modules/phaser/skills/data-manager/SKILL.md), [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md).
 
 ## Quick start
 
@@ -62,7 +62,7 @@ new Phaser.Game({ width: 1024, height: 768, scene: [ Level ] });
 
 The status is `this.sys.getStatus()`: `Phaser.Scenes.PENDING` (0), `INIT`, `START`, `LOADING`, `CREATING`, `RUNNING` (5), `PAUSED`, `SLEEPING`, `SHUTDOWN`, `DESTROYED` (9).
 
-The Scenes in the game config start when the game emits `READY`, after the global plugins are installed, and before `callbacks.postBoot` runs. Since 4.3, that holds for every renderer, including `HEADLESS` and jsdom tests (#7348). The full boot order is in [game-setup-and-config](../game-setup-and-config/SKILL.md).
+The Scenes in the game config start when the game emits `READY`, after the global plugins are installed, and before `callbacks.postBoot` runs. Since 4.3, that holds for every renderer, including `HEADLESS` and jsdom tests (#7348). The full boot order is in [game-setup-and-config](../../../node_modules/phaser/skills/game-setup-and-config/SKILL.md).
 
 ## Scene config
 
@@ -130,7 +130,7 @@ create ()
 }
 ```
 
-- For state which many Scenes share, use `this.registry` (one for the game). `this.data` belongs to the Scene, and keeps its values across a restart until you call `this.data.reset()`. See [data-manager](../data-manager/SKILL.md).
+- For state which many Scenes share, use `this.registry` (one for the game). `this.data` belongs to the Scene, and keeps its values across a restart until you call `this.data.reset()`. See [data-manager](../../../node_modules/phaser/skills/data-manager/SKILL.md).
 
 ## Running Scenes together
 
@@ -175,7 +175,7 @@ A Scene instance is kept when it stops, and reused when it starts again. Shutdow
 - listeners on `this.events`, the Scene's own emitter, which lives as long as the Scene. One added in `create` is added again on every restart;
 - listeners on anything global: `this.registry`, `this.scale`, `this.game.events`, `this.sound`, `this.textures`, or another Scene's `events`;
 - sounds made with `this.sound.add`, which belong to the game;
-- key captures, which are global. See [input-keyboard-mouse-touch](../input-keyboard-mouse-touch/SKILL.md).
+- key captures, which are global. See [input-keyboard-mouse-touch](../../../node_modules/phaser/skills/input-keyboard-mouse-touch/SKILL.md).
 
 Remove these on `SHUTDOWN`, which runs on every stop and restart. `DESTROY` runs only when the Scene is removed from the game.
 

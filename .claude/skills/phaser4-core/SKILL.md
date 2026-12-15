@@ -58,7 +58,7 @@ Don't write them, and replace them when porting:
 | --- | --- |
 | `preFX`, `postFX`, `Phaser.FX` | Filters: `obj.enableFilters()`, then `obj.filters.internal` / `obj.filters.external` |
 | `setPipeline`, `pipelines`, `PostFXPipeline` | Render nodes; `setLighting(true)` for lights |
-| `BitmapMask`, `setMask`, `createBitmapMask` | The Mask filter; `GeometryMask` is Canvas only |
+| `BitmapMask`, `setMask`, `createBitmapMask` | In WebGL, the Mask filter. Keep `setMask(geometryMask)` as the Canvas fallback: it still works there, and the Mask filter is WebGL only |
 | `setTintFill(color)` | `setTint(color).setTintMode(Phaser.TintModes.FILL)`. `setTintFill` still exists, but only logs an error |
 | `Phaser.Geom.Point` | `Phaser.Math.Vector2` |
 | `Phaser.Math.PI2` | `Phaser.Math.TAU`, which is now `Math.PI * 2`. v3's `TAU` was `PI / 2`: that's now `Phaser.Math.PI_OVER_2` |
@@ -130,7 +130,7 @@ A Game Object has no `add` property, so `this.add.existing(this)` throws.
 - `roundPixels` defaults to `false` (it was `true` in v3). `pixelArt: true` sets it to `true`, and turns off antialiasing.
 - `vertexRoundMode` on each Game Object decides when its vertices are rounded. The default, `'safeAuto'`, rounds only an unscaled, unrotated object, when the Camera has `roundPixels`. Objects laid edge to edge, such as background tiles, should all use the same mode, such as `'fullAuto'`, or thin gaps show as the Camera moves.
 
-See [scale-and-responsive](../scale-and-responsive/SKILL.md) for pixel art.
+See [scale-and-responsive](../../../node_modules/phaser/skills/scale-and-responsive/SKILL.md) for pixel art.
 
 ### 8. Tint and lighting changed
 
@@ -141,36 +141,36 @@ See [scale-and-responsive](../scale-and-responsive/SKILL.md) for pixel art.
 
 | Task | Skill |
 | --- | --- |
-| Game config, renderer, FPS, plugins, boot | [game-setup-and-config](../game-setup-and-config/SKILL.md) |
-| Screen size, fullscreen, resize, pixel art scaling | [scale-and-responsive](../scale-and-responsive/SKILL.md) |
+| Game config, renderer, FPS, plugins, boot | [game-setup-and-config](../../../node_modules/phaser/skills/game-setup-and-config/SKILL.md) |
+| Screen size, fullscreen, resize, pixel art scaling | [scale-and-responsive](../../../node_modules/phaser/skills/scale-and-responsive/SKILL.md) |
 | Scenes, switching, parallel scenes, passing data | [scenes](../scenes/SKILL.md) |
-| Loading files, packs, progress bars, CORS | [loading-assets](../loading-assets/SKILL.md) |
+| Loading files, packs, progress bars, CORS | [loading-assets](../../../node_modules/phaser/skills/loading-assets/SKILL.md) |
 | Sprites, images, custom Game Object classes | [sprites-and-images](../sprites-and-images/SKILL.md) |
-| Text, web fonts, bitmap fonts | [text-and-bitmaptext](../text-and-bitmaptext/SKILL.md) |
-| Graphics, shapes, gradients, health bars | [graphics-and-shapes](../graphics-and-shapes/SKILL.md) |
+| Text, web fonts, bitmap fonts | [text-and-bitmaptext](../../../node_modules/phaser/skills/text-and-bitmaptext/SKILL.md) |
+| Graphics, shapes, gradients, health bars | [graphics-and-shapes](../../../node_modules/phaser/skills/graphics-and-shapes/SKILL.md) |
 | Tint, alpha, blend modes, depth, origin, the component matrix | [game-object-components](../game-object-components/SKILL.md) |
 | Groups, Containers, Layers, pools | [groups-and-containers](../groups-and-containers/SKILL.md) |
-| Sprite animations, atlases, Aseprite | [animations](../animations/SKILL.md) |
-| Tweens and easing | [tweens](../tweens/SKILL.md) |
-| Timers, delays, Timelines, time scale | [time-and-timers](../time-and-timers/SKILL.md) |
-| Keyboard, mouse, touch, drag, gamepad | [input-keyboard-mouse-touch](../input-keyboard-mouse-touch/SKILL.md) |
+| Sprite animations, atlases, Aseprite | [animations](../../../node_modules/phaser/skills/animations/SKILL.md) |
+| Tweens and easing | [tweens](../../../node_modules/phaser/skills/tweens/SKILL.md) |
+| Timers, delays, Timelines, time scale | [time-and-timers](../../../node_modules/phaser/skills/time-and-timers/SKILL.md) |
+| Keyboard, mouse, touch, drag, gamepad | [input-keyboard-mouse-touch](../../../node_modules/phaser/skills/input-keyboard-mouse-touch/SKILL.md) |
 | Cameras: follow, zoom, shake, minimap, HUD | [cameras](../cameras/SKILL.md) |
-| Arcade Physics: platformers, bullets, overlap | [physics-arcade](../physics-arcade/SKILL.md) |
-| Matter Physics: rigid bodies, constraints | [physics-matter](../physics-matter/SKILL.md) |
+| Arcade Physics: platformers, bullets, overlap | [physics-arcade](../../../node_modules/phaser/skills/physics-arcade/SKILL.md) |
+| Matter Physics: rigid bodies, constraints | [physics-matter](../../../node_modules/phaser/skills/physics-matter/SKILL.md) |
 | Tiled maps, tile collision, GPU tile layers | [tilemaps](../tilemaps/SKILL.md) |
-| Particles: bursts, trails, explosions | [particles](../particles/SKILL.md) |
-| Sound, music, audio sprites, unlocking audio | [audio-and-sound](../audio-and-sound/SKILL.md) |
+| Particles: bursts, trails, explosions | [particles](../../../node_modules/phaser/skills/particles/SKILL.md) |
+| Sound, music, audio sprites, unlocking audio | [audio-and-sound](../../../node_modules/phaser/skills/audio-and-sound/SKILL.md) |
 | Filters: glow, blur, shadow, Camera effects | [filters-and-postfx](../filters-and-postfx/SKILL.md) |
-| Masks, holes, Stencil, cut-outs | [masks-and-stencils](../masks-and-stencils/SKILL.md) |
+| Masks, holes, Stencil, cut-outs | [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md) |
 | Lights, normal maps, PointLight | [lighting](../lighting/SKILL.md) |
-| 3D: a World3D, models from shapes, 3D lights and camera | [world3d](../world3d/SKILL.md) |
+| 3D: a World3D, models from shapes, 3D lights and camera | [world3d](../../../node_modules/phaser/skills/world3d/SKILL.md) |
 | Shaders, custom filters, render nodes | [custom-rendering](../custom-rendering/SKILL.md) |
 | Drawing to textures, snapshots, trails | [render-textures](../render-textures/SKILL.md) |
-| Curves, paths, path followers | [curves-and-paths](../curves-and-paths/SKILL.md) |
-| Vectors, geometry, intersections, random | [geometry-and-math](../geometry-and-math/SKILL.md) |
-| Actions on many objects, array and object utils | [actions-and-utilities](../actions-and-utilities/SKILL.md) |
-| Storing state, the registry | [data-manager](../data-manager/SKILL.md) |
-| Event emitters, custom events, cleanup | [events-system](../events-system/SKILL.md) |
+| Curves, paths, path followers | [curves-and-paths](../../../node_modules/phaser/skills/curves-and-paths/SKILL.md) |
+| Vectors, geometry, intersections, random | [geometry-and-math](../../../node_modules/phaser/skills/geometry-and-math/SKILL.md) |
+| Actions on many objects, array and object utils | [actions-and-utilities](../../../node_modules/phaser/skills/actions-and-utilities/SKILL.md) |
+| Storing state, the registry | [data-manager](../../../node_modules/phaser/skills/data-manager/SKILL.md) |
+| Event emitters, custom events, cleanup | [events-system](../../../node_modules/phaser/skills/events-system/SKILL.md) |
 | Porting a Phaser 3 game | [v3-to-v4-migration](../v3-to-v4-migration/SKILL.md) |
 | What's new in 4.0 to 4.3 | [v4-new-features](../v4-new-features/SKILL.md) |
 

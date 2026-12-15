@@ -9,7 +9,7 @@ metadata:
 
 The mixins that give Game Objects their shared properties and methods, which Game Object has which, and the tint modes.
 
-Source: `src/gameobjects/components/`, `src/gameobjects/GameObject.js`, `src/renderer/TintModes.js`, `src/renderer/webgl/shaders/src/ApplyTint.glsl`. Related: [sprites-and-images](../sprites-and-images/SKILL.md), [filters-and-postfx](../filters-and-postfx/SKILL.md), [masks-and-stencils](../masks-and-stencils/SKILL.md), [lighting](../lighting/SKILL.md), [custom-rendering](../custom-rendering/SKILL.md).
+Source: `src/gameobjects/components/`, `src/gameobjects/GameObject.js`, `src/renderer/TintModes.js`, `src/renderer/webgl/shaders/src/ApplyTint.glsl`. Related: [sprites-and-images](../sprites-and-images/SKILL.md), [filters-and-postfx](../filters-and-postfx/SKILL.md), [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md), [lighting](../lighting/SKILL.md), [custom-rendering](../custom-rendering/SKILL.md).
 
 ## Quick start
 
@@ -20,9 +20,11 @@ const hero = this.add.sprite(width / 2, height / 2, 'hero');
 hero.setOrigin(0.5, 1).setDepth(10).setAlpha(0.8).setScale(2);
 hero.setTint(0xff8080);                            //  MULTIPLY is the default mode
 
-//  Flash white when hit, then restore
+//  Flash white when hit, then restore the tint and mode it had
+const tint = hero.tintTopLeft;
+const mode = hero.tintMode;
 hero.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
-this.time.delayedCall(100, () => hero.clearTint());
+this.time.delayedCall(100, () => hero.setTint(tint).setTintMode(mode));
 
 //  A HUD element which ignores the Camera scroll
 this.add.text(16, 16, 'Score: 0').setScrollFactor(0);
@@ -151,17 +153,17 @@ ring.setAlpha(0.5);
 
 **Transform.** `z` and `w` aren't draw order; use `depth`. `getWorldTransformMatrix()`, `getWorldPoint()` and `getLocalPoint(x, y)` include parent Containers.
 
-**Mask.** Canvas only. In WebGL, `setMask()` logs a warning and does nothing. See [masks-and-stencils](../masks-and-stencils/SKILL.md).
+**Mask.** Canvas only. In WebGL, `setMask()` logs a warning and does nothing. See [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md).
 
 **Lighting.** `setLighting(true)`, `setSelfShadow()`. WebGL only. See [lighting](../lighting/SKILL.md).
 
 **Filters, RenderSteps and RenderNodes.** `enableFilters()`, then `filters.internal` / `filters.external`. See [filters-and-postfx](../filters-and-postfx/SKILL.md). `addRenderStep()` and `setRenderNodeRole()` are in [custom-rendering](../custom-rendering/SKILL.md).
 
-**StencilModifier.** The stencil settings of Stencil and StencilReference. See [masks-and-stencils](../masks-and-stencils/SKILL.md).
+**StencilModifier.** The stencil settings of Stencil and StencilReference. See [masks-and-stencils](../../../node_modules/phaser/skills/masks-and-stencils/SKILL.md).
 
 **ElapseTimer.** A clock for shader animation on SpriteGPULayer and the tilemap layers: `timeElapsed`, `setTimerPaused()`, `resetTimer()`, `setTimerResetPeriod()` (default one hour).
 
-**PathFollower.** See [curves-and-paths](../curves-and-paths/SKILL.md).
+**PathFollower.** See [curves-and-paths](../../../node_modules/phaser/skills/curves-and-paths/SKILL.md).
 
 ## Game Object members
 

@@ -20,14 +20,13 @@ import {
   type StatusView,
 } from '@co-mmo/shared';
 import { CHAPTERS } from './bible.ts';
+import { DialogueBox } from './dialogue/dialogue.ts';
 import { HeldStrike, type SkillCast } from './held-strike.ts';
 import { InventoryWindow, type InventoryTab } from './inventory-ui.ts';
 import { BagInput } from './inventory/bag-input.ts';
 import { Docking } from './inventory/docking.ts';
 import { ItemCard } from './inventory/item-card.ts';
-import { pathChoicesHtml } from './path-ui.ts';
 import { escapeHtml } from './ui.ts';
-import { artSrc } from './wished.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 
@@ -84,8 +83,8 @@ export class RpgUi {
   private readonly bagInput: BagInput;
   /** In a safe area, for the bag's risk line (set from each snapshot). */
   private safe = false;
-  /** The shop of the person last spoken to, when the world editor gave them one. */
-  private wares: ShopDef | undefined;
+  /** The talk window (dialogue/dialogue.ts). */
+  private readonly dialogue: DialogueBox;
   /** Space held: strikes at the pace the server allows (held-strike.ts). */
   private readonly strike: HeldStrike;
   /** Our statuses as the stats line shows them (HTML), as the last snapshot told them. */
@@ -110,6 +109,7 @@ export class RpgUi {
     });
     new Docking({ bagOpen: () => !$('inventory').hidden, setBag: (open) => this.toggle('inventory', open) });
     this.card = new ItemCard(() => this.character, (id) => this.bag.historyWords(id));
+    this.dialogue = new DialogueBox($('dialogue'), actions);
     for (const id of ['stats', 'quests', 'keys']) $(id).hidden = false;
     this.strike = new HeldStrike({
       cooldownMs: () => attackCooldown(this.character) * 1000,
@@ -158,16 +158,6 @@ export class RpgUi {
         if (reason?.trim()) actions.report('content', report.dataset.report!, reason.trim());
       }
       if (target.closest('[data-close]')) this.toggle('bible', false);
-    });
-    $('dialogue').addEventListener('click', (e) => {
-      const target = e.target as HTMLElement;
-      const quest = target.closest<HTMLElement>('[data-accept]')?.dataset.accept;
-      if (quest) actions.accept(quest);
-      const path = target.closest<HTMLElement>('[data-path]');
-      if (path) actions.choosePath(path.dataset.npc!, path.dataset.path!);
-      const shop = target.closest<HTMLElement>('[data-shop]');
-      if (shop) actions.openShop({ id: shop.dataset.shop!, name: shop.dataset.name ?? '', ...(this.wares ? { shop: this.wares } : {}) });
-      if (quest || shop || path || target.closest('[data-close]')) $('dialogue').hidden = true;
     });
     $('keys').addEventListener('click', (e) => {
       // Let Space strike rather than press the button again.
@@ -218,19 +208,9 @@ export class RpgUi {
     this.renderStats();
   }
 
+  /** Shows what someone near the player says (dialogue/dialogue.ts). */
   showDialogue(d: DialogueMessage): void {
-    const box = $('dialogue');
-    this.wares = d.wares;
-    const paragraphs = d.text.split('\n\n').map((p) => `<p>${escapeHtml(p)}</p>`).join('');
-    const shop = d.shop ? `<button type="button" data-shop="${escapeHtml(d.npc.id)}" data-name="${escapeHtml(d.npc.name)}">Trade</button>` : '';
-    const offer = d.offer
-      ? `<div class="offer"><b>${escapeHtml(d.offer.title)}</b><span>Reward: ${escapeHtml(d.offer.reward)}</span></div>
-         <div class="buttons"><button type="button" data-accept="${escapeHtml(d.offer.quest)}">Accept</button>${shop}<button type="button" class="quiet" data-close>Not now</button></div>`
-      : `<div class="buttons">${shop}<button type="button" class="quiet" data-close>Goodbye</button></div>`;
-    box.innerHTML = `
-      <img src="${escapeHtml(artSrc(d.npc.asset))}" alt="">
-      <div class="words"><h3>${escapeHtml(d.npc.name)}</h3>${paragraphs}${d.paths?.length ? pathChoicesHtml(d.npc.id, d.paths) : ''}${offer}</div>`;
-    box.hidden = false;
+    this.dialogue.show(d);
   }
 
   private onKey(e: KeyboardEvent): void {
@@ -247,7 +227,8 @@ export class RpgUi {
     } else if (key === 'b') {
       this.toggle('bible');
     } else if (key === 'escape') {
-      for (const id of ['inventory', 'bible', 'dialogue']) $(id).hidden = true;
+      for (const id of ['inventory', 'bible']) $(id).hidden = true;
+      this.dialogue.close();
     }
   }
 

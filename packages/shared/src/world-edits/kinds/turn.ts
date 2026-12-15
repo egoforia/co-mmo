@@ -1,6 +1,7 @@
 import { blockOn } from '../../floors.ts';
 import { PIECE_ANGLE_LABELS, PIECE_ANGLES, angleSwaps, isPieceAngle, type PieceAngle } from '../../piece-angles.ts';
-import type { Landmark, RegionMap } from '../../world/map.ts';
+import { Tile, blockedTiles, type Landmark, type RegionMap } from '../../world/map.ts';
+import { wallBetween } from '../../edge-walls.ts';
 import type { EditKind } from '../kind.ts';
 import { OFF_EDGE, clearUnder, floorOf, footprint, inside, landmarkAt, landmarkFor, open, tileOn } from '../tiles.ts';
 
@@ -45,19 +46,25 @@ export const TURN: EditKind<'turn'> = {
     if (!isPieceAngle(edit.angle)) return 'Choose which way it stands.';
     const piece = landmarkFor(map, edit);
     if (!piece) return edit.target ? 'That is not there any more.' : 'There is no set piece or furniture there.';
+    if ((piece.floor ?? 0) !== floorOf(edit)) return 'That stands on another floor.';
     return fits(map, piece, edit.angle, floorOf(edit)) ? undefined : 'Turned that way it would reach a wall, the edge or something else. Move it first.';
   },
   // Unless something took the tiles it would turn onto since.
   apply(map, edit) {
     const floor = floorOf(edit);
     const piece = landmarkFor(map, edit);
-    if (!piece || !isPieceAngle(edit.angle) || !fits(map, piece, edit.angle, floor)) return false;
+    if (!piece || (piece.floor ?? 0) !== floor || !isPieceAngle(edit.angle) || !fits(map, piece, edit.angle, floor)) return false;
     const next = turned(piece, edit.angle);
-    clearUnder(map, footprint(piece), floor);
+    // Furniture stood to be walked through blocks nothing, and still blocks nothing turned.
+    const solid = blocking(piece).some(([x, y]) => tileOn(map, [x, y], floor) === Tile.Blocked);
+    if (solid) {
+      clearUnder(map, footprint(piece), floor);
+      for (const [x, y] of blocking(piece)) clearUnder(map, { left: x, top: y, width: 1, height: 1 }, floor);
+    }
     piece.footprint = next.footprint;
     if (edit.angle === 'painted') delete piece.angle;
     else piece.angle = edit.angle;
-    blockOn(map, floor, piece.x, piece.y, next.footprint.width, next.footprint.height, piece.asset);
+    if (solid) blockOn(map, floor, piece.x, piece.y, next.footprint.width, next.footprint.height, piece.asset);
     return true;
   },
   keep: (d) => ({ kind: 'turn', at: d.at, angle: d.angle }),
@@ -70,15 +77,32 @@ function turned(piece: Landmark, angle: PieceAngle): Landmark {
   return swap ? { ...piece, angle, footprint: { ...piece.footprint, width: piece.footprint.height, height: piece.footprint.width } } : { ...piece, angle };
 }
 
-/** True when every tile the piece would cover turned is its own already or open, and on the land. */
+/** True when the tile lies in the box. */
+const within = (b: { left: number; top: number; width: number; height: number }, x: number, y: number) => x >= b.left && x < b.left + b.width && y >= b.top && y < b.top + b.height;
+
+/** The tiles the piece blocks standing as it does (its hitbox may reach past its footprint). */
+const blocking = (piece: Landmark): [number, number][] => blockedTiles(footprint(piece), piece.asset);
+
+/**
+ * True when the piece fits turned: every tile of its turned footprint and
+ * hitbox on the land and its own already or open, and no Wall-tool wall
+ * between two of its tiles that was not inside it before.
+ */
 function fits(map: RegionMap, piece: Landmark, angle: PieceAngle, floor: number): boolean {
   const old = footprint(piece);
-  const next = footprint(turned(piece, angle));
-  for (let y = next.top; y < next.top + next.height; y++) {
-    for (let x = next.left; x < next.left + next.width; x++) {
-      if (!inside(map, [x, y])) return false;
-      const mine = x >= old.left && x < old.left + old.width && y >= old.top && y < old.top + old.height;
-      if (!mine && !open(tileOn(map, [x, y], floor))) return false;
+  const mine = new Set(blocking(piece).map(([x, y]) => `${x},${y}`));
+  const next = turned(piece, angle);
+  const box = footprint(next);
+  const tiles: [number, number][] = [...blocking(next)];
+  for (let y = box.top; y < box.top + box.height; y++) for (let x = box.left; x < box.left + box.width; x++) tiles.push([x, y]);
+  for (const [x, y] of tiles) {
+    if (!inside(map, [x, y])) return false;
+    if (!within(old, x, y) && !mine.has(`${x},${y}`) && !open(tileOn(map, [x, y], floor))) return false;
+  }
+  for (let y = box.top; y < box.top + box.height; y++) {
+    for (let x = box.left; x < box.left + box.width; x++) {
+      if (x + 1 < box.left + box.width && !(within(old, x, y) && within(old, x + 1, y)) && wallBetween(map, x, y, 1, 0, floor)) return false;
+      if (y + 1 < box.top + box.height && !(within(old, x, y) && within(old, x, y + 1)) && wallBetween(map, x, y, 0, 1, floor)) return false;
     }
   }
   return true;

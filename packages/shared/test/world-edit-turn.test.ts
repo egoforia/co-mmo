@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CREATURES, Tile, WORLD_REGIONS, checkEdit, generateRegion, landmarkAt, landmarkBox, thingById, type RegionMap, type TilePoint, type WorldEdit, type WorldEditDraft } from '../src/index.ts';
+import { BUILDING_STYLES, CREATURES, Tile, WORLD_REGIONS, checkEdit, generateRegion, landmarkAt, landmarkBox, thingById, type RegionMap, type TilePoint, type WorldEdit, type WorldEditDraft } from '../src/index.ts';
 
 // Turning a piece already standing, from the Select tool (kinds/turn.ts).
 
@@ -60,5 +60,28 @@ describe('turning a piece', () => {
     expect(checkEdit(rocky, { kind: 'turn', at, angle: 'behind' }, CREATURES)).toBeUndefined();
     expect(checkEdit(plain, { kind: 'turn', at, angle: 'sideways' as never }, CREATURES)).toMatch(/which way/);
     expect(checkEdit(plain, { kind: 'turn', at: [1, 1], angle: 'behind' }, CREATURES)).toMatch(/no set piece/);
+  });
+
+  it('refuses a turn across a wall stood with the Wall tool, or on another floor', () => {
+    const fountain = plain.landmarks.find((l) => l.asset === 'sanctum-fountain')!;
+    const at: TilePoint = [Math.floor(fountain.x), Math.floor(fountain.y - 0.01)];
+    const next = landmarkBox({ ...fountain, footprint: { width: fountain.footprint.height, height: fountain.footprint.width } });
+    expect(next.height).toBeGreaterThan(1);
+    const style = Object.keys(BUILDING_STYLES)[0]!;
+    const walled = edited(stamp({ kind: 'wall', side: 'south', tiles: [[next.left, next.top]], style, height: 'full' }));
+    expect(checkEdit(walled, { kind: 'turn', at, angle: 'mirrored' }, CREATURES)).toMatch(/wall/);
+    expect(checkEdit(plain, { kind: 'turn', at, angle: 'behind', target: fountain.id, level: 1 }, CREATURES)).toMatch(/another floor|floor/);
+  });
+
+  it('leaves furniture that can be walked through walkable', () => {
+    const tower = plain.landmarks.find((l) => l.asset === 'sanctum-bell-tower')!;
+    const spot: TilePoint = [Math.floor(tower.x) + 6, Math.floor(tower.y) + 6];
+    const asset = Object.entries(BUILDING_STYLES).flatMap(([id, st]) => Object.keys(st.furniture).map((k) => `${id}-furniture-${k}`))[0]!;
+    const put = stamp({ kind: 'furniture', asset, at: [spot[0] + 0.5, spot[1] + 1], footprint: [1, 1], walkable: true });
+    const before = edited(put);
+    const map = edited(put, stamp({ kind: 'turn', at: spot, angle: 'behind' }));
+    expect(landmarkAt(map, spot)?.angle).toBe('behind');
+    expect(map.tiles[spot[1] * map.width + spot[0]]).toBe(before.tiles[spot[1] * before.width + spot[0]]);
+    expect(map.tiles[spot[1] * map.width + spot[0]]).not.toBe(Tile.Blocked);
   });
 });

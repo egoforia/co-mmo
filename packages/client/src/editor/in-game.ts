@@ -172,6 +172,8 @@ export class EditorUi {
     else if ('pick' in action) void this.step(this.core.pickAction(action.pick));
     else if ('tool' in action) this.chooseTool(action.tool);
     else if ('turn' in action) {
+      // One turn at a time: the next is worked out from the piece as the last one left it.
+      if (this.edits.busy && this.core.turns() && this.core.tool === 'select') return;
       const turned = this.core.turnPick(action.turn);
       if (turned) void this.step(turned);
       else this.render(`Side: ${this.core.turn(action.turn)}.`);

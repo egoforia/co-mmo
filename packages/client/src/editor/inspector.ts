@@ -178,9 +178,13 @@ export class Inspector {
     if (!p || p.placing || p.region !== region || !p.thing.id) return;
     const thing = thingById(map, p.thing.id);
     if (thing?.kind !== 'landmark') return;
+    // Any of its tiles: a bookmark or light on one is picked before it.
     const f = landmarkBox(thing.thing);
-    const again = pickAt(map, [f.left, f.top], p.thing.level);
-    if (again?.id !== p.thing.id) return;
+    let again: Picked | undefined;
+    for (let y = f.top; y < f.top + f.height && again?.id !== p.thing.id; y++) {
+      for (let x = f.left; x < f.left + f.width && again?.id !== p.thing.id; x++) again = pickAt(map, [x, y], p.thing.level);
+    }
+    if (!again || again.id !== p.thing.id) return;
     const opened = new Set(this.opened);
     this.pick(region, map, again);
     this.opened.clear();

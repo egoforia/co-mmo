@@ -152,7 +152,12 @@ export function standOnTiles(scene: Phaser.Scene, texture: string, floor: Floor,
       const from = frame.width - s.x0 - s.width;
       const key = `mirror-strip:${from}:${s.width}`;
       const source = scene.textures.get(texture);
-      if (!source.has(key)) source.add(key, 0, frame.cutX + from, frame.cutY, s.width, frame.height);
+      if (!source.has(key)) {
+        // Adding a frame makes it the texture's default in Phaser; the whole picture stays the default.
+        const first = source.firstFrame;
+        source.add(key, 0, frame.cutX + from, frame.cutY, s.width, frame.height);
+        source.firstFrame = first;
+      }
       return scene.add.image(at.x + (s.x0 - frame.width / 2) * at.scale, at.y, texture, key).setOrigin(0, plan.originY).setScale(at.scale).setFlipX(true).setDepth(s.depth);
     }
     const img = scene.add.image(at.x, at.y, texture).setOrigin(0.5, plan.originY).setScale(at.scale).setFlipX(mirrored);

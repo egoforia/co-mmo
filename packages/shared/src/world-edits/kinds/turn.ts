@@ -3,6 +3,7 @@ import { PIECE_ANGLE_LABELS, PIECE_ANGLES, angleSwaps, isPieceAngle, type PieceA
 import { Tile, blockedTiles, type Landmark, type RegionMap } from '../../world/map.ts';
 import { wallBetween } from '../../edge-walls.ts';
 import type { EditKind } from '../kind.ts';
+import { thingById } from '../names.ts';
 import { OFF_EDGE, clearUnder, floorOf, footprint, inside, landmarkAt, landmarkFor, open, tileOn } from '../tiles.ts';
 
 // Turns a set piece, piece of furniture or landmark already standing, from
@@ -25,7 +26,9 @@ export const TURN: EditKind<'turn'> = {
     title: 'Way it stands',
     action: 'Turn it',
     current: (map, p) => {
-      const piece = landmarkAt(map, [p.box.x, p.box.y], p.level);
+      // By its name first: walkable furniture may stand over its corner.
+      const named = thingById(map, p.id);
+      const piece = named?.kind === 'landmark' ? named.thing : landmarkAt(map, [p.box.x, p.box.y], p.level);
       return piece && { angle: piece.angle ?? 'painted' };
     },
   },
@@ -57,10 +60,8 @@ export const TURN: EditKind<'turn'> = {
     const next = turned(piece, edit.angle);
     // Furniture stood to be walked through blocks nothing, and still blocks nothing turned.
     const solid = blocking(piece).some(([x, y]) => tileOn(map, [x, y], floor) === Tile.Blocked);
-    if (solid) {
-      clearUnder(map, footprint(piece), floor);
-      for (const [x, y] of blocking(piece)) clearUnder(map, { left: x, top: y, width: 1, height: 1 }, floor);
-    }
+    // Only the tiles it blocks: other furniture may stand on the rest of its footprint.
+    if (solid) for (const [x, y] of blocking(piece)) clearUnder(map, { left: x, top: y, width: 1, height: 1 }, floor);
     piece.footprint = next.footprint;
     if (edit.angle === 'painted') delete piece.angle;
     else piece.angle = edit.angle;

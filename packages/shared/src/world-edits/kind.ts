@@ -66,7 +66,8 @@ export type EditField = FieldBase & (
   | { type: 'choice'; choices: (ctx: EditContext) => FieldChoice[]; default?: (ctx: EditContext) => string; turns?: boolean }
   | { type: 'number'; min: number; max: number; default: number }
   | { type: 'flag'; default: boolean }
-  | { type: 'text'; max: number; default: string });
+  /** `lines`: a box that many lines tall, for longer writing. */
+  | { type: 'text'; max: number; default: string; lines?: number });
 
 /**
  * How a kind changes a thing already standing, from the editor's inspector:

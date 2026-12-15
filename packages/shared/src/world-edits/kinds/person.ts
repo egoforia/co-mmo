@@ -1,6 +1,7 @@
 import { CRAFTS, isCraft, toolOffers, type CraftId } from '../../crafts.ts';
 import { SHOPS, type ShopDef } from '../../kit.ts';
 import { ABILITIES, ITEMS, NPC_GREETINGS, npcName } from '../../rpg.ts';
+import { STORY_TEXT, cleanStories, storiesFrom, storiesText } from '../../lore/stories.ts';
 import { DEFAULT_ROUTINE, type Routine, type RoutineStep } from '../../routines.ts';
 import type { DayPart } from '../../sky.ts';
 import { isBlocking, type NpcPlacement } from '../../world/map.ts';
@@ -97,6 +98,7 @@ export function personValues(n: NpcPlacement): Record<string, FieldValue> {
     teaches: shop?.teaches[0]?.ability ?? 'none',
     masters: shop?.masters?.[0] ?? 'none',
     day: 'keep',
+    stories: storiesText(n.stories),
   };
 }
 
@@ -146,8 +148,10 @@ export const PERSON: EditKind<'person'> = {
     { key: 'teaches', label: 'Teaches', type: 'choice', choices: () => [NONE, ...teachable().map((a) => ({ id: a, name: ABILITIES[a]!.name }))] },
     { key: 'masters', label: 'Master of', type: 'choice', choices: () => [NONE, ...(Object.keys(CRAFTS) as CraftId[]).map((k) => ({ id: k, name: CRAFTS[k].name }))] },
     { key: 'day', label: 'Their day', type: 'choice', choices: () => Object.entries(DAYS).map(([id, d]) => ({ id, name: d.name })) },
+    // One story a line: what a player asks, a `|`, what they answer (lore/stories.ts).
+    { key: 'stories', label: 'Stories they tell (a line each: question | answer)', type: 'text', max: STORY_TEXT.count * (STORY_TEXT.ask + STORY_TEXT.says + 4), default: '', lines: 4 },
   ],
-  shape: '{"kind":"person","at":[x,y],"name":"Hesper the Smith","look":"<a look from the list>","greeting":"words","shop":{"sells":[{"item":"<itemId>","price":10}],"teaches":[],"buys":true,"masters":["smithing"]},"routine":{"night":{"place":"work","sleep":true}}}',
+  shape: '{"kind":"person","at":[x,y],"name":"Hesper the Smith","look":"<a look from the list>","greeting":"words","shop":{"sells":[{"item":"<itemId>","price":10}],"teaches":[],"buys":true,"masters":["smithing"]},"routine":{"night":{"place":"work","sleep":true}},"stories":[{"ask":"a question","says":"their answer"}]}',
   // They stand in the middle of the tile clicked.
   make(use, v) {
     const routine = DAYS[String(v.day)]?.routine;
@@ -160,6 +164,7 @@ export const PERSON: EditKind<'person'> = {
       greeting: String(v.greeting).trim(),
       shop: shopFrom(v),
       ...(routine ? { routine: structuredClone(routine) } : {}),
+      stories: storiesFrom(String(v.stories ?? '')),
     };
   },
   check(map, edit) {
@@ -174,6 +179,7 @@ export const PERSON: EditKind<'person'> = {
       const why = shopProblem(edit.shop);
       if (why) return why;
     }
+    if (edit.stories !== undefined && (!Array.isArray(edit.stories) || cleanStories(edit.stories).length !== edit.stories.length)) return `Give each story a question and an answer, at most ${STORY_TEXT.count} of them.`;
     return edit.routine !== undefined ? routineProblem(edit.routine) : undefined;
   },
   apply(map, edit) {
@@ -186,6 +192,7 @@ export const PERSON: EditKind<'person'> = {
       ...(edit.greeting !== undefined ? { greeting: edit.greeting } : {}),
       ...(edit.shop !== undefined ? { shop: structuredClone(edit.shop) } : {}),
       ...(edit.routine !== undefined ? { routine: structuredClone(edit.routine) } : {}),
+      ...(edit.stories !== undefined ? { stories: cleanStories(edit.stories) } : {}),
     };
     if (edit.target === undefined) {
       if (!edit.name || !edit.look) return false;
@@ -206,6 +213,7 @@ export const PERSON: EditKind<'person'> = {
     ...(d.greeting !== undefined ? { greeting: d.greeting.trim() } : {}),
     ...(d.shop !== undefined ? { shop: { sells: d.shop.sells.map((s) => ({ item: s.item, price: s.price })), teaches: d.shop.teaches.map((t) => ({ ability: t.ability, price: t.price })), buys: d.shop.buys, ...(d.shop.masters?.length ? { masters: [...d.shop.masters] } : {}) } } : {}),
     ...(d.routine !== undefined ? { routine: structuredClone(d.routine) } : {}),
+    ...(d.stories !== undefined ? { stories: cleanStories(d.stories) } : {}),
   }),
   words: (e) => (e.target
     ? `${e.name ?? 'Someone'} ${e.look === undefined && e.greeting === undefined ? 'moves' : 'changes'} to ${e.at.join(', ')}`

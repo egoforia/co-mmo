@@ -417,6 +417,11 @@ kbd { color: var(--accent-bright); font-family: inherit; font-weight: 700; }
 #bible figure img { filter: drop-shadow(0 2px 4px rgba(24, 16, 12, 0.3)); }
 #bible .mystery { display: grid; place-items: center; font-size: 34px; color: #6e5332; border: 2px dashed var(--vellum-rule); border-radius: 50%; }
 #bible .unknown figcaption { color: var(--vellum-muted); }
+#bible blockquote { margin: 8px 0 12px; padding: 6px 14px; border-left: 3px solid var(--vellum-rubric); font: italic 15px/1.5 var(--font-story); }
+#bible blockquote p { margin: 0 0 4px; }
+#bible blockquote footer { font: 600 12px/1.3 var(--font-ui); color: var(--vellum-muted); font-style: normal; }
+#bible h3 small { font: 400 12px var(--font-ui); color: var(--vellum-muted); margin-left: 6px; }
+#bible h3.unheard { color: var(--vellum-muted); }
 
 /* --- Prayer ------------------------------------------------------------ */
 
@@ -676,8 +681,10 @@ kbd { color: var(--accent-bright); font-family: inherit; font-weight: 700; }
 #editor button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--edge); font-weight: 400; }
 #editor button:disabled { opacity: 0.45; cursor: default; }
 #editor kbd { font: inherit; font-size: 11px; color: var(--muted); margin-left: 4px; }
-#editor select, #editor input { background: var(--bg); color: var(--ink); border: 1px solid var(--edge); font: inherit; padding: 4px; max-width: 100%; }
+#editor select, #editor input, #editor textarea { background: var(--bg); color: var(--ink); border: 1px solid var(--edge); font: inherit; padding: 4px; max-width: 100%; }
 #editor input[type='number'] { width: 70px; }
+#editor label.long { display: flex; flex-direction: column; gap: 4px; }
+#editor textarea { width: 100%; box-sizing: border-box; resize: vertical; font: 13px/1.4 var(--font-ui); }
 #editor .editor-bar { position: absolute; z-index: 2; top: 0; left: 0; right: 0; display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; padding: 8px 12px; border-bottom-width: 1px; }
 #editor .editor-bar .land-name { color: var(--accent); }
 #editor .editor-bar .spacer { flex: 1; }

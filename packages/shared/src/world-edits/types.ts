@@ -2,6 +2,7 @@
 // saved (the draft stamped with who made it and when). Kept apart from the
 // kinds so every kind, the server and the browser share one vocabulary.
 
+import type { LoreTopic } from '../lore/types.ts';
 import type { BuildingSpec } from '../building-kit/spec.ts';
 import type { WallHeight, WallSide } from '../edge-walls.ts';
 import type { ShopDef } from '../kit.ts';
@@ -99,7 +100,7 @@ export type WorldEditDraft = EditPlace & (
   /** A building of a kit look (`style`) with its walls' top-left corner at `at`, built to `spec` (D bays across, W deep; its one doorway in the ground storey's south, `left`, wall). */
   | { kind: 'kit'; at: TilePoint; style: string; spec: BuildingSpec }
   /** A person standing on the edit's floor at `at`: someone new (name and look needed), or the person named by `target` moved there; what is given replaces what they had. */
-  | { kind: 'person'; at: TilePoint; name?: string; look?: string; greeting?: string; shop?: ShopDef; routine?: Partial<Routine> }
+  | { kind: 'person'; at: TilePoint; name?: string; look?: string; greeting?: string; shop?: ShopDef; routine?: Partial<Routine>; stories?: LoreTopic[] }
 );
 
 /** The name of each kind of edit. */

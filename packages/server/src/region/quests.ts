@@ -118,7 +118,7 @@ export class Quests {
   ask(p: PlayerState, npcId: string, topic: string): void {
     const npc = this.s.townsfolk.find((n) => n.id === npcId);
     if (!npc || npc.floor !== p.floor || Math.hypot(npc.x - p.x, npc.y - p.y) > TALK_RANGE + 1) return;
-    const said = answer(p.character, npc.id, loreOf(npc.id), topic, this.phase());
+    const said = answer(p.character, npc.id, loreOf(npc), topic, this.phase());
     if (!said) return;
     if (said.first) p.dirty = true;
     const message = this.talk(p, npc, said.says, questOffered(p.character, npc.id, this.s.map), topic);
@@ -139,8 +139,9 @@ export class Quests {
     if (shop && npc.shop) message.wares = shop;
     const paths = pathChoices(ch, npc.id);
     if (paths?.length) message.paths = paths;
-    const lore = loreOf(npc.id);
-    if (lore) message.role = `${lore.role} · ${lore.home}`;
+    const lore = loreOf(npc);
+    const role = [lore?.role, lore?.home].filter(Boolean).join(' · ');
+    if (role) message.role = role;
     const topics = topicViews(ch, npc.id, lore, this.phase(), asked);
     if (topics.length) message.topics = topics;
     return message;

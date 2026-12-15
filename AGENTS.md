@@ -28,7 +28,7 @@
   - **Do NOT run unfiltered `npm test` locally by default**: Running all 270+ Vitest files locally saturates CPU/I/O, stalls for minutes, and causes false-negative worker timeouts (`5 s–60 s`) that mask real failures.
   - **Locally before pushing**: Run fast static checks (`npm run typecheck`, `npm run lint`, `node scripts/quality-guard.mjs`, and domain checks like `npm run surfaces`) plus **only targeted Vitest files** covering touched modules (`npx vitest run packages/.../test/<name>.test.ts`).
   - **In GitHub CI**: Prioritize GitHub Actions CI after pushing the worktree branch to execute the full `npm test` and coverage matrix on clean runners.
-  - **Cancelled/Timed-Out Test Logs**: Never discard a killed or timed-out test run without inspecting its task log and filtering failures by duration (`< 4500 ms` real assertion failures vs. `≥ 5000 ms` CPU-starvation timeouts).
+  - **Cancelled/Timed-Out Test Logs**: Never discard a killed or timed-out test run without inspecting its task log: prioritize fast (`< 4500 ms`) assertion failures immediately, and never dismiss `≥ 5000 ms` timeouts by duration alone — confirm via a targeted single-file rerun (`npx vitest run <file>`) or clean GitHub CI so real hangs/deadlocks are distinguished from parallel CPU starvation.
 - Adhere to the Style Bible and building kit specifications (`docs/art-pipeline.md`, `docs/buildings-and-walls.md`).
 - **Multi-Storey Terraces, Cliff Skirts & Cutaway Visibility**:
   - Open outdoor terraces (`storey.open === true`) use low `WALL_RISE` (`~20px`) stone parapets on exposed rims (`!hasUpperTile`) and downward vertical cliff skirts (`skirt`), never full-height `closedWalls` in `world-scene/below.ts`.

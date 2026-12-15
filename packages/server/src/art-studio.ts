@@ -95,6 +95,7 @@ export class ArtStudio {
   /** The overview's slow part, kept a minute (overview). */
   private cachedCatalog: Omit<Awaited<ReturnType<ArtStudio['overview']>>, 'budget' | 'jobs' | 'sheets'> | null = null;
   private cachedAt = 0;
+  private catalogAsked = 0;
   /** The Owner's default references and which pictures the game shows (the Inspector's Reference pictures). */
   readonly references: ReferenceChoice;
   /** A plain ground's own words, changed in the paint review (art-studio/ground-words.ts). */
@@ -135,6 +136,7 @@ export class ArtStudio {
 
   /** Invalidates the in-memory cached overview so the next overview call fetches fresh catalog data. */
   invalidateOverview(): void {
+    [this.catalogAsked, this.catalogPromise] = [this.catalogAsked + 1, null];
     this.cachedCatalog = null;
     this.cachedAt = 0;
   }
@@ -209,17 +211,15 @@ export class ArtStudio {
   }> {
     const TTL_MS = 60_000;
     const now = Date.now();
-    if (!this.cachedCatalog || now - this.cachedAt > TTL_MS) {
-      if (!this.catalogPromise) {
-        this.catalogPromise = this.buildCatalogData().finally(() => {
-          this.catalogPromise = null;
-        });
-      }
-      this.cachedCatalog = await this.catalogPromise;
-      this.cachedAt = Date.now();
+    let catalog = this.cachedCatalog;
+    if (!catalog || now - this.cachedAt > TTL_MS) {
+      const asked = this.catalogAsked;
+      catalog = await (this.catalogPromise ??= this.buildCatalogData().finally(() => (this.catalogPromise = null)));
+      // One invalidated while it was built may miss what changed meanwhile: shown once, not kept.
+      if (asked === this.catalogAsked) [this.cachedCatalog, this.cachedAt] = [catalog, Date.now()];
     }
     return {
-      ...this.cachedCatalog,
+      ...catalog,
       sheets: (await this.options.sheets?.overview()) ?? [],
       budget: this.options.budget.state(),
       jobs: this.options.jobs.list(),
@@ -530,12 +530,12 @@ export class ArtStudio {
 
   /** Puts a walk in one direction back as it was in an earlier version, or as shipped (only where one ships), for free. */
   async restoreWalk(walkerId: string, direction: string, version: string, paintedAt?: number): Promise<void> {
-    this.invalidateOverview();
     const found = this.catalog.walkerList().find((w) => w.id === walkerId);
     if (!found) throw new ArtRequestError('There is nothing by that name that walks.');
     const facing = this.catalog.facing(direction);
     const id = walkArt(found.id, facing), shipped = version === 'shipped' && !!(await this.options.shipped())[id];
     const back = version !== 'shipped' ? ((await this.options.walks.restore(found, facing, version)) ? 'done' : 'gone') : !shipped ? 'unshipped' : this.options.jobs.open().some((j) => j.asset === id) ? 'busy' : await this.options.walks.restoreShipped(found, facing, paintedAt);
+    this.invalidateOverview();
     if (back !== 'done') throw new ArtRequestError(WALK_NOT_BACK[back]);
   }
 

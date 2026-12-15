@@ -197,7 +197,7 @@ export class WalkPainter {
     for (const walkerId of walkers) {
       const entry = FACINGS.map((d) => this.painted[walkArt(walkerId, d)]).find(Boolean);
       const body = Object.keys(BODY_TYPES).find((k) => BODY_TYPES[k]!.frames === entry?.frames && BODY_TYPES[k]!.cycleSeconds === entry?.cycleSeconds) ?? 'two-legged';
-      await this.writeKept({ id: walkerId, name: walkerId, gear: [], body, reference: async () => Buffer.alloc(0) }, true);
+      await this.serial.run(() => this.load().then(() => this.writeKept({ id: walkerId, name: walkerId, gear: [], body, reference: async () => Buffer.alloc(0) }, true)));
     }
   }
 

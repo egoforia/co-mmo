@@ -71,10 +71,14 @@ export class Busy {
   }
 }
 
+let written = 0;
+
 /** Writes a file whole or not at all, so a stop halfway never leaves it broken. */
 export async function writeWhole(path: string, text: string): Promise<void> {
-  await writeFile(`${path}.new`, text);
-  await rename(`${path}.new`, path);
+  // Its own name each time, so two writes never rename each other's file.
+  const next = `${path}.${process.pid}-${Date.now().toString(36)}-${(++written).toString(36)}.new`;
+  await writeFile(next, text);
+  await rename(next, path);
 }
 
 const markFile = (walksDir: string, id: string) => resolve(walksDir, 'raw', `${id}.put-aside`);

@@ -243,8 +243,7 @@ function play(token: string): void {
         loot?.show(null);
         if (scene) scene.enterRegion(message);
         editor?.regionChanged();
-        // Names over heads are drawn once, so the game's fonts load first (fonts.ts).
-        if (!scene) void Promise.all([art, artPoints, fontsReady()]).then(([manifest, found]) => start(message, manifest, found));
+        if (!scene) void Promise.all([art, artPoints, fontsReady() /* names over heads are drawn once */]).then(([manifest, found]) => start(message, manifest, found));
         break;
       case 'sky':
         if (message.config && message.now !== undefined) scene?.setSkyConfig(message.config, message.now);
@@ -475,6 +474,7 @@ function play(token: string): void {
       openShop: (npc) => kit?.openShop(npc),
       accept: (quest) => connection.send({ t: 'accept', quest }),
       choosePath: (npc, path) => connection.send({ t: 'choosePath', npc, path }),
+      askNpc: (npc, topic) => connection.send({ t: 'askNpc', npc, topic }),
       report: (kind, target, reason) => connection.send({ t: 'report', kind, target, reason }),
       typing: () => isTyping() || isEditing(),
       prayer: () => prayer?.toggle(true),
@@ -518,6 +518,7 @@ function play(token: string): void {
       // While editing, the keys move the editor's camera, not the player.
       typing: () => isTyping() || !!loot?.open || isEditing(),
       editing: isEditing,
+      npcNews: (npc, phase) => !!rpg?.hasNews(npc, phase),
     });
     const game = new Phaser.Game({
       type: Phaser.AUTO,

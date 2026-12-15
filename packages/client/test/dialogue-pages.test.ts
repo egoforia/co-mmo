@@ -27,4 +27,19 @@ describe('the talk window pages', () => {
     expect(pages['path:bulwark']).toMatchObject({ said: ['Hold the line.'], note: 'You learn Shield Wall at once.' });
     expect(pages['path:bulwark']!.choices[0]!.action).toEqual({ kind: 'path', path: 'bulwark' });
   });
+
+  it('asks questions first: new ones with a dot, heard ones muted, tale pieces with their progress', () => {
+    const pages = dialoguePages({
+      t: 'dialogue', npc, text: 'Ask.', role: 'Saguaro sage · The Oasis', note: 'A telling, 1 of 2 heard.',
+      topics: [{ id: 'tomb', ask: 'Who lies in the tomb?' }, { id: 'self', ask: 'Who are you?', heard: true }, { id: 'sun-king', ask: 'How did he fall?', heard: true, tale: { title: "The Sun King's Wish", heard: 1, of: 2 } }],
+    });
+    expect(pages.main).toMatchObject({ role: 'Saguaro sage · The Oasis', note: 'A telling, 1 of 2 heard.' });
+    expect(pages.main!.choices.map((c) => [c.label, c.tag, !!c.fresh, !!c.quiet])).toEqual([
+      ['Who lies in the tomb?', 'New', true, false],
+      ['Who are you?', undefined, false, true],
+      ['How did he fall?', 'Tale · 1 of 2 heard', false, true],
+      ['Goodbye', undefined, false, true],
+    ]);
+    expect(pages.main!.choices[0]!.action).toEqual({ kind: 'ask', topic: 'tomb' });
+  });
 });

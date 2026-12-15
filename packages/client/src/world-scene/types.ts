@@ -177,6 +177,8 @@ export interface WorldSceneOptions {
   houses?: HouseSource;
   /** True while the world editor is open: clicks are its tools', not choosing a target. */
   editing?: () => boolean;
+  /** Whether someone has something the player has not heard yet (dialogue/news.ts), at this point of the day. */
+  npcNews?: (npc: string, phase: number) => boolean;
 }
 
 export const T = TILE_PIXELS;

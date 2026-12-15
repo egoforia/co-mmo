@@ -13,6 +13,8 @@ export interface DialogueActions {
   accept(quest: string): void;
   choosePath(npc: string, path: string): void;
   openShop(npc: { id: string; name: string; shop?: ShopDef }): void;
+  /** Asks the person one of their questions; the answer comes back as a new talk. */
+  askNpc(npc: string, topic: string): void;
   /** True while typing in chat, so number keys are words, not choices. */
   typing(): boolean;
 }
@@ -78,6 +80,8 @@ export class DialogueBox {
     if (!choice || !d) return;
     const a = choice.action;
     if (a.kind === 'page') return this.go(a.page);
+    // The answer comes back from the server as the next talk; the window stays open.
+    if (a.kind === 'ask') return this.actions.askNpc(d.npc.id, a.topic);
     if (a.kind === 'accept') this.actions.accept(a.quest);
     if (a.kind === 'path') this.actions.choosePath(d.npc.id, a.path);
     if (a.kind === 'shop') this.actions.openShop({ id: d.npc.id, name: d.npc.name, ...(d.wares ? { shop: d.wares } : {}) });
@@ -107,12 +111,13 @@ export class DialogueBox {
     const page = this.pages[this.page]!;
     const rows = page.choices.map((c, i) => `
       <li><button type="button" data-choice="${i}" class="${[c.quiet ? 'quiet' : '', i === this.selected ? 'on' : ''].join(' ').trim()}">
-        <span class="k">${choiceKey(c, i)}</span><span class="say">${escapeHtml(c.label)}</span><span class="tag">${c.tag ? escapeHtml(c.tag) : ''}</span>
+        <span class="k">${choiceKey(c, i)}</span><span class="say">${escapeHtml(c.label)}</span><span class="tag${c.fresh ? ' fresh' : ''}">${c.tag ? escapeHtml(c.tag) : ''}</span>
       </button></li>`).join('');
     this.el.innerHTML = `
       <div class="portrait"><img src="${escapeHtml(artSrc(d.npc.asset))}" alt=""></div>
       <div class="words">
         <h3 class="who">${escapeHtml(d.npc.name)}</h3>
+        ${page.role ? `<p class="role">${escapeHtml(page.role)}</p>` : ''}
         ${page.doing ? `<p class="doing">${escapeHtml(page.doing)}</p>` : ''}
         ${page.said.map((p) => `<p class="said">${escapeHtml(p)}</p>`).join('')}
         ${page.note ? `<p class="note">${escapeHtml(page.note)}</p>` : ''}

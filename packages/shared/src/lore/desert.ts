@@ -17,7 +17,7 @@ export const DESERT_LORE: Record<string, NpcLore> = {
         id: 'sun-king',
         ask: 'How did the Sun King fall?',
         tale: 'sun-king',
-        says: 'I was a seedling when he made his wish. "Let my reign never end," he said, and the Listener heard him. His reign did not end. He did. Now his jackals march out each night to guard a throne of dust, and none of them knows the throne is empty.',
+        says: 'I was a seedling when he made his wish. ‘Let my reign never end,’ he said, and the Listener heard him. His reign did not end. He did. Now his jackals march out each night to guard a throne of dust, and none of them knows the throne is empty.',
       },
       {
         id: 'tomb',

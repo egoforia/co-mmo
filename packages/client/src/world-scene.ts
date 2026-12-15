@@ -574,7 +574,7 @@ export class WorldScene extends Phaser.Scene {
       return { x: at.x, y: at.y - floorLift(floor), depth: floorDepthOffset(floor) + PROJECTION.depth(this.origin.x + x, this.origin.y + y) };
     });
     syncAvatars(this, this.npcs, snapshot.npcs ?? [], at, (n) => makeNpc(this, this.metrics, n), kept);
-    for (const n of snapshot.npcs ?? []) npcLook(this, this.metrics, this.npcs.get(n.id), n);
+    for (const n of snapshot.npcs ?? []) npcLook(this, this.metrics, this.npcs.get(n.id), n, this.options.npcNews?.(n.id, this.sky.phase()));
     const bodies = snapshot.bodies ?? [];
     syncAvatars(this, this.bodies, bodies, at, (b) => makeBody(this, this.metrics, b), kept);
     for (const b of bodies) this.bodies.get(b.id)?.label.setText(bodyLabel(b));

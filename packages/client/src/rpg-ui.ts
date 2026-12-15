@@ -22,6 +22,7 @@ import {
 } from '@co-mmo/shared';
 import { CHAPTERS } from './bible.ts';
 import { DialogueBox } from './dialogue/dialogue.ts';
+import { hasNews } from './dialogue/news.ts';
 import { HeldStrike, type SkillCast } from './held-strike.ts';
 import { InventoryWindow, type InventoryTab } from './inventory-ui.ts';
 import { BagInput } from './inventory/bag-input.ts';
@@ -50,6 +51,8 @@ export interface RpgActions {
   accept(quest: string): void;
   /** Chooses a Path at the mentor beside you. */
   choosePath(npc: string, path: string): void;
+  /** Asks the person beside you one of their questions (dialogue/pages.ts). */
+  askNpc(npc: string, topic: string): void;
   /** Tells the Stewards about a wished thing. */
   report(kind: 'content' | 'player', target: string, reason: string): void;
   /** True while typing in chat, so letters are not shortcuts. */
@@ -212,6 +215,11 @@ export class RpgUi {
   /** Shows what someone near the player says (dialogue/dialogue.ts). */
   showDialogue(d: DialogueMessage): void {
     this.dialogue.show(d);
+  }
+
+  /** Whether someone has something this player has not heard yet (dialogue/news.ts). */
+  hasNews(npc: string, phase: number): boolean {
+    return hasNews(this.character, npc, phase);
   }
 
   /** Ends the talk once the player walks away from who they talk to (each snapshot). */

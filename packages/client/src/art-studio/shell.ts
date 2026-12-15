@@ -37,6 +37,7 @@ import { canMove } from './grid-move.ts';
 import { stripHtml } from './strip.ts';
 import { applyCardBar, cardBarEvent, cardBarHtml } from './card-bar.ts';
 import { batchClick, markBatch } from './batch.ts';
+import { olderNoticeHtml } from './older-notice.ts';
 import { spendMeterHtml } from './spend-meter.ts';
 import { loadObjects, objectsPanelHtml } from './objects-panel.ts';
 import { loadPalette, palettePanelHtml } from './palette-panel.ts';
@@ -150,7 +151,7 @@ export class StudioShell {
       else if (page === 'scenery') await drawSceneryPage(this.main, nav, this.browser.all.find((x) => x.id === this.selected), api, toast);
       else if (!typing) {
         this.canvas = this.draft = undefined;
-        this.main.innerHTML = nav + cardBarHtml(space) + html;
+        this.main.innerHTML = nav + cardBarHtml(space) + olderNoticeHtml(space, artState.data?.items ?? [], artState.data?.olderRepaints) + html;
         applyCardBar(this.main);
         markBatch(this.main);
         afterArtRender();

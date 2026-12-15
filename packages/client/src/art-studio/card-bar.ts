@@ -1,7 +1,8 @@
 // The bar over the Paint workspace's picture cards: how big the cards are
 // (small, medium, large), and "Needs attention" to show only the cards that
 // want the Owner's eye (item-card.ts needsAttention: a failed check, a
-// stand-in, or not painted yet). Both are kept in this browser.
+// stand-in, not painted yet, or older than the shipped picture). Both are
+// kept in this browser.
 
 import type { Workspace } from './workspaces.ts';
 

@@ -23,3 +23,14 @@ export interface ArtEntry {
 }
 
 export type ArtManifest = Record<string, ArtEntry>;
+
+/** A picture painted again here that is older than the one the game ships now, which it hides (server art-studio/older-repaints.ts). */
+export interface OlderRepaint {
+  id: string;
+  /** What kind of picture it is: monster, tile, walk, stand... */
+  kind?: string;
+  /** When it was painted here, in ms. */
+  paintedAt: number;
+  /** When its shipped picture last changed on main, in ms. */
+  shippedAt: number;
+}

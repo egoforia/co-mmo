@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { TICK_SECONDS, combatRules, type ArtManifest, type PhaseTimings, type SkyConfig, type SoundManifest } from '@co-mmo/shared';
 import { Auth, type Mailer } from './auth.ts';
 import { World } from './world.ts';
@@ -13,6 +13,7 @@ import { handleWorldEdits } from './world-edit-routes.ts';
 import type { Account, Store } from './store.ts';
 import { dailyClips, stashSlots } from './settings.ts';
 import { AiServices } from './ai/services.ts';
+import { shippedChanges } from './art-studio/older-repaints.ts';
 import { sceneryClips } from './art-studio/scenery-clips.ts';
 import { videoFrames } from './assets/walk-video.ts';
 import { sceneryMotions } from './art-studio/scenery-motions.ts';
@@ -338,6 +339,8 @@ export function createApp(options: AppOptions): App {
   const artStudio = new ArtStudio({
     store, wishes, ai, budget, buildings: buildingPainter, walks: walkPainter, jobs: artJobs, sounds,
     anchorDir: options.wishes.anchorDir, artDir: options.wishes.artDir, shipped: painterOptions.shipped, requests: paintRequests, recipes,
+    // Pictures painted here before the game shipped a newer one are flagged (art-studio/older-repaints.ts).
+    ...(options.shippedArt ? { shippedChanged: shippedChanges(dirname(dirname(options.shippedArt))) } : {}),
     readArt: artFileReader(options.wishes.artDir, options.shippedArt),
     sheets: kitSheets,
     lands: () => [...world.regions.values()].map((r) => ({ biome: r.def.biome, map: r.map })),

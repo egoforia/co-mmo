@@ -17,6 +17,7 @@ import {
   type AngleTargetType,
   type AngleTurnaroundResult,
   type ArtManifest,
+  type OlderRepaint,
   type Footprint,
   type IsoWay,
   type NpcPlacement,
@@ -58,6 +59,7 @@ import { estimateImageUsd, imageUsd } from './assets/wish-art.ts';
 import type { BudgetState } from './budget.ts';
 import { fitNormalMap, normalMapId } from './normal-painter.ts';
 import { watched } from './paint-queue.ts';
+import { flagOlder } from './art-studio/older-repaints.ts';
 import type { PaintRequest } from './paint-requests.ts';
 import type { ArtUse } from './settings.ts';
 import type { SoundItem } from './sound-maker.ts';
@@ -90,17 +92,8 @@ export class ArtStudio {
   readonly pending = new Set<Promise<void>>();
   /** Requests a limit stopped (the budget, today's clips), kept until resume() asks for them again. */
   private stopped: { request: PaintRequest; release: () => void }[] = [];
-  private cachedCatalog: {
-    imageModel: string | null;
-    videoModel: string | null;
-    items: ArtItem[];
-    groups: ArtGroup[];
-    walkers: WalkerView[];
-    bodies: { id: string; name: string }[];
-    sounds: SoundItem[];
-    effectsModel: string | null;
-    musicModel: string | null;
-  } | null = null;
+  /** The overview's slow part, kept a minute (overview). */
+  private cachedCatalog: Omit<Awaited<ReturnType<ArtStudio['overview']>>, 'budget' | 'jobs' | 'sheets'> | null = null;
   private cachedAt = 0;
   /** The Owner's default references and which pictures the game shows (the Inspector's Reference pictures). */
   readonly references: ReferenceChoice;
@@ -154,6 +147,7 @@ export class ArtStudio {
     const shipped = await this.options.shipped();
     const painted: ArtManifest = { ...(await this.options.wishes.kitManifest()), ...this.options.buildings.manifest(), ...this.options.walks.manifest() };
     const items = await this.catalog.items(shipped, painted);
+    const olderRepaints = flagOlder(items, shipped, { ...painted, ...(await this.options.walks.standingManifest()), ...this.redone }, await this.options.shippedChanged?.());
     return {
       imageModel,
       videoModel,
@@ -164,6 +158,7 @@ export class ArtStudio {
       sounds: (await this.options.sounds?.list()) ?? [],
       effectsModel: this.options.sounds?.models().effects ?? null,
       musicModel: this.options.sounds?.models().music ?? null,
+      olderRepaints,
     };
   }
 
@@ -209,6 +204,7 @@ export class ArtStudio {
     sounds: SoundItem[];
     effectsModel: string | null;
     musicModel: string | null;
+    olderRepaints: OlderRepaint[];
     sheets: KitSheetView[];
   }> {
     const TTL_MS = 60_000;

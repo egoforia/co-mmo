@@ -81,6 +81,8 @@ export type WorldEditDraft = EditPlace & (
   | { kind: 'floors'; at: TilePoint; up: number; down: number; ladders?: boolean }
   /** Gives the set piece or piece of furniture over `at` the tiles it blocks and stands on, still centred under its picture (the Art tab's hit boxes). */
   | { kind: 'footprint'; at: TilePoint; footprint: [width: number, height: number] }
+  /** Turns the set piece or piece of furniture over `at` to stand another way (piece-angles.ts), its picture's bottom centre kept. */
+  | { kind: 'turn'; at: TilePoint; angle: PieceAngle }
   /** Stands a gathering spot of a kind (gathering.ts) on a tile, and `count` - 1 more scattered around it, or takes away the one there when `spot` is null. */
   | { kind: 'spot'; spot: string | null; at: TilePoint; count?: number }
   /** A floor above or below the ground over a rectangle, walled round, or an open terrace with low parapets (floors.ts addStorey). */

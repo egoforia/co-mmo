@@ -5,6 +5,7 @@ import { BOOKMARK } from './kinds/bookmark.ts';
 import { CLEAR } from './kinds/clear.ts';
 import { FLOORS } from './kinds/floors.ts';
 import { FOOTPRINT } from './kinds/footprint.ts';
+import { TURN } from './kinds/turn.ts';
 import { FURNITURE } from './kinds/furniture.ts';
 import { HOUSE } from './kinds/house.ts';
 import { KIT } from './kinds/kit.ts';
@@ -58,6 +59,7 @@ export const EDIT_KINDS: { [K in EditKindId]: EditKind<K> } = {
   clear: CLEAR,
   spot: SPOT,
   light: LIGHT,
+  turn: TURN,
   footprint: FOOTPRINT,
   storey: STOREY,
   stairs: STAIRS,

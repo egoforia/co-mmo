@@ -1,9 +1,12 @@
 import {
   EDIT_KINDS,
   copyDraft,
+  landmarkBox,
   moveDrafts,
   pickAt,
   removeDraft,
+  thingById,
+  type EditField,
   type EditKind,
   type EditKindId,
   type FieldValue,
@@ -16,7 +19,7 @@ import {
 } from '@co-mmo/shared';
 import { escapeHtml } from '../ui.ts';
 import type { ToolStep } from './core.ts';
-import { fieldsHtml, filled, hasRules, readField } from './fields.ts';
+import { CONTEXT, fieldsHtml, filled, hasRules, readField } from './fields.ts';
 
 // The Select tool's inspector: select first, then change. A click picks the
 // thing standing there, and the panel shows it with what can be done to it:
@@ -134,6 +137,54 @@ export class Inspector {
     const { thing } = p;
     const draft = kind.make({ at: [thing.box.x, thing.box.y], ...(thing.id ? { target: thing.id } : {}) }, this.values[kind.kind] ?? {}) as WorldEditDraft;
     return { draft: kind.onFloors ? { ...draft, level: thing.level } : draft, region: p.region };
+  }
+
+  /** True when the pick has a setting R turns (a piece's way it stands). */
+  turns(): boolean {
+    return !!this.turning();
+  }
+
+  /** The R key on the pick: its turning setting steps to the next choice (Shift R back) and the change is made at once. */
+  turn(direction: 1 | -1): ToolStep {
+    const turning = this.turning();
+    if (!turning) return {};
+    const { kind, field } = turning;
+    const choices = field.choices(CONTEXT);
+    const now = choices.findIndex((c) => c.id === String(this.values[kind.kind]?.[field.key]));
+    const next = choices[(Math.max(0, now) + direction + choices.length) % choices.length]!;
+    (this.values[kind.kind] ??= {})[field.key] = next.id;
+    this.opened.add(kind.kind);
+    return this.action(`apply:${kind.kind}`);
+  }
+
+  /** The section of the pick whose setting R turns, when it has one. */
+  private turning(): { kind: EditKind<EditKindId>; field: Extract<EditField, { type: 'choice' }> } | undefined {
+    const p = this.picked;
+    if (!p || p.placing) return undefined;
+    for (const kind of inspecting(p.thing.kind)) {
+      const field = kind.fields.find((f): f is Extract<EditField, { type: 'choice' }> => f.type === 'choice' && !!f.turns);
+      if (field) return { kind, field };
+    }
+    return undefined;
+  }
+
+  /**
+   * The land was laid again after a change from the card: the pick is found
+   * again by its name and shown as it is now (a turned piece's tiles), its
+   * open sections kept.
+   */
+  refresh(region: string, map: RegionMap): void {
+    const p = this.picked;
+    if (!p || p.placing || p.region !== region || !p.thing.id) return;
+    const thing = thingById(map, p.thing.id);
+    if (thing?.kind !== 'landmark') return;
+    const f = landmarkBox(thing.thing);
+    const again = pickAt(map, [f.left, f.top], p.thing.level);
+    if (again?.id !== p.thing.id) return;
+    const opened = new Set(this.opened);
+    this.pick(region, map, again);
+    this.opened.clear();
+    for (const o of opened) this.opened.add(o);
   }
 
   /** An inspector input changed; false when the name is not one of its own. */

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
 import { busyReason, hueStep, shorelineReason, surfaceStats } from '../src/assets/surface-check.ts';
 import { buildPrompt, TILE_FRAMING, WATER_FRAMING } from '../src/assets/style.ts';
+import { STYLE } from '../src/assets/style-profile.ts';
 import { BIOME_KIT } from '../src/assets/kit.ts';
 import { wildKit } from '../src/assets/wild-kit.ts';
 
@@ -67,7 +68,8 @@ describe('ground and water checks', () => {
     for (const tile of tiles) {
       const prompt = buildPrompt(tile);
       const isWater = water.includes(tile);
-      expect(prompt.includes(WATER_FRAMING), tile.id).toBe(isWater);
+      expect(prompt.includes(STYLE.waterBase), tile.id).toBe(isWater);
+      expect(prompt.includes(tile.framing ?? WATER_FRAMING), tile.id).toBe(isWater);
       expect(prompt.includes(TILE_FRAMING), tile.id).toBe(!isWater);
     }
   });

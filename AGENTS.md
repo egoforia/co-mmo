@@ -19,12 +19,16 @@
 ## 2. Git Worktree & Pull Request Workflow
 
 - **Never Work Directly on `main`**: All edits, typechecks, test runs, and commits must take place inside an isolated git worktree (e.g., `.claude/worktrees/<name>`). The main checkout on `main` must remain 100% clean (`git status --porcelain` empty) at all times.
-- **Finish with a PR**: Conclude every task by pushing the worktree branch to `origin` and creating or updating an open Pull Request.
+- **Finish with a PR & Verify in GitHub CI**: Conclude every task by pushing the worktree branch to `origin`, creating or updating an open Pull Request, and checking GitHub Actions CI (`gh pr checks` / `gh run view --job <id> --log-failed`).
 
 ## 3. Architecture & Code Integrity
 
 - Maintain documentation integrity and preserve existing docstrings/comments.
-- Always verify changes with `npm run typecheck` and relevant Vitest test suites (`npm test`) before committing.
+- **Targeted Local Checks First, Full `npm test` in GitHub CI**:
+  - **Do NOT run unfiltered `npm test` locally by default**: Running all 270+ Vitest files locally saturates CPU/I/O, stalls for minutes, and causes false-negative worker timeouts (`5 s–60 s`) that mask real failures.
+  - **Locally before pushing**: Run fast static checks (`npm run typecheck`, `npm run lint`, `node scripts/quality-guard.mjs`, and domain checks like `npm run surfaces`) plus **only targeted Vitest files** covering touched modules (`npx vitest run packages/.../test/<name>.test.ts`).
+  - **In GitHub CI**: Prioritize GitHub Actions CI after pushing the worktree branch to execute the full `npm test` and coverage matrix on clean runners.
+  - **Cancelled/Timed-Out Test Logs**: Never discard a killed or timed-out test run without inspecting its task log and filtering failures by duration (`< 4500 ms` real assertion failures vs. `≥ 5000 ms` CPU-starvation timeouts).
 - Adhere to the Style Bible and building kit specifications (`docs/art-pipeline.md`, `docs/buildings-and-walls.md`).
 - **Multi-Storey Terraces, Cliff Skirts & Cutaway Visibility**:
   - Open outdoor terraces (`storey.open === true`) use low `WALL_RISE` (`~20px`) stone parapets on exposed rims (`!hasUpperTile`) and downward vertical cliff skirts (`skirt`), never full-height `closedWalls` in `world-scene/below.ts`.

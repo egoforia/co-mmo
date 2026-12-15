@@ -7,7 +7,7 @@
 import { artState, usd, type ArtItem, type UpNextState } from '../art-ui/state.ts';
 import { api, toast } from '../gods-view/core.ts';
 import { sentAlong } from './create-dock.ts';
-import { olderSplit, olderWalks } from './older-notice.ts';
+import type { olderWalks } from './older-notice.ts';
 import { angleArt } from '@co-mmo/shared';
 
 const picked = new Set<string>();
@@ -104,8 +104,9 @@ export function markBatch(main: HTMLElement): void {
 /** A click on the page: Shift or Ctrl on a card toggles it, the bar's buttons act. True when it was the batch's. */
 export function batchClick(e: MouseEvent, main: HTMLElement): boolean {
   const target = e.target as HTMLElement;
-  if (target.closest('[data-older="walks"]')) {
-    void putShippedWalksBack();
+  const walksButton = target.closest<HTMLElement>('[data-older="walks"]');
+  if (walksButton) {
+    void putShippedWalksBack(JSON.parse(walksButton.dataset.walks ?? '[]') as ReturnType<typeof olderWalks>);
     return true;
   }
   if (target.closest('[data-older="pick"]')) {
@@ -175,25 +176,27 @@ async function putShippedBack(): Promise<void> {
   artState.ctx.rerender(true);
 }
 
-/** Puts the shipped walk back for every walk painted here before the game shipped a newer one (older-notice.ts); each one painted here is kept in its versions, and one painted again since the list was read is left alone. */
-async function putShippedWalksBack(): Promise<void> {
-  if (restoring) return;
-  const data = artState.data;
-  const walks = olderWalks(olderSplit(data?.items ?? [], data?.olderRepaints ?? []).others);
-  let done = 0;
+/**
+ * Puts the shipped walk back for each walk the notice listed (older-notice.ts);
+ * each one painted here is kept in its versions, and one painted again since
+ * is left alone. The walks left as they are are named, with why.
+ */
+async function putShippedWalksBack(walks: readonly ReturnType<typeof olderWalks>[number][]): Promise<void> {
+  if (restoring || !walks.length) return;
+  const left: string[] = [];
   restoring = true;
   try {
     for (const w of walks) {
       try {
         await api('art/restore-walk', 'POST', { walker: w.walker, direction: w.direction, version: 'shipped', paintedAt: w.paintedAt });
-        done++;
       } catch (err) {
-        toast(`${w.id}: ${(err as Error).message}`);
+        left.push(`${w.id}: ${(err as Error).message}`);
       }
     }
   } finally {
     restoring = false;
   }
-  toast(done === walks.length ? `The shipped walk is back for ${done}. Yours are kept in their versions.` : `The shipped walk is back for ${done} of ${walks.length}.`);
+  const done = walks.length - left.length;
+  toast(left.length ? `The shipped walk is back for ${done} of ${walks.length}. Left as they are: ${left.join(' ')}` : `The shipped walk is back for ${done}. Yours are kept in their versions.`);
   artState.ctx.rerender(true);
 }

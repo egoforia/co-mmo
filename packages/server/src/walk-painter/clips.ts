@@ -3,7 +3,7 @@
 // back to the one the game ships (older-repaints.ts). Also one-at-a-time
 // publishing, so a walk being made and one being switched back never clash.
 
-import { mkdir, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { walkArt, type Facing, type IsoWay } from '@co-mmo/shared';
 
@@ -30,6 +30,34 @@ export class Serial {
     this.last = next.catch(() => undefined);
     return next;
   }
+}
+
+/** Which walkers have a walk being made, so none is switched back while its new frames are on their way. */
+export class Busy {
+  private counts = new Map<string, number>();
+
+  /** Runs `step` with `key` marked busy until it ends. */
+  async run<T>(key: string, step: () => Promise<T>): Promise<T> {
+    this.counts.set(key, (this.counts.get(key) ?? 0) + 1);
+    try {
+      return await step();
+    } finally {
+      const left = this.counts.get(key)! - 1;
+      if (left) this.counts.set(key, left);
+      else this.counts.delete(key);
+    }
+  }
+
+  /** True while `key`, or everything ("*"), is busy. */
+  has(key: string): boolean {
+    return this.counts.has(key) || this.counts.has('*');
+  }
+}
+
+/** Writes a file whole or not at all, so a stop halfway never leaves it broken. */
+export async function writeWhole(path: string, text: string): Promise<void> {
+  await writeFile(`${path}.new`, text);
+  await rename(`${path}.new`, path);
 }
 
 const markFile = (walksDir: string, id: string) => resolve(walksDir, 'raw', `${id}.put-aside`);

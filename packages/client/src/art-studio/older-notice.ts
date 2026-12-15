@@ -32,8 +32,9 @@ export function olderNoticeHtml(space: Pick<Workspace, 'id'> | undefined, items:
   if (!cards.length && !others.length) return '';
   const count = cards.length + others.length;
   const pick = cards.length ? ` <button type="button" class="quiet" data-older="pick">Pick ${cards.length === 1 ? 'it' : `all ${cards.length}`} for the batch</button>` : '';
-  const walks = olderWalks(others).length;
-  const back = walks ? ` <button type="button" class="quiet" data-older="walks">Use the shipped ${walks === 1 ? 'walk' : `walks for these ${walks}`}</button>` : '';
+  // The button carries the walks it was drawn with, so a click acts on what the Owner saw.
+  const walks = olderWalks(others);
+  const back = walks.length ? ` <button type="button" class="quiet" data-older="walks" data-walks="${escapeHtml(JSON.stringify(walks))}">Use the shipped ${walks.length === 1 ? 'walk' : `walks for these ${walks.length}`}</button>` : '';
   const rest = others.length
     ? `${back} <details><summary>${others.length} ${others.length === 1 ? 'walk or other picture' : 'walks and other pictures'} without a card</summary><p class="note">${others.map((o) => escapeHtml(o.id)).join(', ')}</p></details>`
     : '';

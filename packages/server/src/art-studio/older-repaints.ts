@@ -108,5 +108,6 @@ export const WALK_NOT_BACK = {
   none: 'That walk already is the one the game ships.',
   changed: 'That walk was made again since you looked, so it was left as it is. Look again and choose.',
   unkept: 'That walk could not be put aside in its versions, so it was left as it is.',
+  busy: 'A walk of that creature is being made right now. Try again once it is done.',
   unshipped: 'No walk ships with the game that way, so there is nothing to switch back to.',
 } as const;

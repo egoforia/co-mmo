@@ -271,6 +271,12 @@ describe('the Art tab', () => {
     await writeFile(shippedArt, JSON.stringify({ ...JSON.parse(await readFile(shippedArt, 'utf8')), [id]: { file: `art/${id}.png`, kind: 'walk', width: 1200, height: 168, frames: 12 } }));
     // Only the walk the Owner looked at: not one made again since.
     expect((await toShipped({ paintedAt: 1 })).body.message).toMatch(/made again since you looked/);
+    // Never while a walk of the same creature is being made.
+    let finish!: () => void;
+    const making = (app!.art as any).options.walks.busy.run('desert-scarab', () => new Promise<void>((done) => (finish = done)));
+    expect((await toShipped()).body.message).toMatch(/being made right now/);
+    finish();
+    await making;
     expect((await toShipped({ paintedAt: (await manifest())[id].redone })).status).toBe(200);
     expect((await manifest())[id]).toBeUndefined();
     expect((await toShipped()).body.message).toMatch(/already is the one the game ships/);

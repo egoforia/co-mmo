@@ -36,7 +36,7 @@ describe('the asset browser', () => {
     asset('sage-bush', 'spots', { land: 'sanctum', status: 'missing' }),
     asset('copper-vein', 'spots', { land: 'frostpeak' }),
     asset('inn-furniture-table', 'pieces', { land: 'sanctum' }),
-    asset('mara', 'characters'),
+    asset('mara', 'characters', { older: true }),
   ];
   const all = { group: 'all', land: 'all', status: 'all', search: '' };
 
@@ -46,6 +46,8 @@ describe('the asset browser', () => {
     expect(filterAssets(list, { ...all, status: 'missing' }).map((a) => a.id)).toEqual(['sage-bush']);
     expect(filterAssets(list, { ...all, search: 'inn TABLE' }).map((a) => a.id)).toEqual(['inn-furniture-table']);
     expect(filterAssets(list, { ...all, search: 'sanctum bush' }).map((a) => a.id)).toEqual(['sage-bush']);
+    // Pictures painted here before the game shipped a newer one (older-repaints.ts).
+    expect(filterAssets(list, { ...all, status: 'older' }).map((a) => a.id)).toEqual(['mara']);
   });
 
   it('counts each group for its chip', () => {

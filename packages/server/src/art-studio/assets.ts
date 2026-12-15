@@ -5,7 +5,7 @@
 // reads; stairs and ladders come from the shipped manifest, since the catalog
 // has no page for them yet.
 
-import { BUILDING_STYLES, CREATURES, WORLD_REGIONS, creatureSize, fitOf, generateRegion, npcSize, type ArtManifest, type AssetFit, type CreatureSizeTier, type NpcPlacement } from '@co-mmo/shared';
+import { BUILDING_STYLES, CREATURES, WORLD_REGIONS, creatureSize, fitOf, generateRegion, movingArt, npcSize, type ArtManifest, type AssetFit, type CreatureSizeTier, type NpcPlacement, type OlderRepaint } from '@co-mmo/shared';
 import type { SoundItem } from '../sound-maker.ts';
 import type { ArtItem, WalkerView } from './types.ts';
 
@@ -34,6 +34,8 @@ export interface StudioAsset {
   sizes?: StudioSize[];
   /** True for a ground, water or building floor, which the Inspector's Ground checks measure (ground-check.ts). */
   surface?: true;
+  /** Painted here before the game shipped a newer picture of it, or of one of its walks (older-repaints.ts). */
+  older?: true;
 }
 
 /** One size the Studio can choose: a monster kind drawn with the picture, or one person drawn with it. */
@@ -108,13 +110,16 @@ export function stairName(id: string): string {
 }
 
 /** The asset browser's list, from the Art tab's overview and the shipped manifest. */
-export function studioAssets(o: { items: ArtItem[]; walkers: WalkerView[]; sounds: SoundItem[] }, shipped: ArtManifest, people: readonly NpcPlacement[] = []): StudioAsset[] {
+export function studioAssets(o: { items: ArtItem[]; walkers: WalkerView[]; sounds: SoundItem[]; olderRepaints?: OlderRepaint[] }, shipped: ArtManifest, people: readonly NpcPlacement[] = []): StudioAsset[] {
   const feet = pieceFootprints();
   const list: StudioAsset[] = [];
+  // A walk or standing picture counts for its walker, so the browser's "Older than shipped" filter finds it.
+  const older = new Set((o.olderRepaints ?? []).flatMap((r) => [r.id, movingArt(r.id)?.look ?? r.id]));
+  const olderOf = (id: string) => (older.has(id) ? { older: true as const } : {});
   for (const w of o.walkers) {
     const group: AssetGroup = w.place.tab === 'monsters' || w.kind === 'creature' ? 'monsters' : 'characters';
     list.push({
-      id: w.id, name: w.name, group, status: w.url ? 'painted' : 'missing', ...(w.url ? { thumb: w.url } : {}),
+      id: w.id, name: w.name, group, status: w.url ? 'painted' : 'missing', ...(w.url ? { thumb: w.url } : {}), ...olderOf(w.id),
       place: { tab: w.place.tab, page: w.place.page, walker: w.id }, sizes: studioSizes(w.id, group, people),
     });
   }
@@ -127,7 +132,7 @@ export function studioAssets(o: { items: ArtItem[]; walkers: WalkerView[]; sound
     const thumb = item.url ?? item.standIn?.url;
     const surface = item.kind === 'tile' || Boolean(BUILDING_STYLES[/^(.+)-floor$/.exec(item.id)?.[1] ?? '']);
     list.push({
-      id: item.id, name: item.name, group, status, ...(surface ? { surface: true as const } : {}),
+      id: item.id, name: item.name, group, status, ...(surface ? { surface: true as const } : {}), ...olderOf(item.id),
       ...(item.biome ? { land: item.biome } : {}), ...(footprint ? { footprint } : {}), ...(thumb ? { thumb } : {}),
       place: { tab: item.place.tab, page: item.place.page, asset: item.id },
     });

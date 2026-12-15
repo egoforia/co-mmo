@@ -27,5 +27,5 @@ export function olderNoticeHtml(space: Pick<Workspace, 'id'> | undefined, items:
   const rest = others.length
     ? ` <details><summary>${others.length} ${others.length === 1 ? 'walk or view' : 'walks and views'} too, not switched from here</summary><p class="note">${others.map((o) => escapeHtml(o.id)).join(', ')}</p></details>`
     : '';
-  return `<div class="older-notice" role="status"><b>${count} ${count === 1 ? 'picture' : 'pictures'} painted here ${count === 1 ? 'is' : 'are'} older than the picture the game ships now.</b> The game still shows ${count === 1 ? 'it' : 'them'} in place of the newer one.${pick}${rest}</div>`;
+  return `<div class="older-notice" role="status"><b>${count} ${count === 1 ? 'picture' : 'pictures'} painted here ${count === 1 ? 'is' : 'are'} older than the picture the game ships now.</b> The game still shows ${count === 1 ? 'it' : 'them'} in place of the newer one. In the Assets list, choose “Out of date” to see ${count === 1 ? 'it' : 'them all'}.${pick}${rest}</div>`;
 }

@@ -12,6 +12,7 @@ import { WOODS_LORE } from './woods.ts';
 import type { LoreTopic, NpcLore } from './types.ts';
 
 export * from './types.ts';
+export * from './stories.ts';
 export { TALES } from './tales.ts';
 
 /** What every person in the launch world can tell, by NPC id. Wished and editor people carry their own. */
@@ -75,4 +76,10 @@ export function taleProgress(c: Character, tale: string): { heard: number; of: n
 /** A tale's title, or the id when it is not known. */
 export function taleTitle(tale: string): string {
   return TALES[tale]?.title ?? tale;
+}
+
+/** Gives a wished person their stories (content.ts), or takes them away with none. */
+export function setWishedLore(id: string, stories: LoreTopic[] | undefined, wisher?: string): void {
+  if (stories?.length) LORE[id] = { role: wisher ? `Wished into the world by ${wisher}` : 'Wished into the world', home: '', topics: stories };
+  else delete LORE[id];
 }

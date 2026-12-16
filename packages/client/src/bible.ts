@@ -4,6 +4,7 @@ import { artSrc, contentEntries } from './wished.ts';
 import { LORE_CHAPTERS } from './bible/lore.ts';
 import { CRAFTING_CHAPTER } from './bible/crafting.ts';
 import { TONICS_CHAPTER } from './bible/tonics.ts';
+import { TALES_CHAPTER } from './bible/tales.ts';
 
 // The Bible's chapters. The docs stay the source of truth; these are the
 // in-game editions until God's View can publish new versions to everyone.
@@ -104,6 +105,7 @@ export const CHAPTERS: Chapter[] = [
       </ul>`,
   },
   ...LORE_CHAPTERS,
+  TALES_CHAPTER,
   CRAFTING_CHAPTER,
   TONICS_CHAPTER,
   {

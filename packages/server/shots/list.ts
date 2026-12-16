@@ -350,6 +350,29 @@ export const SHOTS: Shot[] = [
     mustSee: ["the Elder's answer about the Sun King in quotes, the cyan line saying it is a telling of The Sun King's Wish and who knows more", 'the follow-up "Who lies in the tomb now?" first with a New dot, the heard question muted'],
   },
   {
+    name: 'desert-bible-tales',
+    about: "The Bible's Tales Heard chapter after asking the Cactus Elder who they are and how the Sun King fell.",
+    region: 'desert',
+    at: (map) => {
+      const n = map.npcs.find((x) => x.id === 'cactus-elder');
+      if (!n) throw new Error('The Cactus Elder is not in the desert.');
+      return { x: Math.floor(n.x) + 1, y: Math.floor(n.y) + 1 };
+    },
+    open: async (page) => {
+      await page.keyboard.press('e');
+      await page.waitForSelector('#dialogue:not([hidden]) .choices');
+      await page.click('#dialogue .choices button:has-text("How did the Sun King fall?")');
+      await page.waitForSelector('#dialogue .note');
+      await page.click('#dialogue .choices button:has-text("Who are you, Elder?")');
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('b');
+      await page.click('#bible [data-chapter="tales"]');
+      await page.waitForSelector('#bible blockquote');
+    },
+    mustSee: ["Tales Heard in the Bible's chapter list", "The Sun King's Wish with '1 of 3 heard', the Elder's words as a quote signed Cactus Elder, The Oasis, Mirage Desert", 'the other tales greyed as not yet heard', "Other Things Said holding the Elder's answer about who they are"],
+  },
+  {
     name: 'desert-noon',
     about: 'Mirage Desert in bright sun.',
     region: 'desert',

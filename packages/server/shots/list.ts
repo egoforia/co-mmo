@@ -313,11 +313,11 @@ export const SHOTS: Shot[] = [
       await page.keyboard.press('e');
       await page.waitForSelector('#dialogue:not([hidden]) .choices');
     },
-    mustSee: ['the talk window bottom right in the dark brass frame, clear of the chat and the mini map', 'the Elder in a framed portrait, the name in carved capitals, what they say in quotes', 'numbered choices: the quest with a Quest tag, then Goodbye on Esc'],
+    mustSee: ['the talk window bottom right in the dark brass frame, clear of the chat and the mini map', 'the Elder in a framed portrait, the name in carved capitals with who they are under it, what they say in quotes', 'numbered choices: their questions with New dots and the tale with its count, the quest with a Quest tag, then Goodbye on Esc', 'a diamond before the Cactus Elder name over their head'],
   },
   {
     name: 'desert-talk-offer',
-    about: "The Cactus Elder's quest, picked with key 1: the offer, its reward, Accept and Not now.",
+    about: "The Cactus Elder's quest, picked from the choices: the offer, its reward, Accept and Not now.",
     region: 'desert',
     at: (map) => {
       const n = map.npcs.find((x) => x.id === 'cactus-elder');
@@ -327,10 +327,27 @@ export const SHOTS: Shot[] = [
     open: async (page) => {
       await page.keyboard.press('e');
       await page.waitForSelector('#dialogue:not([hidden]) .choices');
-      await page.keyboard.press('1');
+      await page.click('#dialogue .choices button:has-text("The Golden Swarm")');
       await page.waitForSelector('#dialogue .note');
     },
     mustSee: ['the offer in the Elder\'s words, the reward in a cyan line', 'two choices: I will do it (Accept) and Not now'],
+  },
+  {
+    name: 'desert-talk-tale',
+    about: "Asking the Cactus Elder how the Sun King fell: the answer, the tale's line and the follow-up it opens.",
+    region: 'desert',
+    at: (map) => {
+      const n = map.npcs.find((x) => x.id === 'cactus-elder');
+      if (!n) throw new Error('The Cactus Elder is not in the desert.');
+      return { x: Math.floor(n.x) + 1, y: Math.floor(n.y) + 1 };
+    },
+    open: async (page) => {
+      await page.keyboard.press('e');
+      await page.waitForSelector('#dialogue:not([hidden]) .choices');
+      await page.click('#dialogue .choices button:has-text("How did the Sun King fall?")');
+      await page.waitForSelector('#dialogue .note');
+    },
+    mustSee: ["the Elder's answer about the Sun King in quotes, the cyan line saying it is a telling of The Sun King's Wish and who knows more", 'the follow-up "Who lies in the tomb now?" first with a New dot, the heard question muted'],
   },
   {
     name: 'desert-noon',

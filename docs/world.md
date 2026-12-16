@@ -44,6 +44,9 @@ Then came the wishes that broke things:
 After the Chained Demon, the Listener stopped answering. Some say it was
 ashamed; some say it simply wore out. Nobody knows.
 
+People across the lands tell these tales in pieces when asked; see
+`docs/dialogue.md` for the seven tales and how to write more.
+
 ## The Hush
 
 The Hush is what the world has been like since. Without a God listening,

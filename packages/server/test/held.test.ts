@@ -401,7 +401,11 @@ describe('hands found once are never paid for twice', () => {
     await finder.start();
     expect(eye.asked).toHaveLength(0);
     expect(await finder.status()).toMatchObject({ waiting: 3, ask: { pictures: 3, looks: 6 }, blocked: expect.stringMatching(/about 6 paid looks.*your go/) });
-    await finder.allow();
+    // A go for a number the Owner was not shown is refused; the number shown runs the search.
+    expect(await finder.allow(4)).toBe(false);
+    expect(eye.asked).toHaveLength(0);
+    expect(await finder.allow(6)).toBe(true);
+    await finder.job;
     expect(eye.asked).toHaveLength(6);
     expect((await finder.status()).ask).toBeUndefined();
 
@@ -443,14 +447,44 @@ describe('hands found once are never paid for twice', () => {
     const old = { from: 'a.png#abc#v4', hands: [[0.1, 0.1]] as [number, number][] };
     // Two reads at once share one, so what is remembered meanwhile is not dropped.
     const first = archive.recall({}, 'x', 'hands', 1, 'b.png#zzz#v4');
-    const remembering = archive.remember(old);
+    const remembering = archive.remember('x', old);
     release();
     await Promise.all([first, remembering]);
     failWrites = 1;
     await expect(archive.save()).rejects.toThrow('disk full');
     // The failed write is tried again with the next save.
     await archive.save();
-    expect(Object.keys((kept.get('art-hands/archive') as object) ?? {})).toEqual(['abc#v4#f1']);
+    expect(Object.keys((kept.get('art-hands/archive') as object) ?? {})).toEqual(['abc#v4#f1#x']);
+  });
+
+  it('never takes an archive it could not read for an empty one', async () => {
+    const kept = new Map<string, unknown>([['art-hands/archive', { 'old#v4#f1#y': { hands: [[0.5, 0.5]], at: 1 } }]]);
+    let down = true;
+    const store = {
+      async get<T>(kind: string, key: string) {
+        if (down) throw new Error('database away');
+        return kept.get(`${kind}/${key}`) as T | undefined;
+      },
+      async put(kind: string, key: string, value: unknown) {
+        kept.set(`${kind}/${key}`, structuredClone(value));
+      },
+    } as unknown as Kept;
+    const archive = new HandArchive(store, await mkdtemp(join(tmpdir(), 'co-mmo-points-')));
+    await expect(archive.remember('x', { from: 'a.png#abc#v4', hands: [[0.1, 0.1]] })).rejects.toThrow(/could not be read/);
+    down = false;
+    await archive.remember('x', { from: 'a.png#abc#v4', hands: [[0.1, 0.1]] });
+    await archive.save();
+    expect(Object.keys(kept.get('art-hands/archive') as object).sort()).toEqual(['abc#v4#f1#x', 'old#v4#f1#y']);
+  });
+
+  it('gives a picture back its own corrections before another picture\'s points for the same bytes', async () => {
+    const archive = new HandArchive(undefined, await mkdtemp(join(tmpdir(), 'co-mmo-points-')));
+    const mine = { from: 'a.png#abc#v4', hands: [[0.1, 0.1]] as [number, number][] };
+    await archive.remember('a', mine);
+    const other = { b: { from: 'b.png#abc#v4', hands: [[0.9, 0.9]] as [number, number][] } };
+    expect((await archive.recall(other, 'a', 'hands', 1, 'a.png?v=2#abc#v4'))?.hands).toEqual([[0.1, 0.1]]);
+    // A picture with no corrections of its own takes the live ones for those bytes.
+    expect((await archive.recall(other, 'c', 'hands', 1, 'c.png#abc#v4'))?.hands).toEqual([[0.9, 0.9]]);
   });
 
   it('reads the limit from .env: a number of looks, or off', () => {

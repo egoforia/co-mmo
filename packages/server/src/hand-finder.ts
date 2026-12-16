@@ -6,6 +6,7 @@ import { isRetiredArt, type ArtPoint, type ArtPointsManifest } from '@co-mmo/sha
 import type { ChatModel } from './ai/chat.ts';
 import { GRIP, POINTS_VERSION, findHands, findPoint, mirroredHands, steadyHands, stripFrames, type Facing, type HandView } from './assets/points.ts';
 import { HandArchive, pixelsOf, type Found } from './hand-finder/recall.ts';
+import { AskGate } from './hand-finder/ask.ts';
 import { HandQuestions, type HandQuestion } from './hand-finder/questions.ts';
 
 // Held items (milestone 10): finds, once per picture, where a walker's two
@@ -81,28 +82,26 @@ export class HandFinder {
   private last?: { at: number; looked: number; found: number };
   /** Pictures counted as waiting, and when they were counted. */
   private counted?: { at: number; waiting: number; looks: number };
-  /** True once the Owner said go for a big search, until it has run. */
-  private allowed = false;
-  /** Points pictures had before they were replaced, so they come back free with the same pixels. */
+  private readonly gate: AskGate;
+  /** Points pictures had before they were replaced, so they come back free with the same bytes. */
   private readonly archive: HandArchive;
   private readonly asked: HandQuestions;
 
   constructor(private readonly options: HandFinderOptions) {
-    this.archive = new HandArchive(options.kept, options.artDir);
-    this.asked = new HandQuestions(options.kept, options.artDir);
+    [this.gate, this.archive, this.asked] = [new AskGate(options.askAbove), new HandArchive(options.kept, options.artDir), new HandQuestions(options.kept, options.artDir)];
   }
 
   /** Sets a picture's points, keeping the ones it had in the archive. */
   private async keep(id: string, entry: Found): Promise<void> {
     const old = this.found[id];
-    if (old && old.from !== entry.from) await this.archive.remember(old);
+    if (old && old.from !== entry.from) await this.archive.remember(id, old);
     this.found[id] = entry;
   }
 
-  /** Writes the points, and the archive when it changed. */
+  /** Writes the archive first, then the points, so replaced points are never lost if the points write is the only one that lands. */
   private async save(): Promise<void> {
-    await this.points.write(this.found);
     await this.archive.save();
+    await this.points.write(this.found);
   }
 
   /** Hands and grips found so far. */
@@ -247,7 +246,7 @@ export class HandFinder {
     try {
       const todo = await this.waiting();
       if (this.mustAsk()) return;
-      this.allowed = false; // The go covers this search; a later big one asks again.
+      this.gate.spent();
       this.progress.total = todo.length;
       for (const { source, picture } of todo) {
         const model = this.options.model();
@@ -281,6 +280,8 @@ export class HandFinder {
       const stamp = picture && this.stamp(source, picture);
       if (!picture || !stamp || this.found[source.id]?.from === stamp) continue;
       const known = await this.archive.recall(this.found, source.id, source.kind, source.frames, stamp);
+      // Points saved for this picture meanwhile (the Owner's edit) win over what was recalled.
+      if (known && this.found[source.id]?.from === stamp) continue;
       if (known) await this.keep(source.id, known);
       else todo.push({ source, picture });
       recalled ||= !!known;
@@ -292,16 +293,20 @@ export class HandFinder {
     return todo;
   }
 
-  /** True while the pictures counted as waiting need more looks than the finder may make without the Owner's go. */
-  private mustAsk(): boolean {
-    const { askAbove } = this.options;
-    return askAbove !== undefined && !this.allowed && (this.counted?.looks ?? 0) > askAbove;
-  }
+  private mustAsk = (): boolean => this.gate.holds(this.counted?.looks ?? 0); // More looks waiting than allowed without the Owner's go.
 
-  /** The Owner's go for a search too big to start on its own: it runs now. */
-  allow(): Promise<void> {
-    this.allowed = true;
-    return this.start();
+  /**
+   * The Owner's go for a search too big to start on its own, for the number
+   * of looks they were shown: refused (false) when the search has grown or
+   * changed since, so a go never covers more than the Owner saw.
+   */
+  async allow(looks: number): Promise<boolean> {
+    if (this.job) return false;
+    await this.waiting();
+    if (!this.mustAsk() || this.counted?.looks !== looks) return false;
+    this.gate.allow(looks);
+    void this.start();
+    return true;
   }
 
   /** Why nothing can be looked at now, in words for the Owner; none when it can. */

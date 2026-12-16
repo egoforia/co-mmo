@@ -55,7 +55,7 @@ export function handStatusHtml(status: HandStatus | null, walkers: WalkerView[],
   }
   const waiting = `${pictures(status.waiting)} ${status.waiting === 1 ? 'is' : 'are'} waiting for their hands or grip to be found.`;
   // Too big a search to start on its own: the Owner says go, seeing what it costs.
-  if (status.ask) return `${open}<b class="bad">${waiting}</b> ${esc(status.blocked ?? '')}</a> <button type="button" class="hands-allow" data-hands-allow>Find them · about ${status.ask.looks} looks</button>`;
+  if (status.ask) return `${open}<b class="bad">${waiting}</b> ${esc(status.blocked ?? '')}</a> <button type="button" class="hands-allow" data-hands-allow="${status.ask.looks}">Find them · about ${status.ask.looks} looks</button>`;
   if (status.blocked) return `${open}<b class="bad">${waiting}</b> ${esc(status.blocked)}</a>`;
   const last = status.last ? ` Last looked ${esc(when(status.last.at))}: found in ${status.last.found} of ${pictures(status.last.looked)}.` : '';
   return `${open}<b>${waiting}</b> The hand finder looks every few minutes.${last}</a>`;
@@ -82,7 +82,7 @@ function listenForGo(context: ArtContext): void {
     if (!button || button.disabled) return;
     button.disabled = true;
     void context
-      .api('art/hands/allow', 'POST')
+      .api('art/hands/allow', 'POST', { looks: Number(button.dataset.handsAllow) })
       .catch(() => undefined)
       .then(() => refreshHandStatus(context));
   });

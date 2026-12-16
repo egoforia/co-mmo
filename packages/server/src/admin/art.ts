@@ -245,7 +245,7 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
         return json(res, 200, { ok: true, id, points }), true;
       }
       // The Owner's go for a search too big for the hand finder to start on its own.
-      if (route === 'art/hands/allow' && method === 'POST') return void ctx.hands?.allow(), json(res, 200, { ok: true }), true;
+      if (route === 'art/hands/allow' && method === 'POST') return (await ctx.hands?.allow(Number(body?.looks))) ? json(res, 200, { ok: true }) : json(res, 409, { error: 'art_refused', message: 'The hands waiting changed since you looked. Look at the new count and press again.' }), true;
       if (route === 'art/hands/find' && method === 'POST') {
         const ids = Array.isArray(body?.ids) ? body.ids.filter((x): x is string => typeof x === 'string').slice(0, 20) : [];
         const frame = Number.isInteger(body?.frame) ? (body!.frame as number) : undefined;

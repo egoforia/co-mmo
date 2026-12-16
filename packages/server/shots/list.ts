@@ -301,6 +301,38 @@ export const SHOTS: Shot[] = [
     mustSee: ['the cave seen closed from a few tiles away: its wall left of the doorway in green-grey castle stone for four tiles, right of it in the pale inn wall for four tiles', 'the rest of the cave wall in its own dark rock', 'no gaps where the looks meet, only the change of texture'],
   },
   {
+    name: 'desert-talk',
+    about: 'Talking to the Cactus Elder: the talk window bottom right with numbered choices.',
+    region: 'desert',
+    at: (map) => {
+      const n = map.npcs.find((x) => x.id === 'cactus-elder');
+      if (!n) throw new Error('The Cactus Elder is not in the desert.');
+      return { x: Math.floor(n.x) + 1, y: Math.floor(n.y) + 1 };
+    },
+    open: async (page) => {
+      await page.keyboard.press('e');
+      await page.waitForSelector('#dialogue:not([hidden]) .choices');
+    },
+    mustSee: ['the talk window bottom right in the dark brass frame, clear of the chat and the mini map', 'the Elder in a framed portrait, the name in carved capitals, what they say in quotes', 'numbered choices: the quest with a Quest tag, then Goodbye on Esc'],
+  },
+  {
+    name: 'desert-talk-offer',
+    about: "The Cactus Elder's quest, picked with key 1: the offer, its reward, Accept and Not now.",
+    region: 'desert',
+    at: (map) => {
+      const n = map.npcs.find((x) => x.id === 'cactus-elder');
+      if (!n) throw new Error('The Cactus Elder is not in the desert.');
+      return { x: Math.floor(n.x) + 1, y: Math.floor(n.y) + 1 };
+    },
+    open: async (page) => {
+      await page.keyboard.press('e');
+      await page.waitForSelector('#dialogue:not([hidden]) .choices');
+      await page.keyboard.press('1');
+      await page.waitForSelector('#dialogue .note');
+    },
+    mustSee: ['the offer in the Elder\'s words, the reward in a cyan line', 'two choices: I will do it (Accept) and Not now'],
+  },
+  {
     name: 'desert-noon',
     about: 'Mirage Desert in bright sun.',
     region: 'desert',
@@ -509,7 +541,8 @@ export const SHOTS: Shot[] = [
     carry: [{ item: 'crab-shell', qty: 4 }, { item: 'gold', qty: 30 }],
     open: async (page) => {
       await page.keyboard.press('e');
-      await page.click('#dialogue [data-shop]');
+      // The old window had a Trade button; the new one a numbered choice (comparisons run this on main too).
+      await page.click('#dialogue [data-shop], #dialogue .choices button:has-text("Show me your wares.")');
       await page.waitForSelector('#shop:not([hidden])');
       await page.waitForSelector('#inventory:not([hidden])');
       // Shift-click sells one shell across.

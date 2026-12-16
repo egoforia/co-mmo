@@ -1,16 +1,9 @@
-import { CALLINGS, PATH_SKILLS, callingWishesLeft, knowsPassive, pathOf, type Character, type PathChoice } from '@co-mmo/shared';
+import { CALLINGS, PATH_SKILLS, callingWishesLeft, knowsPassive, pathOf, type Character } from '@co-mmo/shared';
 import { escapeHtml } from './ui.ts';
 
 // The Path in the browser (docs/classes.md, Progression; build plan step 7b):
-// a Path mentor's choices in the dialogue window, and the Path, its passives
-// and Calling Wishes on the character sheet.
-
-/** The Path choices a mentor offers, as buttons in the dialogue window (data-path). */
-export function pathChoicesHtml(npc: string, paths: PathChoice[]): string {
-  return paths.map((p) => `
-    <div class="offer path-choice"><b>${escapeHtml(p.name)}</b><span>${escapeHtml(p.blurb)} You learn ${escapeHtml(p.skill)} at once.</span></div>
-    <div class="buttons"><button type="button" data-path="${escapeHtml(p.id)}" data-npc="${escapeHtml(npc)}">${p.cost ? `Change to ${escapeHtml(p.name)} for ${p.cost} gold` : `Walk the ${escapeHtml(p.name)} Path`}</button></div>`).join('');
-}
+// the Path, its passives and Calling Wishes on the character sheet. A Path
+// mentor's choices are pages of the talk window (dialogue/pages.ts).
 
 /** The character sheet's Path lines: the Path walked, its passives, and Calling Wishes held and used. */
 export function pathSheetHtml(c: Character): string {

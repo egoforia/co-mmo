@@ -184,7 +184,7 @@ describe('the world editor in a workshop land', () => {
     await page.waitForTimeout(1500);
     await page.keyboard.press('e');
     await expect.poll(() => page.locator('#dialogue').textContent(), { timeout: 10_000 }).toContain('Mind the forge, traveller.');
-    await page.click('#dialogue [data-shop]');
+    await page.click('#dialogue .choices button:has-text("Show me your wares.")');
     await expect.poll(() => page.locator('#shop').textContent(), { timeout: 10_000 }).toContain('Become a master');
     await page.screenshot({ path: resolve(shots, 'workshop-person.png') });
     await page.click('#shop [data-close]');

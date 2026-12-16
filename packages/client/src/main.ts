@@ -262,6 +262,7 @@ function play(token: string): void {
         rpg?.setVitals(message.hp + (scene?.heldHurt.amount ?? 0), message.energy);
         // The map is there once the scene has been made.
         if (scene?.currentMap) rpg?.setSafe(isSafe(scene.currentMap, scene.playerPosition.x, scene.playerPosition.y));
+        if (scene) rpg?.followTalk(message.npcs ?? [], scene.playerPosition);
         rpg?.setStatuses(message.statuses);
         kit?.setEnergy(message.energy);
         // Falling, or opening the world editor, puts a readied skill down.

@@ -174,9 +174,12 @@ export interface GatherMessage {
 export interface DialogueMessage {
   t: 'dialogue';
   npc: { id: string; name: string; asset: string };
+  /** What they say: a greeting, a quest's thanks or waiting words, a mentor's words. */
   text: string;
-  /** A quest the NPC is offering, to accept or decline. */
-  offer?: { quest: string; title: string; reward: string };
+  /** What they are up to at this hour (routines.ts), shown apart from what they say. */
+  doing?: string;
+  /** A quest the NPC is offering, to accept or decline: its title, reward and the offer in their words. */
+  offer?: { quest: string; title: string; reward: string; words: string };
   /** The NPC keeps a shop or teaches: the prices come from SHOPS. */
   shop?: boolean;
   /** The shop of someone given one in the world editor, which SHOPS does not know. */

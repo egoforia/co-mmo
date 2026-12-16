@@ -710,7 +710,7 @@
   "frostpeak-aurius-stand-back-right": {
     "file": "art/frostpeak-aurius-stand-back-right.png",
     "kind": "stand",
-    "width": 128,
+    "width": 132,
     "height": 192
   },
   "frostpeak-aurius-stand-front-left": {

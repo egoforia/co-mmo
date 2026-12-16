@@ -2,6 +2,14 @@
 @import './inventory/item-card.css';
 @import './inventory/bag.css';
 @import './crafting/crafting.css';
+
+/* The game's typefaces, set B (public/fonts/README.md, client/src/fonts.ts). */
+@font-face { font-family: 'Marcellus SC'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/marcellus-sc-400.woff2') format('woff2'); }
+@font-face { font-family: 'Spectral'; font-style: normal; font-weight: 400; font-display: swap; src: url('/fonts/spectral-400.woff2') format('woff2'); }
+@font-face { font-family: 'Spectral'; font-style: italic; font-weight: 400; font-display: swap; src: url('/fonts/spectral-400-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Spectral'; font-style: normal; font-weight: 600 700; font-display: swap; src: url('/fonts/spectral-600.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-style: normal; font-weight: 200 900; font-display: swap; src: url('/fonts/source-sans-3.woff2') format('woff2'); }
+@font-face { font-family: 'Source Sans 3'; font-style: italic; font-weight: 200 900; font-display: swap; src: url('/fonts/source-sans-3-italic.woff2') format('woff2'); }
 :root {
   --ink: #efe9dc;
   --muted: #b9b2a4;
@@ -27,13 +35,16 @@
   --vellum-rule: #9c8256;
   --scrollbar-thumb: #9e7e49;
   --scrollbar-track: #171521;
-  --font-display: 'Cinzel', 'Palatino Linotype', 'Book Antiqua', Georgia, 'Times New Roman', serif;
+  --font-display: 'Marcellus SC', 'Palatino Linotype', 'Book Antiqua', Georgia, serif;
+  --font-story: 'Spectral', Georgia, 'Times New Roman', serif;
+  --font-ui: 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   --in-oklab: ;
   --reliquary-shadow: inset 0 0 0 1px rgba(242, 207, 126, 0.12), 0 6px 22px rgba(4, 5, 12, 0.68);
   color-scheme: dark;
   color: var(--ink);
   accent-color: var(--accent);
-  font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
+  font-family: var(--font-ui);
 }
 
 @supports (background: linear-gradient(in oklab, white, black)) {
@@ -124,6 +135,9 @@
     background: var(--scrollbar-track);
   }
 }
+
+/* Form controls take the game's font, not the browser's. */
+button, input, select, textarea { font-family: inherit; }
 
 html, body {
   margin: 0;
@@ -347,7 +361,7 @@ kbd { color: var(--accent-bright); font-family: inherit; font-weight: 700; }
   accent-color: var(--vellum-rubric);
   background: linear-gradient(to bottom var(--in-oklab), var(--vellum-top), var(--vellum-bottom));
   border: 2px solid #6e5332; border-radius: 4px;
-  padding: 12px 14px; font: 15px/1.45 Georgia, 'Times New Roman', serif;
+  padding: 12px 14px; font: 15px/1.45 var(--font-story);
   box-shadow: inset 0 0 0 1px rgba(255, 244, 214, 0.35), 0 8px 28px rgba(4, 5, 12, 0.72);
 }
 #dialogue img { width: 72px; height: 108px; object-fit: contain; flex: none; filter: drop-shadow(0 2px 4px rgba(20, 14, 10, 0.35)); }
@@ -399,7 +413,7 @@ kbd { color: var(--accent-bright); font-family: inherit; font-weight: 700; }
   background: linear-gradient(to bottom var(--in-oklab), var(--vellum-top), var(--vellum-bottom));
   border: 10px solid #2e2018; border-radius: 6px;
   box-shadow: inset 0 0 0 2px #8f7242, inset 0 0 28px rgba(46, 32, 24, 0.22), 0 14px 48px rgba(4, 5, 12, 0.8);
-  font: 15px/1.55 Georgia, 'Times New Roman', serif;
+  font: 15px/1.55 var(--font-story);
 }
 #bible nav {
   background: linear-gradient(to bottom var(--in-oklab), #cbb894, #b8a27a);
@@ -440,8 +454,8 @@ kbd { color: var(--accent-bright); font-family: inherit; font-weight: 700; }
   border-color: var(--accent); box-shadow: var(--reliquary-shadow), 0 0 28px rgba(217, 167, 82, 0.16);
 }
 #prayer[hidden] { display: none; }
-#prayer h2 small { color: var(--accent-bright); font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-weight: 400; font-size: 13px; margin-left: 8px; }
-#prayer-log { list-style: none; margin: 0; padding: 0 2px 0 0; flex: 1; overflow-y: auto; font: 14px/1.45 Georgia, 'Times New Roman', serif; }
+#prayer h2 small { color: var(--accent-bright); font-family: var(--font-mono); font-weight: 400; font-size: 13px; margin-left: 8px; }
+#prayer-log { list-style: none; margin: 0; padding: 0 2px 0 0; flex: 1; overflow-y: auto; font: 14px/1.45 var(--font-story); }
 #prayer-log li { margin: 0 0 10px; padding: 8px 10px; border-radius: 4px; max-width: 92%; }
 #prayer-log .you { margin-left: auto; background: #211f30; border: 1px solid var(--edge-dim); color: var(--ink); }
 #prayer-log .god { background: rgba(217, 167, 82, 0.1); border-left: 3px solid var(--accent-bright); color: #efe4ce; }
@@ -463,7 +477,7 @@ kbd { color: var(--accent-bright); font-family: inherit; font-weight: 700; }
 #workshop { flex: 1; min-height: 0; overflow-y: auto; font-size: 13px; color: var(--ink); }
 #workshop button { font: inherit; cursor: pointer; }
 #workshop button.quiet { background: transparent; color: var(--muted); border: 1px solid var(--edge); padding: 4px 10px; }
-#prayer .ws-intro { margin: 0 0 12px; color: #f3e6c8; font: 14px/1.45 Georgia, 'Times New Roman', serif; }
+#prayer .ws-intro { margin: 0 0 12px; color: #f3e6c8; font: 14px/1.45 var(--font-story); }
 #prayer .ws-cats { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 #prayer .ws-cat { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 10px; background: rgba(242, 220, 107, 0.06); color: var(--ink); border: 1px solid var(--edge); border-radius: 6px; text-align: center; }
 #prayer .ws-cat:hover, #prayer .ws-subs button:hover { border-color: #f2dc6b; }
@@ -512,7 +526,7 @@ kbd { color: var(--accent-bright); font-family: inherit; font-weight: 700; }
 #prayer .ws-sample-ask button { justify-self: start; width: auto; margin: 0; }
 #prayer .ws-sample-ask button:disabled { opacity: 0.45; cursor: default; }
 #prayer .ws-talk { margin: 0 0 12px; padding: 8px; border: 1px solid var(--edge); border-radius: 6px; background: rgba(242, 220, 107, 0.04); }
-#prayer .ws-log { list-style: none; margin: 0 0 6px; padding: 0; max-height: 150px; overflow-y: auto; font: 13px/1.4 Georgia, 'Times New Roman', serif; }
+#prayer .ws-log { list-style: none; margin: 0 0 6px; padding: 0; max-height: 150px; overflow-y: auto; font: 13px/1.4 var(--font-story); }
 #prayer .ws-log li { margin: 0 0 6px; padding: 5px 8px; border-radius: 4px; max-width: 92%; }
 #prayer .ws-log .you { margin-left: auto; background: #262b44; }
 #prayer .ws-log .god { background: rgba(242, 220, 107, 0.08); border-left: 3px solid #f2dc6b; color: #f3e6c8; }
@@ -620,7 +634,7 @@ kbd { color: var(--accent-bright); font-family: inherit; font-weight: 700; }
 #belt .belt-cell.drop-here { border-color: var(--accent-bright); box-shadow: 0 0 0 2px var(--accent-bright); }
 
 .window h3 { margin: 14px 0 6px; font: 600 13px/1.3 var(--font-display); color: var(--accent); text-transform: uppercase; letter-spacing: 0.05em; }
-.window h2 small { color: var(--accent-bright); font-family: ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace; font-weight: 400; font-size: 13px; margin-left: auto; margin-right: 12px; }
+.window h2 small { color: var(--accent-bright); font-family: var(--font-mono); font-weight: 400; font-size: 13px; margin-left: auto; margin-right: 12px; }
 .window .note { color: var(--muted); font-size: 12px; }
 .window .rows { list-style: none; margin: 0; padding: 0; }
 #spellbook .keys { display: flex; gap: 4px; margin-top: 4px; grid-column: 1 / -1; }

@@ -1,6 +1,7 @@
 // Avatars (players, creatures, NPCs, fallen bodies), walk cycle animations,
 // figure baseline/height metrics cache, and vision-mapped held items.
 
+import { DISPLAY_FONT } from '../fonts.ts';
 import { addContactShadow } from './atmosphere.ts';
 import Phaser from 'phaser';
 import {
@@ -224,7 +225,7 @@ export function makeAvatar(
   const body = litFigure(scene, scene.add.sprite(0, 0, key).setOrigin(0.5, 0.97));
   const label = scene.add
     .text(0, 0, name, {
-      fontFamily: 'Georgia, "Times New Roman", serif',
+      fontFamily: DISPLAY_FONT,
       fontSize: `${Math.round(T * 0.24)}px`,
       color: self ? '#feae34' : '#ffffff',
       stroke: '#181425',

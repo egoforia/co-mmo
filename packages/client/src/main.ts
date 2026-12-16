@@ -1,3 +1,4 @@
+import { fontsReady } from './fonts.ts';
 import Phaser from 'phaser';
 import type { ArtManifest, ArtPointsManifest, Character, SceneryMotion, ContentEntry, DraftView, ServerMessage, SoundId, WelcomeMessage } from '@co-mmo/shared';
 import { ITEMS, isTonic, MAX_LOOK_LENGTH, MAX_NAME_LENGTH, goldOf, nearStashChest, heldItem, isSafe, offHandItem, sensesSpots } from '@co-mmo/shared';
@@ -242,7 +243,8 @@ function play(token: string): void {
         loot?.show(null);
         if (scene) scene.enterRegion(message);
         editor?.regionChanged();
-        if (!scene) void Promise.all([art, artPoints]).then(([manifest, found]) => start(message, manifest, found));
+        // Names over heads are drawn once, so the game's fonts load first (fonts.ts).
+        if (!scene) void Promise.all([art, artPoints, fontsReady()]).then(([manifest, found]) => start(message, manifest, found));
         break;
       case 'sky':
         if (message.config && message.now !== undefined) scene?.setSkyConfig(message.config, message.now);

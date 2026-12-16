@@ -3,6 +3,7 @@
 // from world.ts so floors, world edits and the layouts can use them without
 // importing the code that lays out a whole region (which imports them back).
 
+import type { LoreTopic } from '../lore/types.ts';
 import type { EdgeWall } from '../edge-walls.ts';
 import type { BuildingSpec } from '../building-kit/spec.ts';
 import type { Stairway, Storey } from '../floors.ts';
@@ -79,6 +80,8 @@ export interface NpcPlacement {
   greeting?: string;
   shop?: ShopDef;
   routine?: Partial<Routine>;
+  /** Stories they tell when asked, after any the launch world gives them (lore/stories.ts). */
+  stories?: LoreTopic[];
 }
 
 /** A monster's home; the world editor may change its level, ways and hours, and give it a patrol path (creature-tune.ts). */

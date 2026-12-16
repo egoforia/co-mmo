@@ -20,6 +20,7 @@ Read the matching skill or guide before making changes:
 | Pull requests, conflicts & merge rules | `.claude/skills/steward/SKILL.md` |
 | Product decisions, Wish Workshop, mods & milestones | `docs/design.md`, `docs/building-wishes.md`, `docs/sign-in.md` |
 | Gathering, crafts, recipes & crafted copies | `docs/crafting.md` |
+| Talking to people, lore and the seven tales | `docs/dialogue.md` |
 | The world editor (edit mode, cameras, keys) | `docs/world-editor.md`, `docs/architecture.md` |
 | Phaser 4 APIs (official skills, checked against Phaser 4.3.0; start with `phaser4-core`) | `.claude/skills/phaser4-core`, `v3-to-v4-migration`, `lighting`, `custom-rendering`, `cameras`, `scenes`, `tilemaps` and the others copied from `node_modules/phaser/skills/` (the copies carry small local fixes and link to the skills not copied in `node_modules/phaser/skills/`; re-apply both when refreshing them) |
 

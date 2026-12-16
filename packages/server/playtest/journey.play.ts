@@ -3,7 +3,7 @@
 // fights, loots bodies, learns a power and uses it, and trades at a shop.
 
 import { describe, expect, it } from 'vitest';
-import { QUESTS, SHOPS, goldOf, itemCount, type Character } from '@co-mmo/shared';
+import { QUESTS, SHOPS, goldOf, itemCount, type Character, type DialogueMessage } from '@co-mmo/shared';
 import type { Bot, FightResult } from './bot.ts';
 import { playWorld } from './harness.ts';
 
@@ -36,6 +36,15 @@ describe('the robot plays the first quests', () => {
     // Sister Amala sends new players into the Woods.
     const amala = await bot.talkTo('sister-amala');
     expect.soft(amala?.offer?.quest, 'Sister Amala offers the first quest').toBe('meet-bramble');
+    // A player who stops to listen: she answers a question about the Listener, and it is written down.
+    const silence = amala?.topics?.find((t) => t.tale);
+    expect.soft(silence, 'Sister Amala tells a piece of an old tale').toBeTruthy();
+    if (silence) {
+      const said = await bot.ask<DialogueMessage>({ t: 'askNpc', npc: 'sister-amala', topic: silence.id }, (m) => m.t === 'dialogue' && m.asked === silence.id, 'Sister Amala to answer').catch(() => null);
+      expect.soft(said?.note, 'her answer says which tale it belongs to').toMatch(/^A telling of /);
+      await bot.waitFor((m) => m.t === 'character' && Boolean(m.character.heard?.includes(`sister-amala:${silence.id}`)), { what: 'the answer to be written down' }).catch(() => undefined);
+      expect.soft(bot.character.heard, 'the answer is kept as heard').toContain(`sister-amala:${silence.id}`);
+    }
     await bot.ask({ t: 'accept', quest: 'meet-bramble' }, (m) => m.t === 'character' && Boolean(quest(m.character, 'meet-bramble')), 'the quest to be taken');
 
     // Learning Mend from her costs gold.

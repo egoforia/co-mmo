@@ -190,6 +190,14 @@ export const SHOTS: Shot[] = [
     mustSee: ['the player standing in the middle, whole and the right way up', 'flagstones join without seams or gaps', 'buildings stand on the ground, not floating or sunk', 'the HUD (bars, buttons) is readable and not covering the player'],
   },
   {
+    name: 'sanctum-pond',
+    about: "The Sanctum pond beside its meadow, by day: the shore where the dark pine-slate heath meets the large southern pond.",
+    region: 'sanctum',
+    hideUi: true,
+    at: byWater,
+    mustSee: ['dark cool slate-teal water clearly set apart from the heath by colour and darkness, so the shore reads at a glance', 'long soft currents that run on from tile to tile, with no repeating dashes or faceted triangles', 'the player readable on the meadow beside it'],
+  },
+  {
     name: 'sanctum-night',
     about: 'The same spot at night: the moon, lamps and windows light the scene.',
     region: 'sanctum',
@@ -291,6 +299,78 @@ export const SHOTS: Shot[] = [
       await page.waitForTimeout(3000);
     },
     mustSee: ['the cave seen closed from a few tiles away: its wall left of the doorway in green-grey castle stone for four tiles, right of it in the pale inn wall for four tiles', 'the rest of the cave wall in its own dark rock', 'no gaps where the looks meet, only the change of texture'],
+  },
+  {
+    name: 'desert-talk',
+    about: 'Talking to the Cactus Elder: the talk window bottom right with numbered choices.',
+    region: 'desert',
+    at: (map) => {
+      const n = map.npcs.find((x) => x.id === 'cactus-elder');
+      if (!n) throw new Error('The Cactus Elder is not in the desert.');
+      return { x: Math.floor(n.x) + 1, y: Math.floor(n.y) + 1 };
+    },
+    open: async (page) => {
+      await page.keyboard.press('e');
+      await page.waitForSelector('#dialogue:not([hidden]) .choices');
+    },
+    mustSee: ['the talk window bottom right in the dark brass frame, clear of the chat and the mini map', 'the Elder in a framed portrait, the name in carved capitals with who they are under it, what they say in quotes', 'numbered choices: their questions with New dots and the tale with its count, the quest with a Quest tag, then Goodbye on Esc', 'a diamond before the Cactus Elder name over their head'],
+  },
+  {
+    name: 'desert-talk-offer',
+    about: "The Cactus Elder's quest, picked from the choices: the offer, its reward, Accept and Not now.",
+    region: 'desert',
+    at: (map) => {
+      const n = map.npcs.find((x) => x.id === 'cactus-elder');
+      if (!n) throw new Error('The Cactus Elder is not in the desert.');
+      return { x: Math.floor(n.x) + 1, y: Math.floor(n.y) + 1 };
+    },
+    open: async (page) => {
+      await page.keyboard.press('e');
+      await page.waitForSelector('#dialogue:not([hidden]) .choices');
+      await page.click('#dialogue .choices button:has-text("The Golden Swarm")');
+      await page.waitForSelector('#dialogue .note');
+    },
+    mustSee: ['the offer in the Elder\'s words, the reward in a cyan line', 'two choices: I will do it (Accept) and Not now'],
+  },
+  {
+    name: 'desert-talk-tale',
+    about: "Asking the Cactus Elder how the Sun King fell: the answer, the tale's line and the follow-up it opens.",
+    region: 'desert',
+    at: (map) => {
+      const n = map.npcs.find((x) => x.id === 'cactus-elder');
+      if (!n) throw new Error('The Cactus Elder is not in the desert.');
+      return { x: Math.floor(n.x) + 1, y: Math.floor(n.y) + 1 };
+    },
+    open: async (page) => {
+      await page.keyboard.press('e');
+      await page.waitForSelector('#dialogue:not([hidden]) .choices');
+      await page.click('#dialogue .choices button:has-text("How did the Sun King fall?")');
+      await page.waitForSelector('#dialogue .note');
+    },
+    mustSee: ["the Elder's answer about the Sun King in quotes, the cyan line saying it is a telling of The Sun King's Wish and who knows more", 'the follow-up "Who lies in the tomb now?" first with a New dot, the heard question muted'],
+  },
+  {
+    name: 'desert-bible-tales',
+    about: "The Bible's Tales Heard chapter after asking the Cactus Elder who they are and how the Sun King fell.",
+    region: 'desert',
+    at: (map) => {
+      const n = map.npcs.find((x) => x.id === 'cactus-elder');
+      if (!n) throw new Error('The Cactus Elder is not in the desert.');
+      return { x: Math.floor(n.x) + 1, y: Math.floor(n.y) + 1 };
+    },
+    open: async (page) => {
+      await page.keyboard.press('e');
+      await page.waitForSelector('#dialogue:not([hidden]) .choices');
+      await page.click('#dialogue .choices button:has-text("How did the Sun King fall?")');
+      await page.waitForSelector('#dialogue .note');
+      await page.click('#dialogue .choices button:has-text("Who are you, Elder?")');
+      await page.waitForTimeout(300);
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('b');
+      await page.click('#bible [data-chapter="tales"]');
+      await page.waitForSelector('#bible blockquote');
+    },
+    mustSee: ["Tales Heard in the Bible's chapter list", "The Sun King's Wish with '1 of 3 heard', the Elder's words as a quote signed Cactus Elder, The Oasis, Mirage Desert", 'the other tales greyed as not yet heard', "Other Things Said holding the Elder's answer about who they are"],
   },
   {
     name: 'desert-noon',
@@ -501,7 +581,8 @@ export const SHOTS: Shot[] = [
     carry: [{ item: 'crab-shell', qty: 4 }, { item: 'gold', qty: 30 }],
     open: async (page) => {
       await page.keyboard.press('e');
-      await page.click('#dialogue [data-shop]');
+      // The old window had a Trade button; the new one a numbered choice (comparisons run this on main too).
+      await page.click('#dialogue [data-shop], #dialogue .choices button:has-text("Show me your wares.")');
       await page.waitForSelector('#shop:not([hidden])');
       await page.waitForSelector('#inventory:not([hidden])');
       // Shift-click sells one shell across.
@@ -933,6 +1014,67 @@ export const SHOTS: Shot[] = [
       await page.waitForSelector('.objects-panel.lit .obj-box.on');
     },
     mustSee: ['an Objects section in the Inspector with the shrine picture', 'name chips: crystal, shrine arch, candle ×2, stone steps', 'crystal with a Hide button (free), the others with Paint out', 'a dashed "moss hidden" chip with Show', 'the two candle boxes outlined in gold, the others faded', '"Found by gemini-3.8-flash"'],
+  },
+  {
+    name: 'art-studio-older-repaints',
+    about: 'The Paint workspace when pictures painted on the laptop are older than the ones the game ships now (as found on 2026-12-14), after "Pick all" in the notice over the cards: the cards flagged, and the batch bar offering the shipped pictures back.',
+    page: '/art-studio.html#art/items/Craft%20tools',
+    ready: '.asset-list button',
+    open: async (page) => {
+      // The shot server paints nothing and has no git dates, so three craft tools are answered as repaints older than their shipped pictures, as on the laptop, and one walk.
+      const older = ['item-tool-smithing', 'item-tool-tailoring', 'item-tool-fletching'];
+      await page.route((url) => url.pathname === '/api/admin/art', async (route) => {
+        const body = (await (await route.fetch()).json()) as { items: { id: string }[]; olderRepaints?: unknown[] };
+        for (const i of body.items) if (older.includes(i.id)) Object.assign(i, { url: `/art/${i.id}.png`, source: 'redone', shipped: { url: `/art/${i.id}.png` }, shippedNewer: true, repaintable: true, standIn: undefined });
+        body.olderRepaints = [...older.map((id) => ({ id, kind: 'item', paintedAt: Date.parse('2026-11-12'), shippedAt: Date.parse('2026-12-01') })), { id: 'bramble-ursine-walk-front-left', kind: 'walk', paintedAt: Date.parse('2026-11-05'), shippedAt: Date.parse('2026-12-01') }];
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.older-notice');
+      await page.click('.older-notice [data-older="pick"]');
+      await page.waitForSelector('.batch-bar [data-batch="shipped"]');
+      await page.evaluate(() => document.querySelector('.art-item[data-batched]')?.scrollIntoView({ block: 'start' }));
+    },
+    mustSee: ['the smithing, tailoring and fletching tool cards with a red "older than shipped" badge, marked as picked', 'a batch bar along the bottom with "3 picked" and "Use the shipped picture for 3"'],
+  },
+  {
+    name: 'art-studio-older-walks',
+    about: 'The notice over the Paint cards when, as on the laptop after "Use the shipped picture", only walk strips painted before the shipped ones are left: its "Use the shipped walks" button.',
+    page: '/art-studio.html#art/items/Craft%20tools',
+    ready: '.asset-list button',
+    open: async (page) => {
+      // The shot server has no git dates, so two walkers' strips are answered as older repaints.
+      const walks = ['bramble-ursine', 'tide-lutran'].flatMap((w) => ['front-left', 'front-right'].map((d) => `${w}-walk-${d}`));
+      await page.route((url) => url.pathname === '/api/admin/art', async (route) => {
+        const body = (await (await route.fetch()).json()) as { olderRepaints?: unknown[] };
+        body.olderRepaints = walks.map((id) => ({ id, kind: 'walk', paintedAt: Date.parse('2026-11-05'), shippedAt: Date.parse('2026-12-01') }));
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.older-notice [data-older="walks"]');
+      await page.click('.older-notice details summary');
+    },
+    mustSee: ['a red-edged notice over the cards: "4 pictures painted here are older than the picture the game ships now."', 'a "Use the shipped walks for these 4" button and no "Pick" button', 'the open list "4 walks and other pictures without a card" naming the bramble-ursine and tide-lutran walk strips'],
+  },
+  {
+    name: 'art-studio-older-filter',
+    about: 'The asset browser filtered to "Out of date": every picture painted here before the game shipped a newer one, in one list.',
+    page: '/art-studio.html#art/items/Craft%20tools',
+    ready: '.asset-list button',
+    open: async (page) => {
+      // The shot server has no git dates, so three craft tools and a walker are answered as older repaints, as on the laptop.
+      const older = ['item-tool-smithing', 'item-tool-tailoring', 'item-tool-fletching', 'bramble-ursine'];
+      await page.route((url) => url.pathname === '/api/admin/art/assets', async (route) => {
+        const body = (await (await route.fetch()).json()) as { assets: { id: string; thumb?: string; status?: string; older?: true }[] };
+        for (const a of body.assets) if (older.includes(a.id)) Object.assign(a, { older: true, status: 'painted', thumb: a.thumb ?? `/art/${a.id}.png` });
+        await route.fulfill({ json: body });
+      });
+      await page.reload();
+      await page.waitForSelector('.asset-list button');
+      await page.selectOption('.asset-selects select[name=status]', 'older');
+      await page.waitForSelector('.asset-list small .older');
+    },
+    mustSee: ['the Assets list on the left with "Out of date (4)" chosen in the state picker', 'only four rows: Bramble Ursine and the smithing, tailoring and fletching tools, each saying "painted · older than shipped" with the last words in red', '"4 shown." under the list'],
   },
   {
     name: 'art-studio-palette',
@@ -1517,6 +1659,50 @@ export const SHOTS: Shot[] = [
       'the shop outlined in green in the world',
       'the inspector: the building\'s name with "Building" beside it, its size, and Move (M), Copy (Ctrl C) and Take away (Del)',
       'sections "Look and size" (open, its look chosen) and "Floors above and below" (open, with Floors up, Floors down and Ladders, and a "Set the floors" button)',
+    ],
+  },
+  {
+    name: 'editor-turn-piece',
+    about: 'Select picks the Sanctum bell tower (a landmark the land was made with), then R turns it: the tower stands mirrored as a draft and the inspector\'s Way it stands fold shows the new way.',
+    region: 'sanctum',
+    at: (map) => {
+      const tower = map.landmarks.find((l) => l.asset === 'sanctum-bell-tower');
+      if (!tower) throw new Error('There is no bell tower here.');
+      return { x: Math.floor(tower.x) + 2, y: Math.floor(tower.y) + 1 };
+    },
+    open: async (page) => {
+      await page.click('#edit-world-button');
+      await page.waitForSelector('#editor:not([hidden])');
+      // A point on the screen over the tower's tiles (the game puts its scene on window for checks like this).
+      const at = await page.evaluate(() => {
+        const scene = (window as unknown as { scene: any }).scene;
+        const box = scene.game.canvas.getBoundingClientRect();
+        for (let r = 0; r < 400; r += 8) {
+          for (let a = 0; a < 16; a++) {
+            const x = box.left + box.width / 2 + Math.cos((a * Math.PI) / 8) * r;
+            const y = box.top + box.height / 2 + Math.sin((a * Math.PI) / 8) * r;
+            const t = scene.tileAt(x, y);
+            const tower = t?.map.landmarks.find((l: any) => l.asset === 'sanctum-bell-tower');
+            if (!tower) continue;
+            const [w, h] = [tower.footprint.width, tower.footprint.height];
+            if (t.x >= tower.x - w / 2 && t.x < tower.x + w / 2 && t.y >= tower.y - h && t.y < tower.y) return { x, y };
+          }
+        }
+        return undefined;
+      });
+      if (!at) throw new Error('The bell tower is not in view.');
+      await page.mouse.click(at.x, at.y);
+      await page.waitForSelector('#editor details[data-section="turn"]');
+      await page.keyboard.press('r');
+      await page.waitForSelector('[data-undo]:not([disabled])', { timeout: 15_000 });
+      await page.waitForSelector('#editor details[data-section="turn"][open]');
+      await page.mouse.move(1000, 700);
+      await page.waitForTimeout(1200);
+    },
+    mustSee: [
+      'the bell tower outlined in green, drawn mirrored (its door and windows on the other side from editor-inspector\'s Sanctum and main)',
+      'the inspector: "A piece" with "Piece" beside it, Move, Copy and Take away, and a "Way it stands" section open with "Towards us, mirrored" chosen and a "Turn it" button',
+      'the top bar\'s drafts pill counting 1 draft',
     ],
   },
   {

@@ -1,6 +1,7 @@
 // Drawing regions, distance-streamed ground chunks, landmarks, stairs, lamps,
 // kit houses, and multi-storey cutaway visibility.
 
+import { UI_FONT } from '../fonts.ts';
 import Phaser from 'phaser';
 import {
   angleShown,
@@ -351,7 +352,8 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
       part.setDepth(part.depth + depthOff);
     }
     // Its moving parts (scenery-motion.ts), laid over it once it stands where it stays.
-    parts.push(...parts.filter((p): p is Phaser.GameObjects.Image => p instanceof Phaser.GameObjects.Image && p.texture.key === shown.art).flatMap((p) => moveScenery(scene, p, l.asset)));
+    // (Not over a big mirrored piece's strips, each a frame of its own: their boxes are fractions of the whole picture.)
+    parts.push(...parts.filter((p): p is Phaser.GameObjects.Image => p instanceof Phaser.GameObjects.Image && p.texture.key === shown.art && p.frame.name === '__BASE').flatMap((p) => moveScenery(scene, p, l.asset)));
     if (parts.length > 0) {
       const centre = PROJECTION.toScreen((tiles.left + tiles.right) * 0.5, (tiles.top + tiles.bottom) * 0.5);
       const shadowSpan = Math.min(Math.max(pic.width, pic.height), 4) * T * 1.15;
@@ -427,7 +429,7 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
       }
       const arrow = isUp ? '▲' : '▼';
       const label = scene.add.text(at.x, at.y - lift - T * 0.75, `${arrow} ${stairsLabel(s, floor)}`, {
-        fontFamily: 'sans-serif',
+        fontFamily: UI_FONT,
         fontSize: '18px',
         fontStyle: 'bold',
         color: isUp ? '#ffd359' : '#8ee8f5',

@@ -7,6 +7,7 @@
 // - world-scene/marks.ts and status-icons.ts: what skills leave in the world, and status icons over name tags
 // Put new domain logic in the matching world-scene/* module rather than growing this facade.
 
+import { UI_FONT } from './fonts.ts';
 import Phaser from 'phaser';
 import {
   onFitChange,
@@ -511,7 +512,7 @@ export class WorldScene extends Phaser.Scene {
       if (!words || !img.active) return;
       const top = img.getTopCenter();
       tip = this.add
-        .text(top.x ?? img.x, (top.y ?? img.y) - 6, words, { fontFamily: 'sans-serif', fontSize: `${Math.round(15 / this.cameras.main.zoom)}px`, color: '#f4ecd2', backgroundColor: '#1b1410dd', padding: { x: 8, y: 4 } })
+        .text(top.x ?? img.x, (top.y ?? img.y) - 6, words, { fontFamily: UI_FONT, fontSize: `${Math.round(15 / this.cameras.main.zoom)}px`, color: '#f4ecd2', backgroundColor: '#1b1410dd', padding: { x: 8, y: 4 } })
         .setOrigin(0.5, 1)
         .setDepth(LABEL_DEPTH - 2);
     });
@@ -573,7 +574,7 @@ export class WorldScene extends Phaser.Scene {
       return { x: at.x, y: at.y - floorLift(floor), depth: floorDepthOffset(floor) + PROJECTION.depth(this.origin.x + x, this.origin.y + y) };
     });
     syncAvatars(this, this.npcs, snapshot.npcs ?? [], at, (n) => makeNpc(this, this.metrics, n), kept);
-    for (const n of snapshot.npcs ?? []) npcLook(this, this.metrics, this.npcs.get(n.id), n);
+    for (const n of snapshot.npcs ?? []) npcLook(this, this.metrics, this.npcs.get(n.id), n, this.options.npcNews?.(n.id, this.sky.phase()));
     const bodies = snapshot.bodies ?? [];
     syncAvatars(this, this.bodies, bodies, at, (b) => makeBody(this, this.metrics, b), kept);
     for (const b of bodies) this.bodies.get(b.id)?.label.setText(bodyLabel(b));

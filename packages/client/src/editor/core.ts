@@ -147,7 +147,13 @@ export class EditorCore {
 
   /** True when the tool has a setting R turns (a wall's side). */
   turns(): boolean {
+    if (this.tool === 'select') return this.inspector.turns();
     return !!this.kind()?.fields.some((f) => f.type === 'choice' && f.turns);
+  }
+
+  /** The R key with Select: turns what is picked (a piece's way it stands) as a change of its own. */
+  turnPick(direction: 1 | -1): ToolStep | undefined {
+    return this.tool === 'select' ? this.inspector.turn(direction) : undefined;
   }
 
   /**

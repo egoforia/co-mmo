@@ -15,10 +15,14 @@ export function makeNpc(scene: Phaser.Scene, metrics: FigureMetricsCache, n: Npc
   return a;
 }
 
-/** Names a person in view (asleep or not) and stands them at their chosen size, if any. */
-export function npcLook(scene: Phaser.Scene, metrics: FigureMetricsCache, a: Avatar | undefined, n: NpcState): void {
+/**
+ * Names a person in view (asleep or not), with a diamond before the name when
+ * they have something the player has not heard yet, and stands them at their
+ * chosen size, if any.
+ */
+export function npcLook(scene: Phaser.Scene, metrics: FigureMetricsCache, a: Avatar | undefined, n: NpcState, news = false): void {
   if (!a) return;
-  a.label.setText(n.asleep ? `${n.name} (asleep)` : n.name);
+  a.label.setText(`${news && !n.asleep ? '◆ ' : ''}${n.asleep ? `${n.name} (asleep)` : n.name}`);
   const height = n.size ? CREATURE_HEIGHTS[n.size] : undefined;
   if (a.height === height) return;
   a.height = height;

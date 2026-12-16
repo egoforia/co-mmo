@@ -4,25 +4,27 @@
     "id": "frostpeak-water",
     "kind": "tile",
     "biome": "frostpeak",
-    "body": "flat open surface seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point; any small marks spread evenly",
-    "centerCrop": 0.5,
+    "body": "flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point",
     "water": true,
-    "name": "Glacial fissure water",
-    "silhouetteHook": "still black-slate glacial water, deep and cold, with three or four long faint pale-teal current streaks",
+    "name": "Frozen glacial tarn",
+    "span": 8,
+    "framing": "A frozen water texture tile: a smooth continuous sheet of dark translucent glacier black-ice over deep frozen alpine water, seen from directly above and filling the entire square frame edge to edge.\nNo shore, bank, snowdrift rim, border, open liquid waves, ripple rings or centre point, so it repeats seamlessly on all four edges.\nDark translucent black-ice at night: one deep cold glacier blue-teal ice body with softly clouded sub-surface rime-frost haze trapped inside the ice and only four to six long, faint, delicate branching hairline frost-stress fracture veins across the whole expanse, muted and low in contrast, with wide calm stretches of smooth dark black-ice between them (never a shattered cobble grid or bright white cracks).\nClearly darker and more glacier-teal than Frostpeak's grey slate crags so the frozen shore reads at a glance by day and by night. No sun glare, specular highlight or sky reflection.",
+    "silhouetteHook": "smooth dark translucent glacier black-ice frozen solid over deep alpine water, clouded with faint sub-surface rime-frost veils and a few long delicate muted ice-cyan hairline freeze fractures",
     "colors": {
-      "main": "abyssal glacial slate, nearly black (#151f2b)",
-      "secondary": "a barely lighter storm-slate (#1a2836)",
-      "accent": "faint dull pale-teal streaks (#3a5e68), never bright"
+      "main": "deep translucent glacier black-ice teal-navy (#173245)",
+      "secondary": "cloudy sub-surface rime-frost blue-teal (#214359), barely a shade lighter",
+      "accent": "sparse faint muted ice-cyan hairline frost-fracture veins (#436e82), subtle and never bright white"
     },
     "details": [
-      "nothing floating on it",
-      "very low contrast"
+      "four to six long thin faintly branching hairline freeze-stress veins trapped inside smooth dark translucent black-ice, with wide calm dark ice expanses between them",
+      "softly feathered cloudy rime-frost haze suspended beneath the frozen surface, no flowing liquid waves, no snow piles, very low contrast"
     ],
-    "mood": "bitter, silent, deep"
+    "mood": "frozen, silent, bitter, crystalline, deep"
   },
-  "provider": "gemini",
-  "model": "gemini-3.1-flash-lite-image",
-  "styleVersion": 3,
+  "prompt": "Stylised luminous dark-fantasy game art (\"Twilight Mythic\"), light-neutral, painted as deep calm water seen straight from above.\nSoftly graded translucent liquid depth, never flat cutout shapes or crisp-edged ribbons: subtle murky tonal shifts and faint feathered submerged current veils blend smoothly into the dark body with no hard borders, outlines, facets or surface noise.\nNO BAKED LIGHTING: all tonal shifts belong to the water's own depth and current, with no sun glare, specular highlight, sky reflection, cast shadow, glow or vignette; keep values above pure black (L >= 24). Zero humans. No writing anywhere.\nA frozen water texture tile: a smooth continuous sheet of dark translucent glacier black-ice over deep frozen alpine water, seen from directly above and filling the entire square frame edge to edge.\nNo shore, bank, snowdrift rim, border, open liquid waves, ripple rings or centre point, so it repeats seamlessly on all four edges.\nDark translucent black-ice at night: one deep cold glacier blue-teal ice body with softly clouded sub-surface rime-frost haze trapped inside the ice and only four to six long, faint, delicate branching hairline frost-stress fracture veins across the whole expanse, muted and low in contrast, with wide calm stretches of smooth dark black-ice between them (never a shattered cobble grid or bright white cracks).\nClearly darker and more glacier-teal than Frostpeak's grey slate crags so the frozen shore reads at a glance by day and by night. No sun glare, specular highlight or sky reflection.\nBiome: Frostpeak. Palette leans on its key colours and the mood of Frostpeak; keep this surface's own darkness.\nSubject: Frozen glacial tarn (tile). Most recognisable feature: smooth dark translucent glacier black-ice frozen solid over deep alpine water, clouded with faint sub-surface rime-frost veils and a few long delicate muted ice-cyan hairline freeze fractures. Body and shape: flat open water seen from directly above, as if cut from the middle of a large lake: no shore, bank, rim, border, ripple rings, swirl or whirlpool, no centre point. Colours: main deep translucent glacier black-ice teal-navy (#173245), secondary cloudy sub-surface rime-frost blue-teal (#214359), barely a shade lighter, small accent of sparse faint muted ice-cyan hairline frost-fracture veins (#436e82), subtle and never bright white. Details: four to six long thin faintly branching hairline freeze-stress veins trapped inside smooth dark translucent black-ice, with wide calm dark ice expanses between them; softly feathered cloudy rime-frost haze suspended beneath the frozen surface, no flowing liquid waves, no snow piles, very low contrast. Mood: frozen, silent, bitter, crystalline, deep.\nDarkness: a very dark surface, about 15% of the way from black to white, as dark as its main colour #173245; the lightest shapes stay close to it. Keep it this dark whatever the light or mood of its biome.\nAvoid: hard edges, crisp cutouts, flat vector shapes, posterized blobs, camouflage pattern, marbling, oil slick, toothpaste ribbons, wavy stripes, cel shading, outlines, facets, polygonal shards, stained glass, cobbles, grid, floating dots, confetti specks, glitter, fine high-contrast noise, photo water, raised block, diamond shape, floating island, tile sides, perspective horizon, shoreline, sand bank, foam, ripple rings, whirlpool, reflections, sun glare, specular highlights, caustics, cast shadow, glow, vignette, pure black, pure white, neon, saturated bright blue, text, letters, watermark, border.",
+  "provider": "ide-subagent",
+  "model": "image-generator",
+  "styleVersion": 4,
   "mimeType": "image/png",
-  "createdAt": "2026-12-03T23:46:25.565Z"
+  "createdAt": "2026-12-14T22:10:53.847Z"
 }

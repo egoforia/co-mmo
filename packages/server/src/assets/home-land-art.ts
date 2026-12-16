@@ -38,7 +38,13 @@ const TIER_BOX: Record<CreatureSizeTier, { width: number; height: number }> = {
  */
 export function homeLandBox(id: string): { width: number; height: number } | undefined {
   const kit = homeLandKit().find((a) => a.id === id);
-  if (kit) return kit.kind === 'tile' || id.endsWith('-rock') ? { width: 128, height: 128 } : { width: 192, height: 256 };
+  if (kit) {
+    if (kit.kind === 'tile') {
+      const side = 128 * (kit.span ?? 1);
+      return { width: side, height: side };
+    }
+    return id.endsWith('-rock') ? { width: 128, height: 128 } : { width: 192, height: 256 };
+  }
   // The craft tools (step 4), at the launch items' size.
   if (CRAFT_TOOL_ANCHORS.some((a) => a.id === id)) return { width: 128, height: 128 };
   // Gathering spots (step 5), as the launch kit's rocks.

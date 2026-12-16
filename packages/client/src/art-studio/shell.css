@@ -233,6 +233,7 @@
 }
 
 .asset-list small.missing { color: var(--bad); }
+.asset-list small .older { color: var(--bad); }
 .asset-list small.stand-in { color: var(--gold); }
 
 .asset-more {
@@ -800,6 +801,11 @@
 .card-sizes button { font-size: 12px; padding: 3px 10px; border-radius: 0; background: transparent; color: var(--ink); border: 1px solid var(--edge); }
 .card-sizes button[aria-pressed="true"] { background: var(--gold); color: #1c1830; border-color: var(--gold); }
 .card-bar label { display: inline-flex; gap: 6px; align-items: center; }
+
+/* Pictures painted here that hide a newer shipped one (older-notice.ts). */
+.older-notice { margin: 0 0 10px; padding: 8px 12px; font-size: 13px; border: 1px solid var(--bad); border-radius: 6px; background: rgba(229, 72, 77, 0.08); }
+.older-notice button { margin-left: 6px; }
+.older-notice details { margin-top: 4px; }
 
 /* The Inspector's Normal map and light section. */
 #dock-right .normal img.normal-map { max-width: 100%; height: 90px; object-fit: contain; }

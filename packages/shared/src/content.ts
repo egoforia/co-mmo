@@ -3,6 +3,7 @@
 // the engine already understands (design doc, "How wishes become
 // mechanics", layer 1), never code.
 
+import { cleanStories, setWishedLore } from './lore/index.ts';
 import { BIOMES, type BiomeId } from './biomes.ts';
 import { RECIPES } from './kit.ts';
 import { WISHED_REGIONS, type RegionDef } from './world.ts';
@@ -143,6 +144,8 @@ export interface NpcWish {
   description: string;
   /** What they say when spoken to. */
   greeting: string;
+  /** What they tell when asked (lore/stories.ts). */
+  stories?: { ask: string; says: string }[];
   look: WishLook;
 }
 
@@ -625,7 +628,8 @@ export function validateDefinition(raw: unknown, opts: { styleOptional?: boolean
   }
   if (d.kind === 'npc') {
     const greeting = text(d.greeting, 280) || `Hello, traveller. I am ${name}.`;
-    return { kind: 'npc', name, description, greeting, look };
+    const stories = cleanStories(d.stories).map(({ ask, says }) => ({ ask, says }));
+    return { kind: 'npc', name, description, greeting, ...(stories.length ? { stories } : {}), look };
   }
   if (d.kind === 'region') return validateRegion(name, description, d);
   throw new WishError('The God can only make items, creatures, people, recipes, abilities and new regions so far.');
@@ -920,7 +924,10 @@ export function applyContent(entry: ContentEntry): void {
     if (d.style && d.materials?.length) RECIPES[entry.id] = garmentRecipe(entry.id, d.materials, d.rarity);
   }
   else if (d.kind === 'creature') CREATURES[entry.id] = creatureFromWish(entry.id, d);
-  else if (d.kind === 'npc') NPC_GREETINGS[entry.id] = d.greeting;
+  else if (d.kind === 'npc') {
+    NPC_GREETINGS[entry.id] = d.greeting;
+    setWishedLore(entry.id, cleanStories(d.stories), entry.wisher.name);
+  }
   else if (d.kind === 'loot') applyLoot({ id: entry.id, at: entry.at, creature: d.creature, mode: d.mode, drops: d.drops });
   else if (d.kind === 'size') applySize(entry.id, { at: entry.at, ...(d.npc ? { npc: d.npc } : { creature: d.creature }), size: d.size });
   else if (d.kind === 'fit') applyFit(entry.id, { at: entry.at, fit: d.fit });
@@ -931,7 +938,10 @@ export function applyContent(entry: ContentEntry): void {
   } else if (d.kind === 'region') {
     for (const picture of regionPictures(entry.id, d)) {
       if (picture.def.kind === 'creature') CREATURES[picture.id] = creatureFromWish(picture.id, picture.def);
-      else NPC_GREETINGS[picture.id] = picture.def.greeting;
+      else {
+        NPC_GREETINGS[picture.id] = picture.def.greeting;
+        setWishedLore(picture.id, cleanStories(picture.def.stories), entry.wisher.name);
+      }
       WISHERS.set(picture.id, entry.wisher.id);
     }
     const region = regionFromWish(entry);
@@ -973,6 +983,7 @@ export function removeContent(entry: ContentEntry): void {
     for (const picture of regionPictures(entry.id, entry.definition)) {
       delete CREATURES[picture.id];
       delete NPC_GREETINGS[picture.id];
+      setWishedLore(picture.id, undefined);
       WISHERS.delete(picture.id);
     }
     WISHED_REGIONS.delete(entry.id);
@@ -980,6 +991,7 @@ export function removeContent(entry: ContentEntry): void {
   delete ITEMS[entry.id];
   delete CREATURES[entry.id];
   delete NPC_GREETINGS[entry.id];
+  setWishedLore(entry.id, undefined);
   delete RECIPES[entry.id];
   delete ABILITIES[entry.id];
   removeLoot(entry.id);

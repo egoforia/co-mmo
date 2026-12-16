@@ -16,8 +16,10 @@ export interface StyleProfile {
   keyColor: { r: number; g: number; b: number; hex: string };
   /** How every painting looks, sent first. */
   base: string;
-  /** The look for water and ground patches seen straight from above: calm flat shapes, no facets, no camera angle. */
+  /** The look for ground patches and non-water liquids (lava, cloud seas) seen straight from above: calm flat shapes, no facets, no camera angle. */
   surfaceBase: string;
+  /** The style for open water seen straight from above: softly graded translucent liquid depth and feathered current veils, no crisp cutout edges. */
+  waterBase: string;
   /** The style for ground textures: soft colour areas, no facets or seams. */
   groundBase: string;
   /** The whole avoid list for ground textures, in place of the shared one. */
@@ -33,11 +35,12 @@ export interface StyleProfile {
   /** How a seamless ground tile is framed. */
   tile: { framing: string; negatives: string[] };
   /**
-   * How a seamless water tile is framed: `framing` for water, in the Owner's
-   * target look (the first Pillars of Eternity's mill race at night), and
-   * `otherFraming` for what is framed as water but is not (lava, cloud seas).
+   * How a seamless water tile is framed: `framing` and `negatives` (the full
+   * avoid list for real water, in the Owner's target look of the first Pillars
+   * of Eternity's mill race at night), plus `otherFraming` and `otherNegatives`
+   * for what is framed as water but is not (lava, cloud seas).
    */
-  water: { framing: string; otherFraming: string; negatives: string[] };
+  water: { framing: string; otherFraming: string; negatives: string[]; otherNegatives: string[] };
   /** Added to a ground tile's framing when one picture covers {span} by {span} game tiles ({cells} in all). */
   wideGround: string;
   /** How a sheet of {count} flat ground patches is framed, {cols} columns by {rows} rows on the key colour. */
@@ -65,14 +68,25 @@ const STYLE_LINES = [
 ];
 const FLAT_BASE = ['Stylised low-poly luminous dark-fantasy isometric game art ("Twilight Mythic"), light-neutral.', ...STYLE_LINES].join('\n');
 /**
- * The style for water and ground patches seen straight from above: calm flat
- * shapes with no camera angle, and none of the carved facets and bevel seams
- * of things that stand, which painted water as shards and plates (docs/ground-and-water.md).
+ * The style for ground patches and non-water liquids (lava, cloud seas) seen
+ * straight from above: calm flat shapes with no camera angle, and none of the
+ * carved facets and bevel seams of things that stand (docs/ground-and-water.md).
  */
 const SURFACE_BASE = [
   'Stylised luminous dark-fantasy game art ("Twilight Mythic"), light-neutral, painted as a flat surface seen straight from above.',
   'Calm flat colour shapes with crisp clean edges and no outlines, brush texture or noise. Its shapes follow one natural structure, such as slow currents, drifting crust or worn earth, in very different sizes that flow and overlap, never a lattice of same-sized pieces. Small accents only when the subject names them, few.',
   'NO BAKED LIGHTING: the colour changes belong to the surface itself, not to light falling on it: no cast shadow, lit side, highlight, glow or vignette; keep values above pure black (L >= 24). Zero humans. No writing anywhere.',
+].join('\n');
+
+/**
+ * The style for open water seen straight from above: translucent liquid depth
+ * with softly feathered current veils rather than crisp-edged cutouts, which
+ * painted water as flat camouflage blobs and vinyl ribbons.
+ */
+const WATER_BASE = [
+  'Stylised luminous dark-fantasy game art ("Twilight Mythic"), light-neutral, painted as deep calm water seen straight from above.',
+  'Softly graded translucent liquid depth, never flat cutout shapes or crisp-edged ribbons: subtle murky tonal shifts and faint feathered submerged current veils blend smoothly into the dark body with no hard borders, outlines, facets or surface noise.',
+  'NO BAKED LIGHTING: all tonal shifts belong to the water\'s own depth and current, with no sun glare, specular highlight, sky reflection, cast shadow, glow or vignette; keep values above pure black (L >= 24). Zero humans. No writing anywhere.',
 ].join('\n');
 
 /**
@@ -95,6 +109,7 @@ export const FLAT_ISOMETRIC: StyleProfile = {
   keyColor: MAGENTA,
   base: FLAT_BASE,
   surfaceBase: SURFACE_BASE,
+  waterBase: WATER_BASE,
   groundBase: GROUND_BASE,
   negatives: [
     'photorealistic', 'painterly', 'watercolour', 'brush strokes', 'anime cel shading', 'outlines', 'thick black outlines',
@@ -130,10 +145,10 @@ export const FLAT_ISOMETRIC: StyleProfile = {
   // Water is a tile too, painted apart from ground so the shore reads; its look is the Owner's target (docs/ground-and-water.md).
   water: {
     framing: [
-      'A water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.',
+      'A water texture tile: deep calm open water seen from directly above, as if cut from the middle of a large dark lake or mill race at night, filling the entire square frame edge to edge.',
       'No shore, bank, rim, border, foam, ripple rings, swirl, whirlpool or centre point, so it repeats seamlessly on all four edges.',
-      'Dark cool water, as a mill race or slow river at night: one deep body colour with three to five long soft streaks of slow current, all running the same way, each only a shade lighter and fading out at both ends. No ripple pattern, facets, scales or small marks spread over the whole surface; at most a few small marks of the accent colour.',
-      'A different colour from the land of its biome (cool teal or blue against warm, grey or green ground) and lighter or darker than it, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
+      'Dark water, as a mill race, slow river or murky bog at night: one deep muted body colour with broad, barely perceptible deeper hollows and a few faint, wispy, softly feathered underwater current or silt drifts all flowing gently the same way, only a shade apart and dissolving smoothly into the dark water with zero sharp edges. Calm and quiet across the whole surface, with no scattered dots, flecks or ripple lattice.',
+      'A different colour or darkness from the land of its biome (such as muted slate-teal, deep blue or murky bog-green) so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
     ].join('\n'),
     otherFraming: [
       'A water texture tile: flat open water seen from directly above, as if cut from the middle of a large lake, filling the entire square frame edge to edge.',
@@ -141,7 +156,14 @@ export const FLAT_ISOMETRIC: StyleProfile = {
       'Built from a few broad flat shapes of slow current, of very different sizes, in two or three close shades of one colour, plus at most a few small marks of the accent colour.',
       'Clearly lighter or darker than the land of its biome and a different hue, so the shore reads at a glance by day and by night. No reflections of sky, clouds, trees or sun.',
     ].join('\n'),
-    negatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise', 'glitter', 'saturated bright blue'],
+    negatives: [
+      'hard edges', 'crisp cutouts', 'flat vector shapes', 'posterized blobs', 'camouflage pattern', 'marbling', 'oil slick', 'toothpaste ribbons', 'wavy stripes', 'cel shading', 'outlines',
+      'facets', 'polygonal shards', 'stained glass', 'cobbles', 'grid', 'floating dots', 'confetti specks', 'glitter', 'fine high-contrast noise', 'photo water',
+      'raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool',
+      'reflections', 'sun glare', 'specular highlights', 'caustics', 'cast shadow', 'glow', 'vignette', 'pure black', 'pure white', 'neon', 'saturated bright blue',
+      'text', 'letters', 'watermark', 'border',
+    ],
+    otherNegatives: ['raised block', 'diamond shape', 'floating island', 'tile sides', 'perspective horizon', 'shoreline', 'sand bank', 'foam', 'ripple rings', 'whirlpool', 'reflections', 'sun glare', 'caustics', 'fine high-contrast noise', 'glitter', 'saturated bright blue'],
   },
   // One big ground picture repeats only every few tiles (docs/ground-and-water.md, Breaking up the repeat).
   wideGround: [

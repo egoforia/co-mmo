@@ -1,6 +1,7 @@
 // Combat visual feedback: damage numbers, lunges, slash arcs, Firebolt
 // projectiles with dynamic point lights, and defeated creature fade-outs.
 
+import { UI_FONT } from '../fonts.ts';
 import Phaser from 'phaser';
 import {
   ABILITIES,
@@ -57,7 +58,7 @@ function strike(scene: Phaser.Scene, hit: HitMessage, target: Avatar, hurtMe: bo
   burst(scene, target, hitArt(hit.ability));
   const number = scene.add
     .text(target.body.x + (Math.random() - 0.5) * T * 0.3, target.body.y - target.body.displayHeight * 0.8, `${hit.amount}`, {
-      fontFamily: 'Georgia, "Times New Roman", serif',
+      fontFamily: UI_FONT,
       fontStyle: 'bold',
       fontSize: `${Math.round(T * 0.46)}px`,
       color: hurtMe ? '#f6757a' : '#ffffff',

@@ -57,6 +57,8 @@ export interface ArtItem {
   shippedBack?: boolean;
   /** The picture that shipped with the game, when another one shows now. */
   shipped?: { url: string; recipe?: Recipe };
+  /** Painted here before the picture the game ships now: the newer shipped one is hidden (older-repaints.ts). */
+  shippedNewer?: boolean;
   /** What the style check made of a wished picture, when it ran. */
   check?: { pass: boolean; why?: string; tries: number };
   /** The existing picture a wished thing shows instead of its own. */
@@ -217,6 +219,8 @@ export interface ArtStudioOptions {
   anchorDir: string;
   artDir: string;
   shipped: () => Promise<ArtManifest>;
+  /** When each shipped picture last changed on main, by its file (older-repaints.ts); none flags no picture as older. */
+  shippedChanged?: () => Promise<Record<string, number>>;
   /** Requests kept across a restart until they are painted. */
   requests?: PaintRequests;
   /** The game's sound effects and music. */

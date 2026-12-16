@@ -17,6 +17,7 @@ import {
   type AngleTargetType,
   type AngleTurnaroundResult,
   type ArtManifest,
+  type OlderRepaint,
   type Footprint,
   type IsoWay,
   type NpcPlacement,
@@ -58,6 +59,7 @@ import { estimateImageUsd, imageUsd } from './assets/wish-art.ts';
 import type { BudgetState } from './budget.ts';
 import { fitNormalMap, normalMapId } from './normal-painter.ts';
 import { watched } from './paint-queue.ts';
+import { flagOlder, pickedIsStale, repaintEntry, restoreTarget, WALK_NOT_BACK } from './art-studio/older-repaints.ts';
 import type { PaintRequest } from './paint-requests.ts';
 import type { ArtUse } from './settings.ts';
 import type { SoundItem } from './sound-maker.ts';
@@ -90,18 +92,10 @@ export class ArtStudio {
   readonly pending = new Set<Promise<void>>();
   /** Requests a limit stopped (the budget, today's clips), kept until resume() asks for them again. */
   private stopped: { request: PaintRequest; release: () => void }[] = [];
-  private cachedCatalog: {
-    imageModel: string | null;
-    videoModel: string | null;
-    items: ArtItem[];
-    groups: ArtGroup[];
-    walkers: WalkerView[];
-    bodies: { id: string; name: string }[];
-    sounds: SoundItem[];
-    effectsModel: string | null;
-    musicModel: string | null;
-  } | null = null;
+  /** The overview's slow part, kept a minute (overview). */
+  private cachedCatalog: Omit<Awaited<ReturnType<ArtStudio['overview']>>, 'budget' | 'jobs' | 'sheets'> | null = null;
   private cachedAt = 0;
+  private catalogAsked = 0;
   /** The Owner's default references and which pictures the game shows (the Inspector's Reference pictures). */
   readonly references: ReferenceChoice;
   /** A plain ground's own words, changed in the paint review (art-studio/ground-words.ts). */
@@ -142,6 +136,7 @@ export class ArtStudio {
 
   /** Invalidates the in-memory cached overview so the next overview call fetches fresh catalog data. */
   invalidateOverview(): void {
+    [this.catalogAsked, this.catalogPromise] = [this.catalogAsked + 1, null];
     this.cachedCatalog = null;
     this.cachedAt = 0;
   }
@@ -154,6 +149,7 @@ export class ArtStudio {
     const shipped = await this.options.shipped();
     const painted: ArtManifest = { ...(await this.options.wishes.kitManifest()), ...this.options.buildings.manifest(), ...this.options.walks.manifest() };
     const items = await this.catalog.items(shipped, painted);
+    const olderRepaints = flagOlder(items, shipped, { ...painted, ...(await this.options.walks.standingManifest()), ...this.redone }, await this.options.shippedChanged?.());
     return {
       imageModel,
       videoModel,
@@ -164,6 +160,7 @@ export class ArtStudio {
       sounds: (await this.options.sounds?.list()) ?? [],
       effectsModel: this.options.sounds?.models().effects ?? null,
       musicModel: this.options.sounds?.models().music ?? null,
+      olderRepaints,
     };
   }
 
@@ -209,21 +206,20 @@ export class ArtStudio {
     sounds: SoundItem[];
     effectsModel: string | null;
     musicModel: string | null;
+    olderRepaints: OlderRepaint[];
     sheets: KitSheetView[];
   }> {
     const TTL_MS = 60_000;
     const now = Date.now();
-    if (!this.cachedCatalog || now - this.cachedAt > TTL_MS) {
-      if (!this.catalogPromise) {
-        this.catalogPromise = this.buildCatalogData().finally(() => {
-          this.catalogPromise = null;
-        });
-      }
-      this.cachedCatalog = await this.catalogPromise;
-      this.cachedAt = Date.now();
+    let catalog = this.cachedCatalog;
+    if (!catalog || now - this.cachedAt > TTL_MS) {
+      // A build clears the shared promise only while it is still its own, never a newer one's.
+      const asked = this.catalogAsked, build: Promise<typeof catalog & object> = (this.catalogPromise ??= this.buildCatalogData().finally(() => this.catalogPromise === build && (this.catalogPromise = null)));
+      catalog = await build;
+      if (asked === this.catalogAsked) [this.cachedCatalog, this.cachedAt] = [catalog, Date.now()];
     }
     return {
-      ...this.cachedCatalog,
+      ...catalog,
       sheets: (await this.options.sheets?.overview()) ?? [],
       budget: this.options.budget.state(),
       jobs: this.options.jobs.list(),
@@ -502,11 +498,13 @@ export class ArtStudio {
    * Puts an earlier version of a picture back, or with `version` "shipped"
    * the picture that shipped with the game. The one it replaces is kept.
    */
-  async restore(asset: string, version: string): Promise<void> {
+  async restore(asset: string, version: string, picked?: string): Promise<void> {
     this.invalidateOverview();
     if (version === 'shipped') {
       if (!(await this.options.shipped())[asset]) throw new ArtRequestError('That picture did not ship with the game.');
       await this.load();
+      const stale = pickedIsStale(this.redone[asset], picked);
+      if (stale) throw new ArtRequestError(stale);
       const file = await this.catalog.currentFile(asset);
       if (file) await this.history.keep(asset, file, await this.catalog.recipeOf(asset));
       await this.options.recipes.forget(asset);
@@ -518,22 +516,27 @@ export class ArtStudio {
       }
       return;
     }
-    const file = await this.catalog.currentFile(asset);
+    const current = await this.catalog.currentFile(asset);
+    const shipped = current || asset.includes(':') ? undefined : (await this.options.shipped())[asset];
+    const file = await restoreTarget(asset, current, shipped, this.redoneDir);
     if (!file || !(await this.history.restore(asset, version, file, await this.catalog.recipeOf(asset)))) throw new ArtRequestError('That earlier version is not there any more.');
     const [wishId, pictureId] = asset.includes(':') ? asset.split(':', 2) : [];
     if (wishId && pictureId) this.options.wishes.touchArt(wishId, pictureId);
-    else if (this.redone[asset]) {
-      this.redone[asset] = { ...this.redone[asset]!, file: `${this.redone[asset]!.file.split('?')[0]}?v=${Date.now().toString(36)}`, redone: Date.now() };
+    else if (shipped || this.redone[asset]) {
+      this.redone[asset] = shipped ? await repaintEntry(asset, shipped, file) : { ...this.redone[asset]!, file: `${this.redone[asset]!.file.split('?')[0]}?v=${Date.now().toString(36)}`, redone: Date.now() };
       await this.saveRedone();
     } else await this.options.buildings.touch(asset);
   }
 
-  /** Puts a walk in one direction back as it was in an earlier version, for free. */
-  async restoreWalk(walkerId: string, direction: string, version: string): Promise<void> {
-    this.invalidateOverview();
+  /** Puts a walk in one direction back as it was in an earlier version, or as shipped (only where one ships), for free. */
+  async restoreWalk(walkerId: string, direction: string, version: string, paintedAt?: number): Promise<void> {
     const found = this.catalog.walkerList().find((w) => w.id === walkerId);
     if (!found) throw new ArtRequestError('There is nothing by that name that walks.');
-    if (!(await this.options.walks.restore(found, this.catalog.facing(direction), version))) throw new ArtRequestError('That earlier walk is not there any more.');
+    const facing = this.catalog.facing(direction);
+    const id = walkArt(found.id, facing), shipped = version === 'shipped' && !!(await this.options.shipped())[id];
+    const back = version !== 'shipped' ? ((await this.options.walks.restore(found, facing, version)) ? 'done' : 'gone') : !shipped ? 'unshipped' : this.options.jobs.open().some((j) => j.asset === id) ? 'busy' : await this.options.walks.restoreShipped(found, facing, paintedAt);
+    this.invalidateOverview();
+    if (back !== 'done') throw new ArtRequestError(WALK_NOT_BACK[back]);
   }
 
   /** Puts an earlier standing picture back in one direction, for free; its walk clip is not made again. */

@@ -25,6 +25,7 @@ import type { Bodies } from './bodies.ts';
 import { TILE_NAMES } from './types.ts';
 import { greetingNow, type Townsperson } from '../townsfolk.ts';
 import { learnedWords, mentorWords } from './paths/words.ts';
+import { answer, loreOf, topicViews } from './lore-talk.ts';
 import type { PlayerState, RegionState } from './state.ts';
 
 /**
@@ -108,19 +109,42 @@ export class Quests {
     const offer = questOffered(ch, npc.id, this.s.map);
     // What they are up to at this hour comes first: woken from sleep, or out gathering herbs.
     const now = greetingNow(npc, this.phase());
-    const said = [text, offer && QUESTS[offer]!.offer].filter(Boolean).join('\n\n') || npc.greeting || NPC_GREETINGS[npc.id] || '...';
-    const message: ServerMessage = {
-      t: 'dialogue',
-      npc: { id: npc.id, name: npc.name, asset: npc.asset },
-      text: now ? `${now}\n\n${said}` : said,
-    };
-    if (offer) message.offer = { quest: offer, title: QUESTS[offer]!.title, reward: rewardText(offer) };
+    const message = this.talk(p, npc, text || npc.greeting || NPC_GREETINGS[npc.id] || '...', offer);
+    if (now) message.doing = now;
+    p.conn.send(message);
+  }
+
+  /** Asks the person beside the player one of their questions; they answer in the talk window. */
+  ask(p: PlayerState, npcId: string, topic: string): void {
+    const npc = this.s.townsfolk.find((n) => n.id === npcId);
+    if (!npc || npc.floor !== p.floor || Math.hypot(npc.x - p.x, npc.y - p.y) > TALK_RANGE + 1) return;
+    const said = answer(p.character, npc.id, loreOf(npc), topic, this.phase());
+    if (!said) return;
+    if (said.first) p.dirty = true;
+    const message = this.talk(p, npc, said.says, questOffered(p.character, npc.id, this.s.map), topic);
+    message.asked = topic;
+    if (said.note) message.note = said.note;
+    p.conn.send(message);
+  }
+
+  /** A `dialogue` message: what they say, and every choice open now (questions, a quest, the shop, Paths). */
+  private talk(p: PlayerState, npc: Townsperson, text: string, offer: string | undefined, asked?: string): Extract<ServerMessage, { t: 'dialogue' }> {
+    const ch = p.character;
+    const message: Extract<ServerMessage, { t: 'dialogue' }> = { t: 'dialogue', npc: { id: npc.id, name: npc.name, asset: npc.asset }, text };
+    // The offer is its own choice in the talk window, behind the quest's title.
+    if (offer) message.offer = { quest: offer, title: QUESTS[offer]!.title, reward: rewardText(offer), words: QUESTS[offer]!.offer };
     const shop = shopOf(npc);
     if (shop) message.shop = true;
     // Someone the world editor gave a shop: the browser has no table of their wares, so they come along.
     if (shop && npc.shop) message.wares = shop;
+    const paths = pathChoices(ch, npc.id);
     if (paths?.length) message.paths = paths;
-    p.conn.send(message);
+    const lore = loreOf(npc);
+    const role = [lore?.role, lore?.home].filter(Boolean).join(' · ');
+    if (role) message.role = role;
+    const topics = topicViews(ch, npc.id, lore, this.phase(), asked);
+    if (topics.length) message.topics = topics;
+    return message;
   }
 
   /** Chooses (or changes to) a Path at the Calling's Path mentor, standing beside them. */

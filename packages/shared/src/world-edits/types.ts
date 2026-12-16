@@ -2,6 +2,7 @@
 // saved (the draft stamped with who made it and when). Kept apart from the
 // kinds so every kind, the server and the browser share one vocabulary.
 
+import type { LoreTopic } from '../lore/types.ts';
 import type { BuildingSpec } from '../building-kit/spec.ts';
 import type { WallHeight, WallSide } from '../edge-walls.ts';
 import type { ShopDef } from '../kit.ts';
@@ -81,6 +82,8 @@ export type WorldEditDraft = EditPlace & (
   | { kind: 'floors'; at: TilePoint; up: number; down: number; ladders?: boolean }
   /** Gives the set piece or piece of furniture over `at` the tiles it blocks and stands on, still centred under its picture (the Art tab's hit boxes). */
   | { kind: 'footprint'; at: TilePoint; footprint: [width: number, height: number] }
+  /** Turns the set piece or piece of furniture over `at` to stand another way (piece-angles.ts), its picture's bottom centre kept. */
+  | { kind: 'turn'; at: TilePoint; angle: PieceAngle }
   /** Stands a gathering spot of a kind (gathering.ts) on a tile, and `count` - 1 more scattered around it, or takes away the one there when `spot` is null. */
   | { kind: 'spot'; spot: string | null; at: TilePoint; count?: number }
   /** A floor above or below the ground over a rectangle, walled round, or an open terrace with low parapets (floors.ts addStorey). */
@@ -99,7 +102,7 @@ export type WorldEditDraft = EditPlace & (
   /** A building of a kit look (`style`) with its walls' top-left corner at `at`, built to `spec` (D bays across, W deep; its one doorway in the ground storey's south, `left`, wall). */
   | { kind: 'kit'; at: TilePoint; style: string; spec: BuildingSpec }
   /** A person standing on the edit's floor at `at`: someone new (name and look needed), or the person named by `target` moved there; what is given replaces what they had. */
-  | { kind: 'person'; at: TilePoint; name?: string; look?: string; greeting?: string; shop?: ShopDef; routine?: Partial<Routine> }
+  | { kind: 'person'; at: TilePoint; name?: string; look?: string; greeting?: string; shop?: ShopDef; routine?: Partial<Routine>; stories?: LoreTopic[] }
 );
 
 /** The name of each kind of edit. */

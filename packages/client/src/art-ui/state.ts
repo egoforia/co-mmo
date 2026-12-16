@@ -1,7 +1,7 @@
 // Shared types, constants, formatters and view-state store (artState) for
 // God's View's Art tab (art-ui.ts and art-ui/*).
 
-import type { GroundWords } from '@co-mmo/shared';
+import type { GroundWords, OlderRepaint } from '@co-mmo/shared';
 import type { BuildingView } from './buildings.ts';
 import {
   ISO_WAYS,
@@ -69,6 +69,8 @@ export interface ArtItem {
   takesNote: boolean;
   versions?: { id: string; url: string; recipe?: Recipe }[];
   shipped?: { url: string; recipe?: Recipe };
+  /** Painted here before the picture the game ships now, which it hides. */
+  shippedNewer?: boolean;
   check?: { pass: boolean; why?: string; tries: number };
   reused?: string;
   /** Its painted normal map, when one was painted; otherwise the game works one out. */
@@ -152,7 +154,10 @@ export interface ArtOverview {
   musicModel: string | null;
   /** The building kit's looks: each one's texture sheets and how every texture fared in its checks. */
   sheets?: KitSheetView[];
+  /** Pictures painted here that are older than the picture the game ships now (server art-studio/older-repaints.ts). */
+  olderRepaints?: OlderRepaint[];
 }
+
 
 /** A building look's texture sheets, as the server checked them. */
 export interface KitSheetView {

@@ -59,6 +59,7 @@ export function fieldsHtml(fields: EditField[], values: Record<string, FieldValu
     const v = values[f.key];
     const name = `${prefix}${f.key}`;
     if (f.type === 'flag') return `<label class="check"><input type="checkbox" name="${name}"${v ? ' checked' : ''} /> ${escapeHtml(f.label)}</label>`;
+    if (f.type === 'text' && f.lines) return `<label class="long">${escapeHtml(f.label)} <textarea name="${name}" rows="${f.lines}" maxlength="${f.max}">${escapeHtml(String(v))}</textarea></label>`;
     if (f.type === 'text') return `<label>${escapeHtml(f.label)} <input name="${name}" type="text" maxlength="${f.max}" value="${escapeHtml(String(v))}" /></label>`;
     if (f.type === 'choice') {
       const choices = f.choices(CONTEXT);

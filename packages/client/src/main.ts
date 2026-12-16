@@ -1,3 +1,4 @@
+import { fontsReady } from './fonts.ts';
 import Phaser from 'phaser';
 import type { ArtManifest, ArtPointsManifest, Character, SceneryMotion, ContentEntry, DraftView, ServerMessage, SoundId, WelcomeMessage } from '@co-mmo/shared';
 import { ITEMS, isTonic, MAX_LOOK_LENGTH, MAX_NAME_LENGTH, goldOf, nearStashChest, heldItem, isSafe, offHandItem, sensesSpots } from '@co-mmo/shared';
@@ -242,7 +243,7 @@ function play(token: string): void {
         loot?.show(null);
         if (scene) scene.enterRegion(message);
         editor?.regionChanged();
-        if (!scene) void Promise.all([art, artPoints]).then(([manifest, found]) => start(message, manifest, found));
+        if (!scene) void Promise.all([art, artPoints, fontsReady() /* names over heads are drawn once */]).then(([manifest, found]) => start(message, manifest, found));
         break;
       case 'sky':
         if (message.config && message.now !== undefined) scene?.setSkyConfig(message.config, message.now);
@@ -260,6 +261,7 @@ function play(token: string): void {
         rpg?.setVitals(message.hp + (scene?.heldHurt.amount ?? 0), message.energy);
         // The map is there once the scene has been made.
         if (scene?.currentMap) rpg?.setSafe(isSafe(scene.currentMap, scene.playerPosition.x, scene.playerPosition.y));
+        if (scene) rpg?.followTalk(message.npcs ?? [], scene.playerPosition);
         rpg?.setStatuses(message.statuses);
         kit?.setEnergy(message.energy);
         // Falling, or opening the world editor, puts a readied skill down.
@@ -472,6 +474,7 @@ function play(token: string): void {
       openShop: (npc) => kit?.openShop(npc),
       accept: (quest) => connection.send({ t: 'accept', quest }),
       choosePath: (npc, path) => connection.send({ t: 'choosePath', npc, path }),
+      askNpc: (npc, topic) => connection.send({ t: 'askNpc', npc, topic }),
       report: (kind, target, reason) => connection.send({ t: 'report', kind, target, reason }),
       typing: () => isTyping() || isEditing(),
       prayer: () => prayer?.toggle(true),
@@ -515,6 +518,7 @@ function play(token: string): void {
       // While editing, the keys move the editor's camera, not the player.
       typing: () => isTyping() || !!loot?.open || isEditing(),
       editing: isEditing,
+      npcNews: (npc, phase) => !!rpg?.hasNews(npc, phase),
     });
     const game = new Phaser.Game({
       type: Phaser.AUTO,

@@ -4,6 +4,7 @@ import { artSrc, contentEntries } from './wished.ts';
 import { LORE_CHAPTERS } from './bible/lore.ts';
 import { CRAFTING_CHAPTER } from './bible/crafting.ts';
 import { TONICS_CHAPTER } from './bible/tonics.ts';
+import { TALES_CHAPTER } from './bible/tales.ts';
 
 // The Bible's chapters. The docs stay the source of truth; these are the
 // in-game editions until God's View can publish new versions to everyone.
@@ -56,7 +57,7 @@ export const CHAPTERS: Chapter[] = [
         <li><b>Enter</b> to speak. <i>Say</i> reaches those nearby, <i>Region</i> everyone in this region, <i>Party</i> your party, <i>World</i> everyone. <b>/w</b> and a name whispers to one player; <b>/r</b> answers. Type <b>/help</b> for the rest.</li>
         <li><b>/invite</b> and a name asks someone into your party. A party shares the XP of every creature its members defeat together, and their defeat quests.</li>
         <li><b>Account</b> (top right) adds an email or Google/GitHub to sign in from any device, and is where you describe your look if you have not yet.</li>
-        <li><b>E</b> beside someone to talk to them. Some will ask for your help. People keep a day: at work by day, out in the square at dusk, asleep at night. Wake them and they will still talk and trade.</li>
+        <li><b>E</b> beside someone to talk to them. Some will ask for your help. People keep a day: at work by day, out in the square at dusk, asleep at night. Wake them and they will still talk and trade. In the talk window press a number to choose, or <b>Esc</b> to say goodbye. Ask people about themselves: a diamond before a name means they have something new to tell, and what they tell is written under Tales Heard in this book.</li>
         <li>Days turn into nights, and each land has its own weather. The corner of the screen says the hour and the sky.</li>
         <li>Every land is wide, and its roads lead out from the middle to great places: a temple, caves, a castle, palaces, a tomb, a pyramid and more. Follow a road, or leave it and explore. Bridges carry the roads over water.</li>
         <li><b>E</b> with nobody nearby works the land: beside water, a tree or a rock. Wished rules (like fishing) use it; the Chronicle says how to play each one.</li>
@@ -104,6 +105,7 @@ export const CHAPTERS: Chapter[] = [
       </ul>`,
   },
   ...LORE_CHAPTERS,
+  TALES_CHAPTER,
   CRAFTING_CHAPTER,
   TONICS_CHAPTER,
   {

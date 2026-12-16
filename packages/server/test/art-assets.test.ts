@@ -71,6 +71,15 @@ describe('the Art Studio asset browser list', () => {
     ]);
   });
 
+  it('marks pictures, and walkers by their walks, painted here before the game shipped a newer one', () => {
+    const place = { tab: 'items', page: 'Craft tools' };
+    const items = [{ id: 'item-tool-smithing', name: "Miner's pick", source: 'redone', place, estimateUsd: 0, repaintable: true, takesNote: true }, { id: 'item-gold', name: 'Gold', source: 'shipped', place, estimateUsd: 0, repaintable: true, takesNote: true }] as never[];
+    const walkers = [{ id: 'bramble-ursine', name: 'Bramble Ursine', kind: 'player', place: { tab: 'characters', page: 'Bramble Ursine' } }] as never[];
+    const olderRepaints = [{ id: 'item-tool-smithing', paintedAt: 1, shippedAt: 2 }, { id: 'bramble-ursine-walk-front-left', kind: 'walk', paintedAt: 1, shippedAt: 2 }];
+    const list = studioAssets({ items, walkers, sounds: [], olderRepaints }, {});
+    expect(list.filter((a) => a.older).map((a) => a.id).sort()).toEqual(['bramble-ursine', 'item-tool-smithing']);
+  });
+
   it('names stairs in words', () => {
     expect(stairName('stairs-frostpeak-east-up')).toBe('Frostpeak stairs, east, up');
     expect(stairName('ladder-down')).toBe('Ladder, down');

@@ -174,15 +174,36 @@ export interface GatherMessage {
 export interface DialogueMessage {
   t: 'dialogue';
   npc: { id: string; name: string; asset: string };
+  /** What they say: a greeting, a quest's thanks or waiting words, a mentor's words. */
   text: string;
-  /** A quest the NPC is offering, to accept or decline. */
-  offer?: { quest: string; title: string; reward: string };
+  /** What they are up to at this hour (routines.ts), shown apart from what they say. */
+  doing?: string;
+  /** A quest the NPC is offering, to accept or decline: its title, reward and the offer in their words. */
+  offer?: { quest: string; title: string; reward: string; words: string };
   /** The NPC keeps a shop or teaches: the prices come from SHOPS. */
   shop?: boolean;
   /** The shop of someone given one in the world editor, which SHOPS does not know. */
   wares?: ShopDef;
   /** A Path mentor after the trial: the Paths the player may choose (trials.ts). */
   paths?: PathChoice[];
+  /** Who they are and where they belong, under their name ("Night-blooming saguaro sage · The Oasis, Mirage Desert"). */
+  role?: string;
+  /** What the player can ask them now (lore/index.ts). */
+  topics?: TopicView[];
+  /** The question this message answers, when it answers one. */
+  asked?: string;
+  /** A line about what the answer was: a telling of a tale, and who knows more. */
+  note?: string;
+}
+
+/** One question in the talk window. */
+export interface TopicView {
+  id: string;
+  ask: string;
+  /** Heard before: shown muted, still there to hear again. */
+  heard?: boolean;
+  /** A piece of a tale: its title, and how many of its tellings the player has heard. */
+  tale?: { title: string; heard: number; of: number };
 }
 
 /** A fallen creature's loot, as its window shows it. */

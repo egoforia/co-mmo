@@ -12,7 +12,7 @@ import { GROUPS } from './rail.ts';
 /** The rail group each kind of edit is listed under, the inspector's kinds with the things they change. */
 const GROUP_OF: Partial<Record<EditKindId, string>> = {
   ...Object.fromEntries(GROUPS.flatMap((g) => g.tools.map((t) => [t, g.id]))),
-  move: 'select', remove: 'select', restyle: 'build', floors: 'build', footprint: 'furnish', monsters: 'life', patrol: 'life', clear: 'life', quest: 'life',
+  move: 'select', remove: 'select', restyle: 'build', floors: 'build', footprint: 'furnish', turn: 'furnish', monsters: 'life', patrol: 'life', clear: 'life', quest: 'life',
 };
 
 /** Where an edit is, on its floor: the box of tiles it covers when it has a size, else the tile it names. */

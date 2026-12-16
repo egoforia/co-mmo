@@ -19,9 +19,9 @@ export function shortModel(model: string): string {
   return model.split('/').at(-1)!.split(':')[0]!;
 }
 
-/** True when a card needs the Owner's eye: a failed check, a stand-in, or not painted yet. */
-export function needsAttention(item: Pick<ArtItem, 'source' | 'standIn' | 'check'>): boolean {
-  return item.source === 'missing' || !!item.standIn || (!!item.check && !item.check.pass);
+/** True when a card needs the Owner's eye: a failed check, a stand-in, not painted yet, or older than the picture the game ships now. */
+export function needsAttention(item: Pick<ArtItem, 'source' | 'standIn' | 'check' | 'shippedNewer'>): boolean {
+  return item.source === 'missing' || !!item.standIn || (!!item.check && !item.check.pass) || !!item.shippedNewer;
 }
 
 /** The badges under a card's name. */
@@ -36,6 +36,7 @@ export function cardBadges(item: ArtItem, staged: boolean): Badge[] {
     ...(item.reused ? [{ text: 'shared', title: `Shows the picture of ${item.reused}` }] : []),
     ...(check && check.pass ? [{ text: '✓ check', title: `Style check passed${check.tries > 1 ? ` on try ${check.tries}` : ''}`, kind: 'ok' as const }] : []),
     ...(check && !check.pass ? [{ text: '✗ check', title: `Style check not passed after ${check.tries} ${check.tries === 1 ? 'try' : 'tries'}: ${check.why ?? ''}`, kind: 'bad' as const }] : []),
+    ...(item.shippedNewer ? [{ text: 'older than shipped', title: 'Painted here before the game shipped a newer picture, which this one hides. Put the shipped one back in Versions, or pick it for the batch.', kind: 'bad' as const }] : []),
     ...(item.standIn ? [{ text: 'stand-in', title: `Stand-in: ${item.standIn.name ?? item.standIn.id}`, kind: 'bad' as const }] : []),
     ...(older ? [{ text: `${older + 1} versions`, title: 'Earlier pictures are kept in Versions' }] : []),
     ...(item.normalMap ? [{ text: 'normal map', title: 'Its normal map is painted' }] : []),

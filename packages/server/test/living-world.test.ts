@@ -190,7 +190,7 @@ describe('people', () => {
     region.placePlayer('a', marina.x + 1, marina.y);
     region.handle('a', { t: 'interact' });
     const talk = conn.messages.find((m) => m.t === 'dialogue') as Extract<ServerMessage, { t: 'dialogue' }>;
-    expect(talk.text).toMatch(/^Marina the Trader wakes with a start/);
+    expect(talk.doing).toMatch(/^Marina the Trader wakes with a start/);
     expect(talk.shop).toBe(true);
   });
 

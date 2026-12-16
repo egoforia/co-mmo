@@ -9,6 +9,8 @@ import { ANCHORS } from '../src/assets/anchors.ts';
 import { artRequest } from '../src/assets/wish-art.ts';
 import { findPoint, mirroredHands, steadyHands, stripFrames } from '../src/assets/points.ts';
 import { HandFinder, handAskAbove, type PointSource } from '../src/hand-finder.ts';
+import { HandArchive } from '../src/hand-finder/recall.ts';
+import type { Kept } from '../src/kept.ts';
 import { pointSources } from '../src/hand-sources.ts';
 import { Region, type Connection } from '../src/region.ts';
 import { account, api, app, start } from './helpers.ts';
@@ -101,10 +103,11 @@ describe('the hand finder', () => {
 
   it('tells how far a run has got, and why it is not running', async () => {
     const artDir = await mkdtemp(join(tmpdir(), 'co-mmo-points-'));
-    const png = await picture(128, 128);
+    // Three different pictures: the same picture under three names would be looked at once.
+    const pngs = await Promise.all([128, 120, 112].map((w) => picture(w, 128)));
     let model: ChatModel | undefined;
     let paused = false;
-    const sources = ['a', 'b', 'c'].map((id): PointSource => ({ id: `item-${id}`, kind: 'grip', file: `art/${id}.png`, frames: 1, read: async () => png }));
+    const sources = ['a', 'b', 'c'].map((id, i): PointSource => ({ id: `item-${id}`, kind: 'grip', file: `art/${id}.png`, frames: 1, read: async () => pngs[i] }));
     const finder = new HandFinder({ artDir, model: () => model, sources: async () => sources, paused: () => paused, spend: () => {} });
 
     // No judge: everything waits, and the Owner is told why.
@@ -406,6 +409,48 @@ describe('hands found once are never paid for twice', () => {
     const small = new HandFinder({ artDir: await mkdtemp(join(tmpdir(), 'co-mmo-points-')), model: () => eye, sources: async () => sources.slice(0, 2), paused: () => false, spend: () => {}, askAbove: 4 });
     await small.start();
     expect(eye.asked).toHaveLength(10);
+  });
+
+  it('looks once at a picture waiting under two names, and counts it once', async () => {
+    const artDir = await mkdtemp(join(tmpdir(), 'co-mmo-points-'));
+    const png = await strip(70);
+    const sources = (['back-left', 'back-right'] as const).map((way): PointSource => ({ id: `player-mara-walk-${way}`, kind: 'hands', file: `${way}.png`, frames: 2, facing: way, read: async () => png }));
+    const eye = fakeEye(['{"near": [100, 100]}', '{"near": [110, 110]}']);
+    const finder = new HandFinder({ artDir, model: () => eye, sources: async () => sources, paused: () => false, spend: () => {}, askAbove: 2 });
+    expect((await finder.status()).ask).toBeUndefined();
+    await finder.start();
+    expect(eye.asked).toHaveLength(2);
+    const found = await finder.manifest();
+    expect(found['player-mara-walk-back-right']).toEqual(found['player-mara-walk-back-left']);
+  });
+
+  it('keeps a replaced picture\'s hands through a read that overlaps, and a write that fails', async () => {
+    const kept = new Map<string, unknown>();
+    let failWrites = 0;
+    let release: () => void = () => {};
+    const gate = new Promise<void>((r) => (release = r));
+    const store = {
+      async get<T>(kind: string, key: string) {
+        if (key === 'archive') await gate;
+        return kept.get(`${kind}/${key}`) as T | undefined;
+      },
+      async put(kind: string, key: string, value: unknown) {
+        if (key === 'archive' && failWrites-- > 0) throw new Error('disk full');
+        kept.set(`${kind}/${key}`, structuredClone(value));
+      },
+    } as unknown as Kept;
+    const archive = new HandArchive(store, await mkdtemp(join(tmpdir(), 'co-mmo-points-')));
+    const old = { from: 'a.png#abc#v4', hands: [[0.1, 0.1]] as [number, number][] };
+    // Two reads at once share one, so what is remembered meanwhile is not dropped.
+    const first = archive.recall({}, 'x', 'hands', 1, 'b.png#zzz#v4');
+    const remembering = archive.remember(old);
+    release();
+    await Promise.all([first, remembering]);
+    failWrites = 1;
+    await expect(archive.save()).rejects.toThrow('disk full');
+    // The failed write is tried again with the next save.
+    await archive.save();
+    expect(Object.keys((kept.get('art-hands/archive') as object) ?? {})).toEqual(['abc#v4#f1']);
   });
 
   it('reads the limit from .env: a number of looks, or off', () => {

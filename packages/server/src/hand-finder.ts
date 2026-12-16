@@ -5,7 +5,7 @@ import { resolve } from 'node:path';
 import { isRetiredArt, type ArtPoint, type ArtPointsManifest } from '@co-mmo/shared';
 import type { ChatModel } from './ai/chat.ts';
 import { GRIP, POINTS_VERSION, findHands, findPoint, mirroredHands, steadyHands, stripFrames, type Facing, type HandView } from './assets/points.ts';
-import { HandArchive, type Found } from './hand-finder/recall.ts';
+import { HandArchive, pixelsOf, type Found } from './hand-finder/recall.ts';
 import { HandQuestions, type HandQuestion } from './hand-finder/questions.ts';
 
 // Held items (milestone 10): finds, once per picture, where a walker's two
@@ -64,15 +64,7 @@ export interface HandFinderStatus {
   ask?: { pictures: number; looks: number };
 }
 
-/** Looks the finder makes on its own before it waits for the Owner's go: one walker's four walks of 12 frames. */
-export const HAND_ASK_ABOVE = 48;
-
-/** The limit from .env HAND_FINDER_ASK_ABOVE: a number of looks, or `off` to never ask. */
-export function handAskAbove(value: string | undefined): number | undefined {
-  if (value?.trim().toLowerCase() === 'off') return undefined;
-  const n = Number(value);
-  return value?.trim() && Number.isFinite(n) && n >= 0 ? Math.floor(n) : HAND_ASK_ABOVE;
-}
+export { HAND_ASK_ABOVE, handAskAbove } from './hand-finder/ask.ts';
 
 /** How long a count of waiting pictures is trusted before they are counted again. */
 const COUNT_MS = 30_000;
@@ -261,11 +253,13 @@ export class HandFinder {
         const model = this.options.model();
         if (!model || this.whyNot(model)) return;
         this.progress.looking = source.id;
-        await this.look(source, picture, model);
+        // The same picture met earlier in this search takes the hands found there.
+        const known = await this.archive.recall(this.found, source.id, source.kind, source.frames, this.stamp(source, picture));
+        await (known ? this.keep(source.id, known).then(() => this.save()) : this.look(source, picture, model));
         const points = this.found[source.id];
         if (points?.grip || points?.hands?.some(Boolean) || points?.leftHands?.some(Boolean)) found++;
         this.progress.done++;
-        this.counted = { at: Date.now(), waiting: todo.length - this.progress.done, looks: (this.counted?.looks ?? 0) - (source.kind === 'grip' ? 1 : source.frames) };
+        this.counted = { at: Date.now(), waiting: todo.length - this.progress.done, looks: Math.max(0, (this.counted?.looks ?? 0) - (known ? 0 : source.kind === 'grip' ? 1 : source.frames)) };
       }
     } finally {
       if (this.progress.done) this.last = { at: Date.now(), looked: this.progress.done, found };
@@ -292,7 +286,9 @@ export class HandFinder {
       recalled ||= !!known;
     }
     if (recalled) await this.save();
-    this.counted = { at: Date.now(), waiting: todo.length, looks: todo.reduce((n, t) => n + (t.source.kind === 'grip' ? 1 : t.source.frames), 0) };
+    // A picture waiting under two names is looked at once, so it is counted once.
+    const looks = new Map(todo.map(({ source: s, picture: p }) => [`${pixelsOf(this.stamp(s, p))}#${s.kind}#${s.frames}`, s.kind === 'grip' ? 1 : s.frames]));
+    this.counted = { at: Date.now(), waiting: todo.length, looks: [...looks.values()].reduce((a, b) => a + b, 0) };
     return todo;
   }
 

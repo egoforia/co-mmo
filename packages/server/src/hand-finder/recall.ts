@@ -1,5 +1,5 @@
-// Hands found once are never paid for twice: a picture is known by its pixels,
-// not its file name, so one that comes back unchanged (an earlier version put
+// Hands found once are never paid for twice: a picture is known by its file's
+// bytes, not its file name, so one that comes back unchanged (an earlier version put
 // back, the shipped picture switched on again, a strip moved to another way)
 // gets the hands found in it before, from the points kept now or from the
 // archive of points that pictures had before they were replaced.
@@ -26,7 +26,7 @@ type Archived = Omit<Found, 'from'> & { at: number };
 /** How many replaced pictures' points are kept; the oldest go first. */
 const ARCHIVE_SIZE = 4000;
 
-/** The pixels part of a stamp (`file#sha#vN` gives `sha#vN`), which stays the same when only the file name changes. */
+/** The bytes part of a stamp (`file#sha#vN` gives `sha#vN`), which stays the same when only the file name changes. */
 export function pixelsOf(from: string): string {
   return from.split('#').slice(1).join('#');
 }
@@ -55,9 +55,15 @@ export class HandArchive {
     return new KeptDoc(this.kept, 'art-hands', 'archive', resolve(this.artDir, 'hand-archive.json'));
   }
 
-  private async load(): Promise<Record<string, Archived>> {
-    this.entries ??= (await this.doc.read().catch(() => undefined)) ?? {};
-    return this.entries;
+  private loading?: Promise<Record<string, Archived>>;
+
+  /** One shared read, so a point kept while it is still loading is never lost to a second read. */
+  private load(): Promise<Record<string, Archived>> {
+    this.loading ??= this.doc.read().then(
+      (saved) => (this.entries = saved ?? {}),
+      () => (this.entries = {}),
+    );
+    return this.loading;
   }
 
   /** Keeps the points a picture had before it is replaced, so they come back with it. */
@@ -91,6 +97,10 @@ export class HandArchive {
   async save(): Promise<void> {
     if (!this.changed || !this.entries) return;
     this.changed = false;
-    await this.doc.write(this.entries);
+    // A failed write is tried again with the next save.
+    await this.doc.write(this.entries).catch((err: unknown) => {
+      this.changed = true;
+      throw err;
+    });
   }
 }

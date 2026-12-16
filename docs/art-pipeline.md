@@ -228,10 +228,10 @@ is painted, and sends the family picture as its first reference when it is
 painted (`heldArts` in `packages/shared/src/held.ts`).
 
 Finding hands costs one paid look by the judge model per frame (12 for a
-walk), so the hand finder never pays twice for the same pixels
+walk), so the hand finder never pays twice for the same picture
 (`packages/server/src/hand-finder/recall.ts`):
 
-- A picture is known by its pixels, not its file name. When an earlier
+- A picture is known by its file's bytes, not its file name. When an earlier
   version is put back, the shipped picture is switched on again, or two ways
   swap strips, the picture gets back the hands already found in it, for free.
   Points a picture had before it was replaced are kept in an archive (the

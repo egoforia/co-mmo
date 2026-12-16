@@ -8,7 +8,7 @@ import type { ChatModel, ChatRequest } from '../src/ai/chat.ts';
 import { ANCHORS } from '../src/assets/anchors.ts';
 import { artRequest } from '../src/assets/wish-art.ts';
 import { findPoint, mirroredHands, steadyHands, stripFrames } from '../src/assets/points.ts';
-import { HandFinder, type PointSource } from '../src/hand-finder.ts';
+import { HandFinder, handAskAbove, type PointSource } from '../src/hand-finder.ts';
 import { pointSources } from '../src/hand-sources.ts';
 import { Region, type Connection } from '../src/region.ts';
 import { account, api, app, start } from './helpers.ts';
@@ -48,7 +48,7 @@ describe('finding points', () => {
 describe('the hand finder', () => {
   it('finds a hand in every walk frame and an item\'s grip once, and looks again only at pictures painted again', async () => {
     const artDir = await mkdtemp(join(tmpdir(), 'co-mmo-points-'));
-    const strip = await picture(256, 192);
+    let strip = await picture(256, 192);
     let sword = await picture(128, 128);
     // Hands come back as both hands; turned to the left, the right hand is the far one and the left the near one.
     const eye = fakeEye(['{"near": [100, 100], "far": [800, 600]}', '{"near": [100, 100], "far": null}', '{"point": [700, 300]}', '{"far": [810, 610]}', '{"far": [820, 620]}']);
@@ -78,10 +78,14 @@ describe('the hand finder', () => {
     expect(spent).toHaveLength(3);
     expect(JSON.parse(await readFile(join(artDir, 'points.json'), 'utf8'))['item-wooden-sword'].from).toMatch(/^art\/item-wooden-sword\.png#[0-9a-f]{12}#v4$/);
 
-    // Nothing new: nothing asked. The walk painted again: its frames are looked at again.
+    // Nothing new: nothing asked. The same pixels under a new file name (a version put back): nothing asked either.
     await finder.start();
     expect(eye.asked).toHaveLength(3);
     walkFile = `${walkFile}?v=2`;
+    await finder.start();
+    expect(eye.asked).toHaveLength(3);
+    // The walk painted again: its frames are looked at again.
+    strip = await picture(256, 190);
     await finder.start();
     expect(eye.asked).toHaveLength(5);
     expect((await finder.manifest())['player-mara-walk-front-left']).toEqual({ hands: [[0.61, 0.81], [0.62, 0.82]], leftHands: [null, null] });
@@ -342,6 +346,74 @@ describe('held items', () => {
     } finally {
       delete ITEMS['w-buckler'];
     }
+  });
+});
+
+describe('hands found once are never paid for twice', () => {
+  const strip = (shade: number) => sharp({ create: { width: 256, height: 192, channels: 4, background: { r: shade, g: 90, b: 160, alpha: 1 } } }).png().toBuffer();
+
+  it('brings hands back with an earlier picture, and when two ways swap pictures', async () => {
+    const artDir = await mkdtemp(join(tmpdir(), 'co-mmo-points-'));
+    const [a, b, c] = await Promise.all([strip(10), strip(20), strip(30)]);
+    const files: Record<string, { file: string; png: Buffer }> = { left: { file: 'l.png', png: a }, right: { file: 'r.png', png: b } };
+    const sources = (): PointSource[] =>
+      (['left', 'right'] as const).map((way) => ({ id: `player-mara-walk-back-${way}`, kind: 'hands', file: files[way]!.file, frames: 2, facing: `back-${way}`, read: async () => files[way]!.png }));
+    const eye = fakeEye(['{"near": [100, 100]}', '{"near": [110, 110]}', '{"near": [200, 200]}', '{"near": [210, 210]}', '{"near": [300, 300]}', '{"near": [310, 310]}']);
+    const finder = new HandFinder({ artDir, model: () => eye, sources: async () => sources(), paused: () => false, spend: () => {} });
+    await finder.start();
+    expect(eye.asked).toHaveLength(4);
+    const first = await finder.manifest();
+
+    // Left is painted again (looked at), then its earlier picture is put back under a new name: its hands come back free.
+    files.left = { file: 'l.png?v=2', png: c };
+    await finder.start();
+    expect(eye.asked).toHaveLength(6);
+    files.left = { file: 'l.png?v=3', png: a };
+    await finder.start();
+    expect(eye.asked).toHaveLength(6);
+    expect((await finder.manifest())['player-mara-walk-back-left']).toEqual(first['player-mara-walk-back-left']);
+
+    // The two ways swap pictures: each takes the hands found in its new picture, free.
+    files.left = { file: 'l.png?v=4', png: b };
+    files.right = { file: 'r.png?v=2', png: a };
+    await finder.start();
+    expect(eye.asked).toHaveLength(6);
+    const swapped = await finder.manifest();
+    expect(swapped['player-mara-walk-back-left']).toEqual(first['player-mara-walk-back-right']);
+    expect(swapped['player-mara-walk-back-right']).toEqual(first['player-mara-walk-back-left']);
+
+    // Kept for the next start too.
+    const again = new HandFinder({ artDir, model: () => eye, sources: async () => sources(), paused: () => false, spend: () => {} });
+    files.left = { file: 'l.png?v=5', png: c };
+    await again.start();
+    expect(eye.asked).toHaveLength(6);
+  });
+
+  it('waits for the Owner\'s go before a big search, and says how many looks it takes', async () => {
+    const artDir = await mkdtemp(join(tmpdir(), 'co-mmo-points-'));
+    const pngs = await Promise.all([1, 2, 3].map((n) => strip(n * 40)));
+    const sources = pngs.map((png, i): PointSource => ({ id: `player-mara-walk-${['front-left', 'front-right', 'back-left'][i]}`, kind: 'hands', file: `w${i}.png`, frames: 2, facing: 'front-left', read: async () => png }));
+    const eye = fakeEye([]);
+    const finder = new HandFinder({ artDir, model: () => eye, sources: async () => sources, paused: () => false, spend: () => {}, askAbove: 4 });
+    await finder.start();
+    expect(eye.asked).toHaveLength(0);
+    expect(await finder.status()).toMatchObject({ waiting: 3, ask: { pictures: 3, looks: 6 }, blocked: expect.stringMatching(/about 6 paid looks.*your go/) });
+    await finder.allow();
+    expect(eye.asked).toHaveLength(6);
+    expect((await finder.status()).ask).toBeUndefined();
+
+    // A small search runs on its own; the go was for that search only.
+    const small = new HandFinder({ artDir: await mkdtemp(join(tmpdir(), 'co-mmo-points-')), model: () => eye, sources: async () => sources.slice(0, 2), paused: () => false, spend: () => {}, askAbove: 4 });
+    await small.start();
+    expect(eye.asked).toHaveLength(10);
+  });
+
+  it('reads the limit from .env: a number of looks, or off', () => {
+    expect(handAskAbove(undefined)).toBe(48);
+    expect(handAskAbove('120')).toBe(120);
+    expect(handAskAbove('0')).toBe(0);
+    expect(handAskAbove('off')).toBeUndefined();
+    expect(handAskAbove('lots')).toBe(48);
   });
 });
 

@@ -2,9 +2,11 @@ import { createHash } from 'node:crypto';
 import { KeptDoc } from './kept-doc.ts';
 import type { Kept } from './kept.ts';
 import { resolve } from 'node:path';
-import { isRetiredArt, type ArtPoint, type ArtPoints, type ArtPointsManifest } from '@co-mmo/shared';
+import { isRetiredArt, type ArtPoint, type ArtPointsManifest } from '@co-mmo/shared';
 import type { ChatModel } from './ai/chat.ts';
-import { GRIP, HAND_QUESTIONS, HAND_VIEWS, POINTS_VERSION, findHands, findPoint, handSystem, mirroredHands, steadyHands, stripFrames, type BothHands, type Facing, type HandView } from './assets/points.ts';
+import { GRIP, POINTS_VERSION, findHands, findPoint, mirroredHands, steadyHands, stripFrames, type Facing, type HandView } from './assets/points.ts';
+import { HandArchive, type Found } from './hand-finder/recall.ts';
+import { HandQuestions, type HandQuestion } from './hand-finder/questions.ts';
 
 // Held items (milestone 10): finds, once per picture, where a walker's two
 // hands are in every frame and where each item is gripped, so the client can
@@ -38,27 +40,11 @@ export interface HandFinderOptions {
   paused: () => boolean;
   /** Records what looking cost. */
   spend: (usd: number, model: ChatModel) => void;
+  /** Above this many looks (one per frame) waiting at once, none is made until the Owner says go; none: never asks. */
+  askAbove?: number;
 }
 
-interface Found extends ArtPoints {
-  /** The file the points were found in, and a fingerprint of its pixels. */
-  from: string;
-  /** Both hands as answered, frame by frame, so one frame found again is set straight with the rest. */
-  both?: BothHands[];
-  /** The walk these hands were mirrored from, when they were not looked for in this one. */
-  mirrored?: string;
-}
-
-/** One hand question, for a look's picture or one way of facing, as God's View shows and edits it. */
-export interface HandQuestion {
-  facing: HandView;
-  /** The question asked now: the Owner's words, or the usual ones. */
-  prompt: string;
-  usual: string;
-  own: boolean;
-  /** The fixed part: the shape of the answer. */
-  system: string;
-}
+export type { HandQuestion } from './hand-finder/questions.ts';
 
 /** What the hand finder is doing, as the Art tab shows it. */
 export interface HandFinderStatus {
@@ -74,6 +60,18 @@ export interface HandFinderStatus {
   blocked?: string;
   /** Pictures with no points yet, or painted again since they were looked at. */
   waiting: number;
+  /** Waiting for the Owner's go: how many pictures, and how many looks (each one a paid call to the judge). */
+  ask?: { pictures: number; looks: number };
+}
+
+/** Looks the finder makes on its own before it waits for the Owner's go: one walker's four walks of 12 frames. */
+export const HAND_ASK_ABOVE = 48;
+
+/** The limit from .env HAND_FINDER_ASK_ABOVE: a number of looks, or `off` to never ask. */
+export function handAskAbove(value: string | undefined): number | undefined {
+  if (value?.trim().toLowerCase() === 'off') return undefined;
+  const n = Number(value);
+  return value?.trim() && Number.isFinite(n) && n >= 0 ? Math.floor(n) : HAND_ASK_ABOVE;
 }
 
 /** How long a count of waiting pictures is trusted before they are counted again. */
@@ -90,9 +88,30 @@ export class HandFinder {
   private progress: { done: number; total: number; looking?: string } = { done: 0, total: 0 };
   private last?: { at: number; looked: number; found: number };
   /** Pictures counted as waiting, and when they were counted. */
-  private counted?: { at: number; waiting: number };
+  private counted?: { at: number; waiting: number; looks: number };
+  /** True once the Owner said go for a big search, until it has run. */
+  private allowed = false;
+  /** Points pictures had before they were replaced, so they come back free with the same pixels. */
+  private readonly archive: HandArchive;
+  private readonly asked: HandQuestions;
 
-  constructor(private readonly options: HandFinderOptions) {}
+  constructor(private readonly options: HandFinderOptions) {
+    this.archive = new HandArchive(options.kept, options.artDir);
+    this.asked = new HandQuestions(options.kept, options.artDir);
+  }
+
+  /** Sets a picture's points, keeping the ones it had in the archive. */
+  private async keep(id: string, entry: Found): Promise<void> {
+    const old = this.found[id];
+    if (old && old.from !== entry.from) await this.archive.remember(old);
+    this.found[id] = entry;
+  }
+
+  /** Writes the points, and the archive when it changed. */
+  private async save(): Promise<void> {
+    await this.points.write(this.found);
+    await this.archive.save();
+  }
 
   /** Hands and grips found so far. */
   private get points(): KeptDoc<Record<string, Found>> {
@@ -137,7 +156,7 @@ export class HandFinder {
     const side = options?.side ?? 'both';
     if (options?.frame === undefined && side === 'both') {
       const both = flippedR.map((right, i) => ({ ...(right ? { right } : {}), ...(flippedL[i] ? { left: flippedL[i]! } : {}) }));
-      this.found[toId] = { from: this.stamp(target, picture), hands: flippedR, ...(found.leftHands ? { leftHands: flippedL } : {}), both, mirrored: fromId };
+      await this.keep(toId, { from: this.stamp(target, picture), hands: flippedR, ...(found.leftHands ? { leftHands: flippedL } : {}), both, mirrored: fromId });
     } else {
       const existing = this.found[toId];
       const hands = Array.from({ length: target.frames }, (_, i) => existing?.hands?.[i] ?? null);
@@ -158,9 +177,9 @@ export class HandFinder {
         }
       }
       const both = hands.map((right, i) => ({ ...(right ? { right } : {}), ...(leftHands[i] ? { left: leftHands[i]! } : {}) }));
-      this.found[toId] = { from: this.stamp(target, picture), hands, leftHands, both, mirrored: fromId };
+      await this.keep(toId, { from: this.stamp(target, picture), hands, leftHands, both, mirrored: fromId });
     }
-    await this.points.write(this.found);
+    await this.save();
   }
 
   /**
@@ -190,7 +209,7 @@ export class HandFinder {
     };
     if (source?.kind === 'grip' || update.grip !== undefined) {
       const grip = clamp(update.grip);
-      this.found[id] = { from, ...(grip ? { grip } : {}) };
+      await this.keep(id, { from, ...(grip ? { grip } : {}) });
     } else {
       const existing = this.found[id];
       const frames = source?.frames ?? Math.max(existing?.hands?.length ?? 1, update.hands?.length ?? 0, (update.frame ?? 0) + 1);
@@ -207,9 +226,9 @@ export class HandFinder {
         if ('left' in update) leftHands[update.frame] = clamp(update.left);
       }
       const both = hands.map((right, i) => ({ ...(right ? { right } : {}), ...(leftHands[i] ? { left: leftHands[i]! } : {}) }));
-      this.found[id] = { from, hands, leftHands, both };
+      await this.keep(id, { from, hands, leftHands, both });
     }
-    await this.points.write(this.found);
+    await this.save();
   }
 
   /** Looks at every picture with no points yet, or painted again since. */
@@ -235,6 +254,8 @@ export class HandFinder {
     let found = 0;
     try {
       const todo = await this.waiting();
+      if (this.mustAsk()) return;
+      this.allowed = false; // The go covers this search; a later big one asks again.
       this.progress.total = todo.length;
       for (const { source, picture } of todo) {
         const model = this.options.model();
@@ -244,7 +265,7 @@ export class HandFinder {
         const points = this.found[source.id];
         if (points?.grip || points?.hands?.some(Boolean) || points?.leftHands?.some(Boolean)) found++;
         this.progress.done++;
-        this.counted = { at: Date.now(), waiting: todo.length - this.progress.done };
+        this.counted = { at: Date.now(), waiting: todo.length - this.progress.done, looks: (this.counted?.looks ?? 0) - (source.kind === 'grip' ? 1 : source.frames) };
       }
     } finally {
       if (this.progress.done) this.last = { at: Date.now(), looked: this.progress.done, found };
@@ -252,16 +273,39 @@ export class HandFinder {
     }
   }
 
-  /** Every picture with no points yet, or painted again since, read and ready to look at. */
+  /**
+   * Every picture with no points yet, or painted again since, read and ready
+   * to look at. Pixels looked at before, under any name, get their points
+   * back for free and are not waiting.
+   */
   private async waiting(): Promise<{ source: PointSource; picture: Buffer }[]> {
     await this.load();
     const todo: { source: PointSource; picture: Buffer }[] = [];
+    let recalled = false;
     for (const source of await this.options.sources()) {
       const picture = await source.read().catch(() => undefined);
-      if (picture && this.found[source.id]?.from !== this.stamp(source, picture)) todo.push({ source, picture });
+      const stamp = picture && this.stamp(source, picture);
+      if (!picture || !stamp || this.found[source.id]?.from === stamp) continue;
+      const known = await this.archive.recall(this.found, source.id, source.kind, source.frames, stamp);
+      if (known) await this.keep(source.id, known);
+      else todo.push({ source, picture });
+      recalled ||= !!known;
     }
-    this.counted = { at: Date.now(), waiting: todo.length };
+    if (recalled) await this.save();
+    this.counted = { at: Date.now(), waiting: todo.length, looks: todo.reduce((n, t) => n + (t.source.kind === 'grip' ? 1 : t.source.frames), 0) };
     return todo;
+  }
+
+  /** True while the pictures counted as waiting need more looks than the finder may make without the Owner's go. */
+  private mustAsk(): boolean {
+    const { askAbove } = this.options;
+    return askAbove !== undefined && !this.allowed && (this.counted?.looks ?? 0) > askAbove;
+  }
+
+  /** The Owner's go for a search too big to start on its own: it runs now. */
+  allow(): Promise<void> {
+    this.allowed = true;
+    return this.start();
   }
 
   /** Why nothing can be looked at now, in words for the Owner; none when it can. */
@@ -276,7 +320,8 @@ export class HandFinder {
     // Counted again now and then while idle, for pictures painted since the last run.
     if (!this.job && (!this.counted || Date.now() - this.counted.at > COUNT_MS)) await this.waiting();
     const waiting = this.counted?.waiting ?? 0;
-    const blocked = waiting ? this.whyNot(this.options.model()) : undefined;
+    const ask = waiting && !this.job && this.mustAsk() ? { pictures: waiting, looks: this.counted!.looks } : undefined;
+    const blocked = waiting ? (this.whyNot(this.options.model()) ?? (ask ? `Finding them takes about ${ask.looks} paid looks by the judge model, so it waits for your go.` : undefined)) : undefined;
     return {
       running: !!this.job,
       done: this.progress.done,
@@ -284,6 +329,7 @@ export class HandFinder {
       ...(this.job && this.progress.looking ? { looking: this.progress.looking } : {}),
       ...(this.last ? { last: this.last } : {}),
       ...(blocked ? { blocked } : {}),
+      ...(ask ? { ask } : {}),
       waiting,
     };
   }
@@ -300,7 +346,7 @@ export class HandFinder {
     if (source.kind === 'grip') {
       const { point, usd } = await findPoint(model, pictures[0]!, GRIP);
       this.options.spend(usd, model);
-      this.found[source.id] = { from, ...(point ? { grip: point } : {}) };
+      await this.keep(source.id, { from, ...(point ? { grip: point } : {}) });
     } else {
       const facing = source.facing ?? 'look';
       const kept = this.found[source.id];
@@ -314,44 +360,19 @@ export class HandFinder {
         both[i] = hands;
       }
       const { right, left } = steadyHands(both);
-      this.found[source.id] = { from, hands: right, leftHands: left, both };
+      await this.keep(source.id, { from, hands: right, leftHands: left, both });
     }
-    await this.points.write(this.found);
-  }
-
-  /** The Owner's own words for the hand questions. */
-  private get questionsDoc(): KeptDoc<Record<string, string>> {
-    return new KeptDoc(this.options.kept, 'art-hands', 'questions', resolve(this.options.artDir, 'hand-questions.json'));
+    await this.save();
   }
 
   /** The question asked for a look's picture and each way of facing, with the usual words beside the Owner's. */
-  async questions(): Promise<HandQuestion[]> {
-    const own = await this.ownQuestions();
-    return HAND_VIEWS.map((facing) => ({ facing, prompt: own[facing] ?? HAND_QUESTIONS[facing], usual: HAND_QUESTIONS[facing], own: !!own[facing], system: handSystem(facing) }));
+  questions(): Promise<HandQuestion[]> {
+    return this.asked.all();
   }
 
   /** Words the Owner's question for a look's picture or one way of facing; empty goes back to the usual words. Nothing is looked at again until asked. */
-  async setQuestion(facing: HandView, prompt: string): Promise<void> {
-    const own = await this.ownQuestions();
-    const text = prompt.trim().slice(0, 2000);
-    if (text && text !== HAND_QUESTIONS[facing]) own[facing] = text;
-    else delete own[facing];
-    await this.questionsDoc.write(own);
-  }
-
-  /**
-   * The Owner's own words, by question. Saved before the top-down ways were
-   * retired, a look's picture was asked the question for facing `front`, so
-   * those words are kept for it; questions for the other retired ways are dropped.
-   */
-  private async ownQuestions(): Promise<Partial<Record<HandView, string>>> {
-    const saved = (await this.questionsDoc.read().catch(() => undefined)) ?? {};
-    const own: Partial<Record<HandView, string>> = {};
-    for (const facing of HAND_VIEWS) {
-      const words = saved[facing] ?? (facing === 'look' ? saved.front : undefined);
-      if (typeof words === 'string' && words) own[facing] = words;
-    }
-    return own;
+  setQuestion(facing: HandView, prompt: string): Promise<void> {
+    return this.asked.set(facing, prompt);
   }
 
   /**

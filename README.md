@@ -255,6 +255,7 @@ PUBLIC_URL=http://localhost:3001 npm start
 | `API_LOG_DIR` | `api-log/` next to `DATA_FILE` | Where an older game kept God's View's API Log as files; they are brought into the database once (the log now lives in the `api_log` table) |
 | `API_LOG_DAYS` | `14` | Days the API Log keeps; older days are deleted |
 | `API_LOG_MAX_MB` | `200` | Megabytes the API Log may use; the oldest days go first |
+| `HAND_FINDER_ASK_ABOVE` | `48` | Paid looks (one per frame) the hand finder makes on its own; a bigger search waits for the Owner's go in Art Studio. `off` never asks |
 | `ART_STYLE` | `flat-isometric` | The art style every new picture is painted in (`packages/server/src/assets/style-profile.ts`); pictures already painted keep their style until repainted |
 | `GEMINI_API_KEY` | none | Google AI Studio: the God's default model (`gemini-3.8-flash`), wish art, walks (Veo) and each land's music (Lyria) |
 | `ELEVENLABS_API_KEY` | none | ElevenLabs: the game's sound effects; without it the game plays music only |

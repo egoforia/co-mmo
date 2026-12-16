@@ -12,6 +12,8 @@ export interface HandStatus {
   last?: { at: number; looked: number; found: number };
   blocked?: string;
   waiting: number;
+  /** Waiting for the Owner's go: how many pictures, and how many paid looks finding them takes. */
+  ask?: { pictures: number; looks: number };
 }
 
 /** What a walker is doing in each animation, by the word in its art ids. */
@@ -52,6 +54,8 @@ export function handStatusHtml(status: HandStatus | null, walkers: WalkerView[],
     return `${open}<b>Finding hands… ${Math.min(status.done + 1, status.total)} of ${status.total}</b>${now}</a>`;
   }
   const waiting = `${pictures(status.waiting)} ${status.waiting === 1 ? 'is' : 'are'} waiting for their hands or grip to be found.`;
+  // Too big a search to start on its own: the Owner says go, seeing what it costs.
+  if (status.ask) return `${open}<b class="bad">${waiting}</b> ${esc(status.blocked ?? '')}</a> <button type="button" class="hands-allow" data-hands-allow>Find them · about ${status.ask.looks} looks</button>`;
   if (status.blocked) return `${open}<b class="bad">${waiting}</b> ${esc(status.blocked)}</a>`;
   const last = status.last ? ` Last looked ${esc(when(status.last.at))}: found in ${status.last.found} of ${pictures(status.last.looked)}.` : '';
   return `${open}<b>${waiting}</b> The hand finder looks every few minutes.${last}</a>`;
@@ -62,8 +66,26 @@ let latest: HandStatus | null = null;
 
 /** Asks the server what the hand finder is doing; null when it cannot say. */
 export async function loadHandStatus(context: ArtContext): Promise<HandStatus | null> {
+  listenForGo(context);
   latest = await context.api<HandStatus>('art/hands/status').catch(() => null);
   return latest;
+}
+
+let listening = false;
+
+/** Once: the line's "Find them" button gives the hand finder the Owner's go, then the line is asked again. */
+function listenForGo(context: ArtContext): void {
+  if (listening || typeof document === 'undefined') return;
+  listening = true;
+  document.addEventListener('click', (event) => {
+    const button = (event.target as Element | null)?.closest<HTMLButtonElement>('[data-hands-allow]');
+    if (!button || button.disabled) return;
+    button.disabled = true;
+    void context
+      .api('art/hands/allow', 'POST')
+      .catch(() => undefined)
+      .then(() => refreshHandStatus(context));
+  });
 }
 
 /** The line as the Art tab draws it, hidden when there is nothing to do. */

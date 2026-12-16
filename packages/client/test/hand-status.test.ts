@@ -28,6 +28,12 @@ describe('the Art tab\'s "Finding hands" line', () => {
     expect(html).toContain('No judge model that can read pictures is set.');
   });
 
+  it('offers a go for a big search, with how many paid looks it takes', () => {
+    const html = handStatusHtml({ ...idle, waiting: 20, blocked: 'Finding them takes about 240 paid looks by the judge model, so it waits for your go.', ask: { pictures: 20, looks: 240 } }, [mara], [sword]);
+    expect(html).toContain('20 pictures are waiting');
+    expect(html).toMatch(/<\/a> <button[^>]*data-hands-allow[^>]*>Find them · about 240 looks<\/button>/);
+  });
+
   it('leads to the first character page when a held item is being looked at', () => {
     expect(handLink({ ...idle, running: true, looking: 'held-sword' }, [mara])).toEqual({ href: '#art/characters' });
     expect(handLink({ ...idle, running: true, looking: 'player-mara-stand-front-left' }, [mara])).toEqual({ href: '#art/characters/Mara', walker: 'player-mara' });

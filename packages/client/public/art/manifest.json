@@ -421,17 +421,11 @@
     "width": 128,
     "height": 128
   },
-  "desert-tomb-furniture-canopic-jars": {
-    "file": "art/desert-tomb-furniture-canopic-jars.png",
-    "kind": "furniture",
-    "width": 256,
-    "height": 232
-  },
-  "desert-tomb-furniture-canopic-jar-cat--behind-mirrored": {
-    "file": "art/desert-tomb-furniture-canopic-jar-cat--behind-mirrored.png",
+  "desert-tomb-furniture-canopic-jar-cat": {
+    "file": "art/desert-tomb-furniture-canopic-jar-cat.png",
     "kind": "furniture",
     "width": 160,
-    "height": 204,
+    "height": 208,
     "view": "isometric"
   },
   "desert-tomb-furniture-canopic-jar-cat--behind": {
@@ -441,11 +435,11 @@
     "height": 204,
     "view": "isometric"
   },
-  "desert-tomb-furniture-canopic-jar-cat": {
-    "file": "art/desert-tomb-furniture-canopic-jar-cat.png",
+  "desert-tomb-furniture-canopic-jar-cat--behind-mirrored": {
+    "file": "art/desert-tomb-furniture-canopic-jar-cat--behind-mirrored.png",
     "kind": "furniture",
     "width": 160,
-    "height": 208,
+    "height": 204,
     "view": "isometric"
   },
   "desert-tomb-furniture-canopic-jar-cat--mirrored": {
@@ -455,8 +449,8 @@
     "height": 204,
     "view": "isometric"
   },
-  "desert-tomb-furniture-canopic-jar-falcon--behind-mirrored": {
-    "file": "art/desert-tomb-furniture-canopic-jar-falcon--behind-mirrored.png",
+  "desert-tomb-furniture-canopic-jar-falcon": {
+    "file": "art/desert-tomb-furniture-canopic-jar-falcon.png",
     "kind": "furniture",
     "width": 160,
     "height": 212,
@@ -469,8 +463,8 @@
     "height": 212,
     "view": "isometric"
   },
-  "desert-tomb-furniture-canopic-jar-falcon": {
-    "file": "art/desert-tomb-furniture-canopic-jar-falcon.png",
+  "desert-tomb-furniture-canopic-jar-falcon--behind-mirrored": {
+    "file": "art/desert-tomb-furniture-canopic-jar-falcon--behind-mirrored.png",
     "kind": "furniture",
     "width": 160,
     "height": 212,
@@ -483,11 +477,11 @@
     "height": 212,
     "view": "isometric"
   },
-  "desert-tomb-furniture-canopic-jar-hound--behind-mirrored": {
-    "file": "art/desert-tomb-furniture-canopic-jar-hound--behind-mirrored.png",
+  "desert-tomb-furniture-canopic-jar-hound": {
+    "file": "art/desert-tomb-furniture-canopic-jar-hound.png",
     "kind": "furniture",
     "width": 160,
-    "height": 224,
+    "height": 228,
     "view": "isometric"
   },
   "desert-tomb-furniture-canopic-jar-hound--behind": {
@@ -497,11 +491,11 @@
     "height": 224,
     "view": "isometric"
   },
-  "desert-tomb-furniture-canopic-jar-hound": {
-    "file": "art/desert-tomb-furniture-canopic-jar-hound.png",
+  "desert-tomb-furniture-canopic-jar-hound--behind-mirrored": {
+    "file": "art/desert-tomb-furniture-canopic-jar-hound--behind-mirrored.png",
     "kind": "furniture",
     "width": 160,
-    "height": 228,
+    "height": 224,
     "view": "isometric"
   },
   "desert-tomb-furniture-canopic-jar-hound--mirrored": {
@@ -511,11 +505,11 @@
     "height": 228,
     "view": "isometric"
   },
-  "desert-tomb-furniture-canopic-jar-jackal--behind-mirrored": {
-    "file": "art/desert-tomb-furniture-canopic-jar-jackal--behind-mirrored.png",
+  "desert-tomb-furniture-canopic-jar-jackal": {
+    "file": "art/desert-tomb-furniture-canopic-jar-jackal.png",
     "kind": "furniture",
     "width": 160,
-    "height": 224,
+    "height": 232,
     "view": "isometric"
   },
   "desert-tomb-furniture-canopic-jar-jackal--behind": {
@@ -525,11 +519,11 @@
     "height": 224,
     "view": "isometric"
   },
-  "desert-tomb-furniture-canopic-jar-jackal": {
-    "file": "art/desert-tomb-furniture-canopic-jar-jackal.png",
+  "desert-tomb-furniture-canopic-jar-jackal--behind-mirrored": {
+    "file": "art/desert-tomb-furniture-canopic-jar-jackal--behind-mirrored.png",
     "kind": "furniture",
     "width": 160,
-    "height": 232,
+    "height": 224,
     "view": "isometric"
   },
   "desert-tomb-furniture-canopic-jar-jackal--mirrored": {
@@ -538,6 +532,12 @@
     "width": 160,
     "height": 232,
     "view": "isometric"
+  },
+  "desert-tomb-furniture-canopic-jars": {
+    "file": "art/desert-tomb-furniture-canopic-jars.png",
+    "kind": "furniture",
+    "width": 256,
+    "height": 232
   },
   "desert-tomb-furniture-sarcophagus": {
     "file": "art/desert-tomb-furniture-sarcophagus.png",
@@ -1495,6 +1495,18 @@
     "width": 128,
     "height": 128
   },
+  "item-ashwort-purge": {
+    "file": "art/item-ashwort-purge.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-barkiron-philter": {
+    "file": "art/item-barkiron-philter.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-barkwarden-boots": {
     "file": "art/item-barkwarden-boots.png",
     "kind": "item",
@@ -1579,6 +1591,12 @@
     "width": 128,
     "height": 128
   },
+  "item-ember-draught": {
+    "file": "art/item-ember-draught.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-firebolt": {
     "file": "art/item-firebolt.png",
     "kind": "item",
@@ -1599,6 +1617,12 @@
   },
   "item-frostglass-veil": {
     "file": "art/item-frostglass-veil.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-gloam-cordial": {
+    "file": "art/item-gloam-cordial.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1663,6 +1687,12 @@
     "width": 128,
     "height": 128
   },
+  "item-holy-water": {
+    "file": "art/item-holy-water.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
   "item-ice-crystal": {
     "file": "art/item-ice-crystal.png",
     "kind": "item",
@@ -1683,6 +1713,12 @@
   },
   "item-kings-mycelium": {
     "file": "art/item-kings-mycelium.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-memory-tonic": {
+    "file": "art/item-memory-tonic.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -1749,6 +1785,12 @@
   },
   "item-pelt-cloak": {
     "file": "art/item-pelt-cloak.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-pilgrim-bread": {
+    "file": "art/item-pilgrim-bread.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -2001,6 +2043,12 @@
   },
   "item-traveller-coat": {
     "file": "art/item-traveller-coat.png",
+    "kind": "item",
+    "width": 128,
+    "height": 128
+  },
+  "item-warding-incense": {
+    "file": "art/item-warding-incense.png",
     "kind": "item",
     "width": 128,
     "height": 128
@@ -4777,53 +4825,5 @@
     "height": 187,
     "frames": 12,
     "cycleSeconds": 0.9
-  },
-  "item-holy-water": {
-    "file": "art/item-holy-water.png",
-    "kind": "item",
-    "width": 128,
-    "height": 128
-  },
-  "item-pilgrim-bread": {
-    "file": "art/item-pilgrim-bread.png",
-    "kind": "item",
-    "width": 128,
-    "height": 128
-  },
-  "item-warding-incense": {
-    "file": "art/item-warding-incense.png",
-    "kind": "item",
-    "width": 128,
-    "height": 128
-  },
-  "item-memory-tonic": {
-    "file": "art/item-memory-tonic.png",
-    "kind": "item",
-    "width": 128,
-    "height": 128
-  },
-  "item-ember-draught": {
-    "file": "art/item-ember-draught.png",
-    "kind": "item",
-    "width": 128,
-    "height": 128
-  },
-  "item-gloam-cordial": {
-    "file": "art/item-gloam-cordial.png",
-    "kind": "item",
-    "width": 128,
-    "height": 128
-  },
-  "item-ashwort-purge": {
-    "file": "art/item-ashwort-purge.png",
-    "kind": "item",
-    "width": 128,
-    "height": 128
-  },
-  "item-barkiron-philter": {
-    "file": "art/item-barkiron-philter.png",
-    "kind": "item",
-    "width": 128,
-    "height": 128
   }
 }

@@ -3,14 +3,26 @@
 import { dayPart } from '../sky.ts';
 import type { Character } from '../rpg/character.ts';
 import { DESERT_LORE } from './desert.ts';
+import { FROSTPEAK_LORE } from './frostpeak.ts';
+import { HOLLOW_LORE } from './hollow.ts';
+import { SANCTUM_LORE } from './sanctum.ts';
+import { SHORE_LORE } from './shore.ts';
 import { TALES } from './tales.ts';
+import { WOODS_LORE } from './woods.ts';
 import type { LoreTopic, NpcLore } from './types.ts';
 
 export * from './types.ts';
 export { TALES } from './tales.ts';
 
 /** What every person in the launch world can tell, by NPC id. Wished and editor people carry their own. */
-export const LORE: Record<string, NpcLore> = { ...DESERT_LORE };
+export const LORE: Record<string, NpcLore> = {
+  ...SANCTUM_LORE,
+  ...WOODS_LORE,
+  ...SHORE_LORE,
+  ...DESERT_LORE,
+  ...FROSTPEAK_LORE,
+  ...HOLLOW_LORE,
+};
 
 /** Most passages a character keeps as heard; old ones fall off first. */
 export const MAX_HEARD = 2000;

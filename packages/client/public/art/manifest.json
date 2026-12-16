@@ -4619,25 +4619,25 @@
   "woods-herbalist-stand-back-left": {
     "file": "art/woods-herbalist-stand-back-left.png",
     "kind": "stand",
-    "width": 148,
+    "width": 128,
     "height": 192
   },
   "woods-herbalist-stand-back-right": {
     "file": "art/woods-herbalist-stand-back-right.png",
     "kind": "stand",
-    "width": 148,
+    "width": 128,
     "height": 192
   },
   "woods-herbalist-stand-front-left": {
     "file": "art/woods-herbalist-stand-front-left.png",
     "kind": "stand",
-    "width": 148,
+    "width": 128,
     "height": 192
   },
   "woods-herbalist-stand-front-right": {
     "file": "art/woods-herbalist-stand-front-right.png",
     "kind": "stand",
-    "width": 148,
+    "width": 128,
     "height": 192
   },
   "woods-moss": {

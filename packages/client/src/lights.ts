@@ -1,9 +1,9 @@
 import Phaser from 'phaser';
 import { LIGHT_MOD, TILE_PIXELS, lightGlow, lightStrength, modOn, type Light, type Sun } from '@co-mmo/shared';
-import { LIT, LIT_FIGURE, setSun } from './lit-pipeline.ts';
+import { LIT, LIT_FIGURE, LIT_SUBMITTER, LIT_TILES, setSun } from './lit-pipeline.ts';
 
-// Lighting for the world. Its pictures are drawn with the Lit pipeline
-// (lit-pipeline.ts, Phaser's Light2D plus a sun): each pixel is its painted
+// Lighting for the world. Its pictures are drawn with the Lit render nodes
+// (lit-pipeline.ts, Phaser's lighting plus a sun): each pixel is its painted
 // colour times the light that reaches it, the sky's colour, the sun or moon
 // on the side facing it and any lamp nearby. So a lantern shows its holder
 // and the ground around them in their own colours instead of painting a glow
@@ -20,6 +20,33 @@ export interface LitPoint {
 
 /** Game objects that show painted pictures and so can be lit. */
 const PICTURES = new Set(['Image', 'Sprite', 'TilemapLayer', 'TileSprite']);
+/** Of those, the ones Phaser draws as tiles, with its tile batcher. */
+const TILED = new Set(['TilemapLayer', 'TileSprite']);
+
+/** A picture with Phaser 4's lighting switch and render node roles. */
+type Lightable = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Lighting & Phaser.GameObjects.Components.RenderNodes;
+
+/** The batcher a lit picture draws with, or undefined when it is not lit by us. */
+function batcherOf(pic: Lightable): string | undefined {
+  return (pic.customRenderNodes as { BatchHandler?: { name: string } }).BatchHandler?.name;
+}
+
+/** Lights a picture with one of our batchers; quads also get the submitter that mirrors normal maps. */
+function light(pic: Lightable, batcher: string): void {
+  pic.setLighting(true);
+  if (TILED.has(pic.type)) {
+    pic.setRenderNodeRole('BatchHandler', LIT_TILES);
+    return;
+  }
+  pic.setRenderNodeRole('BatchHandler', batcher);
+  pic.setRenderNodeRole('Submitter', LIT_SUBMITTER);
+}
+
+/** Lights `copy` the way `pic` is lit, if it is. */
+export function lightLike(pic: Phaser.GameObjects.GameObject, copy: Phaser.GameObjects.GameObject): void {
+  const batcher = batcherOf(pic as Lightable);
+  if (batcher) light(copy as Lightable, batcher);
+}
 
 /**
  * Turns on lighting for `scene` and lights every picture added to it that
@@ -31,14 +58,14 @@ export function lightScene(scene: Phaser.Scene, labelDepth: number): boolean {
   scene.lights.enable().setAmbientColor(0xffffff);
   let added: Phaser.GameObjects.GameObject[] = [];
   const onAdded = (o: Phaser.GameObjects.GameObject) => { added.push(o); };
-  // Depth is set just after an object is added, so its pipeline is chosen
+  // Depth is set just after an object is added, so its lighting is chosen
   // once the frame is built, before it is drawn.
   const onPreRender = () => {
     for (const o of added) {
-      const pic = o as Phaser.GameObjects.Image;
-      // Characters were already given the figure pipeline, with its rim light;
+      const pic = o as Lightable & Phaser.GameObjects.Image;
+      // Characters were already given the figure batcher, with its rim light;
       // contact shadows and luminous atmosphere sprites opt out via `unlit`.
-      if (pic.active && PICTURES.has(o.type) && pic.depth < labelDepth && pic.pipeline?.name !== LIT_FIGURE && !pic.getData('unlit')) pic.setPipeline(LIT);
+      if (pic.active && PICTURES.has(o.type) && pic.depth < labelDepth && batcherOf(pic) !== LIT_FIGURE && !pic.getData('unlit')) light(pic, LIT);
     }
     added = [];
   };
@@ -53,7 +80,7 @@ export function lightScene(scene: Phaser.Scene, labelDepth: number): boolean {
 
 /** Lights a character, creature or what they hold with the rim light that keeps them readable. */
 export function litFigure<T extends Phaser.GameObjects.Image>(scene: Phaser.Scene, pic: T): T {
-  if (scene.lights.active) pic.setPipeline(LIT_FIGURE);
+  if (scene.lights.active) light(pic, LIT_FIGURE);
   return pic;
 }
 

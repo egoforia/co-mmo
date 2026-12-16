@@ -68,7 +68,7 @@ function strike(scene: Phaser.Scene, hit: HitMessage, target: Avatar, hurtMe: bo
     .setOrigin(0.5)
     .setDepth(LABEL_DEPTH + 1);
   scene.tweens.add({ targets: number, y: number.y - T * 0.6, alpha: 0, duration: 900, ease: 'Cubic.easeOut', onComplete: () => number.destroy() });
-  target.body.setTintFill(0xffffff);
+  target.body.setTint(0xffffff).setTintMode(Phaser.TintModes.FILL);
   scene.time.delayedCall(80, () => {
     if (!target.body.active) return;
     target.body.clearTint();

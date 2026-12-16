@@ -341,7 +341,7 @@ npm run typecheck  # TypeScript across all packages
 | --- | --- |
 | `packages/shared` | Code both sides run: protocol types, world generation, movement, prediction, palette |
 | `packages/server` | HTTP API (invites, sign-in), WebSocket game connection, authoritative region simulation, storage |
-| `packages/client` | Phaser 3 browser client: rendering, input, chat, invite flow |
+| `packages/client` | Phaser 4 browser client: rendering, input, chat, invite flow |
 
 The server and the client generate the map from the same seed with the same
 code, and run the same `step()` movement function, so prediction matches the

@@ -1,4 +1,5 @@
-import { resolve } from 'node:path';
+import { createRequire } from 'node:module';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, type ProxyOptions } from 'vite';
 
@@ -16,12 +17,30 @@ const whileDown: ProxyOptions['configure'] = (proxy) => {
   });
 };
 
+// The flags Phaser's own build sets (node_modules/phaser/config/webpack.dist.config.js),
+// which its source needs because we bundle it from there (see `phaser` below).
+const PHASER_FLAGS = {
+  'typeof CANVAS_RENDERER': 'true',
+  'typeof WEBGL_RENDERER': 'true',
+  'typeof WEBGL_DEBUG': 'false',
+  'typeof EXPERIMENTAL': 'false',
+  'typeof FEATURE_SOUND': 'true',
+  // Its source names the page's global object as Node does.
+  global: 'globalThis',
+};
+
 export default defineConfig({
   resolve: {
     alias: {
       '@co-mmo/shared': resolve(here, '../shared/src/index.ts'),
+      // Phaser without its physics and 3D world, which the game doesn't use:
+      // about a fifth less for every player to download.
+      phaser: resolve(dirname(createRequire(import.meta.url).resolve('phaser/package.json')), 'src/phaser-no-physics.js'),
     },
   },
+  define: PHASER_FLAGS,
+  // Vite's dev server bundles Phaser apart from the game, so it needs them too.
+  optimizeDeps: { rolldownOptions: { transform: { define: PHASER_FLAGS } } },
   server: {
     port: 5173,
     proxy: {

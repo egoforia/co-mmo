@@ -10,11 +10,16 @@ design itself is in `design.md`.
 | --- | --- | --- |
 | `packages/shared` | server and browser | nothing of ours |
 | `packages/server` | Node | `@co-mmo/shared` |
-| `packages/client` | browser (Phaser 3) | `@co-mmo/shared` |
+| `packages/client` | browser (Phaser 4) | `@co-mmo/shared` |
 
 The server simulates in **tiles** (x east, y south) and never knows how the
 world is drawn. The client turns tiles into pixels in one place
 (`projection.ts`). Rules both sides must agree on live in `shared`.
+
+The client bundles Phaser 4 without its physics and 3D world
+(`packages/client/vite.config.ts` points `phaser` at its no-physics source),
+so `Phaser.Physics` and `add.world3D` compile but are not there at run time.
+Point the alias back at Phaser's full build before using them.
 
 ## Swappable parts and their contracts
 
@@ -541,7 +546,7 @@ front of them), `tile-stand.ts` (how a picture stands on its tiles: set pieces
 and furniture wider than a tile in the same upright strips, and a picture
 painted for the isometric camera, `view: 'isometric'` in the manifest, as
 wide as its footprint's diamond), `wished.ts` (wished content),
-`lights.ts` + `lit-pipeline.ts` (pictures are lit by the sky's colour, the
+`lights.ts` + `lit-pipeline.ts` (Phaser 4 render nodes, which swap our parts into Phaser's lighting shader; pictures are lit by the sky's colour, the
 sun or moon of the hour from shared `lighting.ts`, and lamps at fires,
 lanterns, shrines and windows; characters get a rim light; `light-preview.ts`
 shows the same light in the Art tab), `normal-maps.ts` + `relief.ts` + `relief-worker.ts` (a normal map

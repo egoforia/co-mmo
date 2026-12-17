@@ -44,7 +44,7 @@ import { SoundMaker } from './sound-maker.ts';
 import type { SoundProvider } from './assets/sound.ts';
 import type { FinishedSound } from './assets/sound-finish.ts';
 import { KeptPaintRequests } from './paint-requests.ts';
-import { HandFinder } from './hand-finder.ts';
+import { HandFinder, handAskAbove } from './hand-finder.ts';
 import type { Bus } from './bus.ts';
 import { RegionServers } from './region-servers.ts';
 import { ApiLog, watchFetch } from './api-log.ts';
@@ -358,6 +358,8 @@ export function createApp(options: AppOptions): App {
     paused: () => budget.paused(),
     spend: (usd, model) => budget.spend('chat', model, usd),
     sources: async () => pointSources(store, await painterOptions.shipped(), await paintedArt(), artFileReader(options.wishes.artDir, options.shippedArt)),
+    // A big search (more than one walker's four walks) waits for the Owner's go in Art Studio.
+    askAbove: handAskAbove(env.HAND_FINDER_ASK_ABOVE),
   });
   // Looked for after start-up painting, then now and again for what was painted since.
   if (options.shippedArt) void Promise.resolve(buildingPainter.job).then(() => walkPainter.job).then(() => handFinder.start());

@@ -227,6 +227,20 @@ A wished weapon shows its family's picture in the hand until its own picture
 is painted, and sends the family picture as its first reference when it is
 painted (`heldArts` in `packages/shared/src/held.ts`).
 
+Finding hands costs one paid look by the judge model per frame (12 for a
+walk), so the hand finder never pays twice for the same picture
+(`packages/server/src/hand-finder/recall.ts`):
+
+- A picture is known by its file's bytes, not its file name. When an earlier
+  version is put back, the shipped picture is switched on again, or two ways
+  swap strips, the picture gets back the hands already found in it, for free.
+  Points a picture had before it was replaced are kept in an archive (the
+  newest 4,000) for this.
+- A search bigger than `HAND_FINDER_ASK_ABOVE` looks (default 48, one
+  walker's four walks; `off` never asks) waits for the Owner's go. Art
+  Studio's "Finding hands" line shows how many looks it takes and a
+  **Find them** button. Smaller searches run on their own, every few minutes.
+
 ## 9. Skill Pictures
 
 Skills show painted pictures too (`packages/shared/src/skill-art.ts`, anchors

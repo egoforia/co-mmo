@@ -49,22 +49,23 @@ export function lastChanges(log: string): Record<string, number> {
 
 /**
  * Every picture painted here (`painted` entries marked `redone`) whose shipped
- * picture changed after it was painted, oldest first.
+ * picture changed after it was painted, oldest first; not those the Owner kept
+ * on purpose (`kept`, kept-older.ts) unless the shipped one changed again since.
  */
-export function olderRepaints(shipped: ArtManifest, painted: ArtManifest, changed: Record<string, number>): OlderRepaint[] {
+export function olderRepaints(shipped: ArtManifest, painted: ArtManifest, changed: Record<string, number>, kept: Record<string, number> = {}): OlderRepaint[] {
   const older: OlderRepaint[] = [];
   for (const [id, entry] of Object.entries(painted)) {
     const file = shipped[id]?.file.split('?')[0]!.replace(/^\//, '');
     const shippedAt = file ? changed[file] : undefined;
-    if (!entry.redone || !shippedAt || shippedAt <= entry.redone) continue;
+    if (!entry.redone || !shippedAt || shippedAt <= entry.redone || shippedAt <= (kept[id] ?? 0)) continue;
     older.push({ id, ...(entry.kind ? { kind: entry.kind } : {}), paintedAt: entry.redone, shippedAt });
   }
   return older.sort((a, b) => a.paintedAt - b.paintedAt || a.id.localeCompare(b.id));
 }
 
 /** Flags the Studio's cards whose picture is older than the shipped one, and gives back every such picture (olderRepaints). */
-export function flagOlder(items: ArtItem[], shipped: ArtManifest, painted: ArtManifest, changed: Record<string, number> = {}): OlderRepaint[] {
-  const older = olderRepaints(shipped, painted, changed);
+export function flagOlder(items: ArtItem[], shipped: ArtManifest, painted: ArtManifest, changed: Record<string, number> = {}, kept: Record<string, number> = {}): OlderRepaint[] {
+  const older = olderRepaints(shipped, painted, changed, kept);
   const ids = new Set(older.map((o) => o.id));
   for (const item of items) if (ids.has(item.id) && item.shippedBack) item.shippedNewer = true;
   return older;

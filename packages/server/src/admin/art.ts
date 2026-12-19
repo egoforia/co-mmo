@@ -161,6 +161,7 @@ export async function adminArt(call: AdminCall): Promise<boolean> {
         await ctx.art.restore(String(body?.asset ?? ''), String(body?.version ?? ''), typeof body?.picked === 'string' ? body.picked : undefined);
         return json(res, 200, { ok: true }), true;
       }
+      if (route === 'art/keep-older' && method === 'POST') return json(res, 200, { ok: true, kept: await ctx.art.keepOlder(Array.isArray(body?.older) ? (body.older as { id: string; shippedAt: number }[]) : []) }), true;
       if (route === 'art/restore-walk' && method === 'POST') {
         await ctx.art.restoreWalk(String(body?.walker ?? ''), String(body?.direction ?? ''), String(body?.version ?? ''), typeof body?.paintedAt === 'number' ? body.paintedAt : undefined);
         return json(res, 200, { ok: true }), true;

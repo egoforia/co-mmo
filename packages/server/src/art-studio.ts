@@ -60,6 +60,7 @@ import type { BudgetState } from './budget.ts';
 import { fitNormalMap, normalMapId } from './normal-painter.ts';
 import { watched } from './paint-queue.ts';
 import { flagOlder, pickedIsStale, repaintEntry, restoreTarget, WALK_NOT_BACK } from './art-studio/older-repaints.ts';
+import { KeptOlder } from './art-studio/kept-older.ts';
 import type { PaintRequest } from './paint-requests.ts';
 import type { ArtUse } from './settings.ts';
 import type { SoundItem } from './sound-maker.ts';
@@ -102,6 +103,9 @@ export class ArtStudio {
   readonly groundWords: GroundWordsChoice;
   /** Every ground, water and floor painted here, with the Owner's verdicts (art-studio/try-log.ts). */ readonly tries: TryLog;
   private catalogPromise: Promise<NonNullable<ArtStudio['cachedCatalog']>> | null = null;
+  private readonly keptOlder: KeptOlder;
+  /** "Keep mine": pictures older than the shipped ones, kept on purpose and no longer flagged (art-studio/kept-older.ts). */
+  keepOlder = async (older: readonly Pick<OlderRepaint, 'id' | 'shippedAt'>[]): Promise<number> => ((n) => (this.invalidateOverview(), n))(await this.keptOlder.keep(older));
 
   constructor(private readonly options: ArtStudioOptions) {
     const origOnPainted = options.onPainted;
@@ -115,15 +119,8 @@ export class ArtStudio {
     this.groundWords = new GroundWordsChoice(options.store.kept, options.artDir, this.catalog, options.readArt);
     this.tries = new TryLog(options.store.kept, options.artDir, { shown: async (a) => shownWith(await this.groundCheck(a), await this.catalog.recipeOf(a)), versions: (a) => this.history.versions(a), url: (a) => this.catalog.pictureFile(a), restore: (a, v) => this.restore(a, v) });
     this.references = new ReferenceChoice(options.store.kept, options.artDir, () => options.lands?.() ?? [], (id) => this.catalog.kitAsset(id), (refs) => referenceInfos(refs, options, this.catalog));
-    this.director = new ArtDirector({
-      artDir: options.artDir,
-      kept: options.store.kept,
-      anchorDir: options.anchorDir,
-      ai: options.ai,
-      budget: options.budget,
-      catalog: this.catalog,
-      readArt: options.readArt,
-    });
+    this.director = new ArtDirector({ artDir: options.artDir, kept: options.store.kept, anchorDir: options.anchorDir, ai: options.ai, budget: options.budget, catalog: this.catalog, readArt: options.readArt });
+    this.keptOlder = new KeptOlder(options.store.kept, options.artDir);
   }
 
   private get redoneDir(): string { return resolve(this.options.artDir, 'redone'); }
@@ -149,7 +146,7 @@ export class ArtStudio {
     const shipped = await this.options.shipped();
     const painted: ArtManifest = { ...(await this.options.wishes.kitManifest()), ...this.options.buildings.manifest(), ...this.options.walks.manifest() };
     const items = await this.catalog.items(shipped, painted);
-    const olderRepaints = flagOlder(items, shipped, { ...painted, ...(await this.options.walks.standingManifest()), ...this.redone }, await this.options.shippedChanged?.());
+    const olderRepaints = flagOlder(items, shipped, { ...painted, ...(await this.options.walks.standingManifest()), ...this.redone }, await this.options.shippedChanged?.(), await this.keptOlder.all());
     return {
       imageModel,
       videoModel,

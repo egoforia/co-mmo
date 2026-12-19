@@ -1,5 +1,5 @@
 import { BUILDING_STYLES, buildingKit, landmarkAt, type Building, type RegionMap, type TilePoint } from '@co-mmo/shared';
-import type { KitHouses } from './assets/building-kit/kit-houses.ts';
+import type { HouseSource } from './assets/building-pieces/house-source.ts';
 import type { World } from './world.ts';
 
 // The Art tab's Buildings page: every building in the world, how it stands
@@ -42,7 +42,7 @@ export interface BuildingView {
 }
 
 /** Every building in every land, for the Buildings page. */
-export async function buildingsOverview(world: World, houses: KitHouses | undefined): Promise<BuildingView[]> {
+export async function buildingsOverview(world: World, houses: HouseSource | undefined): Promise<BuildingView[]> {
   const out: BuildingView[] = [];
   for (const region of world.regions.values()) {
     const { map, def } = region;

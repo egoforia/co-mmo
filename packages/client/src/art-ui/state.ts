@@ -231,6 +231,7 @@ export const SUBTABS = [
   ['biomes', 'Biomes'],
   ['looks', 'Building looks'],
   ['buildings', 'Buildings'],
+  ['pieces', 'Building pieces'],
   ['hud-fx', 'HUD & FX'],
   ['sounds', 'Sounds'],
   ['map-editor', 'Map editor'],

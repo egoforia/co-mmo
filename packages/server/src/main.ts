@@ -92,6 +92,7 @@ const app = createApp({
   shippedArt: resolve(repoRoot, 'packages/client/public/art/manifest.json'),
   shippedSounds: resolve(repoRoot, 'packages/client/public/sounds/manifest.json'),
   kitSheets: resolve(repoRoot, 'assets/kit-sheets'),
+  buildingPieces: resolve(repoRoot, 'assets/building-pieces'),
   wishes: {
     anchorDir: resolve(repoRoot, 'assets/anchors'),
     artDir: resolve(process.env.ART_DIR ?? resolve(dirname(dataFile), 'art')),

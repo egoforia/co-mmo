@@ -519,6 +519,20 @@ in a worker the first time `GET /api/kit-houses` asks (any signed-in
 player, for the isometric camera), keeps it in the art folder and draws it again when
 its look is painted again. The game's collision is still its wall tiles.
 
+**Building pieces.** Houses are on their way to shipping as reusable 2D
+pieces (the Owner's choice of 2026-12-19). The piece baker
+(`server/src/assets/building-pieces/`, `npm run bake-pieces`) draws every
+kit house of a look in 3D, only while art is made, cuts each view into the
+cells of a bay grid (a bay across, a bay deep, a storey high; `cut.ts`) and
+keeps each different piece once (`bake.ts`). A look ships in
+`assets/building-pieces/<look>/` as `pieces.json` (shared
+`buildingPieces.LookPieces`: the pieces, and per house which piece stands
+where in each view) and three sheets (colour, normal, glow; `sheet.ts`).
+`composeView` puts a view back together in plain 2D by adding the pieces'
+covered colour, so the cells' shared edges leave no seam. `PieceLibrary`
+reads the looks and serves their files at `/building-pieces/`; the Art
+Studio's Building pieces page shows them.
+
 ## Client modules
 
 `main.ts` (sign-in and boot), `net.ts` + `api.ts` (server talk),

@@ -11,6 +11,7 @@
     "game-art": "tsx src/tools/build-game-art.ts",
     "building-art": "tsx src/tools/paint-buildings.ts",
     "surfaces": "tsx src/tools/surface-report.ts",
+    "bake-pieces": "tsx src/tools/bake-pieces.ts",
     "atmosphere-art": "tsx src/tools/paint-atmosphere.ts",
     "region-server": "tsx src/region-main.ts"
   },

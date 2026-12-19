@@ -734,6 +734,16 @@ export const SHOTS: Shot[] = [
     mustSee: ['pictures load (no broken image icons)', 'buttons and labels are readable', 'workspaces along the top, assets docked left, the Inspector right, the painting strip along the bottom'],
   },
   {
+    name: 'art-studio-building-pieces',
+    about: "The AI Art Studio's Building pieces page: each look's houses cut into reusable flat pieces, with the sheet they are built from.",
+    page: '/art-studio.html#art/pieces',
+    ready: '.piece-sheet',
+    open: async (page) => {
+      await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.piece-sheet')].every((i) => i.complete && i.naturalWidth > 0));
+    },
+    mustSee: ['a card per look with its name and a line saying how many places its pieces fill', 'each card shows a sheet of wall, roof, post and floor pieces on a dark background, none broken'],
+  },
+  {
     name: 'art-studio-picked',
     about: 'The AI Art Studio with a set piece picked in the asset browser.',
     page: '/art-studio.html',

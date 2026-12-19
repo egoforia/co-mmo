@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TILE_PIXELS, Tile } from '@co-mmo/shared';
 import { DIAMOND_BLEED, DIAMOND_PAD, biomeLook } from '../textures.ts';
+import { reliefFrom } from '../normal-maps.ts';
 import { PROJECTION } from '../projection.ts';
 import { groundSpan } from '../ground-cells.ts';
 import { diamondLayer } from './walls.ts';
@@ -17,7 +18,11 @@ import { diamondLayer } from './walls.ts';
 // tile and repeat only every few tiles. Its pieces sit in one small grid
 // texture, swayed as one picture and painted again a few times a second, one
 // timer for every water picture; it holds still for players who ask for less
-// motion, in automated browsers and while the page is hidden.
+// motion, in automated browsers and while the page is hidden. The light's map
+// is worked out from the same pieces running on to fill their slots, as the
+// ground's is (registerDiamondTileset), so a water tile's edge never reads as
+// an outline: worked out from the cut diamonds, each tile rounded off like a
+// pillow, and lanterns at night lit every tile's rim apart.
 
 const T = TILE_PIXELS;
 
@@ -33,6 +38,11 @@ const BEND = 2.5;
 const STEPS_A_SECOND = 12;
 
 const wrap = (n: number, span: number) => ((n % span) + span) % span;
+
+/** How far a diamond `size` must run past its square's edges to fill its whole slot, corners too (as registerDiamondTileset fills its stand-in). */
+export function slotFill(size: { width: number; height: number }): number {
+  return Math.ceil(T / 2 + DIAMOND_PAD * T * (1 / size.width + 1 / size.height)) + 2;
+}
 
 /**
  * The rows of a chunk with only its water, its top-left tile at world (wx, wy):
@@ -84,9 +94,14 @@ class WaterMotion {
     const canvas = document.createElement('canvas');
     canvas.width = span * (size.width + DIAMOND_PAD * 2);
     canvas.height = span * (size.height + DIAMOND_PAD * 2);
-    const texture = this.scene.textures.addCanvas(grid, canvas)!;
     const water = { grid, art, biome, span, ...size };
-    this.paint(texture, water, undefined);
+    const shape = document.createElement('canvas');
+    [shape.width, shape.height] = [canvas.width, canvas.height];
+    this.paint(shape, water, undefined, slotFill(size));
+    this.paint(canvas, water, undefined);
+    // Before the texture is added, so its map is worked out from the filled slots.
+    reliefFrom(canvas, shape);
+    this.scene.textures.addCanvas(grid, canvas);
     if (!this.still) this.moving.set(grid, water);
     return grid;
   }
@@ -100,18 +115,19 @@ class WaterMotion {
         this.moving.delete(key);
         continue;
       }
-      this.paint(texture, w, seconds);
+      this.paint(texture.getSourceImage() as HTMLCanvasElement, w, seconds);
+      texture.refresh();
     }
   }
 
   /**
-   * Paints every piece of the grid again: the whole water picture swayed to
-   * where it is at `seconds` (or held flat), then cut into its tiles' diamonds.
+   * Paints every piece of the grid `out` again: the whole water picture swayed
+   * to where it is at `seconds` (or held flat), then cut into its tiles'
+   * diamonds, each running `grow` pixels past its edges.
    */
-  private paint(texture: Phaser.Textures.CanvasTexture, w: Water, seconds: number | undefined): void {
+  private paint(out: HTMLCanvasElement, w: Water, seconds: number | undefined, grow = DIAMOND_BLEED): void {
     const source = this.scene.textures.get(w.art).getSourceImage() as CanvasImageSource;
     const side = w.span * T;
-    const grow = DIAMOND_BLEED;
     const margin = Math.ceil(BEND) + 1;
     const edge = grow + margin + 2;
     const bend = (at: number, across = false) => (seconds === undefined ? 0 : bendAt(wrap(at, T), seconds, w.biome, across));
@@ -135,7 +151,7 @@ class WaterMotion {
     this.slot.width = dw + DIAMOND_PAD * 2;
     this.slot.height = dh + DIAMOND_PAD * 2;
     const sctx = this.slot.getContext('2d')!;
-    const ctx = (texture.getSourceImage() as HTMLCanvasElement).getContext('2d')!;
+    const ctx = out.getContext('2d')!;
     ctx.clearRect(0, 0, w.span * this.slot.width, w.span * this.slot.height);
     for (let j = 0; j < w.span; j++) {
       for (let i = 0; i < w.span; i++) {
@@ -146,7 +162,6 @@ class WaterMotion {
         ctx.drawImage(this.slot, i * this.slot.width, j * this.slot.height);
       }
     }
-    texture.refresh();
   }
 }
 

@@ -75,7 +75,7 @@ export function bearer(req: IncomingMessage): string {
 export type Authenticate = (req: IncomingMessage) => Account | undefined;
 
 /** Serves a file under `root` for a URL path; unknown paths get the app shell, so invite links work. */
-export async function serveStatic(root: string, urlPath: string, res: ServerResponse): Promise<void> {
+export async function serveStatic(root: string, urlPath: string, res: ServerResponse, req?: IncomingMessage): Promise<void> {
   const safe = normalize(decodeURIComponent(urlPath)).replace(/^(\.\.[/\\])+/, '');
   let file = join(root, safe);
   if (!file.startsWith(root)) return json(res, 403, { error: 'forbidden' });
@@ -84,16 +84,32 @@ export async function serveStatic(root: string, urlPath: string, res: ServerResp
   } catch {
     file = join(root, 'index.html');
   }
-  return serveFile(file, res);
+  return serveFile(file, res, req);
 }
 
-/** Streams one file with its content type, or answers 404. */
-export async function serveFile(file: string, res: ServerResponse): Promise<void> {
+/** How long a browser keeps a file asked for by its version (`?v=`): a new version is a new URL. */
+export const VERSIONED_CACHE = 'public, max-age=31536000, immutable';
+
+/**
+ * Streams one file with its content type, or answers 404. A file asked for
+ * with `?v=` is kept by the browser for good; any other is asked about again
+ * each time, and answered "not modified" when the browser's copy is current.
+ */
+export async function serveFile(file: string, res: ServerResponse, req?: IncomingMessage): Promise<void> {
+  let info: Awaited<ReturnType<typeof stat>>;
   try {
-    await stat(file);
+    info = await stat(file);
   } catch {
     return json(res, 404, { error: 'not_found' });
   }
-  res.writeHead(200, { 'content-type': MIME[extname(file)] ?? 'application/octet-stream' });
+  const etag = `W/"${info.size.toString(16)}-${Math.floor(info.mtimeMs).toString(16)}"`;
+  const versioned = /[?&]v=/.test(req?.url ?? '');
+  const headers = { 'content-type': MIME[extname(file)] ?? 'application/octet-stream', etag, 'last-modified': info.mtime.toUTCString(), 'cache-control': versioned ? VERSIONED_CACHE : 'no-cache' };
+  if (req?.headers['if-none-match'] === etag) {
+    res.writeHead(304, headers);
+    res.end();
+    return;
+  }
+  res.writeHead(200, { ...headers, 'content-length': info.size });
   createReadStream(file).pipe(res);
 }

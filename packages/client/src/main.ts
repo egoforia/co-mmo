@@ -191,7 +191,7 @@ function play(token: string): void {
   // Shipped art wins over painted art, except what the Owner had painted again in God's View.
   // Scenery that moves, read with the pictures so the first land stood already knows (scenery-motion.ts).
   const motions = fetch('/api/art-motion').then((r) => (r.ok ? r.json() : {}), () => ({})).then((m: Record<string, SceneryMotion[]>) => setSceneryMotions(m));
-  const allArt = (): Promise<ArtManifest> => Promise.all([manifest('/api/art'), manifest('/art/manifest.json'), motions]).then(([painted, shipped]) => ({
+  const allArt = (): Promise<ArtManifest> => Promise.all([manifest('/api/art'), manifest('/api/art-shipped').then((m) => (Object.keys(m).length ? m : manifest('/art/manifest.json'))), motions]).then(([painted, shipped]) => ({
     ...painted,
     ...shipped,
     ...Object.fromEntries(Object.entries(painted).filter(([, e]) => e.redone)),

@@ -69,14 +69,20 @@ Read the matching skill or guide before making changes:
   surfaces and furniture in `BUILDING_STYLES` (`packages/shared/src/buildings.ts`),
   scenery in the biome kit (`packages/server/src/assets/kit.ts`). Everyone plays
   in diamond isometric projection (`ISOMETRIC` in `packages/client/src/projection.ts`),
-  where buildings never use flat 2D exterior pictures; they stand as 3D kit houses or
-  open cutaways with tall vertical walls, while open outdoor terraces (`storey.open`)
+  where a building is never one free-standing 2D picture: it stands as a kit house put
+  together from its look's reusable 2D pieces (`docs/buildings-and-walls.md`, Houses from
+  2D pieces) or as an open cutaway with tall vertical walls, while open outdoor terraces (`storey.open`)
   frame exposed rims with low `WALL_RISE` parapets and vertical cliff skirts in the
   biome's above-ground masonry texture (`docs/buildings-and-walls.md`). The wish guard refuses drawing code.
 - One exception, the building kit (`packages/shared/src/building-kit/`, the
   Owner's choice on 2026-10-18): code builds house shapes from plain data,
-  the image model paints every surface they show as flat textures, and a
-  building is shown only when its shape and picture checks pass. Buildings may be
+  the image model paints every surface they show, and a building is shown
+  only when its shape and picture checks pass. The game ships 2D only (the
+  Owner's choice on 2026-12-19): the piece baker cuts every kit house into a
+  look's reusable pieces (`assets/building-pieces/<look>/`), the Owner paints a
+  look over them, and the 3D kit is loaded only while baking or when the
+  Owner's "3D kit houses" switch is on. After any kit shape change run
+  `npm run bake-pieces`; the client bundle must never carry the 3D kit. Buildings may be
   mirrored; characters and anything that walks never are. Wall and floor textures
   are 100% full-bleed and seamless (never on magenta/transparent backgrounds).
   Building and wall guidelines are in `docs/buildings-and-walls.md`.

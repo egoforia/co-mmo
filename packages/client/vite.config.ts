@@ -46,6 +46,7 @@ export default defineConfig({
     proxy: {
       '/api': { target: server, changeOrigin: true, configure: whileDown },
       '/wished-art': { target: server, changeOrigin: true, configure: whileDown },
+      '/building-pieces': { target: server, changeOrigin: true, configure: whileDown },
       '/ws': { target: server.replace(/^http/, 'ws'), ws: true },
     },
   },

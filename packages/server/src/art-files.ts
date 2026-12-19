@@ -30,6 +30,7 @@ const ROUTES: ArtRoute[] = [
   { pattern: /^\/wished-art\/references\/([\w-]+)\.png$/, file: (m) => ['references', `${m[1]}.png`] },
   { pattern: /^\/wished-art\/kit-houses\/([\w-]+)\/([\w-]+\.png)$/, file: (m) => ['kit-houses', m[1]!, m[2]!] },
   { pattern: /^\/wished-art\/piece-houses\/([\w-]+)\/([\w-]+\.png)$/, file: (m) => ['piece-houses', m[1]!, m[2]!] },
+  { pattern: /^\/wished-art\/piece-paintings\/([\w-]+)\/([\w-]+\.png)$/, file: (m) => ['piece-paintings', m[1]!, m[2]!] },
 ];
 
 /** The file in `artDir` a /wished-art/ URL path names, or undefined when it names none. */

@@ -4,6 +4,7 @@
 // (new kit buildings from the world editor included), and holds the
 // "3D kit houses" switch.
 
+import { handlePaintClick, loadPaintings, paintSection } from './piece-paint.ts';
 import { artState, esc } from './state.ts';
 
 /** One look's pieces as the server lists them (server/src/assets/building-pieces/library.ts). */
@@ -16,6 +17,7 @@ export interface LookPiecesView {
   houses: string[];
   missing: number;
   own: boolean;
+  paint: { house: string; views: string[]; fresh: number }[];
 }
 
 interface PiecesState {
@@ -33,6 +35,7 @@ export const piecesLoaded = (): boolean => state !== undefined;
 /** Every look's pieces, loaded when the page is opened. */
 export async function loadPieces(): Promise<void> {
   state = await artState.ctx.api<PiecesState>('art/pieces');
+  await loadPaintings(state.looks.filter((l) => l.paint.length).map((l) => l.look));
 }
 
 /** The Building pieces page, as HTML. */
@@ -54,12 +57,14 @@ function lookHtml(l: LookPiecesView): string {
     <div class="building piece-look">
       <h3>${esc(l.name)}</h3>
       <p class="note">${counts}${missing} <button data-pieces-bake="${esc(l.look)}"${state?.baking ? ' disabled' : ''}>${baking ? 'Baking…' : 'Bake'}</button></p>
+      ${paintSection(l.look, l.paint)}
       ${l.sheet ? `<a href="${esc(l.sheet)}" target="_blank" rel="noopener"><img class="piece-sheet" src="${esc(l.sheet)}" alt="Every piece of ${esc(l.name)}" loading="lazy"></a>` : ''}
     </div>`;
 }
 
 /** The page's buttons: Bake and the 3D kit switch; false when the click was not one of them. */
 export function handlePiecesClick(t: HTMLButtonElement): boolean {
+  if (handlePaintClick(t)) return true;
   const { piecesBake: look, piecesKit3d: kit3d } = t.dataset;
   if (look) {
     if (state) state.baking = look;

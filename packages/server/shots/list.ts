@@ -739,9 +739,13 @@ export const SHOTS: Shot[] = [
     page: '/art-studio.html#art/pieces',
     ready: '.piece-sheet',
     open: async (page) => {
+      // The sheets load lazily and the paint lists push the last ones off screen: bring each into view once.
+      for (const sheet of await page.locator('.piece-sheet').all()) await sheet.scrollIntoViewIfNeeded();
       await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.piece-sheet')].every((i) => i.complete && i.naturalWidth > 0));
+      await page.evaluate(() => document.querySelector('.piece-sheet')?.closest('section, .panel, main')?.scrollTo(0, 0));
+      await page.evaluate(() => window.scrollTo(0, 0));
     },
-    mustSee: ['a card per look with its name and a line saying how many places its pieces fill', 'each card shows a sheet of wall, roof, post and floor pieces on a dark background, none broken'],
+    mustSee: ['a card per look with its name and a line saying how many places its pieces fill', 'each card shows a sheet of wall, roof, post and floor pieces on a dark background, none broken', 'cards of baked looks list the houses to paint in order, each with a Paint button per view'],
   },
   {
     name: 'art-studio-picked',

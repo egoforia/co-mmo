@@ -49,7 +49,7 @@ export class PieceHouses {
   async info(house: KitHouse, building: number): Promise<KitHouseInfo | undefined> {
     const look = await this.options.pieces.look(house.look);
     if (!look?.houses[house.key]) return undefined;
-    const made = madeFrom(look);
+    const made = `${madeFrom(look)}:${(await this.options.pieces.made(house.look)) ?? ''}`;
     let kept = this.kept.get(house.key);
     if (!kept) this.kept.set(house.key, (kept = this.read(house.key)));
     let now = await kept;

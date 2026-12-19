@@ -189,6 +189,8 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload(): void {
+    // The loading screen counts the pictures as they arrive (loading-screen.ts).
+    this.load.on(Phaser.Loader.Events.PROGRESS, () => this.options.loading?.(this.load.totalComplete, this.load.totalToLoad));
     for (const [id, entry] of Object.entries(this.options.art)) {
       if (this.textures.exists(id)) continue;
       // A walk strip, or filmed scenery (scenery-motion.ts), is one cycle's frames, side by side.
@@ -363,6 +365,7 @@ export class WorldScene extends Phaser.Scene {
       this.atmosphere?.destroy();
       this.atmosphere = undefined;
     });
+    this.options.ready?.();
   }
 
   /**

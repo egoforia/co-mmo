@@ -89,7 +89,6 @@ import {
 import { entitiesPage, handleEntityFilterClick, holdable, peoplePage, redrawHands } from './art-ui/walkers.ts';
 import { lightPreviews } from './light-preview.ts';
 import { workedOutNormalMap } from './normal-preview.ts';
-
 /** The Building pieces page, loaded the first time it is opened: most visits never open it. */
 let piecesUi: typeof import('./art-ui/pieces.ts') | undefined;
 const loadPiecesUi = async () => (piecesUi ??= await import('./art-ui/pieces.ts'));

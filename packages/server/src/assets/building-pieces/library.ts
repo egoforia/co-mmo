@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { buildingKit, buildingPieces } from '@co-mmo/shared';
 import { json, serveFile } from '../../http.ts';
 import { decodeSheet, type Sheet } from './compose.ts';
+import { EXTRA_FILES, type LookExtras } from './extras.ts';
 import { paintOrder, type HouseToPaint } from './paint-look.ts';
 
 type LookPieces = buildingPieces.LookPieces;
@@ -50,6 +51,7 @@ export interface Found {
 export class PieceLibrary {
   private readonly found = new Map<string, Promise<Found | undefined>>();
   private readonly sheets = new Map<string, Promise<Sheet | undefined>>();
+  private readonly extraSets = new Map<string, Promise<{ index: LookExtras; sheet: Sheet } | undefined>>();
 
   constructor(private readonly options: PieceLibraryOptions) {}
 
@@ -62,6 +64,22 @@ export class PieceLibrary {
   forget(look: string): void {
     this.found.delete(look);
     for (const map of ['colour', 'normal', 'glow']) this.sheets.delete(`${look}/${map}`);
+    this.extraSets.delete(look);
+  }
+
+  /** A painted look's rooftop extras and their sheet, read once and kept; undefined when it has none. */
+  extras(look: string): Promise<{ index: LookExtras; sheet: Sheet } | undefined> {
+    let known = this.extraSets.get(look);
+    if (!known) {
+      known = this.find(look).then(async (f) => {
+        if (!f) return undefined;
+        const index = await readFile(join(f.dir, EXTRA_FILES.index), 'utf8').then((t) => JSON.parse(t) as LookExtras, () => undefined);
+        const sheet = index && (await decodeSheet(join(f.dir, EXTRA_FILES.colour)));
+        return index && sheet ? { index, sheet } : undefined;
+      });
+      this.extraSets.set(look, known);
+    }
+    return known;
   }
 
   /** One of a look's three sheets decoded to straight RGBA, read once and kept. */

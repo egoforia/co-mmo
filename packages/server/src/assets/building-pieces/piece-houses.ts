@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { buildingPieces, type buildingKit } from '@co-mmo/shared';
 import { composeView } from './compose.ts';
+import { drawExtras, rooftopZone, withRoom } from './extras.ts';
 import type { PieceLibrary } from './library.ts';
 
 type KitHouse = buildingKit.KitHouse;
@@ -82,16 +83,23 @@ export class PieceHouses {
 
   /** Composes and saves every view's three pictures of one house. */
   private async compose(house: KitHouse, look: LookPieces, made: string): Promise<Kept | undefined> {
-    const layout = look.houses[house.key]!;
+    const extras = await this.options.pieces.extras(house.look);
+    // A look with rooftop extras gets room above every house for them.
+    const layout = extras ? withRoom(look.houses[house.key]!, extras.index.room) : look.houses[house.key]!;
     const dir = join(this.options.dir, house.key);
     await mkdir(dir, { recursive: true });
     const { width, height } = layout.frame;
+    let zone: Int32Array | undefined;
     for (const [suffix, map] of MAPS) {
       const sheet = await this.options.pieces.sheet(house.look, map);
       if (!sheet) return undefined;
       for (const view of Object.keys(layout.views)) {
         await new Promise((r) => setImmediate(r));
         const px = composeView(look, layout, view, sheet);
+        if (extras && view === 'outside' && map !== 'glow') {
+          if (map === 'colour') zone = rooftopZone(look, layout, view, px, sheet);
+          if (zone) drawExtras(px, layout, view, extras.index, extras.sheet, map, zone);
+        }
         await sharp(Buffer.from(px), { raw: { width, height, channels: 4 } }).png().toFile(join(dir, `${view}${suffix}.png`));
       }
     }

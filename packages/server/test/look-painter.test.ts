@@ -9,6 +9,8 @@ import type { Budget } from '../src/budget.ts';
 import { PieceLibrary } from '../src/assets/building-pieces/library.ts';
 import { LookPainter } from '../src/assets/building-pieces/look-painter.ts';
 import { checkPainting, paintOrder } from '../src/assets/building-pieces/paint-look.ts';
+import { PieceHouses } from '../src/assets/building-pieces/piece-houses.ts';
+import { ROOM } from '../src/assets/building-pieces/extras.ts';
 
 // Painting a look over its pieces with a stand-in image model that "paints"
 // by darkening the guide it is sent (a test pattern, never game art).
@@ -17,7 +19,7 @@ const SHIPPED = resolve(import.meta.dirname, '../../../assets/building-pieces');
 const LOOK = 'zephyr-marble';
 
 /** A stand-in model: the guide back, darker inside the house, at another size, with `right` brightening walls on the right half. */
-function standIn(right = 1): ImageProvider & { asked: ImageRequest[] } {
+function standIn(right = 1, extras = false): ImageProvider & { asked: ImageRequest[] } {
   const asked: ImageRequest[] = [];
   return {
     id: 'stand-in',
@@ -33,10 +35,25 @@ function standIn(right = 1): ImageProvider & { asked: ImageRequest[] } {
         const k = (i / 4) % info.width > info.width / 2 ? right : 1;
         for (let c = 0; c < 3; c++) data[i + c] = Math.min(255, Math.round(data[i + c]! * 0.8 * k));
       }
+      if (extras) paintExtras(data, info.width, info.height);
       const png = await sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).resize(Math.round(info.width * 1.3), Math.round(info.height * 1.3)).png().toBuffer();
       return { mimeType: 'image/png', data: png };
     },
   };
+}
+
+/** Paints a small grey "extra" just above each high point of the roof line in a guide. */
+function paintExtras(data: Buffer, W: number, H: number): void {
+  const tops = Array.from({ length: W }, (_, x) => {
+    let y = 0;
+    while (y < H && data[(y * W + x) * 4]! > 200 && data[(y * W + x) * 4 + 1]! < 60) y++;
+    return y;
+  });
+  for (let x = 0; x < W; x++) {
+    const near = Math.min(...tops.slice(Math.max(0, x - 40), x + 41));
+    if (tops[x]! >= H || tops[x]! > near + 4) continue;
+    for (let y = Math.max(0, tops[x]! - 30); y < tops[x]!; y++) data.set([90, 90, 100], (y * W + x) * 4);
+  }
 }
 
 async function painterWith(provider: ImageProvider) {
@@ -105,4 +122,30 @@ describe('painting a look over its pieces', () => {
     expect(checkPainting(guide, guide, flat).problems).toEqual([]);
     expect(checkPainting(cold, guide, flat).problems.join(' ')).toMatch(/much colder than the layout/);
   });
+
+  it('keeps rooftop extras painted in the band, on the roof pieces they stand on', async () => {
+    const { painter, pieces, art } = await painterWith(standIn(1, true));
+    const ask = await painter.ask(LOOK, undefined, 'outside');
+    expect(ask.prompt).toMatch(/highest points of the roof/);
+    const kept = await painter.paint(LOOK, ask.house, 'outside', '', ask.fingerprint);
+    expect(kept.report.problems).toEqual([]);
+    expect(kept.report.extras).toBeGreaterThan(100);
+    await painter.use(LOOK, [kept.id]);
+    const extras = (await pieces.extras(LOOK))!;
+    expect(Object.keys(extras.index.extras).length).toBeGreaterThan(0);
+
+    const look = (await pieces.look(LOOK))!;
+    const base = look.houses[ask.house]!.frame;
+    const houses = new PieceHouses({ dir: join(art, 'piece-houses'), url: '/piece-houses', pieces });
+    const info = await houses.info({ key: ask.house, look: LOOK } as never, 0);
+    expect(info?.frame?.height).toBe(base.height + ROOM);
+    const outside = await sharp(join(art, 'piece-houses', ask.house, 'outside.png')).raw().toBuffer({ resolveWithObject: true });
+    let grey = 0;
+    for (let i = 0; i < outside.data.length; i += 4) if (outside.data[i + 3] && outside.data[i] === 90 && outside.data[i + 2] === 100) grey++;
+    expect(grey).toBeGreaterThan(100);
+
+    // Nothing chosen takes the extras away too.
+    await painter.use(LOOK, []);
+    expect(await pieces.extras(LOOK)).toBeUndefined();
+  }, 60_000);
 });

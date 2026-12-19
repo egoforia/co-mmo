@@ -29,6 +29,9 @@ describe('pictures painted here that hide a newer shipped one', () => {
     expect(html).toMatch(/data-older="walks" data-walks="[^"]*bramble-ursine-walk-front-left[^"]*">Use the shipped walk</);
     expect(olderWalks(list)).toEqual([{ id: 'bramble-ursine-walk-front-left', walker: 'bramble-ursine', direction: 'front-left', paintedAt: 1 }]);
     expect(html).toContain('bramble-ursine-walk-front-left');
+    // "Keep mine" carries every listed picture with the shipped time the Owner saw.
+    const keep = /data-older="keep" data-keep="([^"]*)">Keep mine for all 2</.exec(html)?.[1];
+    expect(JSON.parse(keep!.replace(/&#34;/g, '"'))).toEqual([{ id: 'frostpeak-snow-hare', shippedAt: 2 }, { id: 'bramble-ursine-walk-front-left', shippedAt: 2 }]);
     expect(olderNoticeHtml({ id: 'animate' }, items, list)).toContain('older-notice');
     expect(olderNoticeHtml({ id: 'sound' }, items, list)).toBe('');
     expect(olderNoticeHtml({ id: 'paint' }, [item('a')], [])).toBe('');

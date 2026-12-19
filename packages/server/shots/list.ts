@@ -198,6 +198,23 @@ export const SHOTS: Shot[] = [
     mustSee: ['dark cool slate-teal water clearly set apart from the heath by colour and darkness, so the shore reads at a glance', 'long soft currents that run on from tile to tile, with no repeating dashes or faceted triangles', 'the player readable on the meadow beside it'],
   },
   {
+    name: 'sanctum-pond-night',
+    about: 'The same Sanctum shore at night, a lamp at the water\'s edge: the water lit as one sheet, as the ground is.',
+    region: 'sanctum',
+    hideUi: true,
+    hour: 23,
+    at: byWater,
+    // A lamp at the water's edge: its light is what picked out every tile's rim.
+    edits: (_map, spot) => [{ kind: 'light', at: [Math.floor(spot.x), Math.floor(spot.y)], color: '#ffd27a', radius: 4 }],
+    // The light's maps are worked out a few at a time after the page settles; wait for the water's.
+    open: (page) => page.waitForFunction(() => {
+      type Textures = { getTextureKeys(): string[]; get(key: string): { dataSource: unknown[] } };
+      const { textures } = (window as unknown as { game: { textures: Textures } }).game;
+      return textures.getTextureKeys().some((k) => k.startsWith('water-grid') && textures.get(k).dataSource.length > 0);
+    }, undefined, { timeout: 300_000, polling: 1000 }).then(() => undefined),
+    mustSee: ['the water reads as one surface running on from tile to tile', 'no tile outlines, bevels or pillowed rims on the water', 'the shore still set apart from the heath'],
+  },
+  {
     name: 'sanctum-night',
     about: 'The same spot at night: the moon, lamps and windows light the scene.',
     region: 'sanctum',

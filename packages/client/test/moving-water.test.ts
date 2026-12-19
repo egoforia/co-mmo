@@ -3,7 +3,7 @@ import { TILE_PIXELS, Tile } from '@co-mmo/shared';
 
 vi.mock('phaser', () => ({ default: {} }));
 
-const { bendAt, waveSeconds, waterRows } = await import('../src/world-scene/moving-water.ts');
+const { bendAt, slotFill, waveSeconds, waterRows } = await import('../src/world-scene/moving-water.ts');
 
 describe('moving water', () => {
   it('keeps only the water of a chunk, and nothing when it has none', () => {
@@ -33,5 +33,22 @@ describe('moving water', () => {
 
   it('comes back to where it started after a sway', () => {
     expect(bendAt(17, waveSeconds('sanctum') * 5, 'sanctum')).toBeCloseTo(bendAt(17, 0, 'sanctum'), 6);
+  });
+
+  it('runs the stand-in for the light far enough to fill every corner of its slot', () => {
+    // The slot's corners, DIAMOND_PAD (8) past the diamond's box, turned back into the square.
+    for (const [w, h] of [[160, 80], [128, 64]] as const) {
+      const fill = slotFill({ width: w, height: h });
+      const pad = 8;
+      for (const [sx, sy] of [[-pad, -pad], [w + pad, -pad], [-pad, h + pad], [w + pad, h + pad]] as const) {
+        const [x, y] = [sx - w / 2, sy];
+        const u = (x / (w / 2) + y / (h / 2)) * (TILE_PIXELS / 2);
+        const v = (y / (h / 2) - x / (w / 2)) * (TILE_PIXELS / 2);
+        for (const at of [u, v]) {
+          expect(at).toBeGreaterThanOrEqual(-fill);
+          expect(at).toBeLessThanOrEqual(TILE_PIXELS + fill);
+        }
+      }
+    }
   });
 });

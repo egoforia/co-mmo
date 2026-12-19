@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import type { ArtManifest } from '@co-mmo/shared';
 import { flagOlder, lastChanges, olderRepaints, pickedIsStale, shippedChanges } from '../src/art-studio/older-repaints.ts';
 import type { ArtItem } from '../src/art-studio/types.ts';
+import { KeptOlder } from '../src/art-studio/kept-older.ts';
+import { mkdtemp } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 
 const DAY = 86_400_000;
 const at = (date: string) => Date.parse(`${date}T12:00:00Z`);
@@ -26,6 +30,14 @@ describe('pictures painted here that are older than the shipped ones', () => {
 
   it('finds only repaints whose shipped picture changed after them', () => {
     expect(olderRepaints(shipped, painted, changed)).toEqual([{ id: 'hollow-mycelid', kind: 'monster', paintedAt: at('2026-11-05'), shippedAt: at('2026-12-01') }]);
+  });
+
+  it('stops flagging one the Owner kept, until the game ships a newer picture of it again', async () => {
+    expect(olderRepaints(shipped, painted, changed, { 'hollow-mycelid': at('2026-12-01') })).toEqual([]);
+    expect(olderRepaints(shipped, painted, { ...changed, 'art/hollow-mycelid.png': at('2026-12-20') }, { 'hollow-mycelid': at('2026-12-01') }).map((o) => o.id)).toEqual(['hollow-mycelid']);
+    const keeper = new KeptOlder(undefined, await mkdtemp(join(tmpdir(), 'co-mmo-kept-')));
+    expect(await keeper.keep([{ id: 'hollow-mycelid', shippedAt: at('2026-12-01') }, { id: '', shippedAt: 1 }])).toBe(1);
+    expect(await keeper.all()).toEqual({ 'hollow-mycelid': at('2026-12-01') });
   });
 
   it('flags none when git could not tell when the shipped pictures changed', () => {

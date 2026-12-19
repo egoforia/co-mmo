@@ -93,10 +93,20 @@ export function shadePictures(scene: Phaser.Scene): void {
     } else picture.close();
     if (!closed) pump();
   };
+  // A painted map needs no worker, so it is handed over at once rather than
+  // waiting behind the pictures being worked out (a kit house stood while
+  // they were showed unlit until its turn came).
+  const painted = (key: string): boolean => {
+    const map = `${key}-normal`;
+    if (!scene.textures.exists(key) || !scene.textures.exists(map)) return false;
+    setNormalMap(scene.textures.get(key), scene.textures.get(map).getSourceImage() as HTMLImageElement);
+    queue.delete(key);
+    return true;
+  };
   const onAdd = (key: string) => {
-    if (isPicture(key)) queue.add(key);
+    const picture = isPicture(key) ? key : key.endsWith('-normal') ? key.slice(0, -'-normal'.length) : undefined;
     // A painted map arriving after its picture replaces the worked-out one.
-    else if (key.endsWith('-normal')) queue.add(key.slice(0, -'-normal'.length));
+    if (picture && !painted(picture)) queue.add(picture);
     pump();
   };
   const offFit = onFitChange((asset) => {

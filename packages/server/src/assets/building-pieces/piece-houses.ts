@@ -64,6 +64,18 @@ export class PieceHouses {
     return { building, key: house.key, status: 'ready', views, frame: now.frame };
   }
 
+  /**
+   * Composes, one after another, every given house not yet kept, so the
+   * first player to see a house does not wait for it (and the server is not
+   * busy composing just as a player arrives).
+   */
+  async warm(houses: Iterable<KitHouse>): Promise<void> {
+    for (const house of houses) {
+      await this.info(house, 0).catch(() => undefined);
+      await new Promise((r) => setImmediate(r));
+    }
+  }
+
   private async read(key: string): Promise<Kept | undefined> {
     return readFile(join(this.options.dir, key, 'house.json'), 'utf8').then((t) => JSON.parse(t) as Kept, () => undefined);
   }
@@ -78,6 +90,7 @@ export class PieceHouses {
       const sheet = await this.options.pieces.sheet(house.look, map);
       if (!sheet) return undefined;
       for (const view of Object.keys(layout.views)) {
+        await new Promise((r) => setImmediate(r));
         const px = composeView(look, layout, view, sheet);
         await sharp(Buffer.from(px), { raw: { width, height, channels: 4 } }).png().toFile(join(dir, `${view}${suffix}.png`));
       }

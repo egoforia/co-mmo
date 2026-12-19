@@ -533,6 +533,18 @@ covered colour, so the cells' shared edges leave no seam. `PieceLibrary`
 reads the looks and serves their files at `/building-pieces/`; the Art
 Studio's Building pieces page shows them.
 
+The game stands every house from its pieces: `PieceHouses` (`piece-houses.ts`)
+puts each view's colour, normal and glow pictures together in 2D, keeps them
+in `<artDir>/piece-houses/` and answers `/api/kit-houses` like the kit did
+(`house-source.ts`). A shape with no pieces is drawn by the 3D kit only while
+the Owner's "3D kit houses" switch is on (`Settings.houses.kit3d`, off by
+default); its drawing code is imported only then. The Building pieces page
+bakes a look again on the Owner's word (`baker.ts`, in a worker), writing to
+`<artDir>/building-pieces/<look>/`, which wins over the shipped look. The
+browser never downloads the 3D kit: the editor's kit designer leaves shape
+checks to the server (`useKitShapeChecks`), and `scripts/bundle-budget.mjs`
+fails a build that carries it.
+
 ## Client modules
 
 `main.ts` (sign-in and boot), `net.ts` + `api.ts` (server talk),

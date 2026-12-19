@@ -58,6 +58,8 @@ export interface Settings {
   sky?: import('@co-mmo/shared').SkyConfig;
   /** Characters one account may have (God's View, Players tab; missing in older saves: DEFAULT_MAX_CHARACTERS). */
   characters?: { max: number };
+  /** How houses stand (Art Studio, Building pieces page; missing in older saves: from 2D pieces only, the 3D kit off). */
+  houses?: { kit3d: boolean };
   /** Slots in each account's shared stash (God's View, Players tab; missing in older saves: shared STASH_SLOTS). */
   stash?: { slots: number };
 }

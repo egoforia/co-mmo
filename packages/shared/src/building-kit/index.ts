@@ -11,6 +11,8 @@ export * from './roof.ts';
 export * from './crown.ts';
 export * from './stairs.ts';
 export * from './checks.ts';
+export * from './shape-problems.ts';
+export * from './shape-checker.ts';
 export * from './samples.ts';
 export * from './looks.ts';
 export * from './houses.ts';

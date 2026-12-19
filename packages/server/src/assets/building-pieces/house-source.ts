@@ -1,4 +1,5 @@
 import { resolve } from 'node:path';
+import type { KitSheets } from '../building-kit/kit-sheets.ts';
 import { buildingKit } from '@co-mmo/shared';
 import type { World } from '../../world.ts';
 import type { PieceLibrary } from './library.ts';
@@ -19,13 +20,36 @@ export function piecesFirst(pieces: PieceHouses, fallback: HouseSource): HouseSo
   };
 }
 
+/** What the game's houses are made from, and the switch for the 3D kit. */
+export interface StandingOptions {
+  artDir: string;
+  pieces: PieceLibrary;
+  sheets: KitSheets;
+  world: World;
+  /** The Owner's "3D kit houses" switch: a shape with no pieces is drawn by the 3D kit only while it is on. */
+  kit3d: () => boolean;
+}
+
+/** A house with no pieces while the 3D kit is off, in words. */
+export const NO_PIECES = 'Its shape has no 2D pieces yet. Bake its look on the Art Studio\'s Building pieces page.';
+
 /**
  * The houses the game stands, kept in `<artDir>/piece-houses`: from their
- * 2D pieces, the 3D kit drawing only shapes with none baked. Every house
- * standing in the world now is put together at once, before anyone asks.
+ * 2D pieces, and the 3D kit only for shapes with none baked, while the
+ * Owner's switch is on. The 3D kit's drawing code is loaded only then.
+ * Every house standing in the world now is put together at once, before
+ * anyone asks.
  */
-export function standingHouses(artDir: string, pieces: PieceLibrary, kit: HouseSource, world: World): HouseSource {
-  const composed = new PieceHouses({ dir: resolve(artDir, 'piece-houses'), url: '/wished-art/piece-houses', pieces });
-  void composed.warm([...world.regions.values()].flatMap((r) => r.map.buildings.map((b) => buildingKit.kitHouse(b)).filter((h) => h !== undefined)));
-  return piecesFirst(composed, kit);
+export function standingHouses(o: StandingOptions): { houses: HouseSource; close(): Promise<void> } {
+  const composed = new PieceHouses({ dir: resolve(o.artDir, 'piece-houses'), url: '/wished-art/piece-houses', pieces: o.pieces });
+  void composed.warm([...o.world.regions.values()].flatMap((r) => r.map.buildings.map((b) => buildingKit.kitHouse(b)).filter((h) => h !== undefined)));
+  let kit: Promise<{ info: HouseSource['info']; close(): Promise<void> }> | undefined;
+  const drawn: HouseSource = {
+    info: async (house, building) => {
+      if (!o.kit3d()) return { building, key: house.key, status: 'failed', failed: [NO_PIECES] };
+      kit ??= import('../building-kit/kit-houses.ts').then((m) => new m.KitHouses({ dir: resolve(o.artDir, 'kit-houses'), url: '/wished-art/kit-houses', sheets: o.sheets }));
+      return (await kit).info(house, building);
+    },
+  };
+  return { houses: piecesFirst(composed, drawn), close: async () => (kit ? (await kit).close() : undefined) };
 }

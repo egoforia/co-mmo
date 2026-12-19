@@ -37,7 +37,7 @@ import { RecipeBook } from './art-recipes.ts';
 import { ArtStudio } from './art-studio.ts';
 import { KitSheets } from './assets/building-kit/kit-sheets.ts';
 import { PieceLibrary } from './assets/building-pieces/library.ts';
-import { KitHouses } from './assets/building-kit/kit-houses.ts';
+import { PieceBaker } from './assets/building-pieces/baker.ts';
 import { handleKitHouses } from './kit-house-routes.ts';
 import { standingHouses } from './assets/building-pieces/house-source.ts';
 import { STYLE } from './assets/style-profile.ts';
@@ -339,9 +339,9 @@ export function createApp(options: AppOptions): App {
   nextDay();
   // Kit buildings' texture sheets, and the houses drawn from them for the isometric camera.
   const kitSheets = new KitSheets({ shippedDir: options.kitSheets, dir: resolve(options.wishes.artDir, 'kit-sheets'), style: STYLE.kitTextures });
-  const pieces = new PieceLibrary({ shippedDir: options.buildingPieces ?? resolve(options.wishes.artDir, 'building-pieces'), url: '/building-pieces' });
-  const kitHouses = new KitHouses({ dir: resolve(options.wishes.artDir, 'kit-houses'), url: '/wished-art/kit-houses', sheets: kitSheets });
-  const houses = standingHouses(options.wishes.artDir, pieces, kitHouses, world);
+  const pieces = new PieceLibrary({ shippedDir: options.buildingPieces ?? resolve(options.wishes.artDir, 'building-pieces'), bakedDir: resolve(options.wishes.artDir, 'building-pieces'), url: '/building-pieces' });
+  const baker = new PieceBaker({ pieces, sheets: kitSheets, world, dir: resolve(options.wishes.artDir, 'building-pieces') });
+  const { houses, close: closeHouses } = standingHouses({ artDir: options.wishes.artDir, pieces, sheets: kitSheets, world, kit3d: () => store.settings.houses?.kit3d === true });
   const artStudio = new ArtStudio({
     store, wishes, ai, budget, buildings: buildingPainter, walks: walkPainter, jobs: artJobs, sounds,
     anchorDir: options.wishes.anchorDir, artDir: options.wishes.artDir, shipped: painterOptions.shipped, requests: paintRequests, recipes,
@@ -419,7 +419,7 @@ export function createApp(options: AppOptions): App {
 
     if (await auth.handle(req, res, url, json, readJson, authenticate(req))) return;
 
-    const admin = { store, world, wishes, ai, budget, rules, reports, builds, art: artStudio, hands: handFinder, houses, pieces, resumeArt, clips, kick, updater: options.updater, restarting, env, sky: options.sky, now, json, readJson, meter, slowTicks, apiLog, profiler, ...(regionServers ? { regionServers } : {}) };
+    const admin = { store, world, wishes, ai, budget, rules, reports, builds, art: artStudio, hands: handFinder, houses, pieces, baker, resumeArt, clips, kick, updater: options.updater, restarting, env, sky: options.sky, now, json, readJson, meter, slowTicks, apiLog, profiler, ...(regionServers ? { regionServers } : {}) };
     if (await handleAdmin(req, res, path, authenticate(req), admin)) return;
 
     if (await handleKitHouses(req, res, url, authenticate(req), { world, houses })) return;
@@ -514,7 +514,7 @@ export function createApp(options: AppOptions): App {
       await sounds.job;
       await Promise.allSettled([...sounds.pending]);
       await artStudio.idle();
-      await kitHouses.close();
+      await closeHouses();
       await Promise.allSettled([...wishes.painting]);
       rules.dispose();
       clearInterval(autosaveTimer);

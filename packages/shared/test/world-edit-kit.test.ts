@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ARCH_TESTBED_REGION, BUILDING_STYLES, EDIT_KINDS, Tile, buildingKit, checkEdit, designSpec, generateRegion, kitProblems, stampEdit, type FieldValue, type WorldEdit, type WorldEditDraft } from '../src/index.ts';
 
 // The kit building designer: a spec drawn from the editor's settings, checked
@@ -18,6 +18,10 @@ function lay(drafts: WorldEditDraft[]) {
 }
 
 describe('the kit building designer', () => {
+  // The server loads the 3D shape checks; the browser never does.
+  beforeAll(() => buildingKit.useKitShapeChecks(buildingKit.kitShapeProblems));
+  afterAll(() => buildingKit.useKitShapeChecks(undefined));
+
   it('draws a spec from its settings that holds together, crowns and all', () => {
     expect(designSpec(settings())).toMatchObject({ W: 3, D: 3, roof: true, storeys: [{ left: { 1: 'door' } }] });
     for (const more of <Record<string, FieldValue>[]>[{}, { storeys: 3 }, { roof: 'flat', battlements: true, towers: 'all', across: 5, deep: 5, door: 2 }, { roof: 'flat', dome: true, across: 5, deep: 5, door: 2 }, { windows: 'every' }, { across: 10, deep: 10, storeys: 4, door: 0 }]) {
@@ -55,5 +59,15 @@ describe('the kit building designer', () => {
     twoDoors.spec.storeys[0]!.front = { 0: 'door' };
     expect(checkEdit(map, twoDoors, {})).toMatch(/doorway/);
     expect(checkEdit(map, { ...good, spec: { ...good.spec, W: 0 } } as WorldEditDraft, {})).toMatch(/bays/);
+  });
+});
+
+describe('the kit building designer in the browser', () => {
+  it('leaves the shape checks to the server where the 3D kit is not loaded', () => {
+    const spec = designSpec(settings());
+    expect(kitProblems(spec)).toBeUndefined();
+    expect(EDIT_KINDS.kit!.notes!(settings())).toEqual([{ ok: true, text: 'Its shape is checked when the draft is saved.' }]);
+    // Plain mistakes in the settings are still caught here.
+    expect(kitProblems({ ...spec, storeys: [{ left: {} }] })).toEqual(['It needs one doorway, in the south wall of the ground storey.']);
   });
 });

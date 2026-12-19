@@ -51,6 +51,24 @@ export function compare(sizes, budget) {
   return problems;
 }
 
+/**
+ * Words only the building kit's 3D shape checks carry
+ * (packages/shared/src/building-kit/building.ts). The game stands houses from
+ * flat 2D pieces; the 3D kit is for making art, on the server, and the Owner
+ * asked that the game never download it.
+ */
+export const KIT_3D_MARKERS = ['post meets footing', 'stairs meet floor'];
+
+/** Built scripts that carry the 3D building kit, in plain words. */
+export function kit3dProblems(dir = DIST) {
+  const problems = [];
+  for (const file of readdirSync(dir).filter((f) => f.endsWith('.js'))) {
+    const text = readFileSync(join(dir, file), 'utf8');
+    if (KIT_3D_MARKERS.some((m) => text.includes(m))) problems.push(`${file} carries the 3D building kit; import only its plain data (kitHouse, looks, sizes) in the client.`);
+  }
+  return problems;
+}
+
 const kb = (n) => `${(n / 1024).toFixed(1)} KB`;
 const pct = (f) => `${Math.round(f * 100)}%`;
 
@@ -69,6 +87,11 @@ function main() {
   for (const [key, size] of Object.entries(sizes)) {
     const was = budget[key];
     console.log(`${key.padEnd(24)} ${kb(size).padStart(10)}${was ? `  (budget ${kb(was)})` : '  (new)'}`);
+  }
+  const kit3d = kit3dProblems();
+  if (kit3d.length) {
+    console.error(`\nThe game would download the 3D building kit:\n- ${kit3d.join('\n- ')}`);
+    process.exit(1);
   }
   const problems = compare(sizes, budget);
   if (problems.length) {

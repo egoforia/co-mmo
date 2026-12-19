@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest';
 import { WORLD_REGIONS, buildingKit, generateRegion } from '@co-mmo/shared';
 import { KitHouses } from '../src/assets/building-kit/kit-houses.ts';
 import { KitSheets } from '../src/assets/building-kit/kit-sheets.ts';
+import { NO_PIECES } from '../src/assets/building-pieces/house-source.ts';
 import { account, start } from './helpers.ts';
 
 const repo = resolve(fileURLToPath(new URL('../../../', import.meta.url)));
@@ -60,9 +61,20 @@ describe('kit houses on the server', () => {
     expect(kept.paintings).toBe('shipped/sheet-4,shipped/sheet-2');
   }, SLOW);
 
-  it('shows nothing until its look is painted, to every signed-in player', async () => {
+  it('with the 3D kit off, a house with no pieces waits for its look to be baked', async () => {
+    // The test server ships no pieces.
+    const { base, store } = await start();
+    const player = account(store, 'Pip');
+    const res = await fetch(`${base}/api/kit-houses?region=sanctum`, { headers: { authorization: `Bearer ${player.token}` } });
+    const { houses } = (await res.json()) as { houses: buildingKit.KitHouseInfo[] };
+    expect(houses).toHaveLength(5);
+    for (const h of houses) expect(h).toMatchObject({ status: 'failed', failed: [NO_PIECES] });
+  });
+
+  it('with the 3D kit on, shows nothing until its look is painted, to every signed-in player', async () => {
     // The test server ships no kit sheets.
     const { base, store } = await start();
+    store.updateSettings({ ...store.settings, houses: { kit3d: true } });
     const owner = account(store, 'Ego', 'owner');
     const player = account(store, 'Pip');
     const ask = (token: string, region = 'sanctum') => fetch(`${base}/api/kit-houses?region=${region}`, { headers: { authorization: `Bearer ${token}` } });

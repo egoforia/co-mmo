@@ -109,6 +109,11 @@ export function batchClick(e: MouseEvent, main: HTMLElement): boolean {
     void putShippedWalksBack(JSON.parse(walksButton.dataset.walks ?? '[]') as ReturnType<typeof olderWalks>);
     return true;
   }
+  const keepButton = target.closest<HTMLButtonElement>('[data-older="keep"]');
+  if (keepButton) {
+    void keepMine(keepButton, JSON.parse(keepButton.dataset.keep ?? '[]') as { id: string; shippedAt: number }[]);
+    return true;
+  }
   if (target.closest('[data-older="pick"]')) {
     // The older-repaints notice (older-notice.ts): every card older than its shipped picture.
     pickAll((artState.data?.items ?? []).filter((i) => i.shippedNewer).map((i) => i.id));
@@ -199,4 +204,18 @@ async function putShippedWalksBack(walks: readonly ReturnType<typeof olderWalks>
   const done = walks.length - left.length;
   toast(left.length ? `The shipped walk is back for ${done} of ${walks.length}. Left as they are: ${left.join(' ')}` : `The shipped walk is back for ${done}. Yours are kept in their versions.`);
   artState.ctx.rerender(true);
+}
+
+/** "Keep mine": the pictures the notice listed stay as painted here, and are no longer flagged until the game ships a newer one. */
+async function keepMine(button: HTMLButtonElement, older: readonly { id: string; shippedAt: number }[]): Promise<void> {
+  if (button.disabled || !older.length) return;
+  button.disabled = true;
+  try {
+    await api('art/keep-older', 'POST', { older });
+    toast(`Kept ${older.length === 1 ? 'yours' : `all ${older.length} of yours`}. They are flagged again only if the game ships a newer picture of them.`);
+    artState.ctx.rerender(true);
+  } catch (err) {
+    button.disabled = false;
+    toast((err as Error).message);
+  }
 }

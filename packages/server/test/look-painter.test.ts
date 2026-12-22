@@ -11,6 +11,8 @@ import { LookPainter } from '../src/assets/building-pieces/look-painter.ts';
 import { checkPainting, paintOrder } from '../src/assets/building-pieces/paint-look.ts';
 import { PieceHouses } from '../src/assets/building-pieces/piece-houses.ts';
 import { ROOM } from '../src/assets/building-pieces/extras.ts';
+import { decodeSheet } from '../src/assets/building-pieces/compose.ts';
+import { KIT_COLOUR } from '../src/assets/building-pieces/sheet.ts';
 
 // Painting a look over its pieces with a stand-in image model that "paints"
 // by darkening the guide it is sent (a test pattern, never game art).
@@ -85,7 +87,8 @@ describe('painting a look over its pieces', () => {
     expect(kept.report.outline).toBeGreaterThan(0.97);
     expect(kept.report.problems).toEqual([]);
 
-    const before = (await pieces.sheet(LOOK, 'colour'))!;
+    // The shipped look comes painted: the kit's own colours are kept beside it.
+    const before = (await decodeSheet(join(SHIPPED, LOOK, KIT_COLOUR)))!;
     const used = await painter.use(LOOK, [kept.id]);
     expect(used.painted).toBeGreaterThan(0);
     const after = (await pieces.sheet(LOOK, 'colour'))!;

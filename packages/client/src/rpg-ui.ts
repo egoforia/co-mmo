@@ -20,7 +20,7 @@ import {
   type Stats,
   type StatusView,
 } from '@co-mmo/shared';
-import { CHAPTERS } from './bible.ts';
+import type { Chapter } from './bible.ts';
 import { DialogueBox } from './dialogue/dialogue.ts';
 import { hasNews } from './dialogue/news.ts';
 import { HeldStrike, type SkillCast } from './held-strike.ts';
@@ -78,7 +78,10 @@ export class RpgUi {
   private character: Character;
   private hp: number;
   private energy: number;
-  private chapter = CHAPTERS[0]!.id;
+  /** The chapter lying open; the first one until another is picked. */
+  private chapter = '';
+  /** The Bible's chapters, fetched when the book is first opened, so the game starts without them. */
+  private chapters: Chapter[] | undefined;
   /** The bag window's contents (inventory-ui.ts). */
   private readonly bag: InventoryWindow;
   /** The card beside any item the pointer or focus is on (inventory/item-card.ts). */
@@ -317,9 +320,22 @@ export class RpgUi {
     });
   }
 
+  /** Fetches the Bible's words, then shows the page if the book is still open. */
+  private async fetchBible(): Promise<void> {
+    try {
+      this.chapters = (await import('./bible.ts')).CHAPTERS;
+    } catch {
+      $('bible').innerHTML = `<nav><h1>The Bible</h1></nav><article><p>The book won't open just now. Close it and try again in a moment.</p></article><button type="button" class="close" data-close aria-label="Close">×</button>`;
+      return;
+    }
+    if (!$('bible').hidden) this.renderBible();
+  }
+
   private renderBible(): void {
-    const chapter = CHAPTERS.find((c) => c.id === this.chapter) ?? CHAPTERS[0]!;
-    const tabs = CHAPTERS.map(
+    const chapters = this.chapters;
+    if (!chapters) return void this.fetchBible();
+    const chapter = chapters.find((c) => c.id === this.chapter) ?? chapters[0]!;
+    const tabs = chapters.map(
       (c) => `<li><button type="button" data-chapter="${c.id}"${c.id === chapter.id ? ' aria-current="true"' : ''}>${escapeHtml(c.title)}</button></li>`,
     ).join('');
     $('bible').innerHTML = `

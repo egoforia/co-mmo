@@ -88,6 +88,9 @@ export default defineConfig({
         // name, and the download budget (scripts/bundle-budget.mjs), changed when
         // a file was added.
         chunkFileNames: (chunk) => (chunk.moduleIds.some((id) => id.endsWith('/packages/shared/src/index.ts')) ? 'assets/shared-[hash].js' : 'assets/[name]-[hash].js'),
+        // Vite's small loader for parts fetched later gets a file of its own, or
+        // it swells whichever part the pages happen to share.
+        codeSplitting: { groups: [{ name: 'fetch-later', test: /vite\/preload-helper/ }] },
       },
     },
   },

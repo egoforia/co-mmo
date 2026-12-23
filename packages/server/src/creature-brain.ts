@@ -85,6 +85,8 @@ export interface Creature extends Walker {
   pace?: number;
   /** The camp it stands in (camps.ts): its camp mates, of any kind, join a fight it is in. */
   camp?: string;
+  /** Nobody is near, so it skipped its last turn (region/resting.ts). */
+  resting?: boolean;
 }
 
 /** A player as creatures see them. */

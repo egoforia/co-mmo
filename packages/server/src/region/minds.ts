@@ -44,9 +44,10 @@ export class Minds {
    */
   think(now: number, phase: number, weather: Weather): void {
     const habitat = this.habitat(now, phase, weather);
-    const watchers: Watchers = { spots: habitat.players, map: this.s.map, cell: this.cell };
+    const watchers: Watchers = { spots: habitat.players, map: this.s.map, cell: this.cell, fromAcross: this.s.seenFromAcross };
     for (const c of this.s.creatures) {
-      if (rests(c, watchers)) {
+      c.resting = rests(c, watchers);
+      if (c.resting) {
         rest(c);
         continue;
       }

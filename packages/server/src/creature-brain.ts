@@ -236,15 +236,9 @@ function speedOf(c: Creature): number {
 export function provoke(c: Creature, playerId: string, h: Pick<Habitat, 'creatures' | 'now'>): void {
   c.asleep = false;
   addThreat(c, playerId, 0);
-  if (shouldFlee(c)) {
-    flee(c, playerId, h.now);
-    return rally(c, playerId, h.creatures, h.now);
-  }
-  if (c.aggro) return;
-  c.aggro = playerId;
-  c.chased = 0;
-  c.returning = false;
-  c.target = null;
+  if (shouldFlee(c)) flee(c, playerId, h.now);
+  else if (c.aggro) return;
+  else Object.assign(c, { aggro: playerId, chased: 0, returning: false, target: null });
   rally(c, playerId, h.creatures, h.now);
 }
 

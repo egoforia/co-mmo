@@ -104,6 +104,7 @@ import {
 
 import { FreeCamera } from './world-scene/free-camera.ts';
 import { WorldAtmosphere } from './world-scene/atmosphere.ts';
+import { OwnGlow, indoorsAt } from './world-scene/own-light.ts';
 
 export type { MapFigure, MiniMapView, SceneCounts, WorldSceneOptions } from './world-scene/types.ts';
 
@@ -146,6 +147,7 @@ export class WorldScene extends Phaser.Scene {
   private tint?: Phaser.GameObjects.Rectangle;
   /** True when pictures are lit by the sky and lamps (WebGL); false when a shade is laid over them. */
   private lit = false;
+  private glow?: OwnGlow;
   /** The hour and the weather, which grade the light and brighten lights at night. */
   private readonly sky = new SkyClock();
   /** We lie Fallen, so our steps wait until we are raised or wake at the shrine. */
@@ -655,6 +657,7 @@ export class WorldScene extends Phaser.Scene {
       const { sun, fill } = this.sky.sun(deltaMs);
       setSkyLight(this, sky, sun, fill);
       lightLamps(this, this.drawn, dark);
+      (this.glow ??= new OwnGlow(this)).place(this.me, dark, this.sky.brightness().glow);
     } else this.tint?.setFillStyle(sky);
     this.atmosphere?.update(deltaMs, this.welcome.region.def.biome, this.sky.currentWeather(), dark, this.shownFloor);
     // Fixed-rate input: one input per server tick, however fast we render.
@@ -853,6 +856,7 @@ export class WorldScene extends Phaser.Scene {
   /** Near a building, fade its exterior away to show the inside; farther off, fade it back. */
   private revealBuildings(instant: boolean): void {
     revealBuildings(this, this.buildings(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, instant, this.shownFloor);
+    this.sky.setIndoors(indoorsAt(this.buildings(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor));
     this.applyFloor(!instant);
     // After the floor view, which sets every picture solid again.
     seeThroughWalls([...this.drawn.values()].flatMap((r) => r.edgeWalls), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor);

@@ -178,6 +178,18 @@ screen agree without telling each other.
   them). The Owner and Stewards can set the hour now, or call a weather over
   one land for one spell (`SkyConfig.forced`), for events. Lands with weather
   fixed in the world editor are left alone. Every change goes in the journal.
+- **Brightness** (Sky tab, the Owner; `SkyConfig.brightness`,
+  `shared/sky-brightness.ts`): sliders for the light by day, at night and
+  inside buildings, and for the faint glow around your own character after
+  dark, each a share of the game's own light (100%). Above 100% the light is
+  stronger than the paint, which is how a land painted dark gets brighter
+  still; "Back to the game's brightness" undoes them. Each screen scales the
+  sky's all-round light and the sun or moon by it, so colours keep their hue.
+- **Indoors** (`client/world-scene/own-light.ts`): standing inside a
+  building, or on any floor above or below the ground, the sky's light eases
+  to the room's own steady warm light (`INDOOR_LIGHT`, no sun or moon), and
+  the building's lamps add to it. Outdoors after dark a faint cool glow
+  (`SELF_GLOW`) follows your own character.
 - NPCs keep game hours, so a longer day makes their shifts longer in real
   time; the night share is the knob for that.
 

@@ -37,6 +37,17 @@ describe("God's View Sky tab", () => {
     expect((await api(again.base, '/api/admin/sky', owner.token)).body.sky.dayMinutes).toBe(240);
   });
 
+  it("saves the Owner's brightness within its limits, and puts the game's own back", async () => {
+    const { store, base } = await start();
+    const owner = account(store, 'egoforia', 'owner');
+    const put = await api(base, '/api/admin/sky', owner.token, 'PUT', { brightness: { day: 1.2, night: 9, indoor: 0.8, glow: 0 } });
+    expect(put.status).toBe(200);
+    expect(app!.world.sky.brightness).toEqual({ day: 1.2, night: 4, indoor: 0.8, glow: 0 });
+    expect(store.journalSince(0).at(-1)!.text).toContain('120% by day');
+    await api(base, '/api/admin/sky', owner.token, 'PUT', { brightness: null });
+    expect(app!.world.sky.brightness).toBeUndefined();
+  });
+
   it('lets Stewards set the hour and a land’s weather now, for one spell', async () => {
     const { store, base } = await start();
     const steward = account(store, 'Mara', 'steward');

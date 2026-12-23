@@ -134,7 +134,9 @@ describe('the sky', () => {
     const noon = skyTint(0xffffff, at(12), 'clear');
     expect(noon).toBeLessThan(0xffffff);
     expect(lum(noon)).toBeGreaterThan(255 * 1.8);
-    expect(lum(skyTint(0xffffff, at(1), 'clear'))).toBeLessThan(lum(noon) * 0.35);
+    // Night is well below day, yet light enough to walk by without a lamp.
+    expect(lum(skyTint(0xffffff, at(1), 'clear'))).toBeLessThan(lum(noon) * 0.4);
+    expect(lum(skyTint(0xffffff, at(1), 'clear'))).toBeGreaterThan(lum(noon) * 0.25);
     expect(lum(skyTint(0xffffff, at(12), 'storm'))).toBeLessThan(lum(noon));
     expect(skyWords(at(12), 'clear')).toBe('Day, clear skies');
     expect(skyWords(at(19), 'rain')).toBe('Dusk, rain');

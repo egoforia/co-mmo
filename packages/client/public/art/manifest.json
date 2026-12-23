@@ -217,6 +217,12 @@
     "width": 128,
     "height": 128
   },
+  "desert-ash-vulture": {
+    "file": "art/desert-ash-vulture.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 112
+  },
   "desert-cactus-a": {
     "file": "art/desert-cactus-a.png",
     "kind": "prop",
@@ -270,6 +276,12 @@
     "kind": "tile",
     "width": 128,
     "height": 128
+  },
+  "desert-mirage-djinn": {
+    "file": "art/desert-mirage-djinn.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 224
   },
   "desert-mummy-guard": {
     "file": "art/desert-mummy-guard.png",
@@ -550,6 +562,12 @@
     "kind": "furniture",
     "width": 128,
     "height": 208
+  },
+  "desert-tomb-stinger": {
+    "file": "art/desert-tomb-stinger.png",
+    "kind": "monster",
+    "width": 152,
+    "height": 168
   },
   "desert-tomb-wall": {
     "file": "art/desert-tomb-wall.png",
@@ -2756,6 +2774,12 @@
     "width": 128,
     "height": 128
   },
+  "shore-barnacle-brute": {
+    "file": "art/shore-barnacle-brute.png",
+    "kind": "monster",
+    "width": 252,
+    "height": 224
+  },
   "shore-coral-palace-door": {
     "file": "art/shore-coral-palace-door.png",
     "kind": "tile",
@@ -2851,6 +2875,12 @@
     "kind": "prop",
     "width": 192,
     "height": 256
+  },
+  "shore-reef-spitter": {
+    "file": "art/shore-reef-spitter.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 112
   },
   "shore-rock": {
     "file": "art/shore-rock.png",
@@ -2983,6 +3013,12 @@
     "kind": "set-piece",
     "width": 320,
     "height": 448
+  },
+  "shore-tide-siren": {
+    "file": "art/shore-tide-siren.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 168
   },
   "shore-trader": {
     "file": "art/shore-trader.png",
@@ -4502,6 +4538,12 @@
     "width": 192,
     "height": 192
   },
+  "woods-bramble-weaver": {
+    "file": "art/woods-bramble-weaver.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 112
+  },
   "woods-castle-door": {
     "file": "art/woods-castle-door.png",
     "kind": "tile",
@@ -4646,6 +4688,12 @@
     "width": 128,
     "height": 128
   },
+  "woods-moss-shaman": {
+    "file": "art/woods-moss-shaman.png",
+    "kind": "monster",
+    "width": 128,
+    "height": 112
+  },
   "woods-mushroom": {
     "file": "art/woods-mushroom.png",
     "kind": "monster",
@@ -4705,6 +4753,12 @@
     "kind": "monster",
     "width": 128,
     "height": 128
+  },
+  "woods-thornback-boar": {
+    "file": "art/woods-thornback-boar.png",
+    "kind": "monster",
+    "width": 200,
+    "height": 168
   },
   "woods-tree-a": {
     "file": "art/woods-tree-a.png",

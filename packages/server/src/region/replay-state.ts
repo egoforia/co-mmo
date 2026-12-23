@@ -57,6 +57,8 @@ export function captureState(s: RegionState): ReplayHeader['initialState'] {
     kit: JSON.parse(JSON.stringify(c.kit)),
     skillReady: c.skillReady ? [...c.skillReady] : undefined,
     spawns: c.spawns,
+    camp: c.camp,
+    resting: c.resting,
   }));
 
   const bodies: Body[] = s.bodies.map((b) => ({
@@ -160,6 +162,8 @@ export function restoreState(s: RegionState, initialState: ReplayHeader['initial
       kit: cs.kit ? JSON.parse(JSON.stringify(cs.kit)) : { worn: {}, carried: [] },
       skillReady: cs.skillReady ? [...cs.skillReady] : undefined,
       spawns: cs.spawns,
+      camp: cs.camp,
+      resting: cs.resting,
     };
   });
 

@@ -44,4 +44,13 @@ describe('camps fight as one', () => {
     expect(mate.aggro).toBe('p');
     expect(shy.fleeing).toBe('p');
   });
+
+  it('one that runs when struck, or falls to the first blow, still brings its mates', () => {
+    for (const change of [{ def: { ...CREATURES['walking-mushroom']!, behavior: 'timid' as const } }, { hp: 0 }]) {
+      const struck = Object.assign(monster('a', 100.5, {}, 'camp:1'), change);
+      const mate = monster('b', 102.5, { behavior: 'wander' }, 'camp:1');
+      provoke(struck, 'p', { creatures: [struck, mate], now: 1000 });
+      expect(mate.aggro).toBe('p');
+    }
+  });
 });

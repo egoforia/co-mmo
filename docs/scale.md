@@ -257,7 +257,9 @@ cap). Two things happen as it fills:
   collision grid, so a land busy with camps costs little until someone comes.
   Those near a cell border keep thinking, and so do those near an edge while
   someone in the next land stands near enough to see over it (`looksOver`,
-  `region/beyond.ts`); only then are the edges shown across at all. Measured
+  `region/beyond.ts`); only then are the edges shown across at all. A region
+  run by a region server goes by whether anyone is in a land beside it, however
+  far from the edge. Measured
   2026-12-23 in one cloud container, before camps and with them: the network
   bench's 10 players on mobile, about 10 ms a tick and 3.6; its 40 on Wi-Fi,
   about 14 and 6.4; 20 players spread over the wild lands, 6.6 and 7.1, with

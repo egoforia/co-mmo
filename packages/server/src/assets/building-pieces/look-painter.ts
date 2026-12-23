@@ -191,8 +191,13 @@ export class LookPainter {
     const dir = join(this.o.baked, look);
     const { PIECE_FILES: F } = buildingPieces;
     await mkdir(dir, { recursive: true });
-    if (found.dir !== dir) for (const file of Object.values(F)) await copyFile(join(found.dir, file), join(dir, file));
-    if (!(await stat(join(dir, KIT_COLOUR)).then(() => true, () => false))) await copyFile(join(dir, F.colour), join(dir, KIT_COLOUR));
+    const has = (file: string) => stat(file).then(() => true, () => false);
+    if (found.dir !== dir) {
+      for (const file of Object.values(F)) await copyFile(join(found.dir, file), join(dir, file));
+      // Shipped pieces may come painted: their kit colours are kept beside them.
+      if (await has(join(found.dir, KIT_COLOUR))) await copyFile(join(found.dir, KIT_COLOUR), join(dir, KIT_COLOUR));
+    }
+    if (!(await has(join(dir, KIT_COLOUR)))) await copyFile(join(dir, F.colour), join(dir, KIT_COLOUR));
     return dir;
   }
 

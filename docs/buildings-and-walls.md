@@ -260,6 +260,17 @@ building kit is a tool for making art:
   they stand on, and a house draws them only in its own band and on empty
   pixels, so they never cover a house or repeat along a ridge. The band is
   not marked in the guide: a marked band was painted over.
+- **Shipped painted looks.** All six looks ship painted (2026-12-22):
+  `pieces.png` holds the painted colours, `pieces-kit.png` the kit's own
+  colours (what a guide and "use none" start from), and `extras.json` with
+  `pieces-extras.png` the rooftop extras. A bake that gives the same pieces
+  in the same places keeps the painted colours and renews only
+  `pieces-kit.png`; a bake with new pieces brings back the kit's colours, and
+  the look is painted again. The paintings themselves stay with the Owner
+  (`<artDir>/piece-paintings/`); a look the Owner paints anew takes its
+  colours from their own ticked paintings only.
+- **Watch for:** the model may furnish a cutaway (tables, beds, rugs). Those
+  pass the checks but repeat across every floor piece, so do not tick them.
 - **3D kit houses switch** (God's View settings, off by default). On, the
   server lazy-loads the 3D kit and draws houses with no pieces as before.
   `scripts/bundle-budget.mjs` fails a client build that carries the 3D kit.

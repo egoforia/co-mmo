@@ -71,7 +71,10 @@ describe('piece houses', () => {
     const frame = (await library.look('timber-cottage'))!.houses[house.key]!.frame;
     const cv = new PieceCanvas(new buildingKit.KitBuilding(house.spec).faces, frame.u, 2);
     const want = lightNeutralMaps(render(new buildingKit.KitBuilding(house.spec, { cut: 0 }).faces, textures, cv)).colour;
-    const { data } = await sharp(await readFile(join(dir, house.key, 'storey-1.png'))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    const { data: all, info } = await sharp(await readFile(join(dir, house.key, 'storey-1.png'))).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    // A look with rooftop extras stands its houses with room above the roof; the house is below it.
+    expect(info.width).toBe(frame.width);
+    const data = all.subarray((info.height - frame.height) * frame.width * 4);
     expect(data.length).toBe(want.length);
     let off = 0;
     for (let i = 3; i < want.length; i += 4) if (Math.abs(want[i]! - data[i]!) > 2) off++;

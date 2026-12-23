@@ -146,11 +146,11 @@ const bookmark = (name: string) => (map: RegionMap): Spot => {
   return { x: b.x, y: b.y, floor: b.floor };
 };
 
-/** Standing out of notice of the first camp leader of a kind, on open ground. */
+/** Standing out of notice of the first camp leader of a kind, on open ground (its first home in a land from before camps, to compare with). */
 function besideLeader(kind: string): (map: RegionMap) => Spot {
   return (map) => {
-    const c = map.creatures.find((m) => m.leads && m.kind === kind);
-    if (!c) throw new Error(`no ${kind} leads a camp here`);
+    const c = map.creatures.find((m) => m.leads && m.kind === kind) ?? map.creatures.find((m) => m.kind === kind);
+    if (!c) throw new Error(`No ${kind} lives here.`);
     for (const [dx, dy] of [[5, 0], [0, 5], [-5, 0], [0, -5], [5, 3], [-5, 3], [3, 6], [-3, 6]]) {
       if (!collides(map, c.x + dx!, c.y + dy!)) return { x: c.x + dx!, y: c.y + dy! };
     }

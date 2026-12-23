@@ -1,3 +1,4 @@
+import sharp from 'sharp';
 import { buildingPieces } from '@co-mmo/shared';
 
 type LookPieces = buildingPieces.LookPieces;
@@ -47,4 +48,14 @@ export function composeView(look: LookPieces, house: HouseLayout, view: string, 
     out[i * 4 + 3] = Math.min(255, Math.round(a));
   }
   return out;
+}
+
+/** A sheet decoded to straight RGBA. */
+export async function decodeSheet(file: string): Promise<Sheet | undefined> {
+  try {
+    const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    return { width: info.width, height: info.height, data: new Uint8Array(data.buffer, data.byteOffset, data.length) };
+  } catch {
+    return undefined;
+  }
 }

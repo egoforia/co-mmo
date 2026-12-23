@@ -3,6 +3,7 @@ import type { ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { buildingKit, buildingPieces } from '@co-mmo/shared';
 import { json, serveFile } from '../../http.ts';
+import { decodeSheet, type Sheet } from './compose.ts';
 
 type LookPieces = buildingPieces.LookPieces;
 
@@ -30,6 +31,7 @@ export interface PieceLibraryOptions {
 /** Every look's baked pieces. */
 export class PieceLibrary {
   private readonly looks = new Map<string, Promise<LookPieces | undefined>>();
+  private readonly sheets = new Map<string, Promise<Sheet | undefined>>();
 
   constructor(private readonly options: PieceLibraryOptions) {}
 
@@ -42,6 +44,14 @@ export class PieceLibrary {
         .then((p) => (p.version === buildingPieces.PIECES_VERSION ? p : undefined), () => undefined);
       this.looks.set(look, known);
     }
+    return known;
+  }
+
+  /** One of a look's three sheets decoded to straight RGBA, read once and kept. */
+  sheet(look: string, map: 'colour' | 'normal' | 'glow'): Promise<Sheet | undefined> {
+    const key = `${look}/${map}`;
+    let known = this.sheets.get(key);
+    if (!known) this.sheets.set(key, (known = decodeSheet(join(this.options.shippedDir, look, buildingPieces.PIECE_FILES[map]))));
     return known;
   }
 

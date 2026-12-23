@@ -73,6 +73,9 @@ export interface CreatureStateSnapshot {
   kit?: MonsterKit;
   skillReady?: number[];
   spawns?: number;
+  /** Its camp, and whether it was resting (camps, resting monsters). */
+  camp?: string;
+  resting?: boolean;
 }
 
 /** A fallen creature's body holding loot in a region. */

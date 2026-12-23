@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BIOME_CAMPS, CAMP_CLEAR, CREATURES, WORLD_REGIONS, generateRegion, isBlocking, type Tile } from '../src/index.ts';
+import { monsterHomeAt } from '../src/world-edits/home-at.ts';
 
 // Monster camps (camps.ts): groups of a land's monsters out in its wilds.
 
@@ -43,5 +44,15 @@ describe('monster camps', () => {
     const first = map.creatures.findIndex((c) => c.camp);
     expect(first).toBeGreaterThan(0);
     expect(map.creatures.slice(first).every((c) => c.camp)).toBe(true);
+  });
+});
+
+describe('a saved edit on a tile a camp now stands on', () => {
+  it('finds the monster it was made for, before the camp one', () => {
+    const spawn = (more: object) => ({ kind: 'thorn-wolf', name: 'Thorn Wolf', asset: 'woods-thorn-wolf', x: 5.5, y: 5.5, ...more });
+    const camp = spawn({ camp: 'camp:1' });
+    const laid = spawn({ spawn: 'edit-1' });
+    expect(monsterHomeAt({ creatures: [camp, laid] }, 5, 5, 0)).toBe(laid);
+    expect(monsterHomeAt({ creatures: [camp] }, 5, 5, 0)).toBe(camp);
   });
 });

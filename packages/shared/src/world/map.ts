@@ -97,6 +97,8 @@ export interface CreatureSpawn extends CreatureTune {
   spawn?: string;
   /** The camp it stands in (camps.ts): its camp mates all join a fight one of them is in. */
   camp?: string;
+  /** It leads its camp (champions.ts): born a champion, and its camp hits harder while it stands. */
+  leads?: boolean;
 }
 
 /**

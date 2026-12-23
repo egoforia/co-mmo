@@ -50,6 +50,7 @@ import { TradeDesk } from './trades.ts';
 import { applyOp, type CharacterOp, type OpResult } from './character-ops.ts';
 import { makeCreature, mood, type Creature } from './creature-brain.ts';
 import { restrengthen, withStrength } from './region/monster-strength.ts';
+import { bornAs, linkLeaders } from './region/champions.ts';
 import { makeTownsperson, type Townsperson } from './townsfolk.ts';
 import { findSpots } from './walkers.ts';
 import { Bodies } from './region/bodies.ts';
@@ -172,6 +173,7 @@ export class Region {
     this.bagOrder = new BagOrder(this.s, (p, index, qty) => this.looting.drop(p, index, qty));
     this.talk = new Chat(this.s);
     this.s.creatures = this.map.creatures.flatMap((c, i) => (this.inCell(c.x) ? this.makeCreature(`${def.id}-${c.kind}-${i}`, c.kind, c.x, c.y, c.floor, c) : []));
+    linkLeaders(this.s.creatures);
     spreadHomes(this.map, this.s.creatures);
     this.s.townsfolk = this.map.npcs.filter((n) => this.inCell(n.x)).map((n) => makeTownsperson(n, this.map, this.random));
     this.trades = new TradeDesk({
@@ -207,11 +209,13 @@ export class Region {
   }
 
   /** A live monster of a kind at its home, as the world editor tuned its spawn (level, ways, hours, patrol path) when it did. */
-  private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: CreatureTune & { camp?: string }): Creature[] {
+  private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: CreatureTune & { camp?: string; leads?: boolean }): Creature[] {
     const cdef = CREATURES[kind];
     if (!cdef) return [];
-    const plain = tunedCreature(cdef, tune);
-    const c = withStrength(makeCreature(id, kind, plain, x, y, this.random, floor, this.map.seed), plain, this.s.combatRules.monsterStrength);
+    // Now and then an Elder, and always one leading a far camp (region/champions.ts).
+    const born = bornAs(id, this.map.seed, tunedCreature(cdef, tune), !!tune?.leads);
+    const c = withStrength(makeCreature(id, kind, born.def, x, y, this.random, floor, this.map.seed), born.def, this.s.combatRules.monsterStrength);
+    if (born.rank) c.rank = born.rank;
     if (tune?.route?.length) c.route = tune.route.map((s) => ({ ...s }));
     if (tune?.camp) c.camp = tune.camp;
     return [c];

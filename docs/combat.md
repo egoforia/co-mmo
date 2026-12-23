@@ -175,6 +175,17 @@ tactics:
 | Ambusher | Unseen (left out of snapshots) until it notices someone; then its blows land twice as hard for 3 seconds. |
 | None | Walks up and hits, as before. |
 
+## Champions
+
+About one common monster in 20 (`CHAMPION_ODDS`) is born an Elder
+(`packages/shared/src/champions.ts`): twice the health, half again the blows,
+twice the experience and gold, and drops twice as likely. It is decided by
+its id and the land's seed, so the same monster is an Elder each time it
+comes back. Timid and colossal kinds never are. An Elder is drawn a fifth
+taller in its own picture with its name in gold; its body holds the same
+tiles. The strongest monster of a far camp always is one, and leads it: the
+camp's blows are a fifth harder while it stands (`region/champions.ts`).
+
 ## Monsters with gear and skills (combat decisions, step 7)
 
 | Topic | Rule |

@@ -61,6 +61,7 @@ export * from './trials.ts';
 export * from './calling-wish.ts';
 export * from './places.ts';
 export * from './world/camps.ts';
+export * from './champions.ts';
 export * from './world-edits.ts';
 export * from './sea-cave-kit.ts';
 export * from './sea-cave.ts';

@@ -1,4 +1,4 @@
-import { SIZE_TILES, TICK_RATE, hashString, rollKit, skillsOf, wornPower, anchorNear, awake, breakOffOf, isSafe, regenOf, collides, creatureRadius, creatureSize, findTileRoute, noticeScale, spotMiddle, stepped, tileTaken, tilesApart, type Among, type MonsterKit, type MonsterSkill, type Bodies, type CreatureDef, type CreatureMood, type RegionMap, type Status, type TileSpot, type Weather } from '@co-mmo/shared';
+import { LEADER_RALLY, SIZE_TILES, TICK_RATE, hashString, rollKit, skillsOf, wornPower, anchorNear, awake, breakOffOf, isSafe, regenOf, collides, creatureRadius, creatureSize, findTileRoute, noticeScale, spotMiddle, stepped, tileTaken, tilesApart, type Among, type MonsterKit, type MonsterSkill, type Bodies, type CreatureDef, type CreatureMood, type RegionMap, type Status, type TileSpot, type Weather } from '@co-mmo/shared';
 import { addThreat, chooseTarget } from './threat.ts';
 import { flee, packLeader, rally } from './creature-brain/kin.ts';
 import { blowReach, spring, standOff } from './creature-brain/roles.ts';
@@ -87,6 +87,9 @@ export interface Creature extends Walker {
   camp?: string;
   /** Its kind as made, before the Owner's monster strength (region/monster-strength.ts); `def` when missing. */
   plain?: CreatureDef;
+  /** Born an Elder (champions.ts): a champion, or its camp's leader; `leader` is the one leading its camp. */
+  rank?: 'champion' | 'leader';
+  leader?: Creature;
 }
 
 /** A player as creatures see them. */
@@ -133,9 +136,11 @@ export function kitDice(id: string, spawns: number, seed: number): () => number 
 }
 
 /** Its plain blow: its own damage, plus its worn weapon's (combat decisions, step 7) and any buff running at `now`. */
-export function damageOf(c: Pick<Creature, 'def' | 'kit' | 'empowered'>, now = 0): number {
+export function damageOf(c: Pick<Creature, 'def' | 'kit' | 'empowered' | 'leader'>, now = 0): number {
   const buff = c.empowered && c.empowered.until > now ? c.empowered.amount : 0;
-  return c.def.damage + wornPower(c.kit.worn).attack + buff;
+  // Its camp's leader standing, it hits harder (champions.ts).
+  const led = c.leader && c.leader.respawnAt === null ? LEADER_RALLY : 1;
+  return Math.round((c.def.damage + wornPower(c.kit.worn).attack + buff) * led);
 }
 
 /** Its Armor (against physical hits) and Ward (against arcane ones): its own, plus what it wears. */

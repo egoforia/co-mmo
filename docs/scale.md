@@ -251,6 +251,15 @@ cap). Two things happen as it fills:
   quarters of that for half a minute. Splitting or joining sets the
   creatures up afresh, like a restart.
 
+- **Resting monsters.** A calm monster with no player within 32 tiles
+  (`WAKE_RADIUS`, a little beyond what anyone can see) skips its turn and
+  only heals (`packages/server/src/region/resting.ts`), so a land busy with
+  camps costs little until someone comes. Those near a cell border or an
+  edge the land has a neighbour across keep thinking, since players over
+  there can see them. Measured 2026-12-23 with every launch land running:
+  no players, 3.7 ms a tick (6.5 before camps, without resting); 20 players
+  spread over the wild lands, 10.6 ms (6.6 before, with half the monsters).
+
 
 God's View has an Owner-only **Server health** tab. It lists the game
 server and every region server with the regions each one runs, how many

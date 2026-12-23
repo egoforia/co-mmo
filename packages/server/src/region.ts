@@ -162,7 +162,7 @@ export class Region {
     this.combat = new Combat(this.s, this.quests, this.gauges, this.fallen, this.paths);
     this.combat.logger = this.logger;
     this.crowd = new Crowd(this.s, (p) => p.character.hp <= 0 || this.fallen.is(p) || this.paths.hidden(p, this.now()));
-    this.minds = new Minds(this.s, this.gauges, this.combat, this.paths, this.crowd);
+    this.minds = new Minds(this.s, this.gauges, this.combat, this.paths, this.crowd, this.cell);
     this.minds.logger = this.logger;
     this.kit = new Kit(this.s);
     this.making = new Making(this.s, this.kit);
@@ -204,11 +204,12 @@ export class Region {
   }
 
   /** A live monster of a kind at its home, as the world editor tuned its spawn (level, ways, hours, patrol path) when it did. */
-  private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: CreatureTune): Creature[] {
+  private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: CreatureTune & { camp?: string }): Creature[] {
     const cdef = CREATURES[kind];
     if (!cdef) return [];
     const c = makeCreature(id, kind, tunedCreature(cdef, tune), x, y, this.random, floor, this.map.seed);
     if (tune?.route?.length) c.route = tune.route.map((s) => ({ ...s }));
+    if (tune?.camp) c.camp = tune.camp;
     return [c];
   }
 

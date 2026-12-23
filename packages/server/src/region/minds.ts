@@ -1,7 +1,9 @@
 import { EVASIVE_DODGE, ITEMS, TALK_RANGE, absorb, isSafe, afterArmor, armor, ward, blocking, canAct, dodgeChance, heldItem, offHandItem, paceOf, spotMiddle, statusOf, type TileSpot, type Weather } from '@co-mmo/shared';
-import { CREATURE_REACH, damageOf, forget, think, tilesTo, type Creature, type Habitat, type Prey } from '../creature-brain.ts';
+import { CREATURE_REACH, damageOf, forget, rest, think, tilesTo, type Creature, type Habitat, type Prey } from '../creature-brain.ts';
 import { live, type Townsperson } from '../townsfolk.ts';
 import { useMonsterSkill, type SkillWorld } from './monster-skills.ts';
+import { rests, type Watchers } from './resting.ts';
+import type { Cell } from './types.ts';
 import type { Combat } from './combat.ts';
 import type { CombatLogger } from './combat-logger.ts';
 import type { Crowd } from './crowd.ts';
@@ -31,16 +33,23 @@ export class Minds {
     private readonly paths: Paths,
     /** Everyone standing in the region this tick, so nobody walks into anyone (hit-boxes.ts). */
     private readonly crowd?: Crowd,
+    /** The strip this region runs, when it is one cell of a split region. */
+    private readonly cell?: Cell,
   ) {}
 
   /**
    * Every creature takes its turn: respawn, sleep, notice, fight, run, walk
    * home or roam. A Stunned one loses its turn; Slowed and Rooted ones move
-   * slower or not at all.
+   * slower or not at all. Calm ones nobody is near rest (resting.ts).
    */
   think(now: number, phase: number, weather: Weather): void {
     const habitat = this.habitat(now, phase, weather);
+    const watchers: Watchers = { spots: habitat.players, map: this.s.map, cell: this.cell };
     for (const c of this.s.creatures) {
+      if (rests(c, watchers)) {
+        rest(c);
+        continue;
+      }
       if (c.respawnAt === null && !canAct(c, now)) continue;
       c.pace = paceOf(c, now);
       think(c, habitat);

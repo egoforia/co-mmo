@@ -1,6 +1,7 @@
 import type { BiomeId } from './biomes.ts';
 import { modsOff } from './mods.ts';
 import { layPlaces } from './places.ts';
+import { layCamps } from './world/camps.ts';
 import { homeLandLayout } from './home-lands.ts';
 import { applyEdits, nameThings, type WorldEdit } from './world-edits.ts';
 import ARCH_TESTBED_EDITS from './testbed/arch-testbed.edits.json';
@@ -175,6 +176,8 @@ function layOut(def: RegionDef, size: number): RegionMap {
   layout(map, c);
   // The launch lands' caves, palaces, castles and the rest, each joined to the middle by a road.
   if (!def.wild) layPlaces(map, c);
+  // Camps in the wilds between them, after everything older so its monsters keep their numbers.
+  if (!def.wild) layCamps(map, c);
 
   // Roads from every open edge to the middle, then entry points just inside.
   for (const side of Object.keys(def.exits) as Side[]) {

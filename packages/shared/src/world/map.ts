@@ -95,6 +95,8 @@ export interface CreatureSpawn extends CreatureTune {
   floor?: number;
   /** The edit whose spawn it belongs to, so the editor changes and takes away the spawn as one. */
   spawn?: string;
+  /** The camp it stands in (camps.ts): its camp mates all join a fight one of them is in. */
+  camp?: string;
 }
 
 /**

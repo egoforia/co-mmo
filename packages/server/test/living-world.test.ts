@@ -18,6 +18,7 @@ import {
   type ServerMessage,
   copyBase,
 } from '@co-mmo/shared';
+import { WAKE_RADIUS } from '../src/region/resting.ts';
 import { Region, type Connection } from '../src/region.ts';
 import { findPath } from '../src/walkers.ts';
 import { World } from '../src/world.ts';
@@ -130,7 +131,11 @@ describe('creatures', () => {
 
   it('a Crab Knight walks its rounds', () => {
     const { region, clock } = setup('shore', 12);
-    const [id] = region.creatureIds();
+    // Someone watches from the arrival square, beyond its notice, so it does not rest (resting.ts).
+    region.join(info('watcher'), fakeConn(), none, newCharacter());
+    const me = region.position('watcher')!;
+    const away = (i: string) => Math.hypot(region.creature(i)!.x - me.x, region.creature(i)!.y - me.y);
+    const id = region.creatureIds().find((i) => region.creature(i)!.kind === 'crab-knight' && away(i) > 6 && away(i) < WAKE_RADIUS);
     const start = region.creature(id!)!;
     const spots = new Set<string>();
     for (let i = 0; i < 20; i++) {

@@ -74,25 +74,26 @@ import { showHit, swingSlash } from './world-scene/combat.ts';
 import { creatureSpot, nearness, settleJump, type DrawTimes } from './world-scene/near-present.ts';
 import { HeldHurt, holdFor } from './world-scene/hit-timing.ts';
 import { Targeting } from './world-scene/targeting.ts';
+import { mapFigures } from './world-scene/map-figures.ts';
 import { cullOffscreen } from './world-scene/cull.ts';
 import { placeRemotes } from './world-scene/remote-view.ts';
 import { applyFloorView, floorViewKey } from './world-scene/floor-view.ts';
 import { seeThroughWalls } from './world-scene/edge-walls.ts';
+import { raiseHouses } from './world-scene/kit-houses.ts';
+import { putInPlace } from './world-scene/redraw.ts';
 import {
   drawNearChunks,
   drawRegion,
   lightLamps,
-  raiseHouses,
   revealBuildings,
   undrawRegion,
 } from './world-scene/regions.ts';
-import { restateSpots, setSpotTimers, spotArt, stateOf } from './world-scene/spot-views.ts';
+import { restateSpots, setSpotTimers } from './world-scene/spot-views.ts';
 import {
   type Avatar,
   type BuildingView,
   type DrawnRegion,
   LABEL_DEPTH,
-  type MapFigure,
   type MiniMapView,
   type Remote,
   type SceneCounts,
@@ -104,6 +105,7 @@ import {
 
 import { FreeCamera } from './world-scene/free-camera.ts';
 import { WorldAtmosphere } from './world-scene/atmosphere.ts';
+import { OwnGlow, indoorsAt } from './world-scene/own-light.ts';
 
 export type { MapFigure, MiniMapView, SceneCounts, WorldSceneOptions } from './world-scene/types.ts';
 
@@ -146,6 +148,7 @@ export class WorldScene extends Phaser.Scene {
   private tint?: Phaser.GameObjects.Rectangle;
   /** True when pictures are lit by the sky and lamps (WebGL); false when a shade is laid over them. */
   private lit = false;
+  private glow?: OwnGlow;
   /** The hour and the weather, which grade the light and brighten lights at night. */
   private readonly sky = new SkyClock();
   /** We lie Fallen, so our steps wait until we are raised or wake at the shrine. */
@@ -400,8 +403,8 @@ export class WorldScene extends Phaser.Scene {
       const layout = JSON.stringify(d);
       const region = this.drawn.get(d.id);
       if (region?.layout === layout) continue;
-      if (region) undrawRegion(this, d.id, region, this.drawn);
-      this.drawn.set(d.id, drawRegion(this, d.id === def.id ? this.map : generateRegion(d, size), layout, this.options.art));
+      // Drawn anew before the old drawing goes, keeping what looks the same (redraw.ts).
+      putInPlace(this, this.drawn, drawRegion(this, d.id === def.id ? this.map : generateRegion(d, size), layout, this.options.art), this.houseArt);
       this.nearAt = '';
       void raiseHouses(this, d.id, this.drawn, this.options.houses, this.houseArt, () => {
         this.revealBuildings(true);
@@ -483,24 +486,8 @@ export class WorldScene extends Phaser.Scene {
   /** Our floor and who is on it, for the mini map; undefined until we have arrived. */
   miniMapView(): MiniMapView | undefined {
     if (!this.predictor || !this.me || !this.sys.isActive()) return undefined;
-    const figures: MapFigure[] = [{ x: this.shown.x, y: this.shown.y, art: this.me.art, kind: 'me' }];
-    const add = (group: Map<string, Avatar>, kind: MapFigure['kind']) => {
-      for (const a of group.values()) if (a.at) figures.push({ x: a.at.x, y: a.at.y, art: a.art, kind });
-    };
-    add(this.remotes, 'player');
-    add(this.creatures, 'creature');
-    add(this.npcs, 'npc');
-    // The Cervid's Mycelial Sense: gathering spots show on the map, beneath everyone.
-    if (this.spotSense && !this.floor) {
-      const spots: MapFigure[] = [];
-      for (const s of this.map.spots) {
-        // Only those ready for us: a sense for what can be gathered now.
-        if (stateOf(this.map.def.id, s) !== 'ready') continue;
-        const art = spotArt(this, s.kind);
-        if (art) spots.push({ x: s.x + 0.5, y: s.y + 1, art, kind: 'spot' });
-      }
-      figures.splice(1, 0, ...spots);
-    }
+    const groups = { player: this.remotes, creature: this.creatures, npc: this.npcs };
+    const figures = mapFigures(this, { x: this.shown.x, y: this.shown.y, art: this.me.art }, groups, this.spotSense && !this.floor ? this.map : undefined);
     // While the world editor's camera is free, the map follows the camera instead of us.
     const centre = this.freeCam.active ? this.cameraLocal() : undefined;
     return { scene: this, map: this.map, artLoaded: this.artLoaded, floor: this.floor, figures, ...(centre ? { centre } : {}) };
@@ -655,6 +642,7 @@ export class WorldScene extends Phaser.Scene {
       const { sun, fill } = this.sky.sun(deltaMs);
       setSkyLight(this, sky, sun, fill);
       lightLamps(this, this.drawn, dark);
+      (this.glow ??= new OwnGlow(this)).place(this.me, dark, this.sky.brightness().glow);
     } else this.tint?.setFillStyle(sky);
     this.atmosphere?.update(deltaMs, this.welcome.region.def.biome, this.sky.currentWeather(), dark, this.shownFloor);
     // Fixed-rate input: one input per server tick, however fast we render.
@@ -853,6 +841,7 @@ export class WorldScene extends Phaser.Scene {
   /** Near a building, fade its exterior away to show the inside; farther off, fade it back. */
   private revealBuildings(instant: boolean): void {
     revealBuildings(this, this.buildings(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, instant, this.shownFloor);
+    this.sky.setIndoors(indoorsAt(this.buildings(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor));
     this.applyFloor(!instant);
     // After the floor view, which sets every picture solid again.
     seeThroughWalls([...this.drawn.values()].flatMap((r) => r.edgeWalls), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor);

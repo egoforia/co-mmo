@@ -1,5 +1,6 @@
 import type { BiomeId } from './biomes.ts';
 import { hash2 } from './random.ts';
+import { cleanBrightness, isDefaultBrightness, type SkyBrightness } from './sky-brightness.ts';
 import { NIGHT_SHARE_LIMITS, spellCount, spellEnds, type SkyTiming } from './sky-clock.ts';
 
 // The sky over the world: a day that turns into night and weather that comes
@@ -23,6 +24,8 @@ export interface SkyConfig extends SkyTiming {
   odds?: Partial<Record<BiomeId, Partial<Record<Weather, number>>>>;
   /** Weather set now over some lands (God's View, Sky tab), by region id, until a server time; then their usual odds return. */
   forced?: Record<string, { weather: Weather; until: number }>;
+  /** The Owner's brightness by day, night, indoors and of a player's own glow (sky-brightness.ts); unset, the game's own. */
+  brightness?: SkyBrightness;
 }
 
 /** A two-hour day with a third of it night, weather spells of 45 minutes that roll in over a minute. */
@@ -53,6 +56,8 @@ export function cleanSky(raw: Partial<SkyConfig> = {}): SkyConfig {
   };
   const odds = cleanOdds(raw.odds);
   if (odds) sky.odds = odds;
+  const brightness = cleanBrightness(raw.brightness);
+  if (!isDefaultBrightness(brightness)) sky.brightness = brightness;
   const forced = Object.entries(raw.forced ?? {}).filter(([, f]) => f && WEATHERS.includes(f.weather) && Number.isFinite(f.until));
   if (forced.length) sky.forced = Object.fromEntries(forced.map(([id, f]) => [id, { weather: f.weather, until: f.until }]));
   const a = raw.anchor;
@@ -188,9 +193,14 @@ const WEATHER_TINT: Record<Weather, number> = {
   sandstorm: 0xc49562,
 };
 
-/** Visual-only Perpetual Gloaming: bruised-plum/copper day, ember dawn/dusk, and abyssal witchlight night. */
-const DAY_TINT = 0xc8b4c0;
-const NIGHT_TINT = 0x182036;
+/**
+ * Visual-only Perpetual Gloaming: a pale plum day, ember dawn/dusk and a
+ * moonlit blue night. The day keeps only a hint of plum and the night stays
+ * bright enough to walk by (the Owner found the darker grade too dark,
+ * 2026-12-23): about 90% of a picture's paint at noon, about a quarter at night.
+ */
+const DAY_TINT = 0xe6d8de;
+const NIGHT_TINT = 0x3a4a6e;
 const GLOW_TINT = 0xe8966b;
 
 /** The sky's colour over a land: its biome light, the hour and the weather, multiplied together. */

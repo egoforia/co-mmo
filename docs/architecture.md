@@ -318,7 +318,11 @@ ground for now. An edit that no longer fits is passed over and listed in
 `RegionMap.unlaid`, which the editor shows. Checks and previews lay one more
 edit on a copy of the laid land (`withEdit`) instead of laying it all again. `generateRegion` lays the edits over the land in order, so the server,
 every region server and every browser lay out the same map, and a browser
-draws a land again when its definition changes. `world-editor.ts` keeps
+draws a land again when its definition changes: the new drawing goes up
+before the old one comes down (`world-scene/redraw.ts`), keeping the chunks
+of ground a change did not touch (`keep-chunks.ts`) and standing its houses
+at once in pictures already loaded (`world-scene/kit-houses.ts`), so an edit
+does not make the screen blink. `world-editor.ts` keeps
 each land's edits in the store (`world_edits` table) with undo and redo,
 refuses edits that do not fit or would block where players arrive, and has
 `World.reshape` set the land up again wherever it runs, players put back

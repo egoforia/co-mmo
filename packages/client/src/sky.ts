@@ -1,4 +1,4 @@
-import { DEFAULT_SKY, darkness, dayPhase, mix, skyFill, skyTint, skyWords, sunAt, type SkyConfig, type SkyView, type Sun, type Weather } from '@co-mmo/shared';
+import { DEFAULT_BRIGHTNESS, DEFAULT_SKY, INDOOR_LIGHT, brightnessAt, darkness, dayPhase, mix, skyFill, skyTint, skyWords, sunAt, type SkyBrightness, type SkyConfig, type SkyView, type Sun, type Weather } from '@co-mmo/shared';
 
 // The hour and the weather on this screen. The server says how the sky
 // turns and what its clock reads; the hour is counted on from there every
@@ -22,6 +22,8 @@ export class SkyClock {
   private fading?: { from: Weather; since: number };
   /** The world editor's look at another hour or weather, on this screen only. */
   private preview: { phase?: number; weather?: Weather } = {};
+  /** Inside a building: lit by its own steady light, not the sky's. */
+  private indoors = false;
 
   /** A welcome said how the sky turns, its clock and the weather here, and the land's own light. */
   set(view: SkyView | undefined, biomeTint: number): void {
@@ -58,6 +60,11 @@ export class SkyClock {
     return { from: this.fading.from, t: Math.max(0, t) };
   }
 
+  /** We went in or out of a building: the light eases to the room's own or back to the sky's. */
+  setIndoors(indoors: boolean): void {
+    this.indoors = indoors;
+  }
+
   /** Shows another hour (a phase of the day) or weather on this screen only, for the world editor; none puts back the sky's. */
   showAs(preview: { phase?: number; weather?: Weather }): void {
     this.preview = preview;
@@ -78,6 +85,11 @@ export class SkyClock {
     return this.preview.phase ?? dayPhase(Date.now() + this.offset, this.view.config);
   }
 
+  /** The Owner's brightness (God's View, Sky tab), or the game's own. */
+  brightness(): SkyBrightness {
+    return this.view.config.brightness ?? DEFAULT_BRIGHTNESS;
+  }
+
   /** How dark it is, 0 by day to 1 at night. */
   darkness(): number {
     return darkness(this.phase());
@@ -93,7 +105,8 @@ export class SkyClock {
     const phase = this.phase();
     const fade = this.fade();
     const now = skyTint(this.biomeTint, phase, this.weather);
-    const target = fade ? mix(skyTint(this.biomeTint, phase, fade.from), now, fade.t) : now;
+    const outside = fade ? mix(skyTint(this.biomeTint, phase, fade.from), now, fade.t) : now;
+    const target = this.indoors ? INDOOR_LIGHT.tint : outside;
     const goal: [number, number, number] = [(target >> 16) & 0xff, (target >> 8) & 0xff, target & 0xff];
     const t = Math.min(1, (EASE_PER_SECOND * deltaMs) / 1000);
     this.shown = this.shown ? (this.shown.map((v, i) => v + (goal[i]! - v) * t) as [number, number, number]) : goal;
@@ -112,6 +125,15 @@ export class SkyClock {
       goal.color = goal.color.map((v, i) => was.color[i]! + (v - was.color[i]!) * fade.t) as [number, number, number];
       fill = skyFill(fade.from) + (fill - skyFill(fade.from)) * fade.t;
     }
+    // Indoors no sun or moon reaches in; the room's steady light does instead.
+    if (this.indoors) {
+      goal.color = [0, 0, 0];
+      fill = INDOOR_LIGHT.fill;
+    }
+    // The Owner's brightness (God's View, Sky tab) scales all of it, so colours keep their hue.
+    const k = brightnessAt(this.view.config.brightness, darkness(phase), this.indoors);
+    goal.color = goal.color.map((c) => c * k) as [number, number, number];
+    fill *= k;
     const t = Math.min(1, (EASE_PER_SECOND * deltaMs) / 1000);
     const was = this.shownSun;
     this.shownSun = was

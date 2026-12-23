@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FLAME_LIGHT, RIM_LIGHT, glowOf, lampOn, lightOn, skyFill, sunAt } from '../src/index.ts';
+import { FLAME_LIGHT, RIM_LIGHT, glowOf, lampOn, lightOn, skyFill, skyTint, sunAt } from '../src/index.ts';
 
 const at = (hour: number) => hour / 24;
 const FLAT: [number, number, number] = [0, 0, 1];
@@ -46,7 +46,9 @@ describe('light on a surface', () => {
   });
 
   it('is about full daylight on a flat picture at midday', () => {
-    const [r] = lightOn(FLAT, WHITE, sunAt(at(12.5)), skyFill());
+    const noonSky = skyTint(0xffffff, at(12.5), 'clear');
+    const sky: [number, number, number] = [((noonSky >> 16) & 0xff) / 255, ((noonSky >> 8) & 0xff) / 255, (noonSky & 0xff) / 255];
+    const [r] = lightOn(FLAT, sky, sunAt(at(12.5)), skyFill());
     expect(r).toBeGreaterThan(0.9);
     expect(r).toBeLessThan(1.1);
   });

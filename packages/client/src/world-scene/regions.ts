@@ -12,7 +12,6 @@ import {
   SPOT_STATES,
   WINDOW_LIGHT,
   biomeLook,
-  buildingKit,
   GLOW_LIFT,
   glowFor,
   nearBuilding,
@@ -25,7 +24,7 @@ import {
   type Light,
   type RegionMap,
 } from '@co-mmo/shared';
-import { type HouseArt, type HouseSource, standHouse, standOnTiles } from '../kit-house-view.ts';
+import { standOnTiles } from '../kit-house-view.ts';
 import { fittedAt, followFit, standing } from '../tile-stand.ts';
 import { moveScenery } from './scenery-motion.ts';
 import { dropLight, makeLight, placeLight } from '../lights.ts';
@@ -52,8 +51,6 @@ import {
   roomFloorDepth,
   GROUND_SHADOW_DEPTH,
   floorShadowDepth,
-  HOUSE_RETRY_MS,
-  HOUSE_TRIES,
   LABEL_DEPTH,
   type Lamp,
   T,
@@ -502,78 +499,6 @@ export function lightLamps(scene: Phaser.Scene, drawn: Map<string, DrawnRegion>,
       placeLight(lamp.lit, lamp.x, lamp.y, scene.time.now, !lamp.hidden && (!lamp.window || dark > 0), dark);
       if (lamp.window) lamp.lit.point.intensity *= dark;
     }
-  }
-}
-
-/** Stands a kit house on a building's floor: its outside from afar, its cutaway close by, with the furniture inside. */
-export function standKitHouse(
-  scene: Phaser.Scene,
-  region: DrawnRegion,
-  v: BuildingView,
-  frame: NonNullable<buildingKit.KitHouseInfo['frame']>,
-  outside: string,
-  inside: string,
-  onPlaced: () => void,
-): void {
-  const house = buildingKit.kitHouse(v.building);
-  if (!house) return;
-  const floor = { left: v.ox + house.floor.left, top: v.oy + house.floor.top, right: v.ox + house.floor.right, bottom: v.oy + house.floor.bottom };
-  const dropped = new Set<Phaser.GameObjects.GameObject>(v.outside);
-  for (const o of v.outside) {
-    scene.tweens.killTweensOf(o);
-    o.destroy();
-  }
-  // The house brings its own floor and cutaway walls; hide and drop the fallback shell.
-  const furniture = v.inside.filter((o) => {
-    const isShell = o instanceof Phaser.Tilemaps.TilemapLayer || Boolean(o.getData('shell'));
-    if (isShell) {
-      dropped.add(o);
-      scene.tweens.killTweensOf(o);
-      o.destroy();
-    }
-    return !isShell;
-  });
-  region.objects = region.objects.filter((o) => !dropped.has(o));
-  const cutaway = standHouse(scene, inside, frame, floor, false);
-  v.outside = standHouse(scene, outside, frame, floor, true);
-  v.inside = [...cutaway, ...furniture];
-  v.kit = true;
-  v.kitOutside = { texture: outside, frame, floor, storeys: house.spec.storeys.length };
-  region.objects.push(...v.outside, ...cutaway);
-  markScenery([...v.outside, ...cutaway]);
-  onPlaced();
-}
-
-/**
- * The isometric camera shows a kit house in place of a building's painted
- * picture once the server has drawn it, which it does the first time it is
- * asked; meanwhile the painted picture stays and the server is asked again
- * now and then.
- */
-export async function raiseHouses(
-  scene: Phaser.Scene,
-  id: string,
-  drawn: Map<string, DrawnRegion>,
-  source: HouseSource | undefined,
-  houseArt: HouseArt,
-  onPlaced: () => void,
-  tries = 0,
-): Promise<void> {
-  const region = drawn.get(id);
-  if (!source || !region || PROJECTION.ground.kind !== 'diamond') return;
-  if (!region.map.buildings.some((b) => buildingKit.kitHouse(b))) return;
-  const houses = await source(id).catch(() => []);
-  for (const info of houses) {
-    const view = region.buildings[info.building];
-    if (info.status !== 'ready' || !info.frame || !view || view.kit) continue;
-    const [outside, inside] = await Promise.all([houseArt.view(info, 'outside'), houseArt.view(info, 'storey-1')]);
-    // Drawn again, let go, or already stood by another try while the pictures loaded.
-    if (!outside || !inside || drawn.get(id) !== region || view.kit) continue;
-    standKitHouse(scene, region, view, info.frame, outside, inside, onPlaced);
-  }
-  // By the wall clock: the server's drawing does not wait for our frames.
-  if (houses.some((h) => h.status === 'building') && tries < HOUSE_TRIES) {
-    setTimeout(() => void (scene.sys.isActive() && raiseHouses(scene, id, drawn, source, houseArt, onPlaced, tries + 1)), HOUSE_RETRY_MS);
   }
 }
 

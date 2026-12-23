@@ -244,7 +244,7 @@ export async function createInvite(token: string): Promise<string> {
  * After an update: waits until the server is back (on a new commit, or after
  * it was down), then reloads the page so it runs the new code too.
  */
-export async function reloadWhenBack(from: string | null = null): Promise<void> {
+export async function reloadWhenBack(from: string | null = null, step?: (phase: 'down' | 'back', seconds: number) => void): Promise<void> {
   const version = async () => {
     try {
       const res = await fetch('/api/version', { cache: 'no-store' });
@@ -256,19 +256,24 @@ export async function reloadWhenBack(from: string | null = null): Promise<void> 
   const start = (await version()) ?? null;
   const before = from ?? start?.commit ?? null;
   let wentDown = start === null;
-  const deadline = Date.now() + 3 * 60_000;
+  const began = Date.now();
+  const deadline = began + 3 * 60_000;
   for (;;) {
-    await new Promise((r) => setTimeout(r, 2000));
+    // Each second: the page comes back as soon as the server does.
+    await new Promise((r) => setTimeout(r, 1000));
     const now = await version();
     if (!now) wentDown = true;
     else if (now.commit !== before || (wentDown && !now.updating) || Date.now() > deadline) break;
+    step?.('down', (Date.now() - began) / 1000);
   }
+  step?.('back', (Date.now() - began) / 1000);
   location.reload();
 }
 
 /** After a dropped connection: waits until the server answers, then reloads to rejoin. */
 export async function rejoinWhenBack(): Promise<void> {
-  for (let delay = 1000; ; delay = Math.min(delay * 1.5, 10_000)) {
+  // Short waits: after an update the server is usually back within seconds of the page.
+  for (let delay = 1000; ; delay = Math.min(delay * 1.5, 3000)) {
     await new Promise((r) => setTimeout(r, delay));
     const up = await fetch('/api/version', { cache: 'no-store' }).then((r) => r.ok, () => false);
     if (up) return location.reload();

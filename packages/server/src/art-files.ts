@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import type { ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { serveFile } from './http.ts';
 
 // Pictures, clips' frames and sounds the server painted or made, served
@@ -43,10 +43,10 @@ export function artFilePath(artDir: string, path: string): string | undefined {
 }
 
 /** Serves a painted file for a GET of its URL; false when the path is not one. */
-export async function serveArtFile(artDir: string, path: string, method: string | undefined, res: ServerResponse): Promise<boolean> {
-  if (method !== 'GET') return false;
+export async function serveArtFile(artDir: string, path: string, req: IncomingMessage, res: ServerResponse): Promise<boolean> {
+  if (req.method !== 'GET') return false;
   const file = artFilePath(artDir, path);
   if (!file) return false;
-  await serveFile(file, res);
+  await serveFile(file, res, req);
   return true;
 }

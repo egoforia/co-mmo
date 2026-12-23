@@ -83,6 +83,8 @@ export async function start(opts: {
   clientDir?: string;
   /** The kit buildings' shipped texture sheets, for tests that draw kit houses. */
   kitSheets?: string;
+  /** The houses' shipped 2D pieces, for tests that stand houses from them. */
+  buildingPieces?: string;
   /** How the game socket uses the network (socket-net.ts); the game's own choices when missing. */
   net?: AppOptions['net'];
   /** How the sky turns: the length of a day and of each spell of weather. */
@@ -106,6 +108,7 @@ export async function start(opts: {
     ...(opts.regionBus ? { regionBus: opts.regionBus } : {}),
     ...(opts.clientDir ? { clientDir: opts.clientDir } : {}),
     ...(opts.kitSheets ? { kitSheets: opts.kitSheets } : {}),
+    ...(opts.buildingPieces ? { buildingPieces: opts.buildingPieces } : {}),
     ...(opts.net ? { net: opts.net } : {}),
     ...(opts.sky ? { sky: opts.sky } : {}),
     ...(opts.now ? { now: opts.now } : {}),

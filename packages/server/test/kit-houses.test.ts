@@ -80,4 +80,19 @@ describe('kit houses on the server', () => {
     expect(houses.find((h) => h.building === index)).toMatchObject({ status: 'failed' });
     for (const h of houses) expect(h.failed![0]).toMatch(/not painted yet/);
   });
+
+  it('stands every house from its shipped 2D pieces when they are baked', async () => {
+    const { base, store } = await start({ buildingPieces: join(repo, 'assets/building-pieces') });
+    const player = account(store, 'Pip');
+    const res = await fetch(`${base}/api/kit-houses?region=sanctum`, { headers: { authorization: `Bearer ${player.token}` } });
+    const { houses } = (await res.json()) as { houses: buildingKit.KitHouseInfo[] };
+    expect(houses).toHaveLength(5);
+    for (const h of houses) {
+      expect(h.status, h.key).toBe('ready');
+      expect(h.views!.outside!.picture).toMatch(new RegExp(`^/wished-art/piece-houses/${h.key}/outside\\.png\\?v=\\d+$`));
+    }
+    const picture = await fetch(`${base}${houses[0]!.views!['storey-1']!.glow}`);
+    expect(picture.status).toBe(200);
+    expect(picture.headers.get('content-type')).toBe('image/png');
+  }, SLOW);
 });

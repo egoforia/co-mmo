@@ -1,7 +1,7 @@
 // The shapes every God's View route group shares (admin.ts and admin/*.ts).
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { SkyConfig } from '@co-mmo/shared';
-import type { KitHouses } from '../assets/building-kit/kit-houses.ts';
+import type { HouseSource } from '../assets/building-pieces/house-source.ts';
 import type { PieceLibrary } from '../assets/building-pieces/library.ts';
 import type { LiveRules } from '../live-rules.ts';
 import type { Reports } from '../reports.ts';
@@ -41,7 +41,7 @@ export interface AdminContext {
   /** Where hands and grips are found in pictures, for held items (Owner). */
   hands?: HandFinder;
   /** The kit houses drawn for buildings, for the Art tab's Buildings page (Owner). */
-  houses?: KitHouses;
+  houses?: HouseSource;
   /** The houses' baked 2D pieces, for the Art Studio's Building pieces page (Owner). */
   pieces?: PieceLibrary;
   /** Paints and makes what is missing, now that a limit was raised. */

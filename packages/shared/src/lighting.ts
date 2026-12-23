@@ -22,7 +22,7 @@ export interface Sun {
 }
 
 /** The light everything gets from the sky whatever way it faces, as a share of the sky's colour. */
-export const SKY_FILL = 0.36;
+export const SKY_FILL = 0.55;
 /** The faint witchlight rim on a character's outline, so they stand out against dark stone at any hour. */
 export const RIM_LIGHT: [number, number, number] = [0.28, 0.34, 0.46];
 
@@ -75,6 +75,16 @@ export function lightOn(normal: [number, number, number], sky: [number, number, 
   const edge = rim ? (1 - Math.min(1, Math.max(0, normal[2]))) ** 2 : 0;
   return [0, 1, 2].map((c) => sky[c]! * (fill + sun.color[c]! * facing) + RIM_LIGHT[c]! * edge) as [number, number, number];
 }
+
+/**
+ * The steady light inside a building, whatever the hour or weather outside:
+ * a warm all-round colour and its share, with no sun or moon. Rooms stay
+ * readable at night, and their own lamps still add to it.
+ */
+export const INDOOR_LIGHT = { tint: 0xf0dcc0, fill: 1 };
+
+/** A faint cool glow around your own character after dark, so the ground at your feet stays readable. */
+export const SELF_GLOW: Light = { color: '#c9d3f2', radius: 3, strength: 0.6 };
 
 /** A lantern's or candle's steady warm light. */
 export const LAMP_LIGHT: Light = { color: '#ffd27a', radius: 2.5, flicker: true };

@@ -72,6 +72,8 @@ Measuring solid-pixel luminance ($L = 0.299R + 0.587G + 0.114B$, $0\text{–}255
 ![Approved Sky Cycle — Visual-Only Perpetual Gloaming](./art-research/dark-fantasy/concepts/sky-option2-perpetual-gloaming.jpg)
 *Approved Sky Cycle — **Visual-Only Perpetual Gloaming**: Wishmere never sees harsh bright midday; `"Day"` (Left) renders in copper-amber and bruised-plum twilight (`DAY_GLOW ≈ 0.85`, `SKY_FILL ≈ 0.36`) while `"Night"` (Right) deepens to abyssal witchlight (`NIGHT_TINT ≈ 0x182036`). HUD `skyWords` (`"Day, clear skies"`), [`docs/world.md`](./world.md), and 4-phase NPC/creature routines remain untouched.*
 
+*Brightened 2026-12-23 on the Owner's word ("the game is too dark"): `SKY_FILL = 0.55`, a paler plum day (`DAY_TINT = 0xe6d8de`, about 90% of the paint at noon), a moonlit blue night (`NIGHT_TINT = 0x3a4a6e`, about a quarter of the paint), a steady warm light indoors (`INDOOR_LIGHT`) and a faint glow around your own character after dark. God's View's Sky tab sets all four as brightness sliders ([`docs/world.md`](./world.md), Brightness).*
+
 ### 2.4 Approved Atmospheric Engine Layers (Screen Vignette Skipped)
 
 | Contact Shadows & Wall-Base AO | Ambient Biome Particles (`biomes.ts`) | Active Weather & Creeping Ground Mist |

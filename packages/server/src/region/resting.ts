@@ -15,7 +15,7 @@ export const WAKE_RADIUS = VIEW_RADIUS + 8;
 /** Where the region's players stand this tick, for `rests`. */
 export interface Watchers {
   spots: { x: number; y: number }[];
-  map: Pick<RegionMap, 'width' | 'height'> & { def: Pick<RegionMap['def'], 'exits'> };
+  map: Pick<RegionMap, 'width' | 'height'>;
   cell?: Pick<Cell, 'x0' | 'x1'>;
   /** False when nobody in the lands around stands near enough to see over the edges. */
   fromAcross?: boolean;
@@ -24,12 +24,19 @@ export interface Watchers {
 /** True when this monster may skip its turn: calm, alive, nowhere near an edge, and nobody near. */
 export function rests(c: Creature, w: Watchers): boolean {
   if (c.respawnAt !== null || c.aggro || c.fleeing || c.returning) return false;
-  const exits = w.fromAcross === false ? {} : w.map.def.exits;
-  const x0 = w.cell ? (w.cell.x0 > 0 || exits.west ? w.cell.x0 : -Infinity) : exits.west ? 0 : -Infinity;
-  const x1 = w.cell ? (w.cell.x1 < w.map.width || exits.east ? w.cell.x1 : Infinity) : exits.east ? w.map.width : Infinity;
-  const y0 = exits.north ? 0 : -Infinity;
-  const y1 = exits.south ? w.map.height : Infinity;
+  // Lands lie across the corners too, where no road leads, so every edge counts.
+  const open = w.fromAcross !== false;
+  const { width, height } = w.map;
+  const x0 = open || (w.cell && w.cell.x0 > 0) ? (w.cell?.x0 ?? 0) : -Infinity;
+  const x1 = open || (w.cell && w.cell.x1 < width) ? (w.cell?.x1 ?? width) : Infinity;
+  const y0 = open ? 0 : -Infinity;
+  const y1 = open ? height : Infinity;
   if (c.x < x0 + VIEW_RADIUS || c.x >= x1 - VIEW_RADIUS || c.y < y0 + VIEW_RADIUS || c.y >= y1 - VIEW_RADIUS) return false;
-  for (const p of w.spots) if (Math.abs(p.x - c.x) <= WAKE_RADIUS && Math.abs(p.y - c.y) <= WAKE_RADIUS) return false;
-  return true;
+  return !someoneNear(c, w.spots);
+}
+
+/** True when a player stands within WAKE_RADIUS, one who has just joined too. */
+export function someoneNear(c: Pick<Creature, 'x' | 'y'>, spots: Iterable<{ x: number; y: number }>): boolean {
+  for (const p of spots) if (Math.abs(p.x - c.x) <= WAKE_RADIUS && Math.abs(p.y - c.y) <= WAKE_RADIUS) return true;
+  return false;
 }

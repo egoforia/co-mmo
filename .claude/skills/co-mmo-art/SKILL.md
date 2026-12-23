@@ -43,9 +43,10 @@ Where things are:
   builders its words. Never write style or framing sentences anywhere else;
   add a field to the profile instead.
 - Buildings: `BUILDING_STYLES` in `packages/shared/src/buildings.ts`. In
-  diamond isometric projection (`ISOMETRIC`), buildings never use flat 2D
-  exterior billboard pictures (`docs/buildings-and-walls.md`); they stand as
-  3D kit houses (`KitHouse`) or tall vertical cutaway walls (`rockWalls`),
+  diamond isometric projection (`ISOMETRIC`), a building is never one flat 2D
+  exterior billboard picture (`docs/buildings-and-walls.md`); it stands as a
+  kit house (`KitHouse`) composed from its look's reusable 2D pieces, or as
+  tall vertical cutaway walls (`rockWalls`),
   while open outdoor terraces (`storey.open`) use low `WALL_RISE` parapets on
   exposed rims and downward cliff skirts (`skirt`) in the style's above-ground
   masonry texture (`world-scene/walls.ts`, `world-scene/below.ts`).
@@ -56,11 +57,18 @@ Where things are:
   and `shapeChecks` measures every joint. `server/src/assets/building-kit/`
   draws each view (outside and each storey's cutaway) into unlit colour,
   normal and glow maps and runs the picture checks on it. Never accept a
-  building the checks refuse; fix the kit or the layout instead. The image
-  model paints only the flat textures the parts are covered with, on one
-  sheet per look (`sheet.ts`; a look's words in `KIT_LOOKS`, the style's in
-  the profile's `kitTextures`), and only textures that pass the sheet checks
-  are used. Keep the sheet layout: today's paintings are read against it.
+  building the checks refuse; fix the kit or the layout instead. The kit's
+  own texture sheets (one per look, `sheet.ts`; a look's words in
+  `KIT_LOOKS`, the style's in the profile's `kitTextures`) give the baked
+  pieces their first colours; keep the sheet layout, today's paintings are
+  read against it.
+- 2D pieces: the game ships 2D. `server/src/assets/building-pieces/` bakes
+  each look's houses into reusable pieces (`npm run bake-pieces` after any
+  kit change), composes houses from them, and paints a look over them on
+  the Building pieces page (guides cut to the house; rooftop extras only at
+  roof-line peaks; checks refuse moved outlines, painted light and colour
+  drift). The 3D kit loads only while baking or with the Owner's 3D kit
+  houses switch on; never import it from client code.
   Every building style, a wished one too, has a `kit` look unless it is in
   `WALLED_STYLES` (caves, Old Bramble's tree); `kit-houses.test.ts` checks it
   (`docs/buildings-and-walls.md`, Wished buildings).

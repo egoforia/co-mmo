@@ -15,7 +15,7 @@ co-MMO uses a 2.5D diamond isometric camera projection (`ISOMETRIC`, 45° angle,
 3. **Cutaway Interiors (The Sanctum Arcanum Standard):**
    - When viewed from afar, kit buildings display their roof and full exterior shell.
    - When a player approaches or enters, the roof disappears (or cuts away), leaving **tall vertical walls** standing around the furnished interior floor.
-   - In diamond isometric view, **flat 2D painted exterior pictures ("billboard facades") are strictly forbidden.**
+   - In diamond isometric view, **one free-standing 2D painted exterior picture ("billboard facade") is strictly forbidden.** Kit houses are flat pictures too, but put together from a look's reusable pieces cut from the kit's exact shapes (see Houses from 2D pieces), so every wall, roof and cutaway lines up with the tiles.
 
 ---
 
@@ -31,7 +31,7 @@ co-MMO uses a 2.5D diamond isometric camera projection (`ISOMETRIC`, 45° angle,
 
 ### Mistake 2: The "Billboard Facade" Trap
 - **The Problem:** Pasting a flat 2D painted exterior illustration over a building footprint severely clashes with diamond isometric projection. It creates an awkward cardboard cutout that cannot properly occlude isometric entities or blend with 45° ground paths.
-- **The Rule:** co-MMO runs exclusively in diamond isometric projection (`ISOMETRIC`). Flat 2D exterior pictures are never displayed for buildings. Buildings stand exclusively as 3D kit houses (`KitHouse`) or tall cutaway isometric wall structures (`rockWalls`).
+- **The Rule:** co-MMO runs exclusively in diamond isometric projection (`ISOMETRIC`). A building is never one painted exterior picture. Buildings stand exclusively as kit houses (`KitHouse`, composed from their look's 2D pieces) or tall cutaway isometric wall structures (`rockWalls`).
 
 ### Mistake 3: The "Chroma-Key Magenta" Asset Generation Trap
 - **The Problem:** Beastfolk and character sprites use a solid pure magenta (`#FF00FF`) background for chroma-keying video and walk frames (`docs/art-pipeline.md`). Prompting the image generator with *"on neutral magenta background"* for **wall or floor textures** causes the AI model to generate a cutout sprite surrounded by magenta padding, resulting in bright pink outlines and transparent holes along building edges!
@@ -137,7 +137,8 @@ When extending `KitShape` with `numStoreys`:
 ## 6. Developer Checklist for New Buildings & Biomes
 
 Before merging or committing new buildings or biomes, verify:
-- [ ] **No Flat Billboards:** In diamond isometric mode, the building does not display a flat 2D exterior picture.
+- [ ] **No Flat Billboards:** In diamond isometric mode, the building does not display one free-standing 2D exterior picture; a kit house is composed from its look's pieces.
+- [ ] **Pieces Baked:** After a kit shape or look change, `npm run bake-pieces` has been run and `assets/building-pieces/` committed (`kit-houses.test.ts` fails for a standing house with no pieces).
 - [ ] **Sufficient Height:** The wall height multiplier in `world-scene/regions.ts` (`rockWalls` in `world-scene/walls.ts`) is $\ge 2.0$ ($128\text{px}$) for multi-storey buildings and $\ge 1.0$ ($64\text{px}$) for cottages.
 - [ ] **Full-Bleed Textures:** `*-wall.png` and `*-floor.png` have 0 magenta pixels and fill the entire 128×128 image rectangle.
 - [ ] **Bay Grid Alignment:** Floor width in tiles is an even number resulting in an odd number of bays (e.g. 10, 14, 18).
@@ -223,8 +224,45 @@ house: give the style a `kit` look (an existing one, or a new `KitLook` in
 give it a floor from `KIT_HOUSE_FLOORS` or any width of an odd number of
 bays. Only the caves and Old Bramble's hollow tree (`WALLED_STYLES`) stand as
 tall walls; a wish never adds to that list. A house in an existing look
-shares that look's painted sheet; a new look's sheet is painted by the
-Owner in Art > Building looks.
+shares that look's pieces, baked again for its shape; a new look is baked
+and then painted by the Owner on the Building pieces page.
+
+## Houses from 2D pieces
+
+The game ships no 3D building code (the Owner's choice on 2026-12-19). The
+building kit is a tool for making art:
+
+- **Bake** (free, `npm run bake-pieces` or Art Studio > Place > Building
+  pieces > Bake). The piece baker (`server/src/assets/building-pieces/`) draws
+  every kit house of a look with the 3D kit and cuts each view (outside and
+  each storey's cutaway) into cells of a bay grid. Each different piece is
+  kept once, in colour, normal and glow sheets, with `pieces.json` saying
+  which piece stands where in each house. Shipped in
+  `assets/building-pieces/<look>/`; an Owner's own bake in
+  `<artDir>/building-pieces/<look>/` wins over it.
+- **Compose** (server, plain 2D). `PieceHouses` adds each view's pieces
+  into the three pictures the game stands, exactly as it stood the kit's own
+  drawings; cutaways, upstairs views and sorting are unchanged.
+- **Paint** (paid, on the Owner's click). On the Building pieces page the
+  Owner paints a look one view at a time over a guide: the house's pieces on
+  magenta, cut to the house, in the colours painted so far. Every painting
+  is checked (outline at least 97%, magenta left inside, one side lit, too
+  bright or dark, too warm or cold) and kept; the Owner ticks which ones
+  the pieces take their colours from. A piece takes the place in the first
+  ticked painting it shows in that is painted most like its other places,
+  and magenta fringe keeps the kit's colour. The page lists the houses to
+  paint, in order, until every piece is covered. Ground-floor cutaways often
+  take a few tries (the model raises the cut walls or paints a room of its
+  own); the checks refuse those.
+- **Rooftop extras.** An outside painting may add a weathervane, finial or
+  chimney pot at the roof line's high points (gable tops, chimneys, tower
+  tops). Only pixels in that band, just above the roof, are kept, per piece
+  they stand on, and a house draws them only in its own band and on empty
+  pixels, so they never cover a house or repeat along a ridge. The band is
+  not marked in the guide: a marked band was painted over.
+- **3D kit houses switch** (God's View settings, off by default). On, the
+  server lazy-loads the 3D kit and draws houses with no pieces as before.
+  `scripts/bundle-budget.mjs` fails a client build that carries the 3D kit.
 
 ## Checking buildings in the Art tab
 

@@ -1,3 +1,4 @@
+import { monsterHomeAt } from '../home-at.ts';
 import { Tile, set, type Building, type RegionMap } from '../../world/map.ts';
 import type { TileRect } from '../../floors.ts';
 import { takeAwayRamp } from '../../floors/ramps.ts';
@@ -26,7 +27,7 @@ function unnamedAt(map: RegionMap, [x, y]: TilePoint, floor: number): (() => voi
   const person = map.npcs.findIndex(here);
   if (person >= 0) return () => void map.npcs.splice(person, 1);
   // A monster's home goes with its whole spawn, when an edit laid it.
-  const monster = map.creatures.find(here);
+  const monster = monsterHomeAt(map, x, y, floor);
   if (monster) return () => void (map.creatures = map.creatures.filter((c) => c === monster || (monster.spawn && c.spawn === monster.spawn) ? false : true));
   return undefined;
 }

@@ -23,7 +23,6 @@ import {
   loadArtDirector,
 } from './art-ui/art-director.ts';
 import { buildingsPage, footprintSubmit, loadBuildings } from './art-ui/buildings.ts';
-import { handlePiecesClick, loadPieces, piecesLoaded, piecesPage } from './art-ui/pieces.ts';
 import {
   openAnglePromptDialog,
   openDeniedWalkReview,
@@ -90,6 +89,9 @@ import {
 import { entitiesPage, handleEntityFilterClick, holdable, peoplePage, redrawHands } from './art-ui/walkers.ts';
 import { lightPreviews } from './light-preview.ts';
 import { workedOutNormalMap } from './normal-preview.ts';
+/** The Building pieces page, loaded the first time it is opened: most visits never open it. */
+let piecesUi: typeof import('./art-ui/pieces.ts') | undefined;
+const loadPiecesUi = async () => (piecesUi ??= await import('./art-ui/pieces.ts'));
 
 export { focusHandFinder, refreshArtJobs, refreshHandStatus, type ArtContext };
 
@@ -136,7 +138,7 @@ export async function artPage(context: ArtContext, force = false, only?: readonl
   const o = artState.data;
   const { sub, page } = where();
   if ((force || !artState.buildings) && (sub === 'buildings' || sub === 'looks')) await loadBuildings();
-  if ((force || !piecesLoaded()) && sub === 'pieces') await loadPieces();
+  if (sub === 'pieces' && (force || !piecesUi?.piecesLoaded())) await (await loadPiecesUi()).loadPieces();
   if ((force || !hasDirectorState()) && sub === 'art-director') await loadArtDirector();
   if ((force || !hasModelsState()) && sub === 'models') await loadArtModels();
   if ((force || !artState.upNext) && sub === 'queue') await loadUpNext();
@@ -156,7 +158,7 @@ export async function artPage(context: ArtContext, force = false, only?: readonl
     biomes: () => biomesPage(page),
     looks: looksPage,
     buildings: buildingsPage,
-    pieces: piecesPage,
+    pieces: () => piecesUi?.piecesPage() ?? '',
     'hud-fx': () => hudFxPage(page),
     sounds: soundsPage,
     'map-editor': mapLinkPage,
@@ -309,7 +311,7 @@ export function artClick(target: HTMLElement): boolean {
     handleLookPreviewClick(t) ||
     handleHudFxClick(t) ||
     handleEntityFilterClick(t) ||
-    handlePiecesClick(t)
+    (piecesUi?.handlePiecesClick(t) ?? false)
   ) {
     t.blur();
     return true;

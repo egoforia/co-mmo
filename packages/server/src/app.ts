@@ -37,7 +37,7 @@ import { RecipeBook } from './art-recipes.ts';
 import { ArtStudio } from './art-studio.ts';
 import { KitSheets } from './assets/building-kit/kit-sheets.ts';
 import { handleKitHouses } from './kit-house-routes.ts';
-import { standingHouses } from './assets/building-pieces/house-source.ts';
+import { pieceServices } from './assets/building-pieces/services.ts';
 import { STYLE } from './assets/style-profile.ts';
 import { DailyClips, MemoryPaintQueue, nextDailyReset, type PaintQueue } from './paint-queue.ts';
 import { SoundMaker } from './sound-maker.ts';
@@ -338,7 +338,7 @@ export function createApp(options: AppOptions): App {
   nextDay();
   // Kit buildings' texture sheets, and the houses drawn from them for the isometric camera.
   const kitSheets = new KitSheets({ shippedDir: options.kitSheets, dir: resolve(options.wishes.artDir, 'kit-sheets'), style: STYLE.kitTextures });
-  const { pieces, baker, houses, close: closeHouses } = standingHouses({ artDir: options.wishes.artDir, shippedDir: options.buildingPieces, sheets: kitSheets, world, kit3d: () => store.settings.houses?.kit3d === true });
+  const { pieces, baker, painter, houses, close: closeHouses } = pieceServices({ artDir: options.wishes.artDir, shippedDir: options.buildingPieces, sheets: kitSheets, world, ai, budget, kit3d: () => store.settings.houses?.kit3d === true });
   const artStudio = new ArtStudio({
     store, wishes, ai, budget, buildings: buildingPainter, walks: walkPainter, jobs: artJobs, sounds,
     anchorDir: options.wishes.anchorDir, artDir: options.wishes.artDir, shipped: painterOptions.shipped, requests: paintRequests, recipes,
@@ -416,7 +416,7 @@ export function createApp(options: AppOptions): App {
 
     if (await auth.handle(req, res, url, json, readJson, authenticate(req))) return;
 
-    const admin = { store, world, wishes, ai, budget, rules, reports, builds, art: artStudio, hands: handFinder, houses, pieces, baker, resumeArt, clips, kick, updater: options.updater, restarting, env, sky: options.sky, now, json, readJson, meter, slowTicks, apiLog, profiler, ...(regionServers ? { regionServers } : {}) };
+    const admin = { store, world, wishes, ai, budget, rules, reports, builds, art: artStudio, hands: handFinder, houses, pieces, baker, painter, resumeArt, clips, kick, updater: options.updater, restarting, env, sky: options.sky, now, json, readJson, meter, slowTicks, apiLog, profiler, ...(regionServers ? { regionServers } : {}) };
     if (await handleAdmin(req, res, path, authenticate(req), admin)) return;
 
     if (await handleKitHouses(req, res, url, authenticate(req), { world, houses })) return;

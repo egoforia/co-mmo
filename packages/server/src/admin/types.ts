@@ -4,6 +4,7 @@ import type { SkyConfig } from '@co-mmo/shared';
 import type { HouseSource } from '../assets/building-pieces/house-source.ts';
 import type { PieceLibrary } from '../assets/building-pieces/library.ts';
 import type { PieceBaker } from '../assets/building-pieces/baker.ts';
+import type { LookPainter } from '../assets/building-pieces/look-painter.ts';
 import type { LiveRules } from '../live-rules.ts';
 import type { Reports } from '../reports.ts';
 import type { Account, Store } from '../store.ts';
@@ -47,6 +48,8 @@ export interface AdminContext {
   pieces?: PieceLibrary;
   /** Bakes a look's pieces on the Owner's word. */
   baker?: PieceBaker;
+  /** Paints looks over their pieces on the Owner's word. */
+  painter?: LookPainter;
   /** Paints and makes what is missing, now that a limit was raised. */
   resumeArt?(): void;
   /** Video clips made since Google's daily reset, against the day's cap. */

@@ -5,7 +5,7 @@ import type { AdminCall } from './types.ts';
 /** GET art/pieces, POST art/pieces/bake {look} and POST art/pieces/kit3d {on}. */
 export async function adminArtPieces(call: AdminCall): Promise<boolean> {
   const { req, res, route, method, ownerOnly, ctx } = call;
-  if (!route.startsWith('art/pieces')) return false;
+  if (!['art/pieces', 'art/pieces/kit3d', 'art/pieces/bake'].includes(route)) return false;
   if (route === 'art/pieces' && method === 'GET') {
     if (ownerOnly()) return true;
     const looks = (await ctx.pieces?.overview(ctx.baker?.standing() ?? new Map())) ?? [];

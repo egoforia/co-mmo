@@ -1,4 +1,4 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { buildingPieces } from '@co-mmo/shared';
@@ -31,6 +31,9 @@ export function packPieces(sizes: { w: number; h: number }[]): { at: { x: number
   return { at, width: Math.max(width, 1), height: Math.max(y + row + GAP, 1) };
 }
 
+/** The kit's own colour sheet, kept beside a look whose colours were painted (look-painter.ts). */
+export const KIT_COLOUR = 'pieces-kit.png';
+
 /** Writes a baked look as its index and three sheets into `dir`. */
 export async function writeLook(dir: string, look: string, baked: BakedLook): Promise<LookPieces> {
   const { at, width, height } = packPieces(baked.pieces);
@@ -55,5 +58,7 @@ export async function writeLook(dir: string, look: string, baked: BakedLook): Pr
     await sharp(Buffer.from(sheets[map]), { raw: { width, height, channels: 4 } }).png({ compressionLevel: 9 }).toFile(join(dir, file));
   }
   await writeFile(join(dir, F.index), `${JSON.stringify(index)}\n`);
+  // A new bake is the kit's colours again: any painted look was made for the old pieces.
+  await rm(join(dir, KIT_COLOUR), { force: true });
   return index;
 }

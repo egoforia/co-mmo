@@ -1,9 +1,10 @@
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import type { ServerResponse } from 'node:http';
 import { join } from 'node:path';
 import { buildingKit, buildingPieces } from '@co-mmo/shared';
 import { json, serveFile } from '../../http.ts';
 import { decodeSheet, type Sheet } from './compose.ts';
+import { paintOrder, type HouseToPaint } from './paint-look.ts';
 
 type LookPieces = buildingPieces.LookPieces;
 type KitHouse = buildingKit.KitHouse;
@@ -24,6 +25,8 @@ export interface LookPiecesView {
   missing: number;
   /** Whether these are the Owner's own bake rather than the shipped pieces. */
   own: boolean;
+  /** The houses to paint the look on, in order, until every piece is painted. */
+  paint: HouseToPaint[];
 }
 
 export interface PieceLibraryOptions {
@@ -36,9 +39,11 @@ export interface PieceLibraryOptions {
 }
 
 /** A look's pieces and the folder they were read from. */
-interface Found {
+export interface Found {
   dir: string;
   pieces: LookPieces;
+  /** When the colour sheet was last written: a painted look changes colours, not pieces. */
+  painted: number;
 }
 
 /** Every look's baked pieces. */
@@ -67,6 +72,17 @@ export class PieceLibrary {
     return known;
   }
 
+  /** Names what a look's houses are made from now (its pieces and their colours): composed houses are made again when it changes. */
+  async made(look: string): Promise<string | undefined> {
+    const found = await this.find(look);
+    return found && `${found.dir}:${found.painted}`;
+  }
+
+  /** A look's pieces and the folder they are read from, or undefined when it has none. */
+  source(look: string): Promise<Found | undefined> {
+    return this.find(look);
+  }
+
   /** The folder a look's pieces are read from: the Owner's own bake first, then the shipped one. */
   private find(look: string): Promise<Found | undefined> {
     let known = this.found.get(look);
@@ -75,7 +91,9 @@ export class PieceLibrary {
       known = (async () => {
         for (const dir of dirs) {
           const pieces = await readFile(join(dir, buildingPieces.PIECE_FILES.index), 'utf8').then((t) => JSON.parse(t) as LookPieces, () => undefined);
-          if (pieces?.version === buildingPieces.PIECES_VERSION) return { dir, pieces };
+          if (pieces?.version !== buildingPieces.PIECES_VERSION) continue;
+          const painted = await stat(join(dir, buildingPieces.PIECE_FILES.colour)).then((s) => s.mtimeMs, () => 0);
+          return { dir, pieces, painted };
         }
         return undefined;
       })();
@@ -103,12 +121,12 @@ export class PieceLibrary {
       if (!found && !houses.length) continue;
       const missing = houses.filter((h) => !found?.pieces.houses[h.key]).length;
       if (!found) {
-        out.push({ look: id, name: look.name, pieces: 0, places: 0, houses: [], missing, own: false });
+        out.push({ look: id, name: look.name, pieces: 0, places: 0, houses: [], missing, own: false, paint: [] });
         continue;
       }
       const reuse = buildingPieces.pieceReuse(found.pieces);
-      const sheet = `${this.options.url}/${id}/${buildingPieces.PIECE_FILES.colour}?v=${reuse.pieces}-${reuse.places}`;
-      out.push({ look: id, name: look.name, sheet, pieces: reuse.pieces, places: reuse.places, houses: Object.keys(found.pieces.houses), missing, own: found.dir !== join(this.options.shippedDir, id) });
+      const sheet = `${this.options.url}/${id}/${buildingPieces.PIECE_FILES.colour}?v=${reuse.pieces}-${reuse.places}-${Math.round(found.painted)}`;
+      out.push({ look: id, name: look.name, sheet, pieces: reuse.pieces, places: reuse.places, houses: Object.keys(found.pieces.houses), missing, own: found.dir !== join(this.options.shippedDir, id), paint: paintOrder(found.pieces) });
     }
     return out;
   }

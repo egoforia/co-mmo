@@ -1,3 +1,4 @@
+import { monsterHomeAt } from './home-at.ts';
 import { BUILDING_STYLES, furnitureArt } from '../buildings.ts';
 import { shopOf } from '../kit.ts';
 import { NPC_GREETINGS } from '../rpg.ts';
@@ -62,7 +63,7 @@ export function pickAt(map: RegionMap, at: TilePoint, level: number, within?: [n
   if (spot) return { kind: 'spot', name: SPOTS[spot.kind]?.name ?? 'A gathering spot', level, box: tile(x, y), details: [] };
   const person = map.npcs.find((n) => (n.floor ?? 0) === level && Math.floor(n.x) === x && Math.floor(n.y) === y);
   if (person) return { kind: 'person', id: person.id, name: person.name, level, box: tile(x, y), details: ['Where they start the day.'] };
-  const monster = map.creatures.find((c) => (c.floor ?? 0) === level && Math.floor(c.x) === x && Math.floor(c.y) === y);
+  const monster = monsterHomeAt(map, x, y, level);
   if (monster) {
     const spawn = monster.spawn ? map.creatures.filter((c) => c.spawn === monster.spawn).length : 1;
     const ways = [monster.level ? `Level ${monster.level}` : '', monster.behavior ? `ways: ${monster.behavior}` : '', monster.active ? `about: ${monster.active}` : '', monster.route ? `a patrol path of ${monster.route.length} corners` : ''].filter(Boolean);
@@ -201,7 +202,7 @@ export function copyDraft(map: RegionMap, p: Picked, to: TilePoint): WorldEditDr
       return s && { kind: 'spot', spot: s.kind, at: to };
     }
     case 'monster': {
-      const c = map.creatures.find((m) => (m.floor ?? 0) === p.level && Math.floor(m.x) === x && Math.floor(m.y) === y);
+      const c = monsterHomeAt(map, x, y, p.level);
       // Its level, ways and hours come too; a patrol path stays where it was drawn.
       return c && { kind: 'spawn', creature: c.kind, at: to, count: 1, ...(p.level ? { level: p.level } : {}), ...(c.level ? { monsterLevel: c.level } : {}), ...(c.behavior && c.behavior !== 'patrol' ? { behavior: c.behavior } : {}), ...(c.active ? { active: c.active } : {}), ...(c.loot?.[0] ? { loot: c.loot[0].item, lootChance: Math.round(c.loot[0].chance * 100) } : {}) };
     }

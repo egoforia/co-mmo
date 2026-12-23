@@ -1,8 +1,7 @@
 import { BUILDING_STYLES } from '../../buildings.ts';
-import { KitBuilding } from '../../building-kit/building.ts';
-import { shapeChecks } from '../../building-kit/checks.ts';
 import type { Corner } from '../../building-kit/crown.ts';
 import { BAY_TILES } from '../../building-kit/houses.ts';
+import { kitShapeChecks } from '../../building-kit/shape-checker.ts';
 import type { Side } from '../../building-kit/sizes.ts';
 import { openingsOf, type BuildingSpec, type Opening, type StoreyLayout } from '../../building-kit/spec.ts';
 import { buildFloors } from '../../floors.ts';
@@ -93,15 +92,15 @@ function specProblem(spec: BuildingSpec): string | undefined {
   return doors === 1 ? undefined : 'It needs one doorway, in the south wall of the ground storey.';
 }
 
-/** The kit's shape checks on a spec: those that failed, in words (none when it holds together). */
-export function kitProblems(spec: BuildingSpec): string[] {
+/**
+ * The kit's shape checks on a spec: those that failed, in words (none when it
+ * holds together). Undefined where the 3D checks are not loaded (the
+ * browser): the server checks it when it is saved.
+ */
+export function kitProblems(spec: BuildingSpec): string[] | undefined {
   const why = specProblem(spec);
   if (why) return [why];
-  try {
-    return shapeChecks(new KitBuilding(spec)).filter((c) => !c.ok).map((c) => `${c.check}${c.detail ? `: ${c.detail}` : ''}`);
-  } catch (err) {
-    return [`The kit could not build it: ${(err as Error).message}`];
-  }
+  return kitShapeChecks(spec);
 }
 
 /** The doorway's bay along the south wall. */
@@ -132,17 +131,18 @@ export const KIT: EditKind<'kit'> = {
   shape: '{"kind":"kit","at":[x,y],"style":"<style with a kit look>","spec":{"W":3,"D":3,"storeys":[{"left":{"1":"door"},"front":{"1":"window"}}],"roof":true}}',
   notes(v) {
     const problems = kitProblems(designSpec(v));
+    if (!problems) return [{ ok: true, text: 'Its shape is checked when the draft is saved.' }];
     return problems.length ? problems.slice(0, 4).map((text) => ({ ok: false, text })) : [{ ok: true, text: 'Shape checks: every part meets, nothing floats.' }];
   },
   outline(_map, { at }, v) {
     const spec = designSpec(v);
     const walls = wallsOf(at, spec);
-    return [{ x: walls.x, y: walls.y, w: walls.width, h: walls.height, ...(kitProblems(spec).length ? { tone: 'warn' as const } : {}) }, { x: at[0] + 1 + doorBay(spec) * BAY_TILES, y: walls.y + walls.height - 1, w: 2, h: 1, tone: 'held' }];
+    return [{ x: walls.x, y: walls.y, w: walls.width, h: walls.height, ...(kitProblems(spec)?.length ? { tone: 'warn' as const } : {}) }, { x: at[0] + 1 + doorBay(spec) * BAY_TILES, y: walls.y + walls.height - 1, w: 2, h: 1, tone: 'held' }];
   },
   make: (use, v) => ({ kind: 'kit', at: use.at, style: String(v.style), spec: designSpec(v) }),
   check(map, edit) {
     if (!BUILDING_STYLES[edit.style]?.kit) return 'Pick a look the building kit can build.';
-    const problems = kitProblems(edit.spec);
+    const problems = kitProblems(edit.spec) ?? [];
     if (problems.length) return `It does not hold together: ${problems[0]}.`;
     const walls = wallsOf(edit.at, edit.spec);
     if (!inside(map, edit.at) || !inside(map, [walls.x + walls.width, walls.y + walls.height])) return 'It would stand off the edge of this land.';

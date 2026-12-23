@@ -24,7 +24,7 @@ const MAX_WALKS = 20;
 export function landChecks(map: RegionMap): LandChecks {
   const shapes = [...floorChecks(map)];
   for (const b of map.buildings) {
-    if (b.kit) for (const p of kitProblems(b.kit)) shapes.push(`The building at (${b.x}, ${b.y}): ${p}`);
+    if (b.kit) for (const p of kitProblems(b.kit) ?? []) shapes.push(`The building at (${b.x}, ${b.y}): ${p}`);
   }
   const reached = walkable(map);
   const near = (x: number, y: number, floor = 0) => {

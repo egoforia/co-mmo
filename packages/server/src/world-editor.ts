@@ -1,8 +1,11 @@
 import { randomUUID } from 'node:crypto';
-import { BUILDING_STYLES, CREATURES, KIT_HOUSE_FLOORS, PAINT_TILES, SEA_CAVE_PIECES, SPOTS, checkEdit, editWords, generateRegion, isBlocking, stampEdit, tileAt, withEdit, type RegionMap, type WorldEdit, type WorldEditDraft } from '@co-mmo/shared';
+import { BUILDING_STYLES, CREATURES, buildingKit, KIT_HOUSE_FLOORS, PAINT_TILES, SEA_CAVE_PIECES, SPOTS, checkEdit, editWords, generateRegion, isBlocking, stampEdit, tileAt, withEdit, type RegionMap, type WorldEdit, type WorldEditDraft } from '@co-mmo/shared';
 import type { Store, WorldEditLog } from './store.ts';
 import type { World } from './world.ts';
 import { WORKSHOP_BIOMES, exportDrafts, newWorkshopLand, workshopDef } from './workshop-lands.ts';
+
+// The server checks kit buildings' shapes in 3D; the browser leaves them to it.
+buildingKit.useKitShapeChecks(buildingKit.kitShapeProblems);
 
 /** What an edit, undo or redo came to: the land's edits now, or why it could not be done, in words. */
 export type EditResult = { ok: true; log: WorldEditLog } | { ok: false; message: string };

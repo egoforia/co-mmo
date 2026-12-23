@@ -23,7 +23,7 @@ import {
   loadArtDirector,
 } from './art-ui/art-director.ts';
 import { buildingsPage, footprintSubmit, loadBuildings } from './art-ui/buildings.ts';
-import { loadPieces, piecesLoaded, piecesPage } from './art-ui/pieces.ts';
+import { handlePiecesClick, loadPieces, piecesLoaded, piecesPage } from './art-ui/pieces.ts';
 import {
   openAnglePromptDialog,
   openDeniedWalkReview,
@@ -308,7 +308,8 @@ export function artClick(target: HTMLElement): boolean {
     handleSkillStageClick(t) ||
     handleLookPreviewClick(t) ||
     handleHudFxClick(t) ||
-    handleEntityFilterClick(t)
+    handleEntityFilterClick(t) ||
+    handlePiecesClick(t)
   ) {
     t.blur();
     return true;

@@ -437,8 +437,7 @@ export function createApp(options: AppOptions): App {
     if (path === '/api/sounds' && req.method === 'GET') return json(res, 200, await sounds.manifest());
     if (path.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
 
-    if (await serveArtFile(options.wishes.artDir, path, req, res)) return;
-    if (req.method === 'GET' && (await pieces.serve(path, res))) return;
+    if ((await serveArtFile(options.wishes.artDir, path, req, res)) || (req.method === 'GET' && (await pieces.serve(path, res)))) return;
 
     if (options.clientDir && req.method === 'GET') return serveStatic(options.clientDir, path, res, req);
     json(res, 404, { error: 'not_found' });

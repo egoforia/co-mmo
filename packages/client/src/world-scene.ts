@@ -45,6 +45,7 @@ import { shadePictures } from './normal-maps.ts';
 import { PROJECTION } from './projection.ts';
 import { SkyClock } from './sky.ts';
 import { lightTint } from './textures.ts';
+import { ArtWaves } from './world-scene/art-waves.ts';
 import { setCoords } from './ui.ts';
 import { sceneArt } from './wished.ts';
 import {
@@ -176,6 +177,8 @@ export class WorldScene extends Phaser.Scene {
   private readonly targeting = new Targeting();
   /** Counts pictures loaded since we started, so the mini map knows when to put its floors together again. */
   private artLoaded = 0;
+  /** The world's pictures, loaded in two waves: ours before the world is drawn, other lands' scenery after. */
+  private waves!: ArtWaves;
   /** Cached figure heights and ground-contact vertical origins. */
   private readonly metrics = new FigureMetricsCache();
   /** Grounded biome motes, active precipitation, puddle ripples, and creeping mist. */
@@ -189,12 +192,10 @@ export class WorldScene extends Phaser.Scene {
   }
 
   preload(): void {
-    for (const [id, entry] of Object.entries(this.options.art)) {
-      if (this.textures.exists(id)) continue;
-      // A walk strip, or filmed scenery (scenery-motion.ts), is one cycle's frames, side by side.
-      if (entry.kind === 'walk' || entry.kind === 'clip') this.load.spritesheet(id, entry.file, { frameWidth: entry.width / (entry.frames ?? WALK_FRAMES), frameHeight: entry.height });
-      else this.load.image(id, entry.file);
-    }
+    // The loading screen counts the pictures as they arrive (loading-screen.ts).
+    this.load.on(Phaser.Loader.Events.PROGRESS, () => this.options.loading?.(this.load.totalComplete, this.load.totalToLoad));
+    // Our land and every figure first; other lands' scenery after (art-waves.ts).
+    this.waves = new ArtWaves(this, this.options.art, this.welcome.region.def.biome);
   }
 
   /**
@@ -363,6 +364,18 @@ export class WorldScene extends Phaser.Scene {
       this.atmosphere?.destroy();
       this.atmosphere = undefined;
     });
+    this.options.ready?.();
+    this.waves.loadLater((asked) => {
+      if (asked) for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
+      // One land beside ours a frame or so apart, so the world does not stop while they are drawn.
+      const next = () => {
+        this.waves.neighbours = this.waves.neighbours >= 8 ? Infinity : this.waves.neighbours + 1;
+        this.showRegion(this.welcome);
+        this.revealBuildings(true);
+        if (this.waves.neighbours !== Infinity) this.time.delayedCall(50, next);
+      };
+      next();
+    });
   }
 
   /**
@@ -376,7 +389,9 @@ export class WorldScene extends Phaser.Scene {
     const size = this.map.width;
     this.origin = { x: def.at.x * size, y: def.at.y * size };
     this.marks?.clear();
-    const around = [def, ...welcome.neighbours.map((n) => this.withPreview(n)).filter((n) => Math.max(Math.abs(n.at.x - def.at.x), Math.abs(n.at.y - def.at.y)) === 1)];
+    // The lands beside ours wait for their scenery's pictures (art-waves.ts).
+    const near = welcome.neighbours.map((n) => this.withPreview(n)).filter((n) => Math.max(Math.abs(n.at.x - def.at.x), Math.abs(n.at.y - def.at.y)) === 1);
+    const around = [def, ...near.slice(0, this.waves.neighbours)];
     const wanted = new Set(around.map((d) => d.id));
     for (const [id, region] of this.drawn) {
       if (!wanted.has(id)) undrawRegion(this, id, region, this.drawn);

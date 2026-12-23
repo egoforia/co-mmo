@@ -205,7 +205,9 @@ export async function resolveReferenceImage(
       }
       if (!data && readArt) {
         data = await readArt(`assets/anchors/${assetId}.png`).catch(() => undefined)
-          ?? await readArt(`art/${assetId}.png`).catch(() => undefined);
+          ?? await readArt(`art/${assetId}.png`).catch(() => undefined)
+          // The biggest shipped pictures are lossless WebP (water, large set pieces).
+          ?? await readArt(`art/${assetId}.webp`).catch(() => undefined);
       }
     } else if (versionId && versionId !== 'current') {
       label = `${baseLabel} (${versionId})`;
@@ -255,6 +257,7 @@ export async function resolveReferenceImage(
         if (!data && readArt) {
           data = await readArt(`assets/anchors/${assetId}.png`).catch(() => undefined)
             ?? await readArt(`art/${assetId}.png`).catch(() => undefined)
+            ?? await readArt(`art/${assetId}.webp`).catch(() => undefined)
             ?? await readArt(assetId!).catch(() => undefined);
         }
         if (!data && assetId === 'ref-isometric-standing') {

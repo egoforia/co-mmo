@@ -875,9 +875,9 @@ export const SHOTS: Shot[] = [
       await showGround(page, 'woods-pool', []);
       // Three tries of one pick of three, as the try log answers (art-studio/try-log.ts); pictures the game ships stand in for them.
       const tries = [
-        { id: 'c', at: Date.UTC(2026, 11, 7, 20, 12), failed: [], shown: true, batch: 'b', url: '/art/woods-pool.png' },
-        { id: 'b', at: Date.UTC(2026, 11, 7, 20, 11), failed: ['water'], shown: false, batch: 'b', url: '/art/sanctum-pond.png' },
-        { id: 'a', at: Date.UTC(2026, 11, 7, 20, 10), failed: ['spread', 'grain'], shown: false, batch: 'b', url: '/art/shore-sea.png' },
+        { id: 'c', at: Date.UTC(2026, 11, 7, 20, 12), failed: [], shown: true, batch: 'b', url: '/art/woods-pool.webp' },
+        { id: 'b', at: Date.UTC(2026, 11, 7, 20, 11), failed: ['water'], shown: false, batch: 'b', url: '/art/sanctum-pond.webp' },
+        { id: 'a', at: Date.UTC(2026, 11, 7, 20, 10), failed: ['spread', 'grain'], shown: false, batch: 'b', url: '/art/shore-sea.webp' },
       ];
       await page.route('**/api/admin/art/tries*', (route) => route.fulfill({ json: { tries } }));
       await page.fill('.dock-left input[name=search]', 'pool');

@@ -3,6 +3,7 @@ import { escapeHtml } from './ui.ts';
 import { artSrc, contentEntries } from './wished.ts';
 import { LORE_CHAPTERS } from './bible/lore.ts';
 import { CRAFTING_CHAPTER } from './bible/crafting.ts';
+import { MONSTERS_CHAPTER } from './bible/monsters.ts';
 import { TONICS_CHAPTER } from './bible/tonics.ts';
 import { TALES_CHAPTER } from './bible/tales.ts';
 
@@ -106,6 +107,7 @@ export const CHAPTERS: Chapter[] = [
   },
   ...LORE_CHAPTERS,
   TALES_CHAPTER,
+  MONSTERS_CHAPTER,
   CRAFTING_CHAPTER,
   TONICS_CHAPTER,
   {

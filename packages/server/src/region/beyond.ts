@@ -24,6 +24,13 @@ export function nearEdge(x: number, y: number, size: number): boolean {
   return x < BORDER || y < BORDER || x >= size - BORDER || y >= size - BORDER;
 }
 
+/** True when someone stands near enough to an edge of their region to see over it, or will in a moment. */
+export function looksOver(players: Iterable<{ x: number; y: number }>, size: number): boolean {
+  const near = BORDER + 8;
+  for (const p of players) if (p.x < near || p.y < near || p.x >= size - near || p.y >= size - near) return true;
+  return false;
+}
+
 /**
  * What `from` shows near its edges, as `to` sees it: counted from `to`'s
  * corner, keeping only what stands within sight of `to`. Bodies and wished

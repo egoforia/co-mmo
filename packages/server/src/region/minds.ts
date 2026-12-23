@@ -1,8 +1,8 @@
 import { EVASIVE_DODGE, ITEMS, TALK_RANGE, absorb, isSafe, afterArmor, armor, ward, blocking, canAct, dodgeChance, heldItem, offHandItem, paceOf, spotMiddle, statusOf, type TileSpot, type Weather } from '@co-mmo/shared';
-import { CREATURE_REACH, damageOf, forget, rest, think, tilesTo, type Creature, type Habitat, type Prey } from '../creature-brain.ts';
+import { CREATURE_REACH, damageOf, forget, think, tilesTo, type Creature, type Habitat, type Prey } from '../creature-brain.ts';
 import { live, type Townsperson } from '../townsfolk.ts';
 import { useMonsterSkill, type SkillWorld } from './monster-skills.ts';
-import { rests, type Watchers } from './resting.ts';
+import { rest, rests, type Watchers } from './resting.ts';
 import type { Cell } from './types.ts';
 import type { Combat } from './combat.ts';
 import type { CombatLogger } from './combat-logger.ts';
@@ -44,9 +44,10 @@ export class Minds {
    */
   think(now: number, phase: number, weather: Weather): void {
     const habitat = this.habitat(now, phase, weather);
-    const watchers: Watchers = { spots: habitat.players, map: this.s.map, cell: this.cell };
+    const watchers: Watchers = { spots: habitat.players, map: this.s.map, cell: this.cell, fromAcross: this.s.seenFromAcross };
     for (const c of this.s.creatures) {
-      if (rests(c, watchers)) {
+      c.resting = rests(c, watchers);
+      if (c.resting) {
         rest(c);
         continue;
       }

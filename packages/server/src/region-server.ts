@@ -196,7 +196,9 @@ export class RegionServer {
 
   /** Shows the regions around this one what stands near its edges, while anyone is there to see (region/beyond.ts). */
   private border(region: Region): void {
-    if (!this.world.borders?.includes(region.def.id)) {
+    const seen = this.world.borders?.includes(region.def.id) ?? false;
+    region.seenFromAcross = seen;
+    if (!seen) {
       this.bordered.delete(region.key);
       return;
     }

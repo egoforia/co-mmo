@@ -51,6 +51,14 @@ function apply(ctx: SkyContext, saved: SkyConfig): void {
   ctx.world.setSky(effectiveSky(ctx.env, saved));
 }
 
+/** The Owner's brightness in the journal's words, or nothing when it is the game's own. */
+function brightnessWords(sky: SkyConfig): string {
+  const b = sky.brightness;
+  if (!b) return '';
+  const pc = (n: number) => `${Math.round(n * 100)}%`;
+  return `, brightness ${pc(b.day)} by day, ${pc(b.night)} at night, ${pc(b.indoor)} indoors, your own glow ${pc(b.glow)}`;
+}
+
 const minutesWords = (m: number) => (m >= 120 && m % 60 === 0 ? `${m / 60} hours` : m === 60 ? 'an hour' : `${Math.round(m)} minutes`);
 
 /** Handles /api/admin/sky and /api/admin/sky/now; false when the route is not one of them. */
@@ -92,6 +100,7 @@ export async function handleSky(req: IncomingMessage, res: ServerResponse, route
       fadeSeconds: pick('fadeSeconds'),
       weather: pick('weather'),
       odds: body.odds === null ? undefined : pick('odds'),
+      brightness: body.brightness === null ? undefined : pick('brightness'),
     });
     const now = ctx.now();
     // A new length carries on from the hour and spell the world is at, so nothing jumps.
@@ -99,7 +108,7 @@ export async function handleSky(req: IncomingMessage, res: ServerResponse, route
     // "Follow the real day": the game's hour is the Owner's clock hour from now on.
     if (typeof body.hourNow === 'number' && Number.isFinite(body.hourNow)) saved = skyAtHour(saved, body.hourNow, now);
     apply(ctx, saved);
-    store.addJournal(`${account.name} set the sky: a ${minutesWords(saved.dayMinutes)} day, ${Math.round((saved.nightShare ?? NATURAL_NIGHT_SHARE) * 100)}% of it night, weather that turns every ${minutesWords(saved.weatherMinutes)}.`, account.id);
+    store.addJournal(`${account.name} set the sky: a ${minutesWords(saved.dayMinutes)} day, ${Math.round((saved.nightShare ?? NATURAL_NIGHT_SHARE) * 100)}% of it night, weather that turns every ${minutesWords(saved.weatherMinutes)}${brightnessWords(saved)}.`, account.id);
     return json(res, 200, { ok: true, sky: world.sky }), true;
   }
 

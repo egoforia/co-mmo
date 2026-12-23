@@ -4,7 +4,7 @@
 // Stewards). The server keeps the hour where it was through any change
 // (shared sky-clock.ts), so nothing jumps on players' screens.
 
-import { BIOMES, WEATHERS, dayPhase, gameHour, unwarpPhase, type BiomeId, type SkyConfig, type Weather } from '@co-mmo/shared';
+import { BIOMES, BRIGHTNESS_LIMITS, DEFAULT_BRIGHTNESS, WEATHERS, dayPhase, gameHour, unwarpPhase, type BiomeId, type SkyBrightness, type SkyConfig, type Weather } from '@co-mmo/shared';
 import { escapeHtml } from '../ui.ts';
 import { api, toast, view, type Handled, type Tab } from './core.ts';
 
@@ -69,6 +69,27 @@ function oddsTable(p: SkyPage): string {
     <div class="scroll"><table class="log sky-odds"><thead><tr><th>Land</th>${WEATHERS.map((w) => `<th>${WEATHER_NAMES[w]}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 
+/** The brightness sliders, each a share of the game's own light. */
+const BRIGHTNESS_ROWS: { key: keyof SkyBrightness; label: string }[] = [
+  { key: 'day', label: 'Brightness by day' },
+  { key: 'night', label: 'Brightness at night' },
+  { key: 'indoor', label: 'Brightness inside buildings' },
+  { key: 'glow', label: 'Glow around your own character after dark' },
+];
+
+function brightnessSliders(p: SkyPage, off: string): string {
+  const b = p.saved.brightness ?? DEFAULT_BRIGHTNESS;
+  const rows = BRIGHTNESS_ROWS.map(({ key, label }) => {
+    const { min, max } = BRIGHTNESS_LIMITS[key];
+    const pc = Math.round(b[key] * 100);
+    return `<label>${label}: <b id="sky-bright-${key}">${pc}%</b><span><input name="brightness.${key}" type="range" min="${min * 100}" max="${max * 100}" step="5" value="${pc}"${off}></span></label>`;
+  }).join('');
+  return `
+    <h3>Brightness</h3>
+    <p class="note">How bright every screen is, as a share of the game's own light. 100% is the game's own; 0% puts your own glow out.</p>
+    ${rows}`;
+}
+
 async function page(): Promise<string> {
   const p = (lastPage = await api<SkyPage>('sky'));
   const s = p.saved;
@@ -89,8 +110,9 @@ async function page(): Promise<string> {
       <label>Real minutes a spell of weather lasts<span><input name="weatherMinutes" type="number" min="2" max="1440" step="1" value="${Math.round(s.weatherMinutes)}"${off}></span></label>
       <label>Seconds a new weather takes to roll in<span><input name="fadeSeconds" type="number" min="0" max="600" step="5" value="${s.fadeSeconds ?? 0}"${off}></span></label>
       <label class="check"><input type="checkbox" name="weather"${s.weather ? ' checked' : ''}${off}> Weather comes and goes (off keeps every land clear)</label>
+      ${brightnessSliders(p, off)}
       ${oddsTable(p)}
-      ${owner ? `<span class="row"><button type="submit">Save</button> <button type="button" data-sky-odds-reset>Back to the game's odds</button></span>` : ''}
+      ${owner ? `<span class="row"><button type="submit">Save</button> <button type="button" data-sky-odds-reset>Back to the game's odds</button> <button type="button" data-sky-bright-reset>Back to the game's brightness</button></span>` : ''}
     </form>
     <h3 class="sky-event">For an event</h3>
     <form id="sky-hour-form" class="form inline">
@@ -129,6 +151,7 @@ async function submit(form: HTMLFormElement, f: Record<string, string>): Promise
       fadeSeconds: Number(f.fadeSeconds),
       weather: f.weather === 'on',
       odds: Object.keys(odds ?? {}).length ? odds : null,
+      brightness: Object.fromEntries(BRIGHTNESS_ROWS.map(({ key }) => [key, Number(f[`brightness.${key}`] ?? 100) / 100])),
     });
     toast('Saved. The sky turns this way in every land now.');
     return true;
@@ -160,6 +183,11 @@ async function click(t: HTMLButtonElement): Promise<Handled> {
     toast("Saved. The game's day follows the real day on your clock.");
     return true;
   }
+  if (t.dataset.skyBrightReset !== undefined) {
+    await api('sky', 'PUT', { brightness: null });
+    toast("Every screen has the game's own brightness again.");
+    return true;
+  }
   if (t.dataset.skyOddsReset !== undefined) {
     await api('sky', 'PUT', { odds: null });
     toast("Every land has the game's own weather odds again.");
@@ -168,10 +196,12 @@ async function click(t: HTMLButtonElement): Promise<Handled> {
   return false;
 }
 
-/** Shows the night share as the slider moves. */
+/** Shows the night share and brightness as their sliders move. */
 function change(el: HTMLElement): boolean {
-  if (!(el instanceof HTMLInputElement) || el.name !== 'nightShare') return false;
-  const out = document.getElementById('sky-night-share');
+  if (!(el instanceof HTMLInputElement)) return false;
+  const bright = el.name.startsWith('brightness.') ? el.name.slice('brightness.'.length) : undefined;
+  if (el.name !== 'nightShare' && !bright) return false;
+  const out = document.getElementById(bright ? `sky-bright-${bright}` : 'sky-night-share');
   if (out) out.textContent = `${el.value}%`;
   return true;
 }

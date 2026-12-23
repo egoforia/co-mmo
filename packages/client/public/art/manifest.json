@@ -278,7 +278,7 @@
     "height": 128
   },
   "desert-oasis": {
-    "file": "art/desert-oasis.png",
+    "file": "art/desert-oasis.webp",
     "kind": "tile",
     "width": 1024,
     "height": 1024
@@ -344,7 +344,7 @@
     "height": 128
   },
   "desert-pyramid": {
-    "file": "art/desert-pyramid.png",
+    "file": "art/desert-pyramid.webp",
     "kind": "set-piece",
     "width": 1024,
     "height": 768
@@ -356,7 +356,7 @@
     "height": 128
   },
   "desert-ruin": {
-    "file": "art/desert-ruin.png",
+    "file": "art/desert-ruin.webp",
     "kind": "set-piece",
     "width": 512,
     "height": 512
@@ -558,7 +558,7 @@
     "height": 128
   },
   "desert-wyrm-bones": {
-    "file": "art/desert-wyrm-bones.png",
+    "file": "art/desert-wyrm-bones.webp",
     "kind": "set-piece",
     "width": 896,
     "height": 512
@@ -1085,7 +1085,7 @@
     "height": 192
   },
   "frostpeak-water": {
-    "file": "art/frostpeak-water.png",
+    "file": "art/frostpeak-water.webp",
     "kind": "tile",
     "width": 1024,
     "height": 1024
@@ -2102,7 +2102,7 @@
     "height": 256
   },
   "murkmire-swamp-water": {
-    "file": "art/murkmire-swamp-water.png",
+    "file": "art/murkmire-swamp-water.webp",
     "kind": "tile",
     "width": 1024,
     "height": 1024
@@ -2132,7 +2132,7 @@
     "height": 256
   },
   "mushroom-hollow-water": {
-    "file": "art/mushroom-hollow-water.png",
+    "file": "art/mushroom-hollow-water.webp",
     "kind": "tile",
     "width": 1024,
     "height": 1024
@@ -2330,7 +2330,7 @@
     "height": 192
   },
   "sanctum-bell-tower": {
-    "file": "art/sanctum-bell-tower.png",
+    "file": "art/sanctum-bell-tower.webp",
     "kind": "set-piece",
     "width": 384,
     "height": 768
@@ -2510,7 +2510,7 @@
     "height": 192
   },
   "sanctum-pond": {
-    "file": "art/sanctum-pond.png",
+    "file": "art/sanctum-pond.webp",
     "kind": "tile",
     "width": 1024,
     "height": 1024
@@ -2769,7 +2769,7 @@
     "height": 128
   },
   "shore-giant-shell": {
-    "file": "art/shore-giant-shell.png",
+    "file": "art/shore-giant-shell.webp",
     "kind": "set-piece",
     "width": 512,
     "height": 448
@@ -2817,7 +2817,7 @@
     "height": 128
   },
   "shore-sea": {
-    "file": "art/shore-sea.png",
+    "file": "art/shore-sea.webp",
     "kind": "tile",
     "width": 1024,
     "height": 1024
@@ -2901,7 +2901,7 @@
     "height": 192
   },
   "shore-shipwreck": {
-    "file": "art/shore-shipwreck.png",
+    "file": "art/shore-shipwreck.webp",
     "kind": "set-piece",
     "width": 896,
     "height": 640
@@ -4443,7 +4443,7 @@
     "height": 256
   },
   "verdant-meadows-water": {
-    "file": "art/verdant-meadows-water.png",
+    "file": "art/verdant-meadows-water.webp",
     "kind": "tile",
     "width": 1024,
     "height": 1024
@@ -4497,7 +4497,7 @@
     "height": 516
   },
   "woods-castle-gate": {
-    "file": "art/woods-castle-gate.png",
+    "file": "art/woods-castle-gate.webp",
     "kind": "set-piece",
     "width": 640,
     "height": 640
@@ -4557,7 +4557,7 @@
     "height": 320
   },
   "woods-fallen-giant": {
-    "file": "art/woods-fallen-giant.png",
+    "file": "art/woods-fallen-giant.webp",
     "kind": "set-piece",
     "width": 896,
     "height": 512
@@ -4641,7 +4641,7 @@
     "height": 128
   },
   "woods-pool": {
-    "file": "art/woods-pool.png",
+    "file": "art/woods-pool.webp",
     "kind": "tile",
     "width": 1024,
     "height": 1024

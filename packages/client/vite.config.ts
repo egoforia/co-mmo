@@ -1,7 +1,8 @@
 import { createRequire } from 'node:module';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { defineConfig, type ProxyOptions } from 'vite';
+import type { ServerResponse } from 'node:http';
+import { defineConfig, type Plugin, type ProxyOptions } from 'vite';
 
 const here = fileURLToPath(new URL('.', import.meta.url));
 const server = process.env.GAME_SERVER ?? 'http://localhost:3001';
@@ -17,6 +18,28 @@ const whileDown: ProxyOptions['configure'] = (proxy) => {
   });
 };
 
+// Shipped pictures are asked for by version (`?v=`, from /api/art-shipped), so
+// the browser may keep them for good, as the game server lets it in production
+// (serveFile in packages/server/src/http.ts). Vite's own answer says "no-cache"
+// for every public file, so this replaces that header for versioned pictures.
+const keepVersionedArt: Plugin = {
+  name: 'co-mmo-keep-versioned-art',
+  configureServer(dev) {
+    dev.middlewares.use((req, res, next) => {
+      if (req.url?.startsWith('/art/') && /[?&]v=/.test(req.url)) {
+        const writeHead = res.writeHead.bind(res) as (status: number, ...rest: unknown[]) => ServerResponse;
+        res.writeHead = ((status: number, ...rest: unknown[]) => {
+          const headers = rest.find((r): r is Record<string, unknown> => typeof r === 'object' && r !== null && !Array.isArray(r));
+          if (headers) for (const key of Object.keys(headers)) if (key.toLowerCase() === 'cache-control') delete headers[key];
+          res.setHeader('cache-control', 'public, max-age=31536000, immutable');
+          return writeHead(status, ...rest);
+        }) as typeof res.writeHead;
+      }
+      next();
+    });
+  },
+};
+
 // The flags Phaser's own build sets (node_modules/phaser/config/webpack.dist.config.js),
 // which its source needs because we bundle it from there (see `phaser` below).
 const PHASER_FLAGS = {
@@ -30,6 +53,7 @@ const PHASER_FLAGS = {
 };
 
 export default defineConfig({
+  plugins: [keepVersionedArt],
   resolve: {
     alias: {
       '@co-mmo/shared': resolve(here, '../shared/src/index.ts'),

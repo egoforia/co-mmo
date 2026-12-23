@@ -143,6 +143,9 @@ async function arrived(page: Page, spot: Spot): Promise<boolean> {
         const m = /(-?\d+),\s*(-?\d+)/.exec(text);
         if (!m) return false;
         const onFloor = floor ? text.includes(floor > 0 ? `Floor ${floor}` : `B${Math.abs(floor)}`) : !/Floor|B\d/.test(text);
+        // The lands beside ours are drawn after their pictures arrive (world-scene/art-waves.ts).
+        const waves = (window as { scene?: { waves?: { neighbours: number } } }).scene?.waves;
+        if (waves && waves.neighbours !== Infinity) return false;
         return Math.abs(Number(m[1]) - x) <= 1 && Math.abs(Number(m[2]) - y) <= 1 && onFloor;
       },
       { x: spot.x, y: spot.y, floor: spot.floor ?? 0 },

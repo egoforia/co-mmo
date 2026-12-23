@@ -1,9 +1,6 @@
 import {
-  CREATURES,
   rollKit,
   type CombatRules,
-  tunedCreature,
-  type CreatureTune,
   TICK_RATE,
   VIEW_RADIUS,
   collides,
@@ -48,9 +45,10 @@ import {
 } from '@co-mmo/shared';
 import { TradeDesk } from './trades.ts';
 import { applyOp, type CharacterOp, type OpResult } from './character-ops.ts';
-import { makeCreature, mood, type Creature } from './creature-brain.ts';
-import { restrengthen, withStrength } from './region/monster-strength.ts';
-import { bornAs, linkLeaders } from './region/champions.ts';
+import { mood, type Creature } from './creature-brain.ts';
+import { restrengthen } from './region/monster-strength.ts';
+import { bornHere, type SpawnWays } from './region/born.ts';
+import { linkLeaders } from './region/champions.ts';
 import { makeTownsperson, type Townsperson } from './townsfolk.ts';
 import { findSpots } from './walkers.ts';
 import { Bodies } from './region/bodies.ts';
@@ -216,17 +214,9 @@ export class Region {
     return !this.cell || (x >= this.cell.x0 && x < this.cell.x1);
   }
 
-  /** A live monster of a kind at its home, as the world editor tuned its spawn (level, ways, hours, patrol path) when it did. */
-  private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: CreatureTune & { camp?: string; leads?: boolean }): Creature[] {
-    const cdef = CREATURES[kind];
-    if (!cdef) return [];
-    // Now and then an Elder, and always one leading a far camp (region/champions.ts).
-    const born = bornAs(id, this.map.seed, tunedCreature(cdef, tune), !!tune?.leads);
-    const c = withStrength(makeCreature(id, kind, born.def, x, y, this.random, floor, this.map.seed), born.def, this.s.combatRules.monsterStrength);
-    if (born.rank) c.rank = born.rank;
-    if (tune?.route?.length) c.route = tune.route.map((s) => ({ ...s }));
-    if (tune?.camp) c.camp = tune.camp;
-    return [c];
+  /** A live monster of a kind at its home (region/born.ts). */
+  private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: SpawnWays): Creature[] {
+    return bornHere(id, kind, { x, y, floor }, tune, { map: this.map, random: this.random, strength: this.s.combatRules.monsterStrength });
   }
 
   /** How the sky turns over this land. */

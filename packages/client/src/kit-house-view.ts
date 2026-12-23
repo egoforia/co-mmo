@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { buildingKit, fitOf } from '@co-mmo/shared';
+import { buildingKit, fitOf, hashString } from '@co-mmo/shared';
 import { PROJECTION } from './projection.ts';
 import { STRIP, depthAt, fittedAt, standing, type Floor } from './tile-stand.ts';
 
@@ -16,6 +16,14 @@ type Frame = NonNullable<KitHouseInfo['frame']>;
 /** A region's kit houses, as the server offers them. */
 export type HouseSource = (region: string) => Promise<KitHouseInfo[]>;
 
+/** A house's pictures, loaded, and how they stand on its floor. */
+export interface KnownHouse {
+  frame: Frame;
+  /** Texture keys of its outside and its ground storey's cutaway. */
+  outside: string;
+  inside: string;
+}
+
 /**
  * Loads the pictures and normal maps of kit house views, each once, by the URL it came from.
  * Regions drawn side by side can share a house look (the same key), and each
@@ -25,14 +33,28 @@ export type HouseSource = (region: string) => Promise<KitHouseInfo[]>;
  */
 export class HouseArt {
   private readonly loaded = new Map<string, { url: string; done: Promise<boolean> }>();
+  /** Houses whose pictures have loaded, by house key (buildingKit.kitHouse). */
+  private readonly known = new Map<string, KnownHouse>();
 
   constructor(private readonly scene: Phaser.Scene) {}
+
+  /** Notes a house's loaded pictures, so a land drawn again stands it at once (the world editor draws a land again on every change). */
+  remember(house: string, known: KnownHouse): void {
+    this.known.set(house, known);
+  }
+
+  /** A house's pictures from before, while they are still loaded. */
+  recall(house: string): KnownHouse | undefined {
+    const known = this.known.get(house);
+    return known && this.scene.textures.exists(known.outside) && this.scene.textures.exists(known.inside) ? known : undefined;
+  }
 
   /** The texture key of a house view's picture once it and its normal map have loaded, or undefined if one would not load. */
   async view(info: KitHouseInfo, view: string): Promise<string | undefined> {
     const maps = info.views?.[view];
     if (!maps) return undefined;
-    const key = `kit-house-${info.key}-${view}`;
+    // Named by its picture too: a new picture is a texture of its own, never one swapped in under strips standing now.
+    const key = `kit-house-${info.key}-${view}-${hashString(maps.picture).toString(36)}`;
     // The normal map goes first, so the light never works one out for the picture itself.
     const ok = (await this.load(`${key}-normal`, maps.normal)) && (await this.load(key, maps.picture));
     return ok ? key : undefined;

@@ -78,11 +78,12 @@ import { cullOffscreen } from './world-scene/cull.ts';
 import { placeRemotes } from './world-scene/remote-view.ts';
 import { applyFloorView, floorViewKey } from './world-scene/floor-view.ts';
 import { seeThroughWalls } from './world-scene/edge-walls.ts';
+import { raiseHouses } from './world-scene/kit-houses.ts';
+import { putInPlace } from './world-scene/redraw.ts';
 import {
   drawNearChunks,
   drawRegion,
   lightLamps,
-  raiseHouses,
   revealBuildings,
   undrawRegion,
 } from './world-scene/regions.ts';
@@ -400,8 +401,8 @@ export class WorldScene extends Phaser.Scene {
       const layout = JSON.stringify(d);
       const region = this.drawn.get(d.id);
       if (region?.layout === layout) continue;
-      if (region) undrawRegion(this, d.id, region, this.drawn);
-      this.drawn.set(d.id, drawRegion(this, d.id === def.id ? this.map : generateRegion(d, size), layout, this.options.art));
+      // Drawn anew before the old drawing goes, keeping what looks the same (redraw.ts).
+      putInPlace(this, this.drawn, drawRegion(this, d.id === def.id ? this.map : generateRegion(d, size), layout, this.options.art), this.houseArt);
       this.nearAt = '';
       void raiseHouses(this, d.id, this.drawn, this.options.houses, this.houseArt, () => {
         this.revealBuildings(true);

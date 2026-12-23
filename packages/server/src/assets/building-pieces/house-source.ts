@@ -1,7 +1,7 @@
 import { resolve } from 'node:path';
 import { buildingKit } from '@co-mmo/shared';
 import type { World } from '../../world.ts';
-import type { PieceLibrary } from './library.ts';
+import { PieceLibrary } from './library.ts';
 import { PieceHouses } from './piece-houses.ts';
 
 type KitHouse = buildingKit.KitHouse;
@@ -21,11 +21,13 @@ export function piecesFirst(pieces: PieceHouses, fallback: HouseSource): HouseSo
 
 /**
  * The houses the game stands, kept in `<artDir>/piece-houses`: from their
- * 2D pieces, the 3D kit drawing only shapes with none baked. Every house
- * standing in the world now is put together at once, before anyone asks.
+ * 2D pieces (shipped in `shippedDir`), the 3D kit drawing only shapes with
+ * none baked. Every house standing in the world now is put together at
+ * once, before anyone asks. Gives the pieces too, which the game serves.
  */
-export function standingHouses(artDir: string, pieces: PieceLibrary, kit: HouseSource, world: World): HouseSource {
+export function standingHouses(artDir: string, shippedDir: string | undefined, kit: HouseSource, world: World): { pieces: PieceLibrary; houses: HouseSource } {
+  const pieces = new PieceLibrary({ shippedDir: shippedDir ?? resolve(artDir, 'building-pieces'), url: '/building-pieces' });
   const composed = new PieceHouses({ dir: resolve(artDir, 'piece-houses'), url: '/wished-art/piece-houses', pieces });
   void composed.warm([...world.regions.values()].flatMap((r) => r.map.buildings.map((b) => buildingKit.kitHouse(b)).filter((h) => h !== undefined)));
-  return piecesFirst(composed, kit);
+  return { pieces, houses: piecesFirst(composed, kit) };
 }

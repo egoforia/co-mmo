@@ -388,10 +388,10 @@ export class Combat implements EffectKit {
     }
     this.lastCrit = undefined;
     this.paths.landed(p, target, amount, how, now);
-    if (!defeated) {
-      addThreat(target, p.info.id, threatAdded);
-      return provoke(target, p.info.id, { creatures: this.s.creatures, now });
-    }
+    if (!defeated) addThreat(target, p.info.id, threatAdded);
+    // One felled by the first blow still brings its mates.
+    provoke(target, p.info.id, { creatures: this.s.creatures, now });
+    if (!defeated) return;
     target.respawnAt = now + target.def.respawnSeconds * 1000;
     target.aggro = null;
     target.threat = {};

@@ -1,3 +1,4 @@
+import { monsterHomeAt } from '../home-at.ts';
 import { TUNE_LEVELS } from '../../creature-tune.ts';
 import { BEHAVIORS, BREAK_OFFS, ITEMS, type Behavior, type BreakOff } from '../../rpg.ts';
 import type { Active } from '../../sky.ts';
@@ -95,7 +96,7 @@ export function keptWays(w: Partial<MonsterWays>, all: boolean): Partial<Monster
 
 /** The monster whose home is on a tile of a floor, and every monster of its spawn (or it alone, from the land's own layout). */
 export function spawnAt(map: RegionMap, [x, y]: TilePoint, floor: number): CreatureSpawn[] {
-  const home = map.creatures.find((c) => (c.floor ?? 0) === floor && Math.floor(c.x) === x && Math.floor(c.y) === y);
+  const home = monsterHomeAt(map, x, y, floor);
   if (!home) return [];
   return home.spawn ? map.creatures.filter((c) => c.spawn === home.spawn) : [home];
 }

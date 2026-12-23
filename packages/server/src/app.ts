@@ -54,6 +54,7 @@ import { handleAccount } from './account-routes.ts';
 import { handleCharacters } from './character-routes.ts';
 import { Stashes } from './stash.ts';
 import { serveArtFile } from './art-files.ts';
+import { versionPainted, versionShipped } from './art-versions.ts';
 import { openGameSocket } from './game-socket.ts';
 import type { NetOptions } from './socket-net.ts';
 import { tuningFor } from './region/far.ts';
@@ -425,7 +426,9 @@ export function createApp(options: AppOptions): App {
     if (await handleWorldEdits(req, res, url, authenticate(req), worldEditor, { ai, budget })) return;
 
     // Building art and wished biomes' kits painted here, beyond what ships with the game.
-    if (path === '/api/art' && req.method === 'GET') return json(res, 200, { ...(await paintedArt()), ...(await filmed.manifest()) });
+    // Their URLs name their versions, so browsers keep them (art-versions.ts).
+    if (path === '/api/art' && req.method === 'GET') return json(res, 200, await versionPainted({ ...(await paintedArt()), ...(await filmed.manifest()) }, options.wishes.artDir));
+    if (path === '/api/art-shipped' && req.method === 'GET') return json(res, 200, options.shippedArt ? await versionShipped(options.shippedArt) : {});
     // Where hands and grips are in painted pictures, for held items.
     if (path === '/api/art-points' && req.method === 'GET') return json(res, 200, await handFinder.manifest());
     // Scenery that moves, and how (art-studio/scenery-motions.ts).
@@ -434,10 +437,10 @@ export function createApp(options: AppOptions): App {
     if (path === '/api/sounds' && req.method === 'GET') return json(res, 200, await sounds.manifest());
     if (path.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
 
-    if (await serveArtFile(options.wishes.artDir, path, req.method, res)) return;
+    if (await serveArtFile(options.wishes.artDir, path, req, res)) return;
     if (req.method === 'GET' && (await pieces.serve(path, res))) return;
 
-    if (options.clientDir && req.method === 'GET') return serveStatic(options.clientDir, path, res);
+    if (options.clientDir && req.method === 'GET') return serveStatic(options.clientDir, path, res, req);
     json(res, 404, { error: 'not_found' });
   }
 

@@ -144,8 +144,7 @@ together, often of mixed kinds, with the harder camps far from the middle
 and none within 20 tiles of it (`BIOME_CAMPS` in
 `packages/shared/src/world/camps.ts`). A camp fights as one: set on one of
 it and its awake mates come too, and timid ones run. With the camps a wild
-land holds about two and a half times the monsters it did (the Owner's pick,
-2026-12-23). Camps are laid after everything older, so the land's other
+land holds about two and a half times the monsters it did. Camps are laid after everything older, so the land's other
 monsters keep their numbers.
 
 Biomes that are not yet in the world, ready for wished regions

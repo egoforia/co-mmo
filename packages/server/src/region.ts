@@ -69,7 +69,7 @@ import { Gathering } from './region/gathering.ts';
 import { Making } from './region/making.ts';
 import { Minds } from './region/minds.ts';
 import { Crowd, spreadHomes } from './region/crowd.ts';
-import { Beyond, nearEdge } from './region/beyond.ts';
+import { Beyond, nearEdge, looksOver } from './region/beyond.ts';
 import { STEADY, type SnapshotTuning } from './region/far.ts';
 import { Quests } from './region/quests.ts';
 import { RegionState, type Body, type PlayerState, type SavedBody } from './region/state.ts';
@@ -134,6 +134,14 @@ export class Region {
     const was = this.s.combatRules.monsterStrength;
     this.s.combatRules = rules;
     if (rules.monsterStrength !== was) restrengthen(this.s.creatures, rules.monsterStrength);
+  }
+  /** Whether someone in a land around this one may see over its edges: the world says so each tick. */
+  set seenFromAcross(seen: boolean) {
+    this.s.seenFromAcross = seen;
+  }
+  /** True while someone here stands near enough to an edge to see over it. */
+  looksOver(): boolean {
+    return looksOver(this.s.players.values(), this.map.width);
   }
   /** Set only by setCombatLogger (tests and recording). */
   logger: CombatLogger = combatLogger;

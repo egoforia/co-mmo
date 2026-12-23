@@ -253,12 +253,15 @@ cap). Two things happen as it fills:
 
 - **Resting monsters.** A calm monster with no player within 32 tiles
   (`WAKE_RADIUS`, a little beyond what anyone can see) skips its turn and
-  only heals (`packages/server/src/region/resting.ts`), so a land busy with
-  camps costs little until someone comes. Those near a cell border or an
-  edge the land has a neighbour across keep thinking, since players over
-  there can see them. Measured 2026-12-23 with every launch land running:
-  no players, 3.7 ms a tick (6.5 before camps, without resting); 20 players
-  spread over the wild lands, 10.6 ms (6.6 before, with half the monsters).
+  only heals (`packages/server/src/region/resting.ts`), and stands out of the
+  collision grid, so a land busy with camps costs little until someone comes.
+  Those near a cell border keep thinking, and so do those near an edge while
+  someone in the next land stands near enough to see over it (`looksOver`,
+  `region/beyond.ts`); only then are the edges shown across at all. Measured
+  2026-12-23 in one cloud container, before camps and with them: the network
+  bench's 10 players on mobile, about 10 ms a tick and 3.6; its 40 on Wi-Fi,
+  about 14 and 6.4; 20 players spread over the wild lands, 6.6 and 7.1, with
+  twice the monsters around them.
 
 
 God's View has an Owner-only **Server health** tab. It lists the game

@@ -1,4 +1,5 @@
-import { LEADER_RALLY, SIZE_TILES, TICK_RATE, hashString, rollKit, skillsOf, wornPower, anchorNear, awake, breakOffOf, isSafe, regenOf, collides, creatureRadius, creatureSize, findTileRoute, noticeScale, spotMiddle, stepped, tileTaken, tilesApart, type Among, type MonsterKit, type MonsterSkill, type Bodies, type CreatureDef, type CreatureMood, type RegionMap, type Status, type TileSpot, type Weather } from '@co-mmo/shared';
+import { LEADER_RALLY, SIZE_TILES, TICK_RATE, hashString, rollKit, skillsOf, wornPower, anchorNear, awake, breakOffOf, isSafe, collides, creatureRadius, creatureSize, findTileRoute, noticeScale, spotMiddle, stepped, tileTaken, tilesApart, type Among, type MonsterKit, type MonsterSkill, type Bodies, type CreatureDef, type CreatureMood, type RegionMap, type Status, type TileSpot, type Weather } from '@co-mmo/shared';
+import { rest } from './region/resting.ts';
 import { addThreat, chooseTarget } from './threat.ts';
 import { flee, packLeader, rally } from './creature-brain/kin.ts';
 import { blowReach, spring, standOff } from './creature-brain/roles.ts';
@@ -90,6 +91,8 @@ export interface Creature extends Walker {
   /** Born an Elder (champions.ts): a champion, or its camp's leader; `leader` is the one leading its camp. */
   rank?: 'champion' | 'leader';
   leader?: Creature;
+  /** Nobody is near, so it skipped its last turn (region/resting.ts). */
+  resting?: boolean;
 }
 
 /** A player as creatures see them. */
@@ -178,11 +181,6 @@ export function think(c: Creature, h: Habitat): void {
   act(c, h);
   // Whatever it chose, a step it began is finished.
   keepStepping(h.map, c, before, speedOf(c));
-}
-
-/** Each monster heals at its own rate, always: in a fight or out of it (combat decisions, step 6), resting too. */
-export function rest(c: Creature): void {
-  if (c.hp < c.def.hp) c.hp = Math.min(c.def.hp, c.hp + regenOf(c.def) / TICK_RATE);
 }
 
 /** What it does this tick, once alive. */

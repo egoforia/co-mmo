@@ -61,8 +61,7 @@ const MOTH = (n: number) => m('lantern-moth', 'Lantern Moth', 'sanctum-lantern-m
 
 /**
  * Each wild land's camps, about one and a half times its other monsters
- * again, so the land holds about 2.5 times what it did (the Owner's pick,
- * 2026-12-23). The Sanctum is a safe land and has none.
+ * again, so the land holds about 2.5 times what it did. The Sanctum is a safe land and has none.
  */
 export const BIOME_CAMPS: Partial<Record<BiomeId, LandCamps>> = {
   'whispering-woods': {

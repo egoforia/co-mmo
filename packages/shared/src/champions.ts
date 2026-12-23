@@ -14,13 +14,13 @@ export const CHAMPION = { hp: 2, damage: 1.5, reward: 2, drawn: 1.2 } as const;
 /** A camp's blows while its leader stands, times this. */
 export const LEADER_RALLY = 1.2;
 
-/** True for kinds that may be champions: not bosses, not the timid, not the colossal. */
-export function mayChampion(def: Pick<CreatureDef, 'behavior' | 'size' | 'level'>): boolean {
+/** True for kinds that may be champions: not the timid, not the colossal. */
+export function mayChampion(def: Pick<CreatureDef, 'behavior' | 'size'>): boolean {
   return def.behavior !== 'timid' && def.size !== 'colossal';
 }
 
 /** Whether the monster of this id in a land of this seed is born a champion: the same every time it comes back. */
-export function bornChampion(id: string, seed: number, def: Pick<CreatureDef, 'behavior' | 'size' | 'level'>): boolean {
+export function bornChampion(id: string, seed: number, def: Pick<CreatureDef, 'behavior' | 'size'>): boolean {
   return mayChampion(def) && hashString(`champion:${id}:${seed}`) % CHAMPION_ODDS === 0;
 }
 

@@ -16,7 +16,7 @@ export interface Workspace {
 export const WORKSPACES: readonly Workspace[] = [
   { id: 'paint', key: 1, label: 'Paint', about: 'Paint and repaint pictures: items, lands, building looks, HUD and effects.', pages: ['items', 'biomes', 'looks', 'hud-fx'] },
   { id: 'animate', key: 2, label: 'Animate', about: 'Characters, monsters and people: their views, walks, hands and skills; and scenery that moves.', pages: ['entities', 'characters', 'monsters', 'scenery'] },
-  { id: 'place', key: 3, label: 'Place', about: 'How things stand on their tiles: the canvas, buildings and their furniture.', pages: ['canvas', 'centre', 'buildings'] },
+  { id: 'place', key: 3, label: 'Place', about: 'How things stand on their tiles: the canvas, buildings and their furniture.', pages: ['canvas', 'centre', 'buildings', 'pieces'] },
   { id: 'sound', key: 4, label: 'Sound', about: 'Sound effects and music.', pages: ['sounds'] },
   { id: 'queue', key: 5, label: 'Queue', about: 'What is painting, what is next, what is missing, and the Art Director.', pages: ['queue', 'now', 'missing', 'art-director'] },
 ];

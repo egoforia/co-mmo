@@ -67,6 +67,7 @@ export * from './kit-floors.ts';
 export * from './galleon.ts';
 // The building kit uses short geometry names (box, rect, add), so it gets its own namespace.
 export * as buildingKit from './building-kit/index.ts';
+export * as buildingPieces from './building-pieces.ts';
 export * from './testbed/arch-testbed.ts';
 export * from './footprints.ts';
 export * from './wished-abilities.ts';

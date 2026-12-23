@@ -23,6 +23,7 @@ import {
   loadArtDirector,
 } from './art-ui/art-director.ts';
 import { buildingsPage, footprintSubmit, loadBuildings } from './art-ui/buildings.ts';
+import { loadPieces, piecesLoaded, piecesPage } from './art-ui/pieces.ts';
 import {
   openAnglePromptDialog,
   openDeniedWalkReview,
@@ -135,6 +136,7 @@ export async function artPage(context: ArtContext, force = false, only?: readonl
   const o = artState.data;
   const { sub, page } = where();
   if ((force || !artState.buildings) && (sub === 'buildings' || sub === 'looks')) await loadBuildings();
+  if ((force || !piecesLoaded()) && sub === 'pieces') await loadPieces();
   if ((force || !hasDirectorState()) && sub === 'art-director') await loadArtDirector();
   if ((force || !hasModelsState()) && sub === 'models') await loadArtModels();
   if ((force || !artState.upNext) && sub === 'queue') await loadUpNext();
@@ -154,6 +156,7 @@ export async function artPage(context: ArtContext, force = false, only?: readonl
     biomes: () => biomesPage(page),
     looks: looksPage,
     buildings: buildingsPage,
+    pieces: piecesPage,
     'hud-fx': () => hudFxPage(page),
     sounds: soundsPage,
     'map-editor': mapLinkPage,

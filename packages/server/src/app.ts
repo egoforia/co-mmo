@@ -36,6 +36,7 @@ import { ArtJobs } from './art-jobs.ts';
 import { RecipeBook } from './art-recipes.ts';
 import { ArtStudio } from './art-studio.ts';
 import { KitSheets } from './assets/building-kit/kit-sheets.ts';
+import { PieceLibrary } from './assets/building-pieces/library.ts';
 import { KitHouses } from './assets/building-kit/kit-houses.ts';
 import { handleKitHouses } from './kit-house-routes.ts';
 import { STYLE } from './assets/style-profile.ts';
@@ -92,6 +93,8 @@ export interface AppOptions {
   shippedSounds?: string;
   /** The building kit's texture sheets shipped with the game, one folder per look. */
   kitSheets?: string;
+  /** The houses' baked 2D pieces, one folder per look (assets/building-pieces). */
+  buildingPieces?: string;
   /** The video model for painting walks; Veo through the Gemini key unless a test says otherwise. */
   videoProvider?: () => VideoProvider | undefined;
   /** Turns a clip into its frames; ffmpeg unless a test says otherwise. */
@@ -336,6 +339,7 @@ export function createApp(options: AppOptions): App {
   nextDay();
   // Kit buildings' texture sheets, and the houses drawn from them for the isometric camera.
   const kitSheets = new KitSheets({ shippedDir: options.kitSheets, dir: resolve(options.wishes.artDir, 'kit-sheets'), style: STYLE.kitTextures });
+  const pieces = new PieceLibrary({ shippedDir: options.buildingPieces ?? resolve(options.wishes.artDir, 'building-pieces'), url: '/building-pieces' });
   const kitHouses = new KitHouses({ dir: resolve(options.wishes.artDir, 'kit-houses'), url: '/wished-art/kit-houses', sheets: kitSheets });
   const artStudio = new ArtStudio({
     store, wishes, ai, budget, buildings: buildingPainter, walks: walkPainter, jobs: artJobs, sounds,
@@ -414,7 +418,7 @@ export function createApp(options: AppOptions): App {
 
     if (await auth.handle(req, res, url, json, readJson, authenticate(req))) return;
 
-    const admin = { store, world, wishes, ai, budget, rules, reports, builds, art: artStudio, hands: handFinder, houses: kitHouses, resumeArt, clips, kick, updater: options.updater, restarting, env, sky: options.sky, now, json, readJson, meter, slowTicks, apiLog, profiler, ...(regionServers ? { regionServers } : {}) };
+    const admin = { store, world, wishes, ai, budget, rules, reports, builds, art: artStudio, hands: handFinder, houses: kitHouses, pieces, resumeArt, clips, kick, updater: options.updater, restarting, env, sky: options.sky, now, json, readJson, meter, slowTicks, apiLog, profiler, ...(regionServers ? { regionServers } : {}) };
     if (await handleAdmin(req, res, path, authenticate(req), admin)) return;
 
     if (await handleKitHouses(req, res, url, authenticate(req), { world, houses: kitHouses })) return;
@@ -433,7 +437,7 @@ export function createApp(options: AppOptions): App {
     if (path === '/api/sounds' && req.method === 'GET') return json(res, 200, await sounds.manifest());
     if (path.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
 
-    if (await serveArtFile(options.wishes.artDir, path, req, res)) return;
+    if ((await serveArtFile(options.wishes.artDir, path, req, res)) || (req.method === 'GET' && (await pieces.serve(path, res)))) return;
 
     if (options.clientDir && req.method === 'GET') return serveStatic(options.clientDir, path, res, req);
     json(res, 404, { error: 'not_found' });

@@ -39,6 +39,7 @@ export async function shotWorld(repoRoot: string, clientDir: string, artDir: str
     clientDir,
     // The shipped kit sheets paint kit houses; no shipped-art manifest, so nothing is queued for painting.
     kitSheets: resolve(repoRoot, 'assets/kit-sheets'),
+    buildingPieces: resolve(repoRoot, 'assets/building-pieces'),
     sound: { start: false },
     ...(sky ? { sky } : {}),
     wishes: {

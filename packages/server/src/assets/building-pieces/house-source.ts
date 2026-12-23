@@ -2,7 +2,8 @@ import { resolve } from 'node:path';
 import type { KitSheets } from '../building-kit/kit-sheets.ts';
 import { buildingKit } from '@co-mmo/shared';
 import type { World } from '../../world.ts';
-import type { PieceLibrary } from './library.ts';
+import { PieceBaker } from './baker.ts';
+import { PieceLibrary } from './library.ts';
 import { PieceHouses } from './piece-houses.ts';
 
 type KitHouse = buildingKit.KitHouse;
@@ -23,7 +24,8 @@ export function piecesFirst(pieces: PieceHouses, fallback: HouseSource): HouseSo
 /** What the game's houses are made from, and the switch for the 3D kit. */
 export interface StandingOptions {
   artDir: string;
-  pieces: PieceLibrary;
+  /** The shipped pieces (assets/building-pieces); an Owner's own bake in `<artDir>/building-pieces` wins over them. */
+  shippedDir?: string;
   sheets: KitSheets;
   world: World;
   /** The Owner's "3D kit houses" switch: a shape with no pieces is drawn by the 3D kit only while it is on. */
@@ -38,10 +40,12 @@ export const NO_PIECES = 'Its shape has no 2D pieces yet. Bake its look on the A
  * 2D pieces, and the 3D kit only for shapes with none baked, while the
  * Owner's switch is on. The 3D kit's drawing code is loaded only then.
  * Every house standing in the world now is put together at once, before
- * anyone asks.
+ * anyone asks. Gives the pieces too, which the game serves, and their baker.
  */
-export function standingHouses(o: StandingOptions): { houses: HouseSource; close(): Promise<void> } {
-  const composed = new PieceHouses({ dir: resolve(o.artDir, 'piece-houses'), url: '/wished-art/piece-houses', pieces: o.pieces });
+export function standingHouses(o: StandingOptions): { pieces: PieceLibrary; baker: PieceBaker; houses: HouseSource; close(): Promise<void> } {
+  const baked = resolve(o.artDir, 'building-pieces');
+  const pieces = new PieceLibrary({ shippedDir: o.shippedDir ?? baked, bakedDir: baked, url: '/building-pieces' });
+  const composed = new PieceHouses({ dir: resolve(o.artDir, 'piece-houses'), url: '/wished-art/piece-houses', pieces });
   void composed.warm([...o.world.regions.values()].flatMap((r) => r.map.buildings.map((b) => buildingKit.kitHouse(b)).filter((h) => h !== undefined)));
   let kit: Promise<{ info: HouseSource['info']; close(): Promise<void> }> | undefined;
   const drawn: HouseSource = {
@@ -51,5 +55,6 @@ export function standingHouses(o: StandingOptions): { houses: HouseSource; close
       return (await kit).info(house, building);
     },
   };
-  return { houses: piecesFirst(composed, drawn), close: async () => (kit ? (await kit).close() : undefined) };
+  const baker = new PieceBaker({ pieces, sheets: o.sheets, world: o.world, dir: baked });
+  return { pieces, baker, houses: piecesFirst(composed, drawn), close: async () => (kit ? (await kit).close() : undefined) };
 }

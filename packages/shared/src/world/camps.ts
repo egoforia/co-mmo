@@ -50,6 +50,15 @@ const CORSAIR = (n: number) => m('drowned-deckhand', 'Brine-Corsair', 'shore-dro
 const SCARAB = (n: number) => m('sun-scarab', 'Sun Scarab', 'desert-scarab', n);
 const JACKAL = (n: number) => m('dune-jackal', 'Dune Jackal', 'desert-dune-jackal', n);
 const SENTINEL = (n: number) => m('mummy-guard', 'Jackal Sentinel', 'desert-mummy-guard', n);
+const BOAR = (n: number) => m('thornback-boar', 'Thornback Boar', 'woods-thornback-boar', n);
+const SHAMAN = (n: number) => m('moss-shaman', 'Moss Shaman', 'woods-moss-shaman', n);
+const WEAVER = (n: number) => m('bramble-weaver', 'Bramble Weaver', 'woods-bramble-weaver', n);
+const SPITTER = (n: number) => m('reef-spitter', 'Reef Spitter', 'shore-reef-spitter', n);
+const BRUTE = (n: number) => m('barnacle-brute', 'Barnacle Brute', 'shore-barnacle-brute', n);
+const SIREN = (n: number) => m('tide-siren', 'Tide Siren', 'shore-tide-siren', n);
+const STINGER = (n: number) => m('tomb-stinger', 'Tomb Stinger', 'desert-tomb-stinger', n);
+const VULTURE = (n: number) => m('ash-vulture', 'Ash Vulture', 'desert-ash-vulture', n);
+const DJINN = (n: number) => m('mirage-djinn', 'Mirage Djinn', 'desert-mirage-djinn', n);
 const HARE = (n: number) => m('snow-hare', 'Snow Hare', 'frostpeak-snow-hare', n);
 const RAM = (n: number) => m('crag-ram', 'Crag Ram', 'frostpeak-crag-ram', n);
 const WISP = (n: number) => m('ice-wisp', 'Ice Wisp', 'frostpeak-ice-wisp', n);
@@ -72,6 +81,10 @@ export const BIOME_CAMPS: Partial<Record<BiomeId, LandCamps>> = {
       { members: [MUSHROOM(3), WOLF(1)] },
       { members: [GOLEM(1), WOLF(3)], far: 50 },
       { members: [WOLF(5)], far: 40 },
+      { members: [BOAR(3)] },
+      { members: [SHAMAN(1), MUSHROOM(4)] },
+      { members: [WEAVER(3)], far: 30 },
+      { members: [SHAMAN(1), BOAR(2), GOLEM(1)], far: 50 },
     ],
   },
   'sunlit-shore': {
@@ -82,6 +95,10 @@ export const BIOME_CAMPS: Partial<Record<BiomeId, LandCamps>> = {
       { members: [CRAB(4)] },
       { members: [HERMIT(3), GULL(2)] },
       { members: [CORSAIR(2), CRAB(2)], far: 50 },
+      { members: [SPITTER(3), CRAB(2)] },
+      { members: [SPITTER(4)] },
+      { members: [BRUTE(1), SPITTER(3)], far: 40 },
+      { members: [SIREN(2), CORSAIR(2)], far: 50 },
     ],
   },
   'mirage-desert': {
@@ -92,6 +109,10 @@ export const BIOME_CAMPS: Partial<Record<BiomeId, LandCamps>> = {
       { members: [SCARAB(3), JACKAL(2)] },
       { members: [SENTINEL(1), JACKAL(3)], far: 50 },
       { members: [SENTINEL(2), SCARAB(2)], far: 60 },
+      { members: [VULTURE(6)] },
+      { members: [STINGER(3)], far: 30 },
+      { members: [DJINN(1), VULTURE(4)], far: 40 },
+      { members: [DJINN(1), STINGER(1), SENTINEL(1)], far: 60 },
     ],
   },
   frostpeak: {

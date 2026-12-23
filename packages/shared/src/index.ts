@@ -55,6 +55,7 @@ export * from './sky.ts';
 export * from './sky-clock.ts';
 export * from './routines.ts';
 export * from './lands.ts';
+export * from './wild-kinds.ts';
 export * from './home-lands.ts';
 export * from './fashion-styles.ts';
 export * from './trials.ts';

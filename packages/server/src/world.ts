@@ -239,9 +239,8 @@ export class World {
   }
 
   /** Regions with someone in a region beside them, corners too: those whose edges are worth showing. */
-  private bordering(): string[] {
+  private bordering(occupied = new Set(this.where.values())): string[] {
     if (!this.seeAcross) return [];
-    const occupied = new Set(this.where.values());
     return this.defs().filter((d) => this.neighbours(d).some((n) => occupied.has(n.id))).map((d) => d.id);
   }
 
@@ -840,14 +839,21 @@ export class World {
 
   /** Regions running here show the regions around them what stands near their edges, while anyone is there to see. */
   private showBorders(): void {
-    const wanted = new Set(this.bordering());
+    // Someone in the next land counts only while near its edge; in a land on a region server, whenever they are in it.
+    const looking = new Set([...new Set(this.where.values())].filter((id) => {
+      const region = this.regions.get(id);
+      return !region || (region.cells ?? [region]).some((u) => !(u instanceof Region) || u.looksOver());
+    }));
+    const wanted = new Set(this.bordering(looking));
     for (const region of this.regions.values()) {
       for (const unit of region.cells ?? [region]) {
         // Regions on region servers send theirs themselves.
         if (!(unit instanceof Region)) continue;
-        if (wanted.has(region.def.id)) this.border(unit.key, unit.border());
+        const seen = wanted.has(region.def.id);
+        unit.seenFromAcross = seen;
+        if (seen) this.border(unit.key, unit.border());
         else if (this.bordered.delete(unit.key)) this.border(unit.key, { players: [], creatures: [], bodies: [], npcs: [] });
-        if (wanted.has(region.def.id)) this.bordered.add(unit.key);
+        if (seen) this.bordered.add(unit.key);
       }
     }
   }

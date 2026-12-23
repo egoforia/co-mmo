@@ -162,6 +162,19 @@ A player who closes the game while a fight is on stays in the world until nothin
 | Healing | Every monster heals at its own rate (`regenOf`: `regen` per second, 1% of its health when not given), in a fight or out of it. Getting home no longer heals it fully at once. |
 | Safe areas | No monster takes a step into a safe area: it stops at the edge. |
 
+## Monster roles
+
+Besides its behaviour, a monster kind may have a role (`CreatureRole` in
+`rpg.ts`, `creature-brain/roles.ts`), so fights in one land need different
+tactics:
+
+| Role | How it fights |
+| --- | --- |
+| Shooter | Backs off to 3 tiles and shoots its plain blow from up to 4 (`SHOT_REACH`) while it has a clear line. A shot is not up close, so a Poised Duelist cannot turn it aside. Today: the Ice Wisp. |
+| Mender | Stays 4 tiles back and heals its hurt kin with its `heal` skill; up close it still hits. Kill it first. |
+| Ambusher | Unseen (left out of snapshots) until it notices someone; then its blows land twice as hard for 3 seconds. |
+| None | Walks up and hits, as before. |
+
 ## Monsters with gear and skills (combat decisions, step 7)
 
 | Topic | Rule |

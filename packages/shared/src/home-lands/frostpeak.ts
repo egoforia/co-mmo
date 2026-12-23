@@ -27,7 +27,7 @@ const CREATURES: Record<string, CreatureDef> = {
   }),
   'ice-wisp': levelledCreature({
     name: 'Ice Wisp', art: 'frostpeak-ice-wisp', size: 'small', description: 'A drifting knot of cold blue light with a heart of ice. Ice wisps come out when the moon is up and freeze what they touch.',
-    behavior: 'patrol', active: 'night', level: 5, speed: 2.4, notice: 4, drops: [{ item: 'ice-crystal', chance: 0.6 }],
+    behavior: 'patrol', role: 'shooter', active: 'night', level: 5, speed: 2.4, notice: 4, drops: [{ item: 'ice-crystal', chance: 0.6 }],
   }),
   'rime-stalker': levelledCreature({
     name: 'Rime Stalker', art: 'frostpeak-rime-stalker', size: 'medium', description: 'A sleek frost-predator with razor ice claws that prowls the Sunken Drafts.',

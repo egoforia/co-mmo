@@ -1,5 +1,7 @@
 import { SIZE_TILES, TICK_RATE, hashString, rollKit, skillsOf, wornPower, anchorNear, awake, breakOffOf, isSafe, regenOf, collides, creatureRadius, creatureSize, findTileRoute, noticeScale, spotMiddle, stepped, tileTaken, tilesApart, type Among, type MonsterKit, type MonsterSkill, type Bodies, type CreatureDef, type CreatureMood, type RegionMap, type Status, type TileSpot, type Weather } from '@co-mmo/shared';
 import { addThreat, chooseTarget } from './threat.ts';
+import { flee, packLeader, rally } from './creature-brain/kin.ts';
+import { blowReach, spring, standOff } from './creature-brain/roles.ts';
 import { canReach, goTo, keepStepping, moveAway, moveToward, stalled, standClear, wander, type Walker } from './walkers.ts';
 
 // How creatures behave, one tick at a time: sleeping out of their hours,
@@ -15,6 +17,8 @@ import { canReach, goTo, keepStepping, moveAway, moveToward, stalled, standClear
 // many as find a free tile about a player can reach them at once.
 
 type Spot = { x: number; y: number };
+
+export { PACK_RADIUS } from './creature-brain/kin.ts';
 
 /** Creatures stroll at this speed (tiles per second) within this many tiles of home. */
 const WANDER_SPEED = 1.5;
@@ -33,10 +37,6 @@ export const CALM_MS = 8000;
  * stands wider, so more tiles touch it. Eight fit about one player.
  */
 export const CREATURE_REACH = 1;
-/** Pack creatures this close to one another roam and hunt together. */
-export const PACK_RADIUS = 6;
-/** A frightened creature runs for at most this long before heading home. */
-const FLEE_MS = 4000;
 /** How far a patrol's rounds go from its spot, in tiles. */
 const PATROL_RADIUS = 3;
 
@@ -112,8 +112,8 @@ export interface Habitat {
   players: Prey[];
   /** Every creature in the region, the thinking one too. */
   creatures: Creature[];
-  /** The creature strikes this player (the region deals the damage). */
-  hurt(c: Creature, playerId: string): void;
+  /** The creature strikes this player (the region deals the damage); `far` for a shot from beyond reach. */
+  hurt(c: Creature, playerId: string, far?: boolean): void;
   /** The creature uses one of its skills on this player (monster-skills.ts); false when it had nothing to do. */
   skill?(c: Creature, skill: MonsterSkill, playerId: string): boolean;
   /** Everyone standing in the region (hit-boxes.ts), so creatures walk round each other and the players; none, and they pass through. */
@@ -299,6 +299,7 @@ function notice(c: Creature, h: Habitat): void {
     c.chased = 0;
     addThreat(c, p.id, 0);
     c.asleep = false;
+    spring(c, h.now);
     rally(c, p.id, h.creatures, h.now);
     return;
   }
@@ -336,13 +337,16 @@ function fight(c: Creature, h: Habitat): void {
     goTo(h.map, c, p, speedOf(c), false, amid(c, h));
     return;
   }
-  if (tilesTo(c, p) > CREATURE_REACH && !hold) close(c, p, h);
+  // Shooters and menders keep their distance (creature-brain/roles.ts); the rest close in.
+  const keep = standOff(c.def);
+  if (!hold && keep && tilesTo(c, p) < keep) moveAway(h.map, c, p.x, p.y, speedOf(c), amid(c, h));
+  else if (tilesTo(c, p) > Math.max(CREATURE_REACH, keep) && !hold) close(c, p, h);
   if (h.now - c.lastAttack < c.def.cooldown * 1000) return;
-  // On each beat a skill that is ready and reaches goes first; else its plain blow, up close.
+  // On each beat a skill that is ready and reaches goes first; else its plain blow, up close or a shooter's shot.
   const skilled = useSkill(c, p, h);
-  if (!skilled && tilesTo(c, p) > CREATURE_REACH) return;
+  if (!skilled && tilesTo(c, p) > blowReach(c, p, h.map, CREATURE_REACH)) return;
   c.lastAttack = h.now;
-  if (!skilled) h.hurt(c, p.id);
+  if (!skilled) h.hurt(c, p.id, tilesTo(c, p) > CREATURE_REACH);
 }
 
 /** Skills a monster uses on itself or its kin, wherever its target stands. */
@@ -461,36 +465,4 @@ function rounds(c: Creature, h: Habitat): Spot[] {
 function shouldFlee(c: Creature): boolean {
   const at = FLEE_AT[c.def.behavior] ?? 0;
   return c.hp > 0 && c.hp / c.def.hp <= at;
-}
-
-function flee(c: Creature, playerId: string, now: number): void {
-  Object.assign(c, { fleeing: playerId, fleeUntil: now + FLEE_MS, aggro: null, returning: false, target: null, asleep: false });
-}
-
-/**
- * Others join the hunt: a pack's own kind close by, and a camp's awake mates
- * of any kind (camps.ts), timid ones of which run instead.
- */
-function rally(c: Creature, playerId: string, creatures: Creature[], now: number): void {
-  const pack = c.def.behavior === 'pack';
-  for (const k of creatures) {
-    if (k === c || k.floor !== c.floor || k.respawnAt !== null || k.aggro || k.fleeing) continue;
-    const mate = (c.camp && k.camp === c.camp && !k.asleep) || (pack && k.kind === c.kind && Math.hypot(k.x - c.x, k.y - c.y) <= PACK_RADIUS);
-    if (!mate) continue;
-    if (k.def.behavior === 'timid') {
-      flee(k, playerId, now);
-      continue;
-    }
-    Object.assign(k, { aggro: playerId, chased: 0, asleep: false, returning: false, target: null });
-    addThreat(k, playerId, 0);
-  }
-}
-
-/** The pack member the others roam after: the first of its kind whose home is near this one's. */
-function packLeader(c: Creature, creatures: Creature[]): Creature {
-  for (const k of creatures) {
-    if (k.kind !== c.kind || k.respawnAt !== null || k.home.floor !== c.home.floor) continue;
-    if (Math.hypot(k.home.x - c.home.x, k.home.y - c.home.y) <= PACK_RADIUS) return k;
-  }
-  return c;
 }

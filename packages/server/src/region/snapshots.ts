@@ -6,6 +6,7 @@ import { STEADY, crowdOf, thinOut, type SnapshotTuning } from './far.ts';
 import type { PlayerState, RegionState } from './state.ts';
 import type { Ghosts } from './types.ts';
 import { worldMarks } from './world-marks.ts';
+import { unseen } from '../creature-brain/roles.ts';
 
 /** Snapshots come every tick until `crowdFrom` people and creatures are in view (SnapshotTuning), then less often at these multiples of it (see snapshotEvery). */
 const CROWD_STEPS = [1, 2, 3.75];
@@ -58,7 +59,8 @@ export function sendSnapshots(s: RegionState, map: RegionMap, across: Ghosts[], 
     }
     const creatures: CreatureState[] = [];
     for (const c of s.creatures) {
-      if (c.respawnAt !== null || !near(c)) continue;
+      // An ambusher lying in wait is not seen (creature-brain/roles.ts).
+      if (c.respawnAt !== null || unseen(c) || !near(c)) continue;
       creatures.push(creatureView(c, mood(c), statusIds(c, now)));
     }
     const bodies: BodyState[] = [];
@@ -102,7 +104,7 @@ export function shownWhere(s: RegionState, now: number, seen: (x: number, y: num
     g.players.push(playerView(p, statusIds(p, now, p.character.weakenedUntil)));
   }
   for (const c of s.creatures) {
-    if (c.respawnAt === null && seen(c.x, c.y)) g.creatures.push(creatureView(c, mood(c), statusIds(c, now)));
+    if (c.respawnAt === null && !unseen(c) && seen(c.x, c.y)) g.creatures.push(creatureView(c, mood(c), statusIds(c, now)));
   }
   // Bodies are searched where they lie; from elsewhere they are only seen.
   for (const b of s.bodies) if (seen(b.x, b.y)) g.bodies.push(bodyView(b, false));

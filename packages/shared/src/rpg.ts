@@ -283,6 +283,18 @@ export function regenOf(def: Pick<CreatureDef, 'regen' | 'hp'>): number {
 /** How close a player must come before a creature of each behaviour notices them, unless its kind says. */
 export const BEHAVIOR_NOTICE: Record<Behavior, number> = { wander: 0, guard: 2.5, chase: 4, patrol: 3, timid: 3.5, pack: 4 };
 
+/**
+ * How a monster fights besides its behaviour (docs/combat.md, Monster roles):
+ * a `shooter` keeps three tiles off and shoots from up to four with a clear
+ * line; a `mender` stays four tiles back and heals its hurt kin; an
+ * `ambusher` lies unseen until it notices someone, then strikes first and
+ * hard. None, and it walks up and hits.
+ */
+export type CreatureRole = 'shooter' | 'mender' | 'ambusher';
+
+/** Every role, for checking definitions. */
+export const CREATURE_ROLES: CreatureRole[] = ['shooter', 'mender', 'ambusher'];
+
 export interface Drop {
   item: string;
   chance: number;
@@ -320,6 +332,8 @@ export interface CreatureDef {
   regen?: number;
   /** Skills it uses in a fight besides its plain blow (monster-gear.ts), each on its own cooldown. */
   skills?: MonsterSkill[];
+  /** How it fights besides its behaviour (CreatureRole); it walks up and hits when missing. */
+  role?: CreatureRole;
 }
 
 /** The server takes at most one item use this often (2 a second): a macro can drink no faster than a hand (combat decisions, step 4). */

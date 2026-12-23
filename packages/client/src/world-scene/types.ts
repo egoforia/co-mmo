@@ -179,6 +179,10 @@ export interface WorldSceneOptions {
   editing?: () => boolean;
   /** Whether someone has something the player has not heard yet (dialogue/news.ts), at this point of the day. */
   npcNews?: (npc: string, phase: number) => boolean;
+  /** How many of the pictures the world waits for have arrived, for the loading screen. */
+  loading?: (done: number, total: number) => void;
+  /** The world is drawn and the player stands in it: the loading screen can go. */
+  ready?: () => void;
 }
 
 export const T = TILE_PIXELS;

@@ -2,13 +2,13 @@ import { fontsReady } from './fonts.ts';
 import Phaser from 'phaser';
 import type { ArtManifest, ArtPointsManifest, Character, SceneryMotion, ContentEntry, DraftView, ServerMessage, SoundId, WelcomeMessage } from '@co-mmo/shared';
 import { ITEMS, isTonic, MAX_LOOK_LENGTH, MAX_NAME_LENGTH, goldOf, nearStashChest, heldItem, isSafe, offHandItem, sensesSpots } from '@co-mmo/shared';
-import { acceptInvite, accountInfo, checkInvite, clearToken, createInvite, kitHouses, listCharacters, loadToken, perfStats, redeemLogin, rejoinWhenBack, reloadWhenBack, saveToken } from './api.ts';
+import { acceptInvite, accountInfo, checkInvite, clearToken, createInvite, kitHouses, listCharacters, loadToken, perfStats, redeemLogin, rejoinWhenBack, saveToken } from './api.ts';
 import { AccountWindow, showSignIn } from './account-ui.ts';
 import { showCharacters } from './character-select.ts';
 import { callingPickerHtml, pickedCalling, showCallingChoice, wireCallingPicker } from './calling-picker.ts';
 import { GameConnection } from './net.ts';
 import { PartyUi, showAway } from './social-ui.ts';
-import { CHAT_HELP, ChatBox, escapeHtml, hidePanel, isEditing, isTyping, onAccountClick, onInviteClick, readChat, setHud, showPanel, toast } from './ui.ts';
+import { CHAT_HELP, ChatBox, escapeHtml, isEditing, isTyping, onAccountClick, onInviteClick, readChat, setHud, showPanel, toast } from './ui.ts';
 import { RpgUi } from './rpg-ui.ts';
 import { onTrackedChange, trackedRowsHtml } from './crafting/tracked.ts';
 import { KitUi } from './kit-ui.ts';
@@ -28,6 +28,7 @@ import { GaugeUi } from './gauge-ui.ts';
 import { LIT_NODES } from './lit-pipeline.ts';
 import { handler } from './async-handler.ts';
 import { setUpBelt, type BeltStrip } from './inventory/belt-strip.ts';
+import { showLoading, showStartingUp, showUpdating } from './loading-screen.ts';
 
 async function boot(): Promise<void> {
   const params = new URLSearchParams(location.search);
@@ -190,7 +191,7 @@ function play(token: string): void {
   // Shipped art wins over painted art, except what the Owner had painted again in God's View.
   // Scenery that moves, read with the pictures so the first land stood already knows (scenery-motion.ts).
   const motions = fetch('/api/art-motion').then((r) => (r.ok ? r.json() : {}), () => ({})).then((m: Record<string, SceneryMotion[]>) => setSceneryMotions(m));
-  const allArt = (): Promise<ArtManifest> => Promise.all([manifest('/api/art'), manifest('/art/manifest.json'), motions]).then(([painted, shipped]) => ({
+  const allArt = (): Promise<ArtManifest> => Promise.all([manifest('/api/art'), manifest('/api/art-shipped').then((m) => (Object.keys(m).length ? m : manifest('/art/manifest.json'))), motions]).then(([painted, shipped]) => ({
     ...painted,
     ...shipped,
     ...Object.fromEntries(Object.entries(painted).filter(([, e]) => e.redone)),
@@ -205,9 +206,7 @@ function play(token: string): void {
       return;
     }
     if (code === 4010) {
-      showPanel(`<h1>The world is updating</h1><p>${escapeHtml(reason || 'Back in a moment.')} This page reloads by itself.</p>`);
-      void reloadWhenBack();
-      return;
+      return showUpdating(reason);
     }
     if (code === 4001) {
       clearToken();
@@ -219,6 +218,7 @@ function play(token: string): void {
       showPanel(`<h1>Disconnected</h1><p>${escapeHtml(reason || 'Lost connection to the world.')}</p><button type="button" onclick="location.reload()">Reconnect</button>`);
       return;
     }
+    if (!scene) return showStartingUp(); // Still starting: after an update Vite is back first.
     // The server restarted or the network dropped: rejoin once it answers again.
     showPanel('<h1>Reconnecting...</h1><p>Lost connection to the world. Rejoining as soon as it is back.</p><button type="button" onclick="location.reload()">Reconnect now</button>');
     void rejoinWhenBack();
@@ -399,7 +399,7 @@ function play(token: string): void {
   }
 
   function start(welcome: WelcomeMessage, manifest: ArtManifest, found: ArtPointsManifest): void {
-    hidePanel();
+    const loading = showLoading(welcome.region.name);
     name = welcome.you.name;
     myId = welcome.you.id;
     chat = new ChatBox((channel, text) => {
@@ -519,6 +519,7 @@ function play(token: string): void {
       typing: () => isTyping() || !!loot?.open || isEditing(),
       editing: isEditing,
       npcNews: (npc, phase) => !!rpg?.hasNews(npc, phase),
+      loading: (done, total) => loading.progress(done, total), ready: () => loading.done(),
     });
     const game = new Phaser.Game({
       type: Phaser.AUTO,

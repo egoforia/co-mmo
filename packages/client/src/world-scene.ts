@@ -74,6 +74,7 @@ import { showHit, swingSlash } from './world-scene/combat.ts';
 import { creatureSpot, nearness, settleJump, type DrawTimes } from './world-scene/near-present.ts';
 import { HeldHurt, holdFor } from './world-scene/hit-timing.ts';
 import { Targeting } from './world-scene/targeting.ts';
+import { mapFigures } from './world-scene/map-figures.ts';
 import { cullOffscreen } from './world-scene/cull.ts';
 import { placeRemotes } from './world-scene/remote-view.ts';
 import { applyFloorView, floorViewKey } from './world-scene/floor-view.ts';
@@ -87,13 +88,12 @@ import {
   revealBuildings,
   undrawRegion,
 } from './world-scene/regions.ts';
-import { restateSpots, setSpotTimers, spotArt, stateOf } from './world-scene/spot-views.ts';
+import { restateSpots, setSpotTimers } from './world-scene/spot-views.ts';
 import {
   type Avatar,
   type BuildingView,
   type DrawnRegion,
   LABEL_DEPTH,
-  type MapFigure,
   type MiniMapView,
   type Remote,
   type SceneCounts,
@@ -486,24 +486,8 @@ export class WorldScene extends Phaser.Scene {
   /** Our floor and who is on it, for the mini map; undefined until we have arrived. */
   miniMapView(): MiniMapView | undefined {
     if (!this.predictor || !this.me || !this.sys.isActive()) return undefined;
-    const figures: MapFigure[] = [{ x: this.shown.x, y: this.shown.y, art: this.me.art, kind: 'me' }];
-    const add = (group: Map<string, Avatar>, kind: MapFigure['kind']) => {
-      for (const a of group.values()) if (a.at) figures.push({ x: a.at.x, y: a.at.y, art: a.art, kind });
-    };
-    add(this.remotes, 'player');
-    add(this.creatures, 'creature');
-    add(this.npcs, 'npc');
-    // The Cervid's Mycelial Sense: gathering spots show on the map, beneath everyone.
-    if (this.spotSense && !this.floor) {
-      const spots: MapFigure[] = [];
-      for (const s of this.map.spots) {
-        // Only those ready for us: a sense for what can be gathered now.
-        if (stateOf(this.map.def.id, s) !== 'ready') continue;
-        const art = spotArt(this, s.kind);
-        if (art) spots.push({ x: s.x + 0.5, y: s.y + 1, art, kind: 'spot' });
-      }
-      figures.splice(1, 0, ...spots);
-    }
+    const groups = { player: this.remotes, creature: this.creatures, npc: this.npcs };
+    const figures = mapFigures(this, { x: this.shown.x, y: this.shown.y, art: this.me.art }, groups, this.spotSense && !this.floor ? this.map : undefined);
     // While the world editor's camera is free, the map follows the camera instead of us.
     const centre = this.freeCam.active ? this.cameraLocal() : undefined;
     return { scene: this, map: this.map, artLoaded: this.artLoaded, floor: this.floor, figures, ...(centre ? { centre } : {}) };

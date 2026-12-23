@@ -70,7 +70,7 @@ export class Minds {
       players.push({ id: p.info.id, x: p.x, y: p.y, floor: p.floor, alive: p.character.hp > 0 && !this.paths.hidden(p, now) && !isSafe(this.s.map, p.x, p.y), lit });
     }
     return {
-      map: this.s.map, now, tick: this.s.tickCount, random: this.s.random, phase, weather, players, creatures: this.s.creatures, bodies: this.crowd?.bodies,
+      map: this.s.map, now, tick: this.s.tickCount, random: this.s.random, phase, weather, players, creatures: this.s.creatures, bodies: this.crowd?.bodies, chase: this.s.combatRules.chaseLength,
       hurt: (c, id) => {
         const p = this.s.players.get(id);
         if (p) this.hurt(p, c, now);

@@ -1,5 +1,5 @@
 import {
-  DEFAULT_COMBAT_RULES,
+  PLAIN_COMBAT_RULES,
   type CombatRules,
   CREATOR_LEVEL_FAVOR,
   CREATOR_REPEAT_MS,
@@ -114,7 +114,7 @@ export class World {
   /** How regions thin their snapshots out (region/far.ts), from the game's network choices; as before when unset. */
   tuning: SnapshotTuning = STEADY;
   /** The Owner's combat rules (God's View, Combat page), for every region here and on region servers. */
-  private combat: CombatRules = DEFAULT_COMBAT_RULES;
+  private combat: CombatRules = PLAIN_COMBAT_RULES;
   /** Players per cell before a region splits; a tuning value. */
   cellPlayers = CELL_PLAYERS;
   /** Regions being split or joined up right now. */

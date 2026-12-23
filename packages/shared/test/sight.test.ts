@@ -53,8 +53,11 @@ describe('reach and sight on tiles', () => {
   });
 
   it('fills in rules an older save lacks', () => {
-    expect(combatRules(undefined)).toEqual({ bodiesBlockShots: false });
-    expect(combatRules({ bodiesBlockShots: true })).toEqual({ bodiesBlockShots: true });
+    expect(combatRules(undefined)).toEqual({ bodiesBlockShots: false, monsterStrength: 1.25, chaseLength: 2 });
+    expect(combatRules({ bodiesBlockShots: true })).toEqual({ bodiesBlockShots: true, monsterStrength: 1.25, chaseLength: 2 });
+    // Multipliers stay within their ranges.
+    expect(combatRules({ monsterStrength: 99, chaseLength: -1 })).toMatchObject({ monsterStrength: 3, chaseLength: 0.5 });
+    expect(combatRules({ monsterStrength: Number.NaN })).toMatchObject({ monsterStrength: 1.25 });
   });
 });
 

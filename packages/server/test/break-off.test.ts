@@ -139,3 +139,22 @@ describe('breaking off', () => {
     expect(validateDefinition({ ...base, breakOff: 'sulk' })).not.toHaveProperty('breakOff');
   });
 });
+
+describe('the Owner\'s chase length', () => {
+  it('twice as long: a timed chase lasts twice as long', () => {
+    const plain = monster({ breakOff: 'timed' });
+    const p1 = chase(plain, 0);
+    p1.run(CHASE_SECONDS + 2);
+    expect(plain.aggro).toBeNull();
+    const long = monster({ breakOff: 'timed' });
+    const map = openMap();
+    const p: Prey = { id: 'a', x: HOME.x + 1, y: HOME.y, floor: 0, alive: true, lit: false };
+    long.aggro = 'a';
+    long.threat = { a: 1 };
+    long.chased = 0;
+    for (let tick = 1; tick <= (CHASE_SECONDS + 2) * TICK_RATE; tick++) {
+      think(long, { map, now: 1_000_000 + (tick * 1000) / TICK_RATE, tick, random: () => 0.5, phase: 0.5, weather: 'clear', players: [p], creatures: [long], hurt() {}, chase: 2 });
+    }
+    expect(long.aggro).toBe('a');
+  });
+});

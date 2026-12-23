@@ -203,9 +203,12 @@ describe('reach on tiles', () => {
     const owner = account(store, 'egoforia', 'owner');
     const steward = account(store, 'Mara', 'steward');
     expect((await api(base, '/api/admin/combat', steward.token)).status).toBe(403);
-    expect((await api(base, '/api/admin/combat', owner.token)).body.rules).toEqual({ bodiesBlockShots: false });
+    expect((await api(base, '/api/admin/combat', owner.token)).body.rules).toEqual({ bodiesBlockShots: false, monsterStrength: 1.25, chaseLength: 2 });
     expect((await api(base, '/api/admin/combat', owner.token, 'PUT', { bodiesBlockShots: true })).status).toBe(200);
-    expect(store.settings.combat).toEqual({ bodiesBlockShots: true });
-    expect((await api(base, '/api/admin/combat', owner.token)).body.rules).toEqual({ bodiesBlockShots: true });
+    expect(store.settings.combat).toEqual({ bodiesBlockShots: true, monsterStrength: 1.25, chaseLength: 2 });
+    expect((await api(base, '/api/admin/combat', owner.token)).body.rules).toEqual({ bodiesBlockShots: true, monsterStrength: 1.25, chaseLength: 2 });
+    // Monster strength and chase length, kept within their ranges.
+    await api(base, '/api/admin/combat', owner.token, 'PUT', { monsterStrength: 1.5, chaseLength: 9 });
+    expect(store.settings.combat).toEqual({ bodiesBlockShots: true, monsterStrength: 1.5, chaseLength: 4 });
   });
 });

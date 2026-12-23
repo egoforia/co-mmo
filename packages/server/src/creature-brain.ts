@@ -85,6 +85,8 @@ export interface Creature extends Walker {
   pace?: number;
   /** The camp it stands in (camps.ts): its camp mates, of any kind, join a fight it is in. */
   camp?: string;
+  /** Its kind as made, before the Owner's monster strength (region/monster-strength.ts); `def` when missing. */
+  plain?: CreatureDef;
 }
 
 /** A player as creatures see them. */
@@ -116,6 +118,8 @@ export interface Habitat {
   skill?(c: Creature, skill: MonsterSkill, playerId: string): boolean;
   /** Everyone standing in the region (hit-boxes.ts), so creatures walk round each other and the players; none, and they pass through. */
   bodies?: Bodies;
+  /** How long and far monsters chase, times the plain reach and time (the Owner's chase length, combat-rules.ts); 1 when missing. */
+  chase?: number;
 }
 
 /**
@@ -308,16 +312,17 @@ function fight(c: Creature, h: Habitat): void {
   // Each kind breaks off its own way (combat decisions, step 6).
   const away = Math.hypot(c.x - c.home.x, c.y - c.home.y);
   const way = breakOffOf(c.def);
+  const [long, leash] = [h.chase ?? 1, LEASH * (h.chase ?? 1)];
   let hold = false;
   if (way === 'timed') {
-    c.chased = (c.chased ?? 0) + (1 + away / LEASH) / TICK_RATE;
-    if (c.chased > CHASE_SECONDS) return calm(c, h.now, giveUp);
+    c.chased = (c.chased ?? 0) + (1 + away / leash) / TICK_RATE;
+    if (c.chased > CHASE_SECONDS * long) return calm(c, h.now, giveUp);
   } else if (way === 'lost') {
-    if (away > LOST_DISTANCE) return calm(c, h.now, getLost);
+    if (away > LOST_DISTANCE * long) return calm(c, h.now, getLost);
   } else {
     // At the edge of its reach it keeps watch, striking whoever comes close; it gives up once they are well beyond.
-    if (Math.hypot(p.x - c.home.x, p.y - c.home.y) > LEASH + Math.max(c.def.notice, 2) * 2) return calm(c, h.now, giveUp);
-    hold = away >= LEASH && Math.hypot(p.x - c.home.x, p.y - c.home.y) > away;
+    if (Math.hypot(p.x - c.home.x, p.y - c.home.y) > leash + Math.max(c.def.notice, 2) * 2) return calm(c, h.now, giveUp);
+    hold = away >= leash && Math.hypot(p.x - c.home.x, p.y - c.home.y) > away;
   }
   if (shouldFlee(c)) return flee(c, p.id, h.now);
   // Never into a safe area: it stops at the edge (safe-areas.ts).

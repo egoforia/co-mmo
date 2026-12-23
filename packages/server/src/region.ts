@@ -49,6 +49,7 @@ import {
 import { TradeDesk } from './trades.ts';
 import { applyOp, type CharacterOp, type OpResult } from './character-ops.ts';
 import { makeCreature, mood, type Creature } from './creature-brain.ts';
+import { restrengthen, withStrength } from './region/monster-strength.ts';
 import { makeTownsperson, type Townsperson } from './townsfolk.ts';
 import { findSpots } from './walkers.ts';
 import { Bodies } from './region/bodies.ts';
@@ -129,7 +130,9 @@ export class Region {
 
   /** The Owner's combat rules (God's View, Combat page): the world sets them each tick. */
   set combatRules(rules: CombatRules) {
+    const was = this.s.combatRules.monsterStrength;
     this.s.combatRules = rules;
+    if (rules.monsterStrength !== was) restrengthen(this.s.creatures, rules.monsterStrength);
   }
   /** Set only by setCombatLogger (tests and recording). */
   logger: CombatLogger = combatLogger;
@@ -207,7 +210,8 @@ export class Region {
   private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: CreatureTune & { camp?: string }): Creature[] {
     const cdef = CREATURES[kind];
     if (!cdef) return [];
-    const c = makeCreature(id, kind, tunedCreature(cdef, tune), x, y, this.random, floor, this.map.seed);
+    const plain = tunedCreature(cdef, tune);
+    const c = withStrength(makeCreature(id, kind, plain, x, y, this.random, floor, this.map.seed), plain, this.s.combatRules.monsterStrength);
     if (tune?.route?.length) c.route = tune.route.map((s) => ({ ...s }));
     if (tune?.camp) c.camp = tune.camp;
     return [c];

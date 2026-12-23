@@ -24,7 +24,7 @@ interface KeptPainting {
   view: string;
   picture: string;
   usd: number;
-  report: { outline: number; magenta: number; brightness?: number; sides: number; problems: string[] };
+  report: { outline: number; magenta: number; brightness?: number; sides: number; extras?: number; problems: string[] };
   used?: boolean;
 }
 
@@ -74,7 +74,7 @@ function paintingHtml(p: KeptPainting): string {
       <a href="${esc(p.picture)}" target="_blank" rel="noopener"><img src="${esc(p.picture)}" alt="Painting ${p.id}" loading="lazy"></a>
       <figcaption>
         <label><input type="checkbox" data-piece-pick="${p.id}"${p.used ? ' checked' : ''}> #${p.id}, ${esc(viewName(p.view))}</label><br>
-        Outline ${(p.report.outline * 100).toFixed(1)}%${p.report.brightness ? ` · brightness ×${p.report.brightness.toFixed(2)}` : ''} · $${p.usd.toFixed(2)}
+        Outline ${(p.report.outline * 100).toFixed(1)}%${p.report.brightness ? ` · brightness ×${p.report.brightness.toFixed(2)}` : ''}${p.report.extras ? ' · adds rooftop extras' : ''} · $${p.usd.toFixed(2)}
         ${ok ? '<span class="good">Checks passed.</span>' : `<span class="bad">${p.report.problems.map(esc).join(' ')}</span>`}
       </figcaption>
     </figure>`;

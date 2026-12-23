@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { copyFile, mkdir, readdir, readFile, stat, writeFile } from 'node:fs/promises';
+import { copyFile, mkdir, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { buildingPieces } from '@co-mmo/shared';
@@ -8,7 +8,8 @@ import type { Budget } from '../../budget.ts';
 import { estimateImageUsd, imageUsd } from '../wish-art.ts';
 import { composeView, decodeSheet, type Sheet } from './compose.ts';
 import type { PieceLibrary } from './library.ts';
-import { PAINT_ASPECT, checkPainting, frameOf, guideFrame, guidePicture, paintPieces, paintWords, paintingInFrame, sampleHouse, type Frame, type PaintingReport } from './paint-look.ts';
+import { PAINT_ASPECT, checkPainting, frameOf, guideFrame, guidePicture, guideView, isFringe, isMagenta, paintPieces, paintWords, paintingInFrame, sampleHouse, type Frame, type PaintingReport } from './paint-look.ts';
+import { EXTRA_FILES, ROOM, cutExtras, packExtras, type CutExtra } from './extras.ts';
 import { KIT_COLOUR } from './sheet.ts';
 
 type LookPieces = buildingPieces.LookPieces;
@@ -106,10 +107,10 @@ export class LookPainter {
     const id = Math.max(0, ...all.map((p) => p.id)) + 1;
     const dir = join(this.o.paintings, look);
     await writeFile(join(dir, `${id}.png`), await sharp(image.data).png().toBuffer());
-    const layout = pieces.houses[house]!;
-    const frame = frameOf(composeView(pieces, layout, view, colour), layout.frame.width, layout.frame.height);
+    const shown = guideView(pieces, house, view, colour);
+    const frame = frameOf(shown.px, shown.layout.frame.width, shown.layout.frame.height);
     const report = await this.check(pieces, colour, look, house, view, image.data, frame);
-    const kept: KeptPainting = { id, house, view, picture: `${this.o.url}/${look}/${id}.png`, at: Date.now(), usd, layout: sha(JSON.stringify(layout)), report, frame };
+    const kept: KeptPainting = { id, house, view, picture: `${this.o.url}/${look}/${id}.png`, at: Date.now(), usd, layout: sha(JSON.stringify(pieces.houses[house])), report, frame };
     await writeFile(join(dir, `${id}.json`), JSON.stringify({ ...kept, prompt: asked.prompt }, null, 1));
     return kept;
   }
@@ -140,14 +141,23 @@ export class LookPainter {
     if (stale) throw new Error(`Painting ${stale.id} was painted over an older bake of its house. Paint it again.`);
     chosen.sort((a, b) => Number(b.view === 'outside') - Number(a.view === 'outside') || a.view.localeCompare(b.view) || a.id - b.id);
     const inFrame = [];
+    const extras = new Map<number, CutExtra>();
     for (const p of chosen) {
       const { width, height } = pieces.houses[p.house]!.frame;
       const frame = p.frame ?? guideFrame(width, height);
-      inFrame.push({ house: p.house, view: p.view, px: await paintingInFrame(await readFile(join(this.o.paintings, look, `${p.id}.png`)), frame) });
+      let px = await paintingInFrame(await readFile(join(this.o.paintings, look, `${p.id}.png`)), frame);
+      // An outside painted with room above the roof: its rooftop extras, then the house's own frame.
+      if (p.view === 'outside' && frame.height === height + ROOM) {
+        const shown = guideView(pieces, p.house, p.view, colour);
+        for (const e of cutExtras(shown.layout, p.view, px, shown.zone!, (r, g, b) => isMagenta(r, g, b) || isFringe(r, g, b))) if (!extras.has(e.piece)) extras.set(e.piece, e);
+        px = px.subarray(ROOM * width * 4);
+      }
+      inFrame.push({ house: p.house, view: p.view, px });
     }
     const { data, painted } = paintPieces(pieces, colour, inFrame);
     const dir = await this.ownCopy(look);
     const { PIECE_FILES: F } = buildingPieces;
+    await this.keepExtras(dir, [...extras.values()]);
     await sharp(Buffer.from(data), { raw: { width: colour.width, height: colour.height, channels: 4 } }).png({ compressionLevel: 9 }).toFile(join(dir, F.colour));
     await writeFile(join(dir, 'painted.json'), JSON.stringify({ paintings: chosen.map((p) => p.id) }));
     this.o.pieces.forget(look);
@@ -193,10 +203,20 @@ export class LookPainter {
   }
 
   private async check(pieces: LookPieces, colour: Sheet, look: string, house: string, view: string, picture: Buffer, frame: Frame): Promise<PaintingReport> {
-    const layout = pieces.houses[house]!;
+    const shown = guideView(pieces, house, view, colour);
     const normal = await this.o.pieces.sheet(look, 'normal');
-    const guide = composeView(pieces, layout, view, colour);
     const painted = await paintingInFrame(picture, frame);
-    return checkPainting(painted, guide, normal ? composeView(pieces, layout, view, normal) : new Uint8Array(guide.length));
+    return checkPainting(painted, shown.px, normal ? composeView(pieces, shown.layout, view, normal) : new Uint8Array(shown.px.length), shown.zone);
+  }
+
+  /** Writes a look's rooftop extras beside its pieces, or takes them away when there are none. */
+  private async keepExtras(dir: string, cut: CutExtra[]): Promise<void> {
+    if (!cut.length) {
+      for (const file of Object.values(EXTRA_FILES)) await rm(join(dir, file), { force: true });
+      return;
+    }
+    const { index, sheet } = packExtras(cut);
+    await sharp(Buffer.from(sheet.data), { raw: { width: sheet.width, height: sheet.height, channels: 4 } }).png().toFile(join(dir, EXTRA_FILES.colour));
+    await writeFile(join(dir, EXTRA_FILES.index), JSON.stringify(index));
   }
 }

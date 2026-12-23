@@ -2,8 +2,10 @@ import sharp from 'sharp';
 import { buildingKit, buildingPieces } from '@co-mmo/shared';
 import { STYLE } from '../style-profile.ts';
 import { composeView, type Sheet } from './compose.ts';
+import { rooftopZone, showZone, withRoom } from './extras.ts';
 
 type LookPieces = buildingPieces.LookPieces;
+type HouseLayout = buildingPieces.HouseLayout;
 
 // Painting a look: the image model paints one sample house, a view at a
 // time, over its own pieces laid out on magenta (the guide), and each piece
@@ -106,12 +108,28 @@ export function paintOrder(look: LookPieces): HouseToPaint[] {
   }
 }
 
+/** A view as a guide shows it: its layout (with room above for rooftop extras outside), its pixels with the rooftop band shown, and that band. */
+export interface GuideView {
+  layout: HouseLayout;
+  px: Uint8Array;
+  zone?: Int32Array;
+}
+
+/** The view a guide shows: the outside gets room above the roof and the band extras may be painted in. */
+export function guideView(look: LookPieces, house: string, view: string, colour: Sheet): GuideView {
+  const base = look.houses[house];
+  if (!base?.views[view]) throw new Error(`${house} has no ${view} view`);
+  if (view !== 'outside') return { layout: base, px: composeView(look, base, view, colour) };
+  const layout = withRoom(base);
+  const px = composeView(look, layout, view, colour);
+  const zone = rooftopZone(look, layout, view, px, colour);
+  return { layout, px: showZone(px, zone), zone };
+}
+
 /** A house's view from its look's pieces, on flat magenta, padded to the painted shape: what the image model paints over. */
 export async function guidePicture(look: LookPieces, house: string, view: string, colour: Sheet): Promise<Buffer> {
-  const layout = look.houses[house];
-  if (!layout?.views[view]) throw new Error(`${house} has no ${view} view`);
+  const { layout, px } = guideView(look, house, view, colour);
   const { width, height } = layout.frame;
-  const px = composeView(look, layout, view, colour);
   const f = frameOf(px, width, height);
   const picture = await sharp(Buffer.from(px), { raw: { width, height, channels: 4 } })
     .extract({ left: f.cx, top: f.cy, width: f.cw, height: f.ch })
@@ -124,6 +142,9 @@ export async function guidePicture(look: LookPieces, house: string, view: string
     .toBuffer();
 }
 
+/** The words for the outside's rooftop band. */
+const ROOFTOP = 'The only thing you may add: one or two small rooftop extras that suit the building, standing right on the highest points of the roof (the top of a gable, a chimney, a tower top), such as a weathervane, a carved finial or a chimney pot, no taller than a door. Nothing else new anywhere, and no shading or colour on the background around them.';
+
 /** The words sent with a guide: the style, the look's materials, and what to keep exactly. */
 export function paintWords(lookId: string, view: string, note = ''): string {
   const look = buildingKit.KIT_LOOKS[lookId];
@@ -132,7 +153,7 @@ export function paintWords(lookId: string, view: string, note = ''): string {
   const colours = 'Keep the colour of every surface exactly as it is in the picture. The left walls and the right walls are the same materials, so they come out the same colours and the same brightness: no side is darker, lit or in shade.';
   const keep = 'It is a layout to follow exactly: keep the building at the same place and size, with the same outline and the same camera angle. Every wall corner, roof edge, post, beam, the footing, the door and every window stay exactly where they are; do not move, add or remove any of them.';
   const words = view === 'outside'
-    ? [`Repaint this exact picture of a ${name} building as finished game art.`, keep, colours, 'Only the surfaces get richer.', materials]
+    ? [`Repaint this exact picture of a ${name} building as finished game art.`, keep, colours, 'Only the surfaces get richer.', materials, ROOFTOP]
     : [
       `This picture is the same ${name} building with its roof lifted off and its near walls cut just above the floor, so the empty room inside shows. Repaint it as finished game art.`,
       keep,
@@ -174,6 +195,9 @@ export async function paintingInFrame(picture: Buffer, f: Frame): Promise<Uint8A
 /** Whether a painted pixel is the magenta background (or a fringe of it). */
 export const isMagenta = (r: number, g: number, b: number): boolean => r - g > 90 && b - g > 90 && Math.abs(r - b) < 110;
 
+/** Whether a painted pixel is tinted by the magenta background it was painted against: the fringe along an edge. */
+export const isFringe = (r: number, g: number, b: number): boolean => r - g > 40 && b - g > 40;
+
 /** How one painting fared: its outline against the guide's, magenta inside the house, and light painted in. */
 export interface PaintingReport {
   /** Pixels where both the guide and the painting show the house, over pixels where either does. */
@@ -186,6 +210,8 @@ export interface PaintingReport {
   warmth: number;
   /** How much brighter the painting made walls facing right than walls facing left, against the guide: 1 when it painted no light. */
   sides: number;
+  /** Pixels painted in the rooftop band: the extras it adds. */
+  extras: number;
   /** Plain words for each check that failed. */
   problems: string[];
 }
@@ -202,15 +228,21 @@ const MAX_WARMTH = 25;
 const luma = (px: ArrayLike<number>, i: number) => 0.299 * px[i]! + 0.587 * px[i + 1]! + 0.114 * px[i + 2]!;
 
 /** Checks a painting (in its frame) against the guide view and its normals. */
-export function checkPainting(painted: Uint8Array, guide: Uint8Array, normal: Uint8Array): PaintingReport {
+export function checkPainting(painted: Uint8Array, guide: Uint8Array, normal: Uint8Array, zone?: Int32Array): PaintingReport {
   let both = 0;
   let either = 0;
   let magenta = 0;
+  let extras = 0;
   const mean = { guide: 0, painted: 0, warmth: 0, n: 0 };
   const side = { guide: [0, 0, 0, 0], painted: [0, 0, 0, 0] }; // left sum, left n, right sum, right n
   for (let i = 0; i < guide.length; i += 4) {
-    const inGuide = guide[i + 3]! > 127;
     const inPainting = !isMagenta(painted[i]!, painted[i + 1]!, painted[i + 2]!);
+    // The rooftop band is free to paint in or leave: only what is painted there counts.
+    if (zone?.[i / 4]) {
+      if (inPainting) extras++;
+      continue;
+    }
+    const inGuide = guide[i + 3]! > 127;
     if (inGuide && inPainting) both++;
     if (inGuide || inPainting) either++;
     if (!inGuide) continue;
@@ -241,7 +273,7 @@ export function checkPainting(painted: Uint8Array, guide: Uint8Array, normal: Ui
   if (sides > MAX_SIDES || sides < 1 / MAX_SIDES) problems.push(`One side of the building came out ${Math.round(Math.abs(sides - 1) * 100)}% brighter than the other: light was painted in.`);
   if (brightness > MAX_BRIGHTNESS || brightness < 1 / MAX_BRIGHTNESS) problems.push(`It came out ${Math.round(Math.abs(brightness - 1) * 100)}% ${brightness > 1 ? 'brighter' : 'darker'} than the layout, so it would not match the rest of the look.`);
   if (Math.abs(warmth) > MAX_WARMTH) problems.push(`It came out much ${warmth > 0 ? 'warmer' : 'colder'} than the layout, as if lit by ${warmth > 0 ? 'fire' : 'moonlight'}, so it would not match the rest of the look.`);
-  return { outline, magenta, brightness, warmth, sides, problems };
+  return { outline, magenta, brightness, warmth, sides, extras, problems };
 }
 
 /** A painting a look's pieces take colours from: one view of one house, in its frame. */
@@ -265,26 +297,62 @@ export function paintPieces(look: LookPieces, colour: Sheet, paintings: Painting
     const placed = layout?.views[p.view];
     if (!layout || !placed) continue;
     const { width: W, height: H } = layout.frame;
-    for (const [index, px, py] of placed) {
+    const places = new Map<number, [number, number][]>();
+    for (const [index, px, py] of placed) if (!done.has(index)) places.set(index, [...(places.get(index) ?? []), [px, py]]);
+    for (const [index, at] of places) {
       const piece = look.pieces[index];
-      if (!piece || done.has(index)) continue;
+      if (!piece) continue;
       done.add(index);
-      for (let y = 0; y < piece.h; y++) {
+      // The painted pixel of the piece at one place, or undefined where the painting left magenta or the frame ends.
+      const read = ([px, py]: [number, number], x: number, y: number): number | undefined => {
+        const fx = px + x;
         const fy = py + y;
-        if (fy < 0 || fy >= H) continue;
+        if (fx < 0 || fx >= W || fy < 0 || fy >= H) return undefined;
+        const f = (fy * W + fx) * 4;
+        return isMagenta(p.px[f]!, p.px[f + 1]!, p.px[f + 2]!) ? undefined : f;
+      };
+      const [px, py] = typical(at, piece, colour, p.px, read);
+      for (let y = 0; y < piece.h; y++) {
         for (let x = 0; x < piece.w; x++) {
-          const fx = px + x;
-          if (fx < 0 || fx >= W) continue;
           const s = ((piece.y + y) * colour.width + piece.x + x) * 4;
           if (!data[s + 3]) continue;
-          const f = (fy * W + fx) * 4;
-          if (isMagenta(p.px[f]!, p.px[f + 1]!, p.px[f + 2]!)) continue;
-          data[s] = p.px[f]!;
-          data[s + 1] = p.px[f + 1]!;
-          data[s + 2] = p.px[f + 2]!;
+          const f = read([px, py], x, y);
+          if (f === undefined) continue;
+          // A magenta fringe keeps the kit's colour, unless the kit is that colour itself.
+          if (isFringe(p.px[f]!, p.px[f + 1]!, p.px[f + 2]!) && !isFringe(data[s]!, data[s + 1]!, data[s + 2]!)) continue;
+          data.set(p.px.subarray(f, f + 3), s);
         }
       }
     }
   }
   return { data, painted: done.size };
+}
+
+/**
+ * Of the places a piece stands in one painting, the one painted most like
+ * the rest: the nearest to their middle colour, pixel by pixel. Something
+ * painted once over a repeated piece (the foot of a weathervane on one ridge
+ * bay) then stays where it was painted instead of repeating along the roof.
+ */
+function typical(at: [number, number][], piece: buildingPieces.Piece, colour: Sheet, px: Uint8Array, read: (at: [number, number], x: number, y: number) => number | undefined): [number, number] {
+  if (at.length < 3) return at[0]!;
+  const score = new Float64Array(at.length);
+  const values: number[] = [];
+  for (let y = 0; y < piece.h; y += 2) {
+    for (let x = 0; x < piece.w; x += 2) {
+      if (!colour.data[((piece.y + y) * colour.width + piece.x + x) * 4 + 3]) continue;
+      for (let c = 0; c < 3; c++) {
+        values.length = 0;
+        const seen = at.map((a) => read(a, x, y));
+        for (const f of seen) if (f !== undefined) values.push(px[f + c]!);
+        if (values.length < 3) continue;
+        values.sort((a, b) => a - b);
+        const middle = values[values.length >> 1]!;
+        seen.forEach((f, k) => (score[k]! += f === undefined ? 255 : Math.abs(px[f + c]! - middle)));
+      }
+    }
+  }
+  let best = 0;
+  for (let k = 1; k < at.length; k++) if (score[k]! < score[best]!) best = k;
+  return at[best]!;
 }

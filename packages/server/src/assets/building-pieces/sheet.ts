@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import sharp from 'sharp';
 import { buildingPieces } from '@co-mmo/shared';
 import type { BakedLook } from './bake.ts';
+import { EXTRA_FILES } from './extras.ts';
 
 type LookPieces = buildingPieces.LookPieces;
 
@@ -59,6 +60,6 @@ export async function writeLook(dir: string, look: string, baked: BakedLook): Pr
   }
   await writeFile(join(dir, F.index), `${JSON.stringify(index)}\n`);
   // A new bake is the kit's colours again: any painted look was made for the old pieces.
-  await rm(join(dir, KIT_COLOUR), { force: true });
+  for (const file of [KIT_COLOUR, ...Object.values(EXTRA_FILES)]) await rm(join(dir, file), { force: true });
   return index;
 }

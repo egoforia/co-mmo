@@ -26,7 +26,7 @@ export const WILD_KIND_ANCHORS: TieredAsset[] = [
     silhouetteHook: 'a low wide spider whose eight arched legs are thorny briar canes, spread like a snare',
     body: 'faceted dark seed-pod abdomen, small armoured head, eight long jointed thorn legs, all in view', materials: ['blackthorn cane', 'lacquered seed husk'],
     colors: { main: 'charcoal storm-slate husk (#2c323d)', secondary: 'deep briar green legs (#24452f)', accent: 'cluster of oxblood berry eyes (#a32c38)' },
-    details: ['a single dead leaf stuck to its back'], mood: 'patient, uncanny, sharp', extra: { threat: 'hides, then snares', movement: 'skitter' },
+    details: ['a smooth, bare abdomen with nothing stuck to it'], mood: 'patient, uncanny, sharp', extra: { threat: 'hides, then snares', movement: 'skitter' },
   },
   // The Sunlit Shore
   {
@@ -63,7 +63,7 @@ export const WILD_KIND_ANCHORS: TieredAsset[] = [
     silhouetteHook: 'a hunched ragged vulture with a bare bent neck and soot-tattered wings half raised',
     body: 'two scaled legs with hooked talons, heavy hooked beak, thin body under loose feathers', materials: ['ash-grey feathers', 'scorched skin'],
     colors: { main: 'ash grey (#5a5756)', secondary: 'charcoal wing tips (#262228)', accent: 'ember-orange bare neck and eyes (#e8743b)' },
-    details: ['a scrap of umber burial linen caught in one talon'], mood: 'hungry, shabby, mocking', extra: { threat: 'weak alone, comes in swarms', movement: 'hop and flap' },
+    details: ['one empty claw raised, its talons open'], mood: 'hungry, shabby, mocking', extra: { threat: 'weak alone, comes in swarms', movement: 'hop and flap' },
   },
   {
     id: 'desert-mirage-djinn', name: 'Mirage Djinn', kind: 'monster', biome: 'mirage-desert', tier: 'high', references: ['desert-mummy-guard', 'desert-scarab'],

@@ -71,12 +71,15 @@ export const WALL: EditKind<'wall'> = {
     if (!edit.tiles.every((t) => inside(map, t))) return OFF_EDGE;
     const floor = floorOf(edit);
     if (floor && !edit.tiles.every(([x, y]) => storeyAt(map, x, y, floor))) return 'A wall off the ground stands on a storey: keep it on the floor shown.';
+    if (edit.tiles.every(([x, y]) => wallOn(map, x, y, edit.side, floor)?.building)) return 'That is a building’s own outside wall. It changes with the building.';
     if (edit.down && !edit.tiles.some(([x, y]) => wallOn(map, x, y, edit.side, floor))) return 'There is no wall on that side here to take down.';
     return undefined;
   },
   apply(map, edit) {
     const floor = floorOf(edit);
     for (const [x, y] of edit.tiles) {
+      // A tile building's walls change only with the building.
+      if (wallOn(map, x, y, edit.side, floor)?.building) continue;
       if (edit.down) takeDownWall(map, x, y, edit.side, floor);
       else standWall(map, { id: edit.id, floor, style: edit.style, height: edit.height }, x, y, edit.side);
     }

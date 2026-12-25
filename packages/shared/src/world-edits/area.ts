@@ -1,4 +1,6 @@
 import { Tile, type RegionMap } from '../world/map.ts';
+import { boundsOf, footprintOf, shiftPlans } from '../tile-buildings/plan.ts';
+import { tileBuildingAt } from '../tile-buildings/standing.ts';
 import { copyDraft, type Picked } from './select.ts';
 import { footprint } from './tiles.ts';
 import type { PaintTile, TilePoint, WorldEditDraft } from './types.ts';
@@ -47,8 +49,13 @@ export function copyArea(map: RegionMap, a: TilePoint, b: TilePoint): AreaCopy |
     if (within(x, y, bw, bh)) things.push({ kind, level, box: { x, y, w: bw, h: bh }, name: kind, details: [], ...(id ? { id } : {}) });
   };
   for (const bd of map.buildings) thing('building', 0, bd.x, bd.y, bd.width, bd.height);
-  for (const s of map.storeys) thing('storey', s.floor, s.x, s.y, s.width, s.height);
-  for (const s of map.stairways) thing('stairway', s.lower, s.x, s.y, s.width, s.height);
+  for (const t of map.tileBuildings ?? []) {
+    const b = boundsOf(footprintOf(t.storeys));
+    thing('tile-building', 0, b.x, b.y, b.width, b.height, t.id);
+  }
+  // A tile building's storeys and stairs come with it.
+  for (const s of map.storeys) if (!s.building) thing('storey', s.floor, s.x, s.y, s.width, s.height);
+  for (const s of map.stairways) if (!tileBuildingAt(map, s.x, s.y, s.upper)) thing('stairway', s.lower, s.x, s.y, s.width, s.height);
   for (const l of map.landmarks) {
     const f = footprint(l);
     thing('landmark', l.floor ?? 0, f.left, f.top, f.width, f.height);
@@ -73,6 +80,7 @@ export function shiftDraft(d: WorldEditDraft, dx: number, dy: number): WorldEdit
   if (Array.isArray(out.to)) out.to = move(out.to as TilePoint);
   if (Array.isArray(out.tiles)) out.tiles = (out.tiles as TilePoint[]).map(move);
   if (Array.isArray(out.route)) out.route = (out.route as TilePoint[]).map(move);
+  if (out.kind === 'tile-building') out.storeys = shiftPlans(out.storeys, dx, dy);
   // A pasted thing is new: it names nothing that was there.
   delete out.target;
   return out;

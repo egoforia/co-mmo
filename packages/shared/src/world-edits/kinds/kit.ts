@@ -7,7 +7,7 @@ import { openingsOf, type BuildingSpec, type Opening, type StoreyLayout } from '
 import { buildFloors } from '../../floors.ts';
 import { Tile, building, set } from '../../world/map.ts';
 import type { EditKind, FieldValue } from '../kind.ts';
-import { footprint, inside, overlaps } from '../tiles.ts';
+import { buildingIn, footprint, inside, overlaps } from '../tiles.ts';
 
 // The kit building designer: a building as the kit builds it (BuildingSpec),
 // chosen in the editor (bays across and deep, storeys, doorway, windows,
@@ -147,13 +147,13 @@ export const KIT: EditKind<'kit'> = {
     const walls = wallsOf(edit.at, edit.spec);
     if (!inside(map, edit.at) || !inside(map, [walls.x + walls.width, walls.y + walls.height])) return 'It would stand off the edge of this land.';
     const room = { x: walls.x - 1, y: walls.y - 1, width: walls.width + 2, height: walls.height + 2 };
-    return map.buildings.some((b) => overlaps(room, b)) ? 'Another building stands there. Leave a tile of room around it.' : undefined;
+    return buildingIn(map, room) ? 'Another building stands there. Leave a tile of room around it.' : undefined;
   },
   apply(map, edit) {
     if (!BUILDING_STYLES[edit.style]?.kit || specProblem(edit.spec)) return false;
     const walls = wallsOf(edit.at, edit.spec);
     const room = { x: walls.x - 1, y: walls.y - 1, width: walls.width + 2, height: walls.height + 2 };
-    if (map.buildings.some((b) => overlaps(room, b))) return false;
+    if (buildingIn(map, room)) return false;
     map.landmarks = map.landmarks.filter((l) => {
       const f = footprint(l);
       return !overlaps(room, { x: f.left, y: f.top, width: f.width, height: f.height });

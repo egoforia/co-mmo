@@ -14,6 +14,7 @@ import {
   pickAt,
   setPiece,
   tileAt,
+  tileBuildingAt,
   type BrushShape,
   type EditKind,
   type EditKindId,
@@ -408,7 +409,7 @@ export function describe(map: RegionMap, at: TilePoint, level = 0): string {
   if (piece) return setPiece(piece.asset)?.name ?? `A set piece (${piece.asset})`;
   const npc = !level && map.npcs.find((n) => Math.round(n.x) === x && Math.round(n.y) === y);
   if (npc) return npc.name;
-  const building = buildingAt(map, at);
+  const building = buildingAt(map, at) ?? tileBuildingAt(map, x, y, level);
   const words = TILE_NAMES[tileAt(map, x, y, level)] ?? 'Something';
   const name = building && BUILDING_STYLES[building.style]?.name;
   return `${words[0]!.toUpperCase()}${words.slice(1)}${name ? ` of ${name}` : ''}`;

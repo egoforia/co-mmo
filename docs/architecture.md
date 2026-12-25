@@ -404,6 +404,15 @@ house (`buildingKit.kitHouse`) is built from that spec instead of its
 style's. Its one doorway is in the ground storey's south wall, where the
 game's doorway is; upper storeys get floors to walk on (`buildFloors`).
 
+**Tile buildings** are the `tile-building` edit kind: a building of any
+outline, a storey at a time. shared `tile-buildings/plan.ts` knows shapes only
+(outside edges, courtyards, overhangs, pillars, what does not hold together),
+`lay.ts` stands one on a land (floor tiles, edge walls marked `building`,
+storeys that cover only its own tiles, stairs) and `standing.ts` answers which
+one a tile is inside (`tileBuildingAt`). They live in `RegionMap.tileBuildings`,
+beside the rectangles in `buildings`, so code asking "is this inside a
+building?" asks both.
+
 **People** are the `person` edit kind (`world-edits/kinds/person.ts`): someone
 new with a name, a look (`PERSON_LOOKS`, the pictures of the shipped people),
 what they say, a shop and the hours they keep, or (`target`) someone already

@@ -28,6 +28,7 @@ import { SPOT } from './kinds/spot.ts';
 import { STASH } from './kinds/stash.ts';
 import { STAIRS } from './kinds/stairs.ts';
 import { STOREY } from './kinds/storey.ts';
+import { TILE_BUILDING } from './kinds/tile-building.ts';
 import { WALL } from './kinds/wall.ts';
 import { WALL_LOOK } from './kinds/wall-look.ts';
 import { nameThings } from './names.ts';
@@ -47,6 +48,7 @@ export const EDIT_KINDS: { [K in EditKindId]: EditKind<K> } = {
   road: ROAD,
   house: HOUSE,
   kit: KIT,
+  'tile-building': TILE_BUILDING,
   restyle: RESTYLE,
   floors: FLOORS,
   piece: PIECE,

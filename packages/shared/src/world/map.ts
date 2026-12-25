@@ -8,6 +8,7 @@ import type { EdgeWall } from '../edge-walls.ts';
 import type { BuildingSpec } from '../building-kit/spec.ts';
 import type { Stairway, Storey } from '../floors.ts';
 import type { ShopDef } from '../kit.ts';
+import type { TileBuilding } from '../tile-buildings/standing.ts';
 import type { CreatureTune } from '../creature-tune.ts';
 import type { Light } from '../light.ts';
 import type { Weather } from '../sky.ts';
@@ -170,6 +171,8 @@ export interface RegionMap {
   entries: Partial<Record<Side, { x: number; y: number }>>;
   landmarks: Landmark[];
   buildings: Building[];
+  /** Buildings drawn tile by tile, of any shape (tile-buildings/), laid by the world editor. */
+  tileBuildings?: TileBuilding[];
   /** Floors above and below the ground, each over its own rectangle (floors.ts). */
   storeys: Storey[];
   /** The stairs and ladders between floors. */
@@ -376,9 +379,9 @@ export function tileAt(map: RegionMap, x: number, y: number, floor = 0): Tile {
   return map.tiles[ty * map.width + tx] as Tile;
 }
 
-/** The storey of a floor over a tile, if any. */
+/** The storey of a floor over a tile, if any; one of a tile building's covers only that building's own tiles. */
 export function storeyAt(map: RegionMap, tx: number, ty: number, floor: number): Storey | undefined {
-  return map.storeys.find((s) => s.floor === floor && tx >= s.x && ty >= s.y && tx < s.x + s.width && ty < s.y + s.height);
+  return map.storeys.find((s) => s.floor === floor && tx >= s.x && ty >= s.y && tx < s.x + s.width && ty < s.y + s.height && (!s.covers || s.covers[(ty - s.y) * s.width + (tx - s.x)] === 1));
 }
 
 /** Where the neighbour beyond `side` sits, in tiles, so regions can be drawn side by side. */

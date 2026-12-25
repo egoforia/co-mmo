@@ -32,7 +32,7 @@ import { CONTEXT, fieldsHtml, filled, hasRules, readField } from './fields.ts';
 
 /** What each kind of picked thing is called above its card. */
 const KIND_WORDS: Record<PickKind, string> = {
-  building: 'Building', storey: 'Storey', stairway: 'Stairs', landmark: 'Piece', spot: 'Gathering spot',
+  building: 'Building', 'tile-building': 'Building', storey: 'Storey', stairway: 'Stairs', landmark: 'Piece', spot: 'Gathering spot',
   monster: 'Monster’s home', person: 'Person', bookmark: 'Bookmark', light: 'Light', wall: 'Wall',
 };
 

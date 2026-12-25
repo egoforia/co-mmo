@@ -1,4 +1,5 @@
 import { setOn } from '../floors.ts';
+import { tileBuildingAt, tileBuildingIn } from '../tile-buildings/standing.ts';
 import { Tile, isBlocking, pieceBox, set, tileAt, type Building, type Landmark, type RegionMap, type TileBox } from '../world/map.ts';
 import { thingById } from './names.ts';
 import type { EditPlace, TilePoint } from './types.ts';
@@ -92,12 +93,17 @@ export function buildingAt(map: RegionMap, [x, y]: TilePoint): Building | undefi
 
 /** True when a tile is on a building's floor, inside its walls. */
 export function onFloor(map: RegionMap, x: number, y: number): boolean {
-  return map.buildings.some((b) => x > b.x && x < b.x + b.width - 1 && y > b.y && y < b.y + b.height - 1);
+  return Boolean(tileBuildingAt(map, x, y)) || map.buildings.some((b) => x > b.x && x < b.x + b.width - 1 && y > b.y && y < b.y + b.height - 1);
 }
 
 /** True when two tile rectangles share a tile. */
 export function overlaps(a: { x: number; y: number; width: number; height: number }, b: Pick<Building, 'x' | 'y' | 'width' | 'height'>): boolean {
   return a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
+}
+
+/** True when a building of either sort, but not `except`, has a tile in a rectangle. */
+export function buildingIn(map: RegionMap, rect: { x: number; y: number; width: number; height: number }, except?: Building): boolean {
+  return map.buildings.some((b) => b !== except && overlaps(rect, b)) || Boolean(tileBuildingIn(map, rect));
 }
 
 /** Puts back what lies under a set piece: open ground, or floor indoors and on every floor off the ground. */

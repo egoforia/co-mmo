@@ -33,6 +33,8 @@ export interface EdgeWall {
   /** The building look its face is painted in (a key of BUILDING_STYLES). */
   style: string;
   height: WallHeight;
+  /** The tile building (tile-buildings/) it is an outside wall of: it changes only with that building. */
+  building?: string;
 }
 
 /** How thick a wall is, in tiles (fixed at 1/8 of a tile). */
@@ -62,16 +64,15 @@ export function turnSide(side: WallSide, turn: 1 | -1 = 1): WallSide {
 
 const key = (floor: number, along: 'h' | 'v', x: number, y: number) => `${floor}|${along}|${x}|${y}`;
 
-/** Each land's walls by edge, made when first asked for and dropped when its walls change. */
-const indexes = new WeakMap<RegionMap, Map<string, EdgeWall>>();
+/** Each land's walls by edge, made when first asked for and dropped when its walls change (or are another list). */
+const indexes = new WeakMap<RegionMap, { of: EdgeWall[] | undefined; walls: Map<string, EdgeWall> }>();
 
 function index(map: RegionMap): Map<string, EdgeWall> {
-  let found = indexes.get(map);
-  if (!found) {
-    found = new Map((map.edgeWalls ?? []).map((w) => [key(w.floor, w.along, w.x, w.y), w]));
-    indexes.set(map, found);
-  }
-  return found;
+  const found = indexes.get(map);
+  if (found && found.of === map.edgeWalls) return found.walls;
+  const walls = new Map((map.edgeWalls ?? []).map((w) => [key(w.floor, w.along, w.x, w.y), w]));
+  indexes.set(map, { of: map.edgeWalls, walls });
+  return walls;
 }
 
 /** The wall standing on a side of a tile of a floor, if any. */

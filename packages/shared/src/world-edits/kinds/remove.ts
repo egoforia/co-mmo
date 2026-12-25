@@ -3,12 +3,13 @@ import { Tile, set, type Building, type RegionMap } from '../../world/map.ts';
 import type { TileRect } from '../../floors.ts';
 import { takeAwayRamp } from '../../floors/ramps.ts';
 import type { EditKind } from '../kind.ts';
+import { takeTileBuilding } from '../../tile-buildings/lay.ts';
 import { thingById } from '../names.ts';
 import { OFF_EDGE, clearUnder, floorOf, footprint, inside } from '../tiles.ts';
 import type { EditOf, TilePoint } from '../types.ts';
 
 /** A named thing's kind (the middle of its name) in words. */
-const THING_WORDS: Record<string, string> = { landmark: 'a piece', building: 'a building', storey: 'a storey', stairway: 'stairs' };
+const THING_WORDS: Record<string, string> = { landmark: 'a piece', building: 'a building', 'tile-building': 'a building', storey: 'a storey', stairway: 'stairs' };
 
 /** True when a rectangle lies wholly inside another. */
 function within(inner: TileRect, outer: TileRect): boolean {
@@ -66,6 +67,9 @@ function takeAway(map: RegionMap, edit: EditOf<'remove'> | (Omit<EditOf<'remove'
     }
     case 'building':
       takeBuilding(map, named.thing);
+      return true;
+    case 'tile-building':
+      takeTileBuilding(map, named.thing);
       return true;
   }
 }

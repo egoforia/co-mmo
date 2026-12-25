@@ -1,5 +1,6 @@
 import type { Building, Landmark, RegionMap } from '../world/map.ts';
 import type { Stairway, Storey } from '../floors.ts';
+import type { TileBuilding } from '../tile-buildings/standing.ts';
 
 // Everything that stands on a land has a name, so an edit can point at the
 // thing it changes instead of a tile under it. Generated things are named in
@@ -8,18 +9,20 @@ import type { Stairway, Storey } from '../floors.ts';
 // time the land is laid out, on the server and in every browser.
 
 /** The kinds of thing on a land that have names. */
-export type ThingKind = 'landmark' | 'building' | 'storey' | 'stairway';
+export type ThingKind = 'landmark' | 'building' | 'tile-building' | 'storey' | 'stairway';
 
 /** A named thing and what kind it is. */
 export type Thing =
   | { kind: 'landmark'; thing: Landmark }
   | { kind: 'building'; thing: Building }
+  | { kind: 'tile-building'; thing: TileBuilding }
   | { kind: 'storey'; thing: Storey }
   | { kind: 'stairway'; thing: Stairway };
 
 const LISTS: [ThingKind, (map: RegionMap) => { id?: string }[]][] = [
   ['landmark', (m) => m.landmarks],
   ['building', (m) => m.buildings],
+  ['tile-building', (m) => m.tileBuildings ?? []],
   ['storey', (m) => m.storeys],
   ['stairway', (m) => m.stairways],
 ];

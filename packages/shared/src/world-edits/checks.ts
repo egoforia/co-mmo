@@ -1,3 +1,4 @@
+import { ACROSS } from '../tile-buildings/plan.ts';
 import { wallBetween } from '../edge-walls.ts';
 import { floorChecks, floorName, otherEnd, stairwayAt } from '../floors.ts';
 import { isBlocking, tileAt, type RegionMap } from '../world/map.ts';
@@ -37,6 +38,11 @@ export function landChecks(map: RegionMap): LandChecks {
   const where = (x: number, y: number, floor = 0) => `(${Math.floor(x)}, ${Math.floor(y)})${floor ? ` on ${floorName(floor)}` : ''}`;
   for (const n of map.npcs) if (!near(n.x, n.y, n.floor)) walks.push(`${n.name} at ${where(n.x, n.y, n.floor)} cannot be walked to.`);
   for (const b of map.buildings) if (!near(b.door.x, b.door.y + 1)) walks.push(`The way into the building at (${b.x}, ${b.y}) cannot be walked to.`);
+  for (const b of map.tileBuildings ?? []) {
+    const [first] = b.storeys[0]!.tiles;
+    const steps = (b.storeys[0]!.doors ?? []).map(([x, y, side]) => [x + ACROSS[side][0], y + ACROSS[side][1]] as const);
+    if (first && !steps.some(([x, y]) => near(x, y))) walks.push(`The way into the building at (${first[0]}, ${first[1]}) cannot be walked to.`);
+  }
   for (const s of map.spots) if (!near(s.x, s.y)) walks.push(`The ${s.kind} to gather at ${where(s.x, s.y)} cannot be walked to.`);
   if (walks.length > MAX_WALKS) walks.splice(MAX_WALKS, walks.length, `…and ${walks.length - MAX_WALKS} more.`);
   return { shapes, walks };

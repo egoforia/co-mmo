@@ -1,7 +1,7 @@
 import { BUILDING_STYLES } from '../../buildings.ts';
 import { building } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
-import { buildingAt, buildingFor, inside, overlaps } from '../tiles.ts';
+import { buildingAt, buildingFor, buildingIn, inside } from '../tiles.ts';
 import { HOUSE_FLOOR } from '../types.ts';
 import { takeBuilding } from './remove.ts';
 
@@ -53,7 +53,7 @@ export const RESTYLE: EditKind<'restyle'> = {
     if (![w, h].every((n) => Number.isInteger(n) && n >= HOUSE_FLOOR.min && n <= HOUSE_FLOOR.max)) return `A building's floor is ${HOUSE_FLOOR.min} to ${HOUSE_FLOOR.max} tiles a side.`;
     if (!inside(map, [b.x + w + 2, b.y + h + 2])) return 'It would reach off the edge of this land.';
     const rect = { x: b.x - 1, y: b.y - 1, width: w + 4, height: h + 4 };
-    return map.buildings.some((o) => o !== b && overlaps(rect, o)) ? 'It would reach another building. Leave a tile of room around it.' : undefined;
+    return buildingIn(map, rect, b) ? 'It would reach another building. Leave a tile of room around it.' : undefined;
   },
   apply(map, edit) {
     const b = buildingFor(map, edit);
@@ -66,7 +66,7 @@ export const RESTYLE: EditKind<'restyle'> = {
       return true;
     }
     const rect = { x: b.x - 1, y: b.y - 1, width: w + 4, height: h + 4 };
-    if (map.buildings.some((o) => o !== b && overlaps(rect, o))) return false;
+    if (buildingIn(map, rect, b)) return false;
     takeBuilding(map, b);
     const again = building(map, b.x, b.y, w, h, edit.style);
     // Keep its name, so later edits that point at it still find it.

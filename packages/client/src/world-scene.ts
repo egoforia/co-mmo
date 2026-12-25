@@ -567,7 +567,7 @@ export class WorldScene extends Phaser.Scene {
       creature?.label.setText(creatureLabel(c, painted));
       if (creature) setStatusIcons(this, creature, c.statuses);
       // Its kind's size can change in God's View while it is in view.
-      if (creature) sizeCreature(this, this.metrics, creature, c.size);
+      if (creature) sizeCreature(this, this.metrics, creature, c.size, c.champion);
     }
     setStatusIcons(this, this.me, (snapshot.statuses ?? []).map((s) => s.id));
     this.marks ??= new Marks(this);

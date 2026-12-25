@@ -1,4 +1,5 @@
 // A region's people, creatures, bodies and townsfolk as a replay trace starts with them (debug/region-recorder.ts, tools/replay.ts).
+import { linkLeaders } from './champions.ts';
 import { CREATURES, SIZE_TILES, creatureSize, type CreatureStateSnapshot, type PlayerStateSnapshot, type ReplayHeader } from '@co-mmo/shared';
 import type { Townsperson } from '../townsfolk.ts';
 import type { Body, PlayerState, RegionState } from './state.ts';
@@ -59,6 +60,7 @@ export function captureState(s: RegionState): ReplayHeader['initialState'] {
     spawns: c.spawns,
     camp: c.camp,
     resting: c.resting,
+    rank: c.rank,
   }));
 
   const bodies: Body[] = s.bodies.map((b) => ({
@@ -164,8 +166,10 @@ export function restoreState(s: RegionState, initialState: ReplayHeader['initial
       spawns: cs.spawns,
       camp: cs.camp,
       resting: cs.resting,
+      rank: cs.rank,
     };
   });
+  linkLeaders(s.creatures);
 
   s.bodies = initialState.bodies.map((bs) => ({
     id: bs.id,

@@ -100,6 +100,8 @@ export interface CreatureState {
   health: number;
   /** How big it stands (hit-boxes.ts), when not medium: the browser keeps its player out of its body. */
   size?: CreatureSizeTier;
+  /** A champion or a camp's leader (champions.ts): drawn a little bigger. */
+  champion?: true;
   mood?: CreatureMood;
   /** Its running statuses (rpg/statuses.ts), when it has any. */
   statuses?: StatusId[];

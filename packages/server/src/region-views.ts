@@ -35,10 +35,10 @@ export function playerView(p: { info: PlayerInfo; x: number; y: number; floor?: 
 }
 
 /** A living creature, what it is up to when that shows (asleep, running away), and its running statuses. */
-export function creatureView(c: { id: string; kind: string; def: CreatureDef; x: number; y: number; floor?: number; hp: number; kit?: MonsterKit; to?: TileSpot; width?: number }, mood?: CreatureMood, statuses?: StatusId[]): CreatureState {
+export function creatureView(c: { id: string; kind: string; def: CreatureDef; x: number; y: number; floor?: number; hp: number; kit?: MonsterKit; to?: TileSpot; width?: number; rank?: string }, mood?: CreatureMood, statuses?: StatusId[]): CreatureState {
   const tier = creatureSize(c.kind);
   const size = tier !== 'medium' ? { size: tier } : {};
-  return { id: c.id, kind: c.kind, asset: c.def.art, name: c.def.name, x: round(c.x), y: round(c.y), ...floorOf(c.floor), health: round(c.hp / c.def.hp), ...size, ...(mood ? { mood } : {}), ...statusesOf(statuses), ...(c.kit ? monsterHeld(c.kit.worn) : {}), ...stepOf(c, tier) };
+  return { id: c.id, kind: c.kind, asset: c.def.art, name: c.def.name, x: round(c.x), y: round(c.y), ...floorOf(c.floor), health: round(c.hp / c.def.hp), ...size, ...(c.rank ? { champion: true as const } : {}), ...(mood ? { mood } : {}), ...statusesOf(statuses), ...(c.kit ? monsterHeld(c.kit.worn) : {}), ...stepOf(c, tier) };
 }
 
 /** The middle of the tile a creature is stepping onto, while it steps, so the browser can draw it on the server's present (CreatureState.to). */

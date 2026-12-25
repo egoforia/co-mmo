@@ -2,10 +2,12 @@
 // monsters, often of mixed kinds, standing together out in its wilds, laid
 // after its great places so the land is busier between them. A camp fights
 // as one: when one of it is set on, the others come too (creature-brain.ts).
+// A far camp has a leader (champions.ts).
 // Camps are data, laid out the same on server and client.
 
 import type { BiomeId } from '../biomes.ts';
 import { rand2 } from '../random.ts';
+import { CREATURES } from '../rpg.ts';
 import { Tile, type RegionMap } from './map.ts';
 
 /** One kind in a camp: its kind, the name and picture its spawn carries, and how many. */
@@ -143,13 +145,22 @@ export function layCamps(map: RegionMap, c: number, land = BIOME_CAMPS[map.def.b
     const spots = campSpots(map, x, y, recipe.members.reduce((s, k) => s + k.count, 0));
     if (!spots) continue;
     const camp = `camp:${n}`;
+    // A far camp is led by its first member of the highest level (champions.ts).
+    const lead = recipe.far ? leaderOf(recipe.members) : undefined;
     let s = 0;
     for (const k of recipe.members) {
-      for (let j = 0; j < k.count; j++, s++) map.creatures.push({ kind: k.kind, name: k.name, asset: k.asset, x: spots[s]!.x + 0.5, y: spots[s]!.y + 0.5, camp });
+      for (let j = 0; j < k.count; j++, s++) map.creatures.push({ kind: k.kind, name: k.name, asset: k.asset, x: spots[s]!.x + 0.5, y: spots[s]!.y + 0.5, camp, ...(k === lead && j === 0 ? { leads: true } : {}) });
     }
     middles.push({ x, y });
     n++;
   }
+}
+
+/** The member kind that leads a camp: the one of the highest level, the first of those. */
+function leaderOf(members: CampMember[]): CampMember | undefined {
+  let best: CampMember | undefined;
+  for (const k of members) if (!best || (CREATURES[k.kind]?.level ?? 0) > (CREATURES[best.kind]?.level ?? 0)) best = k;
+  return best;
 }
 
 /** Free open tiles about a camp's middle for this many members, one tile apart; none when there are too few. */

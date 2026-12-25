@@ -6,6 +6,7 @@ import { addContactShadow } from './atmosphere.ts';
 import Phaser from 'phaser';
 import {
   CREATURES,
+  CHAMPION,
   CREATURE_HEIGHTS,
   creatureHeight,
   heldArts,
@@ -245,13 +246,15 @@ export function makeCreature(scene: Phaser.Scene, metrics: FigureMetricsCache, c
   // Creatures walk slower than players: their walks play slower so their feet keep up.
   const speed = CREATURES[c.kind]?.speed;
   if (speed) a.pace = speed / PLAYER_SPEED;
-  sizeCreature(scene, metrics, a, c.size);
+  // A champion's name shows in gold (champions.ts).
+  if (c.champion) a.label.setColor('#f2c66d');
+  sizeCreature(scene, metrics, a, c.size, c.champion);
   return a;
 }
 
-/** Fits a creature's picture to its size's height (walk.ts tiers), whatever height it was painted at; again when its size changes. */
-export function sizeCreature(scene: Phaser.Scene, metrics: FigureMetricsCache, a: Avatar, size: CreatureSizeTier | undefined): void {
-  const height = CREATURE_HEIGHTS[size ?? 'medium'];
+/** Fits a creature's picture to its size's height (walk.ts tiers), whatever height it was painted at, a champion's a little taller; again when its size changes. */
+export function sizeCreature(scene: Phaser.Scene, metrics: FigureMetricsCache, a: Avatar, size: CreatureSizeTier | undefined, champion?: boolean): void {
+  const height = Math.round(CREATURE_HEIGHTS[size ?? 'medium'] * (champion ? CHAMPION.drawn : 1));
   if (a.height === height) return;
   a.height = height;
   fitFigure(scene, metrics, a, a.body.texture.key, true);

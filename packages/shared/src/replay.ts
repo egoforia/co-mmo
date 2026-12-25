@@ -76,6 +76,8 @@ export interface CreatureStateSnapshot {
   /** Its camp, and whether it was resting (camps, resting monsters). */
   camp?: string;
   resting?: boolean;
+  /** Born an Elder (champions.ts), as a champion or its camp's leader. */
+  rank?: 'champion' | 'leader';
 }
 
 /** A fallen creature's body holding loot in a region. */

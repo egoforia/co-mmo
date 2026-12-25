@@ -7,7 +7,7 @@
 import { readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import type { Page } from 'playwright';
-import { EDIT_KINDS, Tile, type Footprint, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
+import { EDIT_KINDS, Tile, collides, type Footprint, type RegionMap, type Weather, type WorldEditDraft } from '@co-mmo/shared';
 import { groundCheck, groundInfo } from '../src/art-studio/ground-check.ts';
 import { BIOME_KIT } from '../src/assets/kit.ts';
 import { kitPieces } from '../src/assets/sea-cave-kit.ts';
@@ -146,6 +146,18 @@ const bookmark = (name: string) => (map: RegionMap): Spot => {
   return { x: b.x, y: b.y, floor: b.floor };
 };
 
+/** Standing out of notice of the first camp leader of a kind, on open ground (its first home in a land from before camps, to compare with). */
+function besideLeader(kind: string): (map: RegionMap) => Spot {
+  return (map) => {
+    const c = map.creatures.find((m) => m.leads && m.kind === kind) ?? map.creatures.find((m) => m.kind === kind);
+    if (!c) throw new Error(`No ${kind} lives here.`);
+    for (const [dx, dy] of [[5, 0], [0, 5], [-5, 0], [0, -5], [5, 3], [-5, 3], [3, 6], [-3, 6]]) {
+      if (!collides(map, c.x + dx!, c.y + dy!)) return { x: c.x + dx!, y: c.y + dy! };
+    }
+    throw new Error(`nowhere to stand by the ${kind}`);
+  };
+}
+
 /** Standing a little way from the first home of a kind of monster, to see it beside the player. */
 const nearMonster = (kind: string, dx = 2) => (map: RegionMap): Spot => {
   const c = map.creatures.find((m) => m.kind === kind);
@@ -266,6 +278,13 @@ export const SHOTS: Shot[] = [
     hideUi: true,
     edits: pondBeside,
     mustSee: ['dark cool slate-teal water clearly set apart from the moss by colour, so the shore reads at a glance', 'long soft currents that run on from tile to tile, with no repeating dashes or a grid', 'the player readable on the moss beside it'],
+  },
+  {
+    name: 'woods-camp-leader',
+    about: 'A far camp led by an Elder Bark Golem (champions.ts), its wolves about it',
+    region: 'woods',
+    at: besideLeader('bark-golem'),
+    mustSee: ['an Elder Bark Golem, its name in gold, taller than the player', 'the Thorn Wolves of its camp close by', 'nobody standing inside anybody else'],
   },
   {
     name: 'woods-fog',

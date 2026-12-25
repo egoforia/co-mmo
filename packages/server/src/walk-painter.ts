@@ -326,7 +326,7 @@ export class WalkPainter {
    * sheet and keeps each as that way's standing picture; the pictures they
    * replace are kept as versions.
    */
-  async paintWays(walker: Walker, handle?: ArtJobHandle, prompt?: string, customRefs?: { data: Buffer; label: string }[]): Promise<boolean> {
+  async paintWays(walker: Walker, handle?: ArtJobHandle, prompt?: string, customRefs?: { data: Buffer; label: string; role?: 'character' | 'guide' | 'other' }[]): Promise<boolean> {
     handle?.start();
     let usd = 0;
     let lastRefusal = 'it did not show exactly four figures';
@@ -598,14 +598,17 @@ export class WalkPainter {
 
 
   /** What painting the four isometric ways on one sheet sends: the approved picture, and the sheet's words. */
-  private async waysRequest(walker: Walker, prompt?: string, customRefs?: { data: Buffer; label: string }[]): Promise<ImageRequest> {
+  private async waysRequest(walker: Walker, prompt?: string, customRefs?: { data: Buffer; label: string; role?: 'character' | 'guide' | 'other' }[]): Promise<ImageRequest> {
     const refs: ImageRequest['references'] = customRefs?.length
       ? customRefs.map((ref) => ({ mimeType: 'image/png', data: ref.data }))
       : [{ mimeType: 'image/png', data: await this.onMagenta(walker) }];
     const labels = customRefs?.length
       ? customRefs.map((ref) => ref.label)
       : [`${walker.name}'s approved picture, on magenta`];
-    return buildWaysRequest(walker, refs, labels, prompt);
+    const roles = customRefs?.length
+      ? customRefs.map((ref) => ref.role ?? (ref.label.toLowerCase().includes('guide') ? 'guide' : 'other'))
+      : (['character'] as const);
+    return buildWaysRequest(walker, refs, labels, prompt, [...roles]);
   }
 
   /** Writes the walk strips of every way a walker has frames for. */

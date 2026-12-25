@@ -1,5 +1,5 @@
 import type { IsoWay } from '@co-mmo/shared';
-import type { ImageRequest } from '../assets/provider.ts';
+import type { ImageRequest, ReferenceRole } from '../assets/provider.ts';
 import { checkProportionDrift, type SheetLayout } from '../assets/turnaround-grid.ts';
 import { type Carried, waysFromSheet, waysSheetPrompt } from '../assets/walk-video.ts';
 
@@ -14,17 +14,18 @@ export function detectWaysLayout(labels: string[], prompt?: string): SheetLayout
   if (labels.some((l) => isGuideLabel(l))) return '1x4';
   if (prompt && prompt.includes('Stylised low-poly')) {
     const lower = prompt.toLowerCase();
-    if (lower.includes('four times side by side in one row') || lower.includes('one row')) return '1x4';
+    // Check 2×2 before row wording so prompts saying "2×2 grid, not in one row" stay 2×2.
     if (lower.includes('2×2') || lower.includes('2x2')) return '2x2';
+    if (lower.includes('four times side by side in one row') || lower.includes('one row')) return '1x4';
   }
   return '2x2';
 }
 
-/** Returns the first non-guide character reference image actually sent in `request`. */
+/** Returns the reference image explicitly marked with role `'character'` in `request`. */
 export function characterReferenceFromRequest(request: ImageRequest): Buffer | undefined {
   const refs = request.references;
   if (!refs?.length) return undefined;
-  const idx = refs.findIndex((_, i) => !isGuideLabel(request.labels?.[i]));
+  const idx = refs.findIndex((_, i) => request.roles?.[i] === 'character');
   return idx >= 0 ? refs[idx]!.data : undefined;
 }
 
@@ -34,8 +35,9 @@ export function buildWaysRequest(
   references: NonNullable<ImageRequest['references']>,
   labels: string[],
   prompt?: string,
+  roles?: ReferenceRole[],
 ): ImageRequest {
-  const hasGuide = labels.some((l) => isGuideLabel(l));
+  const hasGuide = labels.some((l) => isGuideLabel(l)) || roles?.some((r) => r === 'guide') === true;
   const layout = detectWaysLayout(labels, prompt);
   const basePrompt = waysSheetPrompt(walker.name, walker.gear, { references: references.length, hasGuide, layout });
   const fullPrompt = prompt
@@ -45,6 +47,7 @@ export function buildWaysRequest(
     prompt: fullPrompt,
     references,
     labels,
+    ...(roles ? { roles } : {}),
     edit: true,
     // Four standing figures in a 2×2 square grid by default; 16:9 row when paired with a pose guide or row override.
     aspectRatio: layout === '2x2' ? '1:1' : '16:9',

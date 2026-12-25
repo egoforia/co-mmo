@@ -352,12 +352,27 @@ describe('2x2 turnaround grid', () => {
     await painter.load();
 
     const walker = painter.anchorWalker('bram');
-    // Put guide FIRST so we verify the non-guide custom ref is picked rather than index 0.
+    // Put guide and palette ref BEFORE the character ref so we verify role: 'character' is picked.
     const ok = await painter.paintWays(walker, undefined, undefined, [
-      { data: wideAnchor, label: '4-way pose guide' },
-      { data: narrowCustom, label: 'custom character ref' },
+      { data: wideAnchor, label: '4-way pose guide', role: 'guide' },
+      { data: wideAnchor, label: 'palette approved picture, on magenta', role: 'other' },
+      { data: narrowCustom, label: 'custom character ref', role: 'character' },
     ]);
     expect(ok).toBe(true);
+  });
+
+  it('prefers 2x2 over negative one-row wording in full-prompt overrides', async () => {
+    const ref = await magentaCanvas(300, 300, '<rect x="104" y="50" width="92" height="200" fill="#3060c0"/>');
+    const gridPrompt = 'Stylised low-poly painted 3D game character. Arrange in a 2×2 grid; do not arrange in one row.';
+    const req = buildWaysRequest(
+      { name: 'Bram', gear: [] },
+      [{ mimeType: 'image/png', data: ref }],
+      ['Bram reference'],
+      gridPrompt,
+      ['character'],
+    );
+    expect(req.aspectRatio).toBe('1:1');
+    expect(req.prompt).toBe(gridPrompt);
   });
 
   it('keeps full-prompt row override consistent between request aspectRatio and 1x4 extraction', async () => {

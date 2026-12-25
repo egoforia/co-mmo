@@ -393,7 +393,7 @@ export class ArtStudio {
     for (const walker of todo) {
       const handle = this.options.jobs.add(`${walker.id}-ways`, `${walker.name} standing in the four isometric ways`, 'picture', 'gods-view', usd);
       this.enqueue(async () => {
-        let customRefBuffers: { data: Buffer; label: string }[] | undefined;
+        let customRefBuffers: { data: Buffer; label: string; role?: 'character' | 'guide' | 'other' }[] | undefined;
         if (references && references.length > 0) {
           customRefBuffers = [];
           for (const ref of references) {
@@ -406,10 +406,12 @@ export class ArtStudio {
             });
             if (resolved) {
               const magentaBuf = await sharp(resolved.data).flatten({ background: KEY_COLOR.hex }).png().toBuffer();
-              const label = ref === 'ref-isometric-standing'
+              const isGuide = ref === 'ref-isometric-standing';
+              const role = isGuide ? 'guide' : (ref === walker.id || resolved.label === walker.name ? 'character' : 'other');
+              const label = isGuide
                 ? '4-Way Isometric Standing Guide, on magenta'
                 : `${resolved.label}'s approved picture, on magenta`;
-              customRefBuffers.push({ data: magentaBuf, label });
+              customRefBuffers.push({ data: magentaBuf, label, role });
             }
           }
         }

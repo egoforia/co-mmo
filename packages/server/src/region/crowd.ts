@@ -1,4 +1,5 @@
 import { BodyGrid, PERSON_RADIUS, SIZE_TILES, bodyOf, creatureRadius, creatureSize, type Among, type Bodies, type BodyKind, type HitBody, type RegionMap } from '@co-mmo/shared';
+import { someoneNear } from './resting.ts';
 import type { Ghosts } from './types.ts';
 import { findSpots } from '../walkers.ts';
 import type { Creature } from '../creature-brain.ts';
@@ -21,11 +22,12 @@ export class Crowd {
     private readonly unseen: (p: PlayerState) => boolean,
   ) {}
 
-  /** Gathers everyone where they stand now; `ghosts` are what the cells beside this one show. */
+  /** Gathers everyone where they stand now, but for resting monsters, whom nobody is near (resting.ts); `ghosts` are what the cells beside this one show. */
   gather(ghosts: Iterable<Ghosts> = []): void {
     const grid = new BodyGrid();
-    for (const p of this.s.players.values()) if (!this.unseen(p)) grid.add(bodyOf(p, PERSON_RADIUS, 'player'));
-    for (const c of this.s.creatures) if (c.respawnAt === null) grid.add(bodyOf(c, creatureRadius(creatureSize(c.kind)), 'creature', c.width ?? SIZE_TILES[creatureSize(c.kind)]));
+    const players = [...this.s.players.values()];
+    for (const p of players) if (!this.unseen(p)) grid.add(bodyOf(p, PERSON_RADIUS, 'player'));
+    for (const c of this.s.creatures) if (c.respawnAt === null && !(c.resting && !someoneNear(c, players))) grid.add(bodyOf(c, creatureRadius(creatureSize(c.kind)), 'creature', c.width ?? SIZE_TILES[creatureSize(c.kind)]));
     for (const n of this.s.townsfolk) grid.add(bodyOf(n, PERSON_RADIUS, 'npc'));
     for (const g of ghosts) {
       for (const e of g.players) if (!e.fallen) grid.add(still(e, PERSON_RADIUS, 'player'));

@@ -138,6 +138,15 @@ The launch world is laid out as a grid around the Sanctum
   Morel in the middle; the Rootless King, cut off from the mycelium by the
   Hush, in its ring to the west (`home-lands/mushroom-hollow.ts`).
 
+**Monster camps.** Between the great places, each wild land (not the
+Sanctum, which is safe) has camps of three to six monsters standing
+together, often of mixed kinds, with the harder camps far from the middle
+and none within 20 tiles of it (`BIOME_CAMPS` in
+`packages/shared/src/world/camps.ts`). A camp fights as one: set on one of
+it and its awake mates come too, and timid ones run. With the camps a wild
+land holds about two and a half times the monsters it did. Camps are laid after everything older, so the land's other
+monsters keep their numbers.
+
 Biomes that are not yet in the world, ready for wished regions
 (`packages/shared/src/biomes.ts`): Verdant Meadows, the Sky Ruins (the
 Falcon's old watch-towers), Ember Wastes and Murkmire Swamp. A region wished at the world's edge is the young God

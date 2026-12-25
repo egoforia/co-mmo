@@ -56,11 +56,13 @@ describe('update rates in a crowd', () => {
 
 // --- Crowded regions split into cells -----------------------------------------
 
-/** A walkable spot in column x, as near the middle as there is one. */
+/** A walkable spot in column x, well away from monsters, as near the middle as there is one. */
 function spotAt(map: RegionMap, x: number): { x: number; y: number } {
   for (let d = 0; d < map.height / 2; d++) {
     for (const y of [map.height / 2 + d, map.height / 2 - d]) {
-      if (!collides(map, x + 0.5, Math.floor(y) + 0.5)) return { x: x + 0.5, y: Math.floor(y) + 0.5 };
+      // Well away from the land's monsters, so no one is kept in a fight when they leave.
+      const calm = !map.creatures.some((c) => Math.hypot(c.x - x, c.y - y) < 9);
+      if (calm && !collides(map, x + 0.5, Math.floor(y) + 0.5)) return { x: x + 0.5, y: Math.floor(y) + 0.5 };
     }
   }
   throw new Error(`nowhere to stand at x ${x}`);

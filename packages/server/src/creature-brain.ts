@@ -83,6 +83,10 @@ export interface Creature extends Walker {
   stunImmuneUntil?: number;
   /** Share of its speed its statuses allow this tick (paceOf); full when missing. */
   pace?: number;
+  /** The camp it stands in (camps.ts): its camp mates, of any kind, join a fight it is in. */
+  camp?: string;
+  /** Nobody is near, so it skipped its last turn (region/resting.ts). */
+  resting?: boolean;
 }
 
 /** A player as creatures see them. */
@@ -162,12 +166,16 @@ export function think(c: Creature, h: Habitat): void {
     delete c.to;
     return;
   }
-  // Each monster heals at its own rate, always: in a fight or out of it (combat decisions, step 6).
-  if (c.hp < c.def.hp) c.hp = Math.min(c.def.hp, c.hp + regenOf(c.def) / TICK_RATE);
+  rest(c);
   const before = { x: c.x, y: c.y };
   act(c, h);
   // Whatever it chose, a step it began is finished.
   keepStepping(h.map, c, before, speedOf(c));
+}
+
+/** Each monster heals at its own rate, always: in a fight or out of it (combat decisions, step 6), resting too. */
+export function rest(c: Creature): void {
+  if (c.hp < c.def.hp) c.hp = Math.min(c.def.hp, c.hp + regenOf(c.def) / TICK_RATE);
 }
 
 /** What it does this tick, once alive. */
@@ -223,13 +231,10 @@ function speedOf(c: Creature): number {
 export function provoke(c: Creature, playerId: string, h: Pick<Habitat, 'creatures' | 'now'>): void {
   c.asleep = false;
   addThreat(c, playerId, 0);
-  if (shouldFlee(c)) return flee(c, playerId, h.now);
-  if (c.aggro) return;
-  c.aggro = playerId;
-  c.chased = 0;
-  c.returning = false;
-  c.target = null;
-  if (c.def.behavior === 'pack') rally(c, playerId, h.creatures);
+  if (shouldFlee(c)) flee(c, playerId, h.now);
+  else if (c.aggro) return;
+  else Object.assign(c, { aggro: playerId, chased: 0, returning: false, target: null });
+  rally(c, playerId, h.creatures, h.now);
 }
 
 /** Stops fighting or running and walks home, forgetting who threatened it. */
@@ -289,7 +294,7 @@ function notice(c: Creature, h: Habitat): void {
     c.chased = 0;
     addThreat(c, p.id, 0);
     c.asleep = false;
-    if (def.behavior === 'pack') rally(c, p.id, h.creatures);
+    rally(c, p.id, h.creatures, h.now);
     return;
   }
 }
@@ -456,12 +461,21 @@ function flee(c: Creature, playerId: string, now: number): void {
   Object.assign(c, { fleeing: playerId, fleeUntil: now + FLEE_MS, aggro: null, returning: false, target: null, asleep: false });
 }
 
-/** Others of its pack close by join the hunt. */
-function rally(c: Creature, playerId: string, creatures: Creature[]): void {
+/**
+ * Others join the hunt: a pack's own kind close by, and a camp's awake mates
+ * of any kind (camps.ts), timid ones of which run instead.
+ */
+function rally(c: Creature, playerId: string, creatures: Creature[], now: number): void {
+  const pack = c.def.behavior === 'pack';
   for (const k of creatures) {
-    if (k === c || k.kind !== c.kind || k.floor !== c.floor || k.respawnAt !== null || k.aggro || k.fleeing) continue;
-    if (Math.hypot(k.x - c.x, k.y - c.y) > PACK_RADIUS) continue;
-    Object.assign(k, { aggro: playerId, asleep: false, returning: false, target: null });
+    if (k === c || k.floor !== c.floor || k.respawnAt !== null || k.aggro || k.fleeing) continue;
+    const mate = (c.camp && k.camp === c.camp && !k.asleep) || (pack && k.kind === c.kind && Math.hypot(k.x - c.x, k.y - c.y) <= PACK_RADIUS);
+    if (!mate) continue;
+    if (k.def.behavior === 'timid') {
+      flee(k, playerId, now);
+      continue;
+    }
+    Object.assign(k, { aggro: playerId, chased: 0, asleep: false, returning: false, target: null });
     addThreat(k, playerId, 0);
   }
 }

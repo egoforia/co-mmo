@@ -67,7 +67,7 @@ import { Gathering } from './region/gathering.ts';
 import { Making } from './region/making.ts';
 import { Minds } from './region/minds.ts';
 import { Crowd, spreadHomes } from './region/crowd.ts';
-import { Beyond, nearEdge } from './region/beyond.ts';
+import { Beyond, nearEdge, looksOver } from './region/beyond.ts';
 import { STEADY, type SnapshotTuning } from './region/far.ts';
 import { Quests } from './region/quests.ts';
 import { RegionState, type Body, type PlayerState, type SavedBody } from './region/state.ts';
@@ -131,6 +131,17 @@ export class Region {
   set combatRules(rules: CombatRules) {
     this.s.combatRules = rules;
   }
+  /** Whether someone in a land around this one may see over its edges: the world says so each tick. */
+  set seenFromAcross(seen: boolean) {
+    this.s.seenFromAcross = seen;
+  }
+  get seenFromAcross(): boolean {
+    return this.s.seenFromAcross;
+  }
+  /** True while someone here stands near enough to an edge to see over it. */
+  looksOver(): boolean {
+    return looksOver(this.s.players.values(), this.map.width);
+  }
   /** Set only by setCombatLogger (tests and recording). */
   logger: CombatLogger = combatLogger;
   /** Measures the simulation phases of each tick. */
@@ -162,7 +173,7 @@ export class Region {
     this.combat = new Combat(this.s, this.quests, this.gauges, this.fallen, this.paths);
     this.combat.logger = this.logger;
     this.crowd = new Crowd(this.s, (p) => p.character.hp <= 0 || this.fallen.is(p) || this.paths.hidden(p, this.now()));
-    this.minds = new Minds(this.s, this.gauges, this.combat, this.paths, this.crowd);
+    this.minds = new Minds(this.s, this.gauges, this.combat, this.paths, this.crowd, this.cell);
     this.minds.logger = this.logger;
     this.kit = new Kit(this.s);
     this.making = new Making(this.s, this.kit);
@@ -204,11 +215,12 @@ export class Region {
   }
 
   /** A live monster of a kind at its home, as the world editor tuned its spawn (level, ways, hours, patrol path) when it did. */
-  private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: CreatureTune): Creature[] {
+  private makeCreature(id: string, kind: string, x: number, y: number, floor = 0, tune?: CreatureTune & { camp?: string }): Creature[] {
     const cdef = CREATURES[kind];
     if (!cdef) return [];
     const c = makeCreature(id, kind, tunedCreature(cdef, tune), x, y, this.random, floor, this.map.seed);
     if (tune?.route?.length) c.route = tune.route.map((s) => ({ ...s }));
+    if (tune?.camp) c.camp = tune.camp;
     return [c];
   }
 

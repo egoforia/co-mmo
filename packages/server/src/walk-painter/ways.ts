@@ -1,7 +1,8 @@
 import type { IsoWay } from '@co-mmo/shared';
 import type { ImageRequest, ReferenceRole } from '../assets/provider.ts';
 import { checkProportionDrift, type SheetLayout } from '../assets/turnaround-grid.ts';
-import { type Carried, waysFromSheet, waysSheetPrompt } from '../assets/walk-video.ts';
+import { type Carried, waysSheetPrompt } from '../assets/walk-video.ts';
+import { extractAndVerifyWays } from './verify-ways.ts';
 
 /** Max allowed width/height ratio drift between the reference image and the sliced `front-left` view. */
 export const MAX_PROPORTION_DRIFT = 0.22;
@@ -55,7 +56,7 @@ export function buildWaysRequest(
   };
 }
 
-/** Cuts a generated 4-way turnaround sheet into views and rejects it when figure count or proportions fail. */
+/** Cuts a generated 4-way turnaround sheet into views, normalizes/verifies directions, and rejects it when figure count, headings, or proportions fail. */
 export async function sliceCheckedWaysSheet(
   walkerId: string,
   sheetPng: Buffer,
@@ -64,7 +65,7 @@ export async function sliceCheckedWaysSheet(
 ): Promise<{ ways: Record<IsoWay, Buffer> } | { refusal: string }> {
   let ways: Record<IsoWay, Buffer>;
   try {
-    ways = await waysFromSheet(sheetPng, undefined, layout ? { layout } : undefined);
+    ways = await extractAndVerifyWays(sheetPng, layout ? { layout } : undefined);
   } catch (err) {
     const refusal = (err as Error).message;
     console.error(`The ways sheet of ${walkerId} was refused:`, refusal);

@@ -47,6 +47,29 @@ const make2x2Sheet = (
   return transparent ? transparentCanvas(size, size, shapes) : magentaCanvas(size, size, shapes);
 };
 
+/** Draws a directional silhouette strictly within the exact outer box `(x, y, w, h)` so mirrored left/right pairs pass direction verification without changing width/height ratios. */
+const directionalBoxSvg = (
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  facing: 'left' | 'right',
+  fill: string,
+) => {
+  const noseW = Math.max(12, Math.round(w * 0.25));
+  const bodyW = w - noseW;
+  const noseH = Math.max(20, Math.round(h * 0.22));
+  const noseY = y + Math.round(h * 0.14);
+  const bodyX = facing === 'left' ? x + noseW : x;
+  const noseX = facing === 'left' ? x : x + bodyW;
+  const eyeX = facing === 'left' ? bodyX + Math.round(bodyW * 0.15) : bodyX + Math.round(bodyW * 0.65);
+  return (
+    `<rect x="${bodyX}" y="${y}" width="${bodyW}" height="${h}" fill="${fill}"/>` +
+    `<rect x="${noseX}" y="${noseY}" width="${noseW}" height="${noseH}" fill="#d83030"/>` +
+    `<rect x="${eyeX}" y="${y + Math.round(h * 0.18)}" width="${Math.max(6, Math.round(bodyW * 0.2))}" height="${Math.max(8, Math.round(h * 0.1))}" fill="#f5e6c8"/>`
+  );
+};
+
 describe('2x2 turnaround grid', () => {
   it('builds a 1:1 2x2 prompt listing quadrants in reading order and guarding proportions', () => {
     const prompt = waysSheetPrompt('Bram', [{ item: 'hammer', side: 'right' }], {
@@ -169,18 +192,26 @@ describe('2x2 turnaround grid', () => {
     const stoutRef = await magentaCanvas(300, 300, '<rect x="66" y="50" width="168" height="200" fill="#3060c0"/>'); // 0.84
     await writeFile(join(anchorDir, 'raw', 'bram.png'), stoutRef);
 
-    const squashedSheet = await make2x2Sheet(600, [
-      { x: 100, y: 60, w: 92, h: 200, fill: '#3060c0' }, // 0.46 (drifted!)
-      { x: 400, y: 60, w: 92, h: 200, fill: '#3060c0' },
-      { x: 100, y: 340, w: 92, h: 200, fill: '#3060c0' },
-      { x: 400, y: 340, w: 92, h: 200, fill: '#3060c0' },
-    ]);
-    const matchingSheet = await make2x2Sheet(600, [
-      { x: 66, y: 60, w: 164, h: 200, fill: '#3060c0' }, // 0.82 (matches!)
-      { x: 366, y: 60, w: 164, h: 200, fill: '#3060c0' },
-      { x: 66, y: 340, w: 164, h: 200, fill: '#3060c0' },
-      { x: 366, y: 340, w: 164, h: 200, fill: '#3060c0' },
-    ]);
+    const squashedSheet = await magentaCanvas(
+      600,
+      600,
+      [
+        directionalBoxSvg(100, 60, 92, 200, 'left', '#3060c0'), // 0.46 (drifted!)
+        directionalBoxSvg(400, 60, 92, 200, 'right', '#3060c0'),
+        directionalBoxSvg(100, 340, 92, 200, 'left', '#24489c'),
+        directionalBoxSvg(400, 340, 92, 200, 'right', '#24489c'),
+      ].join(''),
+    );
+    const matchingSheet = await magentaCanvas(
+      600,
+      600,
+      [
+        directionalBoxSvg(66, 60, 164, 200, 'left', '#3060c0'), // 0.82 (matches!)
+        directionalBoxSvg(366, 60, 164, 200, 'right', '#3060c0'),
+        directionalBoxSvg(66, 340, 164, 200, 'left', '#24489c'),
+        directionalBoxSvg(366, 340, 164, 200, 'right', '#24489c'),
+      ].join(''),
+    );
 
     const requests: ImageRequest[] = [];
     let call = 0;
@@ -312,7 +343,12 @@ describe('2x2 turnaround grid', () => {
     const narrowRowSheet = await magentaCanvas(
       1200,
       300,
-      [60, 360, 660, 960].map((x) => `<rect x="${x}" y="50" width="92" height="200" fill="#3060c0"/>`).join(''),
+      [
+        directionalBoxSvg(60, 50, 92, 200, 'left', '#3060c0'),
+        directionalBoxSvg(360, 50, 92, 200, 'right', '#3060c0'),
+        directionalBoxSvg(660, 50, 92, 200, 'right', '#24489c'),
+        directionalBoxSvg(960, 50, 92, 200, 'left', '#24489c'),
+      ].join(''),
     );
 
     const provider = {
@@ -390,7 +426,12 @@ describe('2x2 turnaround grid', () => {
     const rowSheet = await magentaCanvas(
       1200,
       300,
-      [60, 360, 660, 960].map((x) => `<rect x="${x}" y="50" width="92" height="200" fill="#3060c0"/>`).join(''),
+      [
+        directionalBoxSvg(60, 50, 92, 200, 'left', '#3060c0'),
+        directionalBoxSvg(360, 50, 92, 200, 'right', '#3060c0'),
+        directionalBoxSvg(660, 50, 92, 200, 'right', '#24489c'),
+        directionalBoxSvg(960, 50, 92, 200, 'left', '#24489c'),
+      ].join(''),
     );
     const checked = await sliceCheckedWaysSheet('bram', rowSheet, ref, req.aspectRatio === '16:9' ? '1x4' : '2x2');
     expect('ways' in checked).toBe(true);

@@ -1,0 +1,43 @@
+{
+  "id": "woods-bramble-weaver",
+  "description": {
+    "id": "woods-bramble-weaver",
+    "name": "Bramble Weaver",
+    "kind": "monster",
+    "biome": "whispering-woods",
+    "tier": "small",
+    "references": [
+      "woods-thorn-wolf",
+      "woods-mushroom"
+    ],
+    "silhouetteHook": "a low wide spider whose eight arched legs are thorny briar canes, spread like a snare",
+    "body": "faceted dark seed-pod abdomen, small armoured head, eight long jointed thorn legs, all in view",
+    "materials": [
+      "blackthorn cane",
+      "lacquered seed husk"
+    ],
+    "colors": {
+      "main": "charcoal storm-slate husk (#2c323d)",
+      "secondary": "deep briar green legs (#24452f)",
+      "accent": "cluster of oxblood berry eyes (#a32c38)"
+    },
+    "details": [
+      "a single dead leaf stuck to its back"
+    ],
+    "mood": "patient, uncanny, sharp",
+    "extra": {
+      "threat": "hides, then snares",
+      "movement": "skitter"
+    }
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nPaint the character in the reference picture again, exactly the same: face, hair, clothes, colours, proportions, pose, size and framing.\nChange only this: the dead leaf on its back is gone; the dark faceted abdomen is smooth and unbroken where it was.",
+  "references": [
+    "woods-bramble-weaver (before)"
+  ],
+  "edit": "the dead leaf on its back is gone; the dark faceted abdomen is smooth and unbroken where it was",
+  "provider": "replicate",
+  "model": "openai/gpt-image-2",
+  "styleVersion": 4,
+  "mimeType": "image/png",
+  "createdAt": "2026-12-25T17:01:11.781Z"
+}

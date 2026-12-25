@@ -1,6 +1,7 @@
 import { CREATURE_HEIGHTS, type CreatureSizeTier } from '@co-mmo/shared';
 import type { KitAsset } from './kit.ts';
 import { HOME_LAND_ANCHORS } from './home-land-anchors.ts';
+import { WILD_KIND_ANCHORS } from './wild-kind-anchors.ts';
 import { CRAFT_TOOL_ANCHORS } from './craft-tool-anchors.ts';
 import { TONIC_ANCHORS } from './tonic-anchors.ts';
 import { GATHER_SPOT_ANCHORS } from './gather-spot-anchors.ts';
@@ -55,7 +56,7 @@ export function homeLandBox(id: string): { width: number; height: number } | und
   if (materialIconAnchors().some((a) => a.id === id)) return { width: 128, height: 128 };
   const skill = SKILL_ANCHORS.find((a) => a.id === id);
   if (skill) return skill.kind === 'effect' ? { width: 128, height: 128 } : TIER_BOX[skill.tier ?? 'medium'];
-  const anchor = HOME_LAND_ANCHORS.find((a) => a.id === id);
+  const anchor = [...HOME_LAND_ANCHORS, ...WILD_KIND_ANCHORS].find((a) => a.id === id);
   if (!anchor) return undefined;
   return anchor.kind === 'npc' ? { width: 128, height: 192 } : TIER_BOX[anchor.tier ?? 'medium'];
 }

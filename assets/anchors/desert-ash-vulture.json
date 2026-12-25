@@ -1,0 +1,43 @@
+{
+  "id": "desert-ash-vulture",
+  "description": {
+    "id": "desert-ash-vulture",
+    "name": "Ash Vulture",
+    "kind": "monster",
+    "biome": "mirage-desert",
+    "tier": "small",
+    "references": [
+      "desert-dune-jackal",
+      "shore-gull-raider"
+    ],
+    "silhouetteHook": "a hunched ragged vulture with a bare bent neck and soot-tattered wings half raised",
+    "body": "two scaled legs with hooked talons, heavy hooked beak, thin body under loose feathers",
+    "materials": [
+      "ash-grey feathers",
+      "scorched skin"
+    ],
+    "colors": {
+      "main": "ash grey (#5a5756)",
+      "secondary": "charcoal wing tips (#262228)",
+      "accent": "ember-orange bare neck and eyes (#e8743b)"
+    },
+    "details": [
+      "a scrap of umber burial linen caught in one talon"
+    ],
+    "mood": "hungry, shabby, mocking",
+    "extra": {
+      "threat": "weak alone, comes in swarms",
+      "movement": "hop and flap"
+    }
+  },
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nPaint the character in the reference picture again, exactly the same: face, hair, clothes, colours, proportions, pose, size and framing.\nChange only this: it holds nothing: the ragged brown cloth hanging from its raised claw is gone, and the raised claw is empty with its talons open.",
+  "references": [
+    "desert-ash-vulture (before)"
+  ],
+  "edit": "it holds nothing: the ragged brown cloth hanging from its raised claw is gone, and the raised claw is empty with its talons open",
+  "provider": "replicate",
+  "model": "openai/gpt-image-2",
+  "styleVersion": 4,
+  "mimeType": "image/png",
+  "createdAt": "2026-12-25T17:01:44.855Z"
+}

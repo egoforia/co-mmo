@@ -28,7 +28,7 @@
     "packages/server/src/assets/walk-video.ts": 445,
     "packages/server/src/auth.ts": 418,
     "packages/server/src/builds.ts": 555,
-    "packages/server/src/creature-brain.ts": 477,
+    "packages/server/src/creature-brain.ts": 469,
     "packages/server/src/debug/profiler-session.ts": 433,
     "packages/server/src/god.ts": 578,
     "packages/server/src/region-server.ts": 424,

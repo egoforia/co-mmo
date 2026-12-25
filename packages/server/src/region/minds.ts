@@ -72,9 +72,9 @@ export class Minds {
     }
     return {
       map: this.s.map, now, tick: this.s.tickCount, random: this.s.random, phase, weather, players, creatures: this.s.creatures, bodies: this.crowd?.bodies, chase: this.s.combatRules.chaseLength,
-      hurt: (c, id) => {
+      hurt: (c, id, far) => {
         const p = this.s.players.get(id);
-        if (p) this.hurt(p, c, now);
+        if (p) this.hurt(p, c, now, far ? { amount: damageOf(c, now), type: 'physical', close: false } : undefined);
       },
       skill: (c, skill, id) => {
         const p = this.s.players.get(id);

@@ -8,7 +8,7 @@ import { KEY_COLOR } from './assets/style.ts';
 import { DEFAULT_VIDEO_MODEL, videoUsd, type VideoProvider } from './assets/video.ts';
 import { checkWalk } from './assets/walk-checks.ts';
 import { normalizeWalk } from './assets/walk-frames.ts';
-import { LOOK_GEAR, soleFigure, type Carried, startFrame, videoFrames, viewPrompt, walkFromFrames, walkVideoPrompt } from './assets/walk-video.ts';
+import { LOOK_GEAR, soleFigure, type Carried, startFrame, videoFrames, viewPrompt, walkFromFrames, walkVideoPrompt, walkerGear } from './assets/walk-video.ts';
 import { resolveReferenceImage } from './assets/wild-kit.ts';
 import { estimateImageUsd, imageUsd } from './assets/wish-art.ts';
 import { plain, type ArtJobHandle } from './art-jobs.ts';
@@ -237,7 +237,7 @@ export class WalkPainter {
     return {
       id: baseId!,
       name: anchor?.name ?? 'the hero',
-      gear: LOOK_GEAR[baseId!] ?? [],
+      gear: LOOK_GEAR[baseId!] ?? walkerGear(baseId!),
       body,
       reference: async () => {
         const resolved = await resolveReferenceImage(id, {

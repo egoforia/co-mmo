@@ -5,6 +5,7 @@ import { DISPLAY_FONT } from '../fonts.ts';
 import { addContactShadow } from './atmosphere.ts';
 import Phaser from 'phaser';
 import {
+  facingSide,
   CREATURES,
   CHAMPION,
   CREATURE_HEIGHTS,
@@ -16,7 +17,6 @@ import {
   PILE_KIND,
   PLAYER_SPEED,
   WALK_FRAMES,
-  facingSide,
   heldBehind,
   walkArt,
   walkFrameRate,
@@ -33,6 +33,7 @@ import {
 } from '@co-mmo/shared';
 import { dropLight, litFigure, makeLight, placeLight } from '../lights.ts';
 import { PROJECTION } from '../projection.ts';
+import { mirroredFor } from './drawn-facing.ts';
 import { figureRows, groundFrame, standingMetrics } from './figure-ground.ts';
 import { artSrc, lookArt, playerArt } from '../wished.ts';
 import { dropStatusIcons, placeStatusIcons } from './status-icons.ts';
@@ -203,7 +204,7 @@ export function walkAvatar(
   // Only its own picture: it faces us, so it is turned to the side it faces, as wished things with one picture always were.
   a.worn = undefined;
   if (scene.textures.exists(a.art) && a.body.texture.key !== a.art) dress(scene, metrics, a, a.art);
-  a.body.setFlipX(facingSide(a.facing) === 'left');
+  a.body.setFlipX(mirroredFor(a.art, a.facing));
 }
 
 /** A player's own painted look, else their people's body (playerArt). */
@@ -443,8 +444,8 @@ export function placeHeld(
   const mirrored = b.flipX;
   const x = b.x + (mirrored ? b.originX - hand[0] : hand[0] - b.originX) * b.displayWidth;
   const y = b.y + (hand[1] - b.originY) * b.displayHeight;
-  // Its own picture turns with the body and holds the item in front; a way's picture never flips.
-  const flip = a.worn ? facingSide(a.worn) === 'left' : mirrored;
+  // The item points the way its holder looks; a lone picture may look that way without being mirrored (drawn-facing.ts).
+  const flip = facingSide(a.worn ?? a.facing) === 'left';
   const image = held.image;
   image
     .setFlipX(flip)

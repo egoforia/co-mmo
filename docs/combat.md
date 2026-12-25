@@ -170,10 +170,14 @@ tactics:
 
 | Role | How it fights |
 | --- | --- |
-| Shooter | Backs off to 3 tiles and shoots its plain blow from up to 4 (`SHOT_REACH`) while it has a clear line. A shot is not up close, so a Poised Duelist cannot turn it aside. Today: the Ice Wisp. |
-| Mender | Stays 4 tiles back and heals its hurt kin with its `heal` skill; up close it still hits. Kill it first. |
-| Ambusher | Unseen (left out of snapshots) until it notices someone; then its blows land twice as hard for 3 seconds. |
-| None | Walks up and hits, as before. |
+| Shooter | Backs off to 3 tiles and shoots its plain blow from up to 4 (`SHOT_REACH`) while it has a clear line. A shot is not up close, so a Poised Duelist cannot turn it aside. The Ice Wisp, Reef Spitter, Tide Siren and Mirage Djinn. |
+| Mender | Stays 4 tiles back and heals its hurt kin with its `heal` skill; up close it still hits. Kill it first. The Moss Shaman. |
+| Ambusher | Unseen (left out of snapshots) until it notices someone; then its blows land twice as hard for 3 seconds. The Bramble Weaver and Tomb Stinger. |
+| None | Walks up and hits, as before. A kind may still stand out by its numbers and skills: the Thornback Boar charges, the Barnacle Brute hardens, and Ash Vultures are weak but come six at a time. |
+
+The Woods, Shore and Desert each gained three such kinds
+(`packages/shared/src/wild-kinds.ts`), which live in their camps
+(`world/camps.ts`) and have one hunt each.
 
 ## Champions
 

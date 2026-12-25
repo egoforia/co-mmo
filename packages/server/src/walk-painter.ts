@@ -16,7 +16,7 @@ import { ArtHistory, historyFolder, type ArtVersion } from './art-history.ts';
 import { type Recipe } from './art-recipes.ts';
 import { PaintStopped, watched } from './paint-queue.ts';
 import { Busy, clearPutAside, markPutAside, rawDenied, Serial, walkVersions, writeWhole, type DeniedWalkClip, type WalkVersion } from './walk-painter/clips.ts';
-import { buildWaysRequest, sliceCheckedWaysSheet } from './walk-painter/ways.ts';
+import { buildWaysRequest, characterReferenceFromRequest, sliceCheckedWaysSheet } from './walk-painter/ways.ts';
 import type { BuildingPainterOptions } from './building-painter.ts';
 
 /** Where painted walk strips are served from, under the wished-art directory. */
@@ -338,7 +338,9 @@ export class WalkPainter {
       const cost = imageUsd(provider.model, image);
       usd += cost;
       this.options.spend(cost, provider as ImageProvider);
-      const checked = await sliceCheckedWaysSheet(walker.id, image.data, await walker.reference());
+      const referencePng = characterReferenceFromRequest(request) ?? await walker.reference();
+      const layout = request.aspectRatio === '16:9' ? '1x4' : '2x2';
+      const checked = await sliceCheckedWaysSheet(walker.id, image.data, referencePng, layout);
       if ('refusal' in checked) {
         lastRefusal = checked.refusal;
         continue;

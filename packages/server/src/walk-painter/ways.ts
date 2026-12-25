@@ -6,15 +6,37 @@ import { type Carried, waysFromSheet, waysSheetPrompt } from '../assets/walk-vid
 /** Max allowed width/height ratio drift between the reference image and the sliced `front-left` view. */
 export const MAX_PROPORTION_DRIFT = 0.22;
 
-/** Builds the image generation request for a walker's 4-way turnaround sheet (`2x2` square grid unless a pose guide is provided). */
+/** Returns true when a reference label refers to a pose guide rather than a character reference. */
+export const isGuideLabel = (label?: string): boolean => Boolean(label?.toLowerCase().includes('guide'));
+
+/** Resolves the turnaround sheet layout consistently from guide presence or a full-prompt override. */
+export function detectWaysLayout(labels: string[], prompt?: string): SheetLayout {
+  if (labels.some((l) => isGuideLabel(l))) return '1x4';
+  if (prompt && prompt.includes('Stylised low-poly')) {
+    const lower = prompt.toLowerCase();
+    if (lower.includes('four times side by side in one row') || lower.includes('one row')) return '1x4';
+    if (lower.includes('2×2') || lower.includes('2x2')) return '2x2';
+  }
+  return '2x2';
+}
+
+/** Returns the first non-guide character reference image actually sent in `request`. */
+export function characterReferenceFromRequest(request: ImageRequest): Buffer | undefined {
+  const refs = request.references;
+  if (!refs?.length) return undefined;
+  const idx = refs.findIndex((_, i) => !isGuideLabel(request.labels?.[i]));
+  return idx >= 0 ? refs[idx]!.data : undefined;
+}
+
+/** Builds the image generation request for a walker's 4-way turnaround sheet (`2x2` square grid unless a pose guide or row override is provided). */
 export function buildWaysRequest(
   walker: { name: string; gear: Carried[] },
   references: NonNullable<ImageRequest['references']>,
   labels: string[],
   prompt?: string,
 ): ImageRequest {
-  const hasGuide = labels.some((l) => l.toLowerCase().includes('guide'));
-  const layout: SheetLayout = hasGuide ? '1x4' : '2x2';
+  const hasGuide = labels.some((l) => isGuideLabel(l));
+  const layout = detectWaysLayout(labels, prompt);
   const basePrompt = waysSheetPrompt(walker.name, walker.gear, { references: references.length, hasGuide, layout });
   const fullPrompt = prompt
     ? (prompt.includes('Stylised low-poly') ? prompt : `${basePrompt}\n\n${prompt}`)
@@ -24,7 +46,7 @@ export function buildWaysRequest(
     references,
     labels,
     edit: true,
-    // Four standing figures in a 2×2 square grid by default; 16:9 row when paired with a pose guide.
+    // Four standing figures in a 2×2 square grid by default; 16:9 row when paired with a pose guide or row override.
     aspectRatio: layout === '2x2' ? '1:1' : '16:9',
     size: '2K',
   };
@@ -35,10 +57,11 @@ export async function sliceCheckedWaysSheet(
   walkerId: string,
   sheetPng: Buffer,
   referencePng: Buffer,
+  layout?: SheetLayout,
 ): Promise<{ ways: Record<IsoWay, Buffer> } | { refusal: string }> {
   let ways: Record<IsoWay, Buffer>;
   try {
-    ways = await waysFromSheet(sheetPng);
+    ways = await waysFromSheet(sheetPng, undefined, layout ? { layout } : undefined);
   } catch (err) {
     const refusal = (err as Error).message;
     console.error(`The ways sheet of ${walkerId} was refused:`, refusal);

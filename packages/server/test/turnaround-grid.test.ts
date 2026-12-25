@@ -11,8 +11,9 @@ import {
   findHorizontalGutter,
   findVerticalGutter,
 } from '../src/assets/turnaround-grid.ts';
-import { waysFromSheet, waysSheetPrompt } from '../src/assets/walk-video.ts';
+import { TURNTABLE_WAYS, waysFromSheet, waysSheetPrompt } from '../src/assets/walk-video.ts';
 import { WalkPainter } from '../src/walk-painter.ts';
+import { buildWaysRequest, sliceCheckedWaysSheet } from '../src/walk-painter/ways.ts';
 
 const MAGENTA = '#FF00FF';
 
@@ -236,5 +237,147 @@ describe('2x2 turnaround grid', () => {
       { data: stoutRef, label: '4-way pose guide' },
     ]);
     expect(guidePreview.steps[0]!.prompt).toContain('four times side by side in one row');
+  });
+
+  it('throws when no empty gutter exists in the split band', async () => {
+    const crossing = await make2x2Sheet(
+      512,
+      [{ x: 200, y: 40, w: 120, h: 430, fill: '#3060c0' }],
+      true,
+    );
+    await expect(findHorizontalGutter(crossing)).rejects.toThrow(/No empty gutter between/);
+    await expect(cut2x2Figures(crossing)).rejects.toThrow(/No empty gutter between/);
+  });
+
+  it('throws when a quadrant contains more than 1 significant figure', async () => {
+    const fiveFigures = await make2x2Sheet(
+      512,
+      [
+        { x: 40, y: 50, w: 60, h: 140, fill: '#3060c0' }, // TL fig 1
+        { x: 130, y: 50, w: 60, h: 140, fill: '#3060c0' }, // TL fig 2
+        { x: 320, y: 50, w: 80, h: 140, fill: '#308040' }, // TR
+        { x: 60, y: 310, w: 100, h: 140, fill: '#c06030' }, // BL
+        { x: 310, y: 310, w: 120, h: 140, fill: '#d09020' }, // BR
+      ],
+      true,
+    );
+    await expect(cut2x2Figures(fiveFigures)).rejects.toThrow(
+      /Top-Left \(front-left\) contains 2 figures instead of 1/,
+    );
+  });
+
+  it('measures tightly cropped cutouts without re-keying opaque border pixels as backdrop', async () => {
+    const refPng = await magentaCanvas(300, 300, '<rect x="100" y="50" width="100" height="200" fill="#3060c0"/>'); // 0.50
+    // Tightly cropped cutout: outer blue fills the border, inner white inset is part of the figure.
+    const croppedCutout = await transparentCanvas(
+      100,
+      200,
+      '<rect x="0" y="0" width="100" height="200" fill="#3060c0"/><rect x="30" y="60" width="40" height="80" fill="#f0f0f0"/>',
+    );
+    const result = await checkProportionDrift(refPng, croppedCutout, 0.05);
+    expect(result.ok).toBe(true);
+    expect(result.referenceRatio).toBeCloseTo(0.5, 2);
+    expect(result.viewRatio).toBeCloseTo(0.5, 2);
+    expect(result.drift).toBeCloseTo(0, 2);
+  });
+
+  it('preserves an explicit TURNTABLE_WAYS order even on a 2x2 sheet', async () => {
+    const sheet = await make2x2Sheet(600, [
+      { x: 90, y: 60, w: 60, h: 160, fill: '#3060c0' }, // TL (idx 0)
+      { x: 390, y: 60, w: 80, h: 140, fill: '#308040' }, // TR (idx 1)
+      { x: 80, y: 350, w: 100, h: 180, fill: '#c06030' }, // BL (idx 2 -> back-right in TURNTABLE_WAYS)
+      { x: 380, y: 350, w: 120, h: 150, fill: '#d09020' }, // BR (idx 3 -> back-left in TURNTABLE_WAYS)
+    ]);
+
+    const ways = await waysFromSheet(sheet, TURNTABLE_WAYS);
+    const widths = await Promise.all(
+      TURNTABLE_WAYS.map(async (w) => (await sharp(ways[w]).metadata()).width),
+    );
+    expect(widths).toEqual([60, 80, 100, 120]);
+    expect((await sharp(ways['back-right']).metadata()).width).toBe(100);
+    expect((await sharp(ways['back-left']).metadata()).width).toBe(120);
+  });
+
+  it('validates proportion drift against the non-guide customRef sent in paintWays', async () => {
+    const root = await mkdtemp(join(tmpdir(), 'walk-custom-ref-'));
+    const anchorDir = join(root, 'anchors');
+    const artDir = join(root, 'art');
+    await mkdir(join(anchorDir, 'raw'), { recursive: true });
+
+    // walker.reference() is wide (0.84), while the customRef actually sent is narrow (0.46).
+    const wideAnchor = await magentaCanvas(300, 300, '<rect x="66" y="50" width="168" height="200" fill="#3060c0"/>');
+    const narrowCustom = await magentaCanvas(300, 300, '<rect x="104" y="50" width="92" height="200" fill="#3060c0"/>');
+    await writeFile(join(anchorDir, 'raw', 'bram.png'), wideAnchor);
+
+    const narrowRowSheet = await magentaCanvas(
+      1200,
+      300,
+      [60, 360, 660, 960].map((x) => `<rect x="${x}" y="50" width="92" height="200" fill="#3060c0"/>`).join(''),
+    );
+
+    const provider = {
+      id: 'gemini',
+      model: 'gemini-3.1-flash-image-preview',
+      generate: async () => ({ mimeType: 'image/png', data: narrowRowSheet }),
+    };
+    const recipes = {
+      imageStep: async (title: string, _p: unknown, request: ImageRequest, usd: number) => ({
+        title,
+        kind: 'image' as const,
+        provider: 'gemini',
+        model: 'gemini-3.1-flash-image-preview',
+        prompt: request.prompt,
+        pictures: (request.references ?? []).map((ref, i) => ({
+          name: request.labels?.[i] ?? `ref-${i}`,
+          data: ref.data,
+          mimeType: ref.mimeType,
+        })),
+        usd,
+      }),
+      record: async () => {},
+      current: async () => undefined,
+    };
+
+    const painter = new WalkPainter({
+      provider: () => provider,
+      video: () => undefined,
+      overBudget: () => false,
+      spend: () => {},
+      spendVideo: () => {},
+      anchorDir,
+      artDir,
+      shipped: async () => ({}),
+      recipes: recipes as never,
+    });
+    await painter.load();
+
+    const walker = painter.anchorWalker('bram');
+    // Put guide FIRST so we verify the non-guide custom ref is picked rather than index 0.
+    const ok = await painter.paintWays(walker, undefined, undefined, [
+      { data: wideAnchor, label: '4-way pose guide' },
+      { data: narrowCustom, label: 'custom character ref' },
+    ]);
+    expect(ok).toBe(true);
+  });
+
+  it('keeps full-prompt row override consistent between request aspectRatio and 1x4 extraction', async () => {
+    const ref = await magentaCanvas(300, 300, '<rect x="104" y="50" width="92" height="200" fill="#3060c0"/>');
+    const rowPrompt = 'Stylised low-poly painted 3D game character. Show the character four times side by side in one row on #FF00FF.';
+    const req = buildWaysRequest(
+      { name: 'Bram', gear: [] },
+      [{ mimeType: 'image/png', data: ref }],
+      ['Bram reference'],
+      rowPrompt,
+    );
+    expect(req.aspectRatio).toBe('16:9');
+    expect(req.prompt).toBe(rowPrompt);
+
+    const rowSheet = await magentaCanvas(
+      1200,
+      300,
+      [60, 360, 660, 960].map((x) => `<rect x="${x}" y="50" width="92" height="200" fill="#3060c0"/>`).join(''),
+    );
+    const checked = await sliceCheckedWaysSheet('bram', rowSheet, ref, req.aspectRatio === '16:9' ? '1x4' : '2x2');
+    expect('ways' in checked).toBe(true);
   });
 });

@@ -1,7 +1,7 @@
 import sharp from 'sharp';
 import type { IsoWay } from '@co-mmo/shared';
 import { removeKeyBackground, removeKeySpill } from './postprocess.ts';
-import { cutFigures } from './walk-frames.ts';
+import { countFigures, cutFigures } from './walk-frames.ts';
 
 /**
  * Reading order for a 1:1 square 2×2 character turnaround sheet:
@@ -35,7 +35,6 @@ export interface ProportionDriftResult {
 }
 
 const OCCUPIED_ALPHA = 16;
-const TRIM_ALPHA = 8;
 
 interface RawRgba {
   data: Buffer;
@@ -77,6 +76,10 @@ function pickBestGutterLine(counts: Int32Array, minIdx: number, maxIdx: number, 
       bestEdgePenalty = edgePenalty;
       bestDist = dist;
     }
+  }
+
+  if (bestCount > 0) {
+    throw new Error(`No empty gutter between ${minIdx} and ${maxIdx}; the split would cut a figure.`);
   }
 
   return bestIdx;
@@ -174,20 +177,51 @@ export async function cut2x2Figures(cleanPng: Buffer): Promise<Buffer[]> {
 
   return Promise.all(
     quadrants.map(async (quadrantPng, idx) => {
+      const label = `${GRID_2X2_QUADRANTS[idx]} (${GRID_2X2_WAYS[idx]})`;
+      const count = await countFigures(quadrantPng, { dropEdgeBits: false });
+      if (count === 0) {
+        throw new Error(`Quadrant ${label} contains 0 figures.`);
+      }
+      if (count > 1) {
+        throw new Error(`Quadrant ${label} contains ${count} figures instead of 1.`);
+      }
       const cut = await cutFigures(quadrantPng, { count: 1, dropEdgeBits: false }).catch(() => []);
       if (!cut.length || !cut[0]) {
-        throw new Error(
-          `Quadrant ${GRID_2X2_QUADRANTS[idx]} (${GRID_2X2_WAYS[idx]}) contains 0 figures.`,
-        );
+        throw new Error(`Quadrant ${label} contains 0 figures.`);
       }
       return cut[0].png;
     }),
   );
 }
 
-/** Measures the trimmed opaque width/height aspect ratio of a character reference or cutout view. */
-async function measureTrimmedRatio(inputPng: Buffer): Promise<number> {
-  let raw = await toRawRgba(inputPng);
+/** Computes the bounding-box W/H ratio of pixels with `alpha > OCCUPIED_ALPHA` without re-keying. */
+function measureOpaqueBoundsRatio(raw: RawRgba): number {
+  let minX = raw.width;
+  let minY = raw.height;
+  let maxX = -1;
+  let maxY = -1;
+
+  for (let y = 0; y < raw.height; y++) {
+    const rowOffset = y * raw.width;
+    for (let x = 0; x < raw.width; x++) {
+      if (raw.data[(rowOffset + x) * 4 + 3]! > OCCUPIED_ALPHA) {
+        if (x < minX) minX = x;
+        if (x > maxX) maxX = x;
+        if (y < minY) minY = y;
+        if (y > maxY) maxY = y;
+      }
+    }
+  }
+
+  if (maxX < minX || maxY < minY) {
+    return raw.width / Math.max(1, raw.height);
+  }
+  return (maxX - minX + 1) / Math.max(1, maxY - minY + 1);
+}
+
+/** Measures the opaque bounding-box W/H ratio of a character reference, keying out an opaque backdrop first. */
+async function measureReferenceRatio(referencePng: Buffer): Promise<number> {
+  let raw = await toRawRgba(referencePng);
   let borderTotal = 0;
   let borderTransparent = 0;
 
@@ -202,43 +236,14 @@ async function measureTrimmedRatio(inputPng: Buffer): Promise<number> {
     if (raw.data[(y * raw.width + raw.width - 1) * 4 + 3]! <= OCCUPIED_ALPHA) borderTransparent++;
   }
 
-  // Solid or magenta-backed references have opaque borders; key out the backdrop before trimming.
+  // Solid or magenta-backed references have opaque borders; key out the backdrop before measuring.
   if (borderTotal > 0 && borderTransparent < borderTotal * 0.5) {
-    const { png, key } = await removeKeyBackground(await sharp(inputPng).png().toBuffer(), undefined, { holes: false });
+    const { png, key } = await removeKeyBackground(await sharp(referencePng).png().toBuffer(), undefined, { holes: false });
     const clean = await removeKeySpill(png, undefined, key);
     raw = await toRawRgba(clean);
   }
 
-  // Zero RGB under transparent pixels so sharp().trim() never halts on un-zeroed key colours at alpha=0.
-  const normalized = Buffer.from(raw.data);
-  let solidPixels = 0;
-  for (let i = 0; i < normalized.length; i += 4) {
-    if (normalized[i + 3]! <= TRIM_ALPHA) {
-      normalized[i] = 0;
-      normalized[i + 1] = 0;
-      normalized[i + 2] = 0;
-      normalized[i + 3] = 0;
-    } else {
-      solidPixels++;
-    }
-  }
-
-  if (solidPixels === 0) {
-    return raw.width / Math.max(1, raw.height);
-  }
-
-  const cleanPng = await sharp(normalized, {
-    raw: { width: raw.width, height: raw.height, channels: 4 },
-  }).png().toBuffer();
-
-  const trimmed = await sharp(cleanPng)
-    .trim({ threshold: TRIM_ALPHA })
-    .toBuffer({ resolveWithObject: true })
-    .catch(() => undefined);
-
-  const w = trimmed ? trimmed.info.width : raw.width;
-  const h = trimmed ? trimmed.info.height : raw.height;
-  return w / Math.max(1, h);
+  return measureOpaqueBoundsRatio(raw);
 }
 
 /**
@@ -251,8 +256,8 @@ export async function checkProportionDrift(
   maxDrift = 0.15,
 ): Promise<ProportionDriftResult> {
   const [referenceRatio, viewRatio] = await Promise.all([
-    measureTrimmedRatio(referencePng),
-    measureTrimmedRatio(frontLeftPng),
+    measureReferenceRatio(referencePng),
+    toRawRgba(frontLeftPng).then(measureOpaqueBoundsRatio),
   ]);
   const drift = referenceRatio > 0 ? Math.abs(viewRatio / referenceRatio - 1) : 0;
   return {

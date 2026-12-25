@@ -222,20 +222,20 @@ export interface WaysFromSheetOptions {
 /** The four figures of a painted ways sheet, cut out, by the way each faces (`TURNTABLE_WAYS` for `1x4`, `GRID_2X2_WAYS` for `2x2`). */
 export async function waysFromSheet(
   painted: Buffer,
-  order: readonly IsoWay[] = TURNTABLE_WAYS,
+  order?: readonly IsoWay[],
   options: WaysFromSheetOptions = {},
 ): Promise<Record<IsoWay, Buffer>> {
   const pngInput = await sharp(painted).png().toBuffer();
   const meta = await sharp(pngInput).metadata();
   const isAuto2x2 = (options.layout === undefined || options.layout === 'auto')
-    && order.length === 4
+    && (order === undefined || order.length === 4)
     && (meta.width ?? 0) > 0
     && (meta.height ?? 0) > 0
     && (meta.width! / meta.height!) < 1.35;
   const resolvedLayout: SheetLayout = options.layout === '2x2' || options.layout === '1x4'
     ? options.layout
     : (isAuto2x2 ? '2x2' : '1x4');
-  const effectiveOrder = resolvedLayout === '2x2' && order === TURNTABLE_WAYS ? GRID_2X2_WAYS : order;
+  const effectiveOrder = order ?? (resolvedLayout === '2x2' ? GRID_2X2_WAYS : TURNTABLE_WAYS);
 
   const { png, key } = await removeKeyBackground(pngInput, undefined, { holes: true });
   const clean = await removeKeySpill(png, undefined, key);

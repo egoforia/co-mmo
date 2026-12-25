@@ -32,6 +32,7 @@ import { ArtCatalog } from './art-studio/catalog.ts';
 import { normalAsk, referenceInfos, reviewAsk, sheetAsk } from './art-studio/review.ts';
 import { annotateReview, ReferenceChoice } from './art-studio/reference-choice.ts';
 import { checkGround, type GroundCheck } from './art-studio/ground-check.ts';
+import { publishStandsFor, reviewStripFor } from './art-studio/publish-stands.ts';
 import { GroundWordsChoice } from './art-studio/ground-words.ts';
 import { shownWith, TryLog } from './art-studio/try-log.ts';
 import { UpNextQueue } from './art-studio/up-next-queue.ts';
@@ -440,6 +441,8 @@ export class ArtStudio {
     const d = this.catalog.way(direction);
     return this.options.walks.adoptDeniedClip(walker, d, useRetry);
   }
+  turnaroundReviewStrip = (walkerId: string) => reviewStripFor(walkerId, this.options);
+  publishStandingViews = (walkerId: string) => publishStandsFor(walkerId, this.options, () => this.invalidateOverview());
 
   /** Generates an exact prompt to copy a single reference at a rotated isometric angle. */
   anglePrompt(options: {

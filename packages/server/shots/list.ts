@@ -409,6 +409,17 @@ export const SHOTS: Shot[] = [
     mustSee: ["Tales Heard in the Bible's chapter list", "The Sun King's Wish with '1 of 3 heard', the Elder's words as a quote signed Cactus Elder, The Oasis, Mirage Desert", 'the other tales greyed as not yet heard', "Other Things Said holding the Elder's answer about who they are"],
   },
   {
+    name: 'sanctum-bible-monsters',
+    about: "The Bible's Monsters and Their Camps chapter (client bible/monsters.ts).",
+    region: 'sanctum',
+    open: async (page) => {
+      await page.keyboard.press('b');
+      await page.click('#bible [data-chapter="monsters"]');
+      await page.waitForSelector('#bible td:has-text("Walking Mushroom")');
+    },
+    mustSee: ['Monsters and Their Camps in the chapter list', 'how shooters, menders, ambushers, Elders and leaders fight', 'nothing cut off at the edge of the page'],
+  },
+  {
     name: 'desert-noon',
     about: 'Mirage Desert in bright sun.',
     region: 'desert',

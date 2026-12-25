@@ -6,6 +6,7 @@ import { promisify } from 'node:util';
 import sharp from 'sharp';
 import { TURNTABLE_WAYS, heldBehind, type IsoWay } from '@co-mmo/shared';
 import { removeKeyBackground, removeKeySpill } from './postprocess.ts';
+import { cut2x2Figures, GRID_2X2_QUADRANTS, GRID_2X2_WAYS, normalizeSheetFigures, type SheetLayout } from './turnaround-grid.ts';
 import { countFigures, cutFigures, type Box } from './walk-frames.ts';
 import { KEY_COLOR } from './style.ts';
 import { STYLE } from './style-profile.ts';
@@ -89,34 +90,70 @@ export function viewPrompt(name: string, gear: Carried[], direction: IsoWay, ref
   ].filter(Boolean).join('\n');
 }
 
+export interface WaysSheetPromptOptions {
+  references?: number;
+  order?: readonly IsoWay[];
+  hasGuide?: boolean;
+  layout?: SheetLayout;
+}
+
 /**
  * The prompt for painting a look standing in all four isometric ways at
- * once, side by side in turntable order (clockwise: front-left, front-right,
- * back-right, back-left): painted together, the four keep one
- * look (one picture per way drifted in colours and details).
+ * once — either side by side (`1x4` turntable row) or in a `2x2` grid on a `1:1`
+ * square canvas (`Top-Left: front-left`, `Top-Right: front-right`,
+ * `Bottom-Left: back-left`, `Bottom-Right: back-right`).
  */
-export function waysSheetPrompt(name: string, gear: Carried[], references = 1, order: readonly IsoWay[] = TURNTABLE_WAYS, hasGuide = false): string {
-  const charRefs = hasGuide ? Math.max(1, references - 1) : references;
-  const from = hasGuide
+export function waysSheetPrompt(
+  name: string,
+  gear: Carried[],
+  referencesOrOptions: number | WaysSheetPromptOptions = 1,
+  order?: readonly IsoWay[],
+  hasGuide = false,
+  layout: SheetLayout = '1x4',
+): string {
+  const opts: WaysSheetPromptOptions = typeof referencesOrOptions === 'object'
+    ? referencesOrOptions
+    : { references: referencesOrOptions, order, hasGuide, layout };
+  const refs = opts.references ?? 1;
+  const guide = opts.hasGuide ?? false;
+  const mode = opts.layout ?? '1x4';
+  const ways = opts.order ?? (mode === '2x2' ? GRID_2X2_WAYS : TURNTABLE_WAYS);
+  const charRefs = guide ? Math.max(1, refs - 1) : refs;
+  const from = guide
     ? (charRefs > 1 ? `from the ${charRefs} character reference images` : 'from their character reference image')
-    : (references > 1 ? `from the ${references} reference images alone (all of them show ${name})` : 'from the reference image alone');
-  const guideInstruction = hasGuide
-    ? 'Use the 4-way isometric standing guide image as the layout and pose reference: it shows the 4 isometric angles, spacing, and turntable rotation (front-left, front-right, back-right, back-left).'
-    : '';
-  const copyInstruction = hasGuide
+    : (refs > 1 ? `from the ${refs} reference images alone (all of them show ${name})` : 'from the reference image alone');
+  const copyInstruction = guide
     ? `All four are the same ${name}: copy exactly how they look in their character reference (face, hair, clothes, colours, proportions and what they carry), the same in every view; only the way they face changes to match each isometric angle.`
     : `All four are the same ${name}: copy exactly how they look in the reference (face, hair, clothes, colours, proportions and what they carry), the same in every view; only the way they face changes.`;
-  const sizeAndLine = hasGuide
+
+  if (mode === '2x2') {
+    const avoid2x2 = [...STYLE.negatives, 'a fifth figure', '1x4 single row', 'squashed or narrowed body proportions', 'grid lines or dividing borders', 'figures touching or overlapping', 'labels', 'numbers', 'cast shadow'];
+    return [
+      STYLE.base,
+      `Paint ${name} ${from}, four times arranged in a 2×2 grid on a 1:1 square canvas, full body, standing in a relaxed pose, all four the exact same height and scale, centered within their four quadrants with generous empty pure magenta (${STYLE.keyColor.hex}) horizontal and vertical gutters between quadrants so no two touch:`,
+      ...ways.map((way, i) => `- ${GRID_2X2_QUADRANTS[i] ?? `Cell ${i + 1}`} (${way}): ${SEEN[way]}.${gear.length ? ` ${gearPlacement(gear, way)}` : ''}`),
+      `Preserve the exact body width-to-height proportions, silhouette bulk, and anatomy of ${name} from the character reference — never squash, narrow, or stretch stout or wide characters.`,
+      copyInstruction,
+      'Paint them in the style described above, even where the reference images are painted in another style.',
+      `Background: one flat pure magenta (${STYLE.keyColor.hex}) behind all four with generous empty ${STYLE.keyColor.hex} gutters between quadrants, with no floor, grid lines, shadow, labels or numbers. No magenta in the character.`,
+      `Avoid: ${avoid2x2.join(', ')}.`,
+    ].join('\n');
+  }
+
+  const guideInstruction = guide
+    ? 'Use the 4-way isometric standing guide image as the layout and pose reference: it shows the 4 isometric angles, spacing, and turntable rotation (front-left, front-right, back-right, back-left).'
+    : '';
+  const sizeAndLine = guide
     ? 'all four the exact same height and scale, standing with feet planted on the same horizontal ground baseline (identical Y coordinate for feet across all four views)'
     : 'all four the same size and standing on the same line';
-  const avoidList = hasGuide
+  const avoidList = guide
     ? [...STYLE.negatives, 'a fifth figure', 'figures touching or overlapping', 'repeating the same facing angle or pose across adjacent figures', 'uneven ground line or floating figures', 'labels', 'numbers', 'cast shadow']
     : [...STYLE.negatives, 'a fifth figure', 'figures touching or overlapping', 'labels', 'numbers', 'cast shadow'];
 
   return [
     STYLE.base,
     `Paint ${name} ${from}, four times side by side in one row, full body, standing in a relaxed pose, ${sizeAndLine}, evenly spaced with wide empty gaps so no two touch.${guideInstruction ? ` ${guideInstruction}` : ''} From left to right:`,
-    ...order.map((way, i) => `${i + 1}. ${SEEN[way]}.${gear.length ? ` ${gearPlacement(gear, way)}` : ''}`),
+    ...ways.map((way, i) => `${i + 1}. ${SEEN[way]}.${gear.length ? ` ${gearPlacement(gear, way)}` : ''}`),
     copyInstruction,
     'Paint them in the style described above, even where the reference images are painted in another style.',
     `Background: one flat pure magenta (${STYLE.keyColor.hex}) behind all four, with no floor, shadow, labels or numbers. No magenta in the character.`,
@@ -178,65 +215,46 @@ export interface WaysFromSheetOptions {
   normalize?: boolean;
   padding?: number;
   bodyHeight?: number;
+  /** Sheet layout (`'1x4'` row, `'2x2'` square grid, or `'auto'` when omitted based on `width / height < 1.35`). */
+  layout?: SheetLayout | 'auto';
 }
 
-/** The four figures of a painted ways sheet, cut out, by the way each faces (defaults to TURNTABLE_WAYS: Col 0 front-left, Col 1 front-right, Col 2 back-right, Col 3 back-left). */
+/** The four figures of a painted ways sheet, cut out, by the way each faces (`TURNTABLE_WAYS` for `1x4`, `GRID_2X2_WAYS` for `2x2`). */
 export async function waysFromSheet(
   painted: Buffer,
   order: readonly IsoWay[] = TURNTABLE_WAYS,
   options: WaysFromSheetOptions = {},
 ): Promise<Record<IsoWay, Buffer>> {
-  const { png, key } = await removeKeyBackground(await sharp(painted).png().toBuffer(), undefined, { holes: true });
+  const pngInput = await sharp(painted).png().toBuffer();
+  const meta = await sharp(pngInput).metadata();
+  const isAuto2x2 = (options.layout === undefined || options.layout === 'auto')
+    && order.length === 4
+    && (meta.width ?? 0) > 0
+    && (meta.height ?? 0) > 0
+    && (meta.width! / meta.height!) < 1.35;
+  const resolvedLayout: SheetLayout = options.layout === '2x2' || options.layout === '1x4'
+    ? options.layout
+    : (isAuto2x2 ? '2x2' : '1x4');
+  const effectiveOrder = resolvedLayout === '2x2' && order === TURNTABLE_WAYS ? GRID_2X2_WAYS : order;
+
+  const { png, key } = await removeKeyBackground(pngInput, undefined, { holes: true });
   const clean = await removeKeySpill(png, undefined, key);
-  const count = await countFigures(clean, { dropEdgeBits: true });
-  if (count !== order.length) throw new Error(`The sheet shows ${count} figures instead of ${order.length}.`);
-  const figures = (await cutFigures(clean, { count: order.length, dropEdgeBits: true })).sort((a, b) => a.box.left - b.box.left);
 
-  if (options.normalize) {
-    const pad = options.padding ?? 24;
-    const heights = figures.map((f) => f.box.bottom - f.box.top + 1);
-    const targetH = options.bodyHeight ?? Math.round(heights.reduce((a, b) => a + b, 0) / heights.length);
-
-    const scaled = await Promise.all(
-      figures.map(async (f) => {
-        const rawW = f.box.right - f.box.left + 1;
-        const rawH = f.box.bottom - f.box.top + 1;
-        const scale = targetH / rawH;
-        const newW = Math.max(1, Math.round(rawW * scale));
-        const newH = targetH;
-        const resized = await sharp(f.png).resize(newW, newH).png().toBuffer();
-        return { png: resized, w: newW, h: newH };
-      }),
-    );
-
-    const canvasW = Math.max(...scaled.map((s) => s.w)) + 2 * pad;
-    const canvasH = targetH + 2 * pad;
-
-    const normalized = await Promise.all(
-      scaled.map(async (s) => {
-        const left = Math.round((canvasW - s.w) / 2);
-        const top = pad;
-        return sharp({
-          create: {
-            width: canvasW,
-            height: canvasH,
-            channels: 4,
-            background: { r: 0, g: 0, b: 0, alpha: 0 },
-          },
-        })
-          .composite([{ input: s.png, left, top }])
-          .png()
-          .toBuffer();
-      }),
-    );
-
-    return Object.fromEntries(order.map((way, i) => [way, normalized[i]!])) as Record<IsoWay, Buffer>;
+  let figurePngs: Buffer[];
+  if (resolvedLayout === '2x2') {
+    figurePngs = await cut2x2Figures(clean);
+  } else {
+    const count = await countFigures(clean, { dropEdgeBits: true });
+    if (count !== effectiveOrder.length) throw new Error(`The sheet shows ${count} figures instead of ${effectiveOrder.length}.`);
+    const figures = (await cutFigures(clean, { count: effectiveOrder.length, dropEdgeBits: true })).sort((a, b) => a.box.left - b.box.left);
+    figurePngs = figures.map((f) => f.png);
   }
 
-  return Object.fromEntries(order.map((way, i) => [way, figures[i]!.png])) as Record<IsoWay, Buffer>;
+  const out = options.normalize ? await normalizeSheetFigures(figurePngs, options) : figurePngs;
+  return Object.fromEntries(effectiveOrder.map((way, i) => [way, out[i]!])) as Record<IsoWay, Buffer>;
 }
 
-export { TURNTABLE_WAYS };
+export { GRID_2X2_WAYS, TURNTABLE_WAYS, type SheetLayout };
 
 /** The prompt that makes a standing picture walk in place and come back to the same pose. */
 export function walkVideoPrompt(gear: Carried[], direction: IsoWay, body = 'two-legged'): string {

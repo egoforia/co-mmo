@@ -1,4 +1,4 @@
-import { DEFAULT_COMBAT_RULES, type CombatRules,
+import { PLAIN_COMBAT_RULES, type CombatRules,
   ABILITIES,
   coreSkillsAt,
   keyWords,
@@ -201,7 +201,7 @@ export class RegionState {
   /** Someone in a land around this one may see over its edges (region/resting.ts); the world says so each tick. */
   seenFromAcross = true;
   /** The Owner's combat rules (God's View, Combat page), as the world last sent them. */
-  combatRules: CombatRules = DEFAULT_COMBAT_RULES;
+  combatRules: CombatRules = PLAIN_COMBAT_RULES;
 
   constructor(
     readonly map: RegionMap,

@@ -1,5 +1,5 @@
 import {
-  DEFAULT_COMBAT_RULES,
+  PLAIN_COMBAT_RULES,
   type CombatRules,
   CREATOR_LEVEL_FAVOR,
   CREATOR_REPEAT_MS,
@@ -114,7 +114,7 @@ export class World {
   /** How regions thin their snapshots out (region/far.ts), from the game's network choices; as before when unset. */
   tuning: SnapshotTuning = STEADY;
   /** The Owner's combat rules (God's View, Combat page), for every region here and on region servers. */
-  private combat: CombatRules = DEFAULT_COMBAT_RULES;
+  private combat: CombatRules = PLAIN_COMBAT_RULES;
   /** Players per cell before a region splits; a tuning value. */
   cellPlayers = CELL_PLAYERS;
   /** Regions being split or joined up right now. */
@@ -849,10 +849,11 @@ export class World {
       for (const unit of region.cells ?? [region]) {
         // Regions on region servers send theirs themselves.
         if (!(unit instanceof Region)) continue;
-        unit.seenFromAcross = wanted.has(region.def.id);
-        if (unit.seenFromAcross) this.border(unit.key, unit.border());
+        const seen = wanted.has(region.def.id);
+        unit.seenFromAcross = seen;
+        if (seen) this.border(unit.key, unit.border());
         else if (this.bordered.delete(unit.key)) this.border(unit.key, { players: [], creatures: [], bodies: [], npcs: [] });
-        if (unit.seenFromAcross) this.bordered.add(unit.key);
+        if (seen) this.bordered.add(unit.key);
       }
     }
   }

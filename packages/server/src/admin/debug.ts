@@ -94,7 +94,12 @@ export async function adminDebug(call: AdminCall): Promise<boolean> {
   if (route === 'combat' && method === 'PUT') {
     if (ownerOnly()) return true;
     const body = await ctx.readJson(req);
-    const rules = combatRules({ ...ctx.world.combatRules, ...(body?.bodiesBlockShots === undefined ? {} : { bodiesBlockShots: body.bodiesBlockShots === true }) });
+    const rules = combatRules({
+      ...ctx.world.combatRules,
+      ...(body?.bodiesBlockShots === undefined ? {} : { bodiesBlockShots: body.bodiesBlockShots === true }),
+      ...(typeof body?.monsterStrength === 'number' ? { monsterStrength: body.monsterStrength } : {}),
+      ...(typeof body?.chaseLength === 'number' ? { chaseLength: body.chaseLength } : {}),
+    });
     store.updateSettings({ ...store.settings, combat: rules });
     ctx.world.combatRules = rules;
     return json(res, 200, { ok: true, rules }), true;

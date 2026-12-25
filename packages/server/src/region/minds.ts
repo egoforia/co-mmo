@@ -1,8 +1,8 @@
 import { EVASIVE_DODGE, ITEMS, TALK_RANGE, absorb, isSafe, afterArmor, armor, ward, blocking, canAct, dodgeChance, heldItem, offHandItem, paceOf, spotMiddle, statusOf, type TileSpot, type Weather } from '@co-mmo/shared';
-import { CREATURE_REACH, damageOf, forget, rest, think, tilesTo, type Creature, type Habitat, type Prey } from '../creature-brain.ts';
+import { CREATURE_REACH, damageOf, forget, think, tilesTo, type Creature, type Habitat, type Prey } from '../creature-brain.ts';
 import { live, type Townsperson } from '../townsfolk.ts';
 import { useMonsterSkill, type SkillWorld } from './monster-skills.ts';
-import { rests, type Watchers } from './resting.ts';
+import { rest, rests, type Watchers } from './resting.ts';
 import type { Cell } from './types.ts';
 import type { Combat } from './combat.ts';
 import type { CombatLogger } from './combat-logger.ts';
@@ -71,7 +71,7 @@ export class Minds {
       players.push({ id: p.info.id, x: p.x, y: p.y, floor: p.floor, alive: p.character.hp > 0 && !this.paths.hidden(p, now) && !isSafe(this.s.map, p.x, p.y), lit });
     }
     return {
-      map: this.s.map, now, tick: this.s.tickCount, random: this.s.random, phase, weather, players, creatures: this.s.creatures, bodies: this.crowd?.bodies,
+      map: this.s.map, now, tick: this.s.tickCount, random: this.s.random, phase, weather, players, creatures: this.s.creatures, bodies: this.crowd?.bodies, chase: this.s.combatRules.chaseLength,
       hurt: (c, id) => {
         const p = this.s.players.get(id);
         if (p) this.hurt(p, c, now);

@@ -1,4 +1,4 @@
-import { VIEW_RADIUS, type RegionMap } from '@co-mmo/shared';
+import { TICK_RATE, VIEW_RADIUS, regenOf, type RegionMap } from '@co-mmo/shared';
 import type { Creature } from '../creature-brain.ts';
 import type { Cell } from './types.ts';
 
@@ -39,4 +39,9 @@ export function rests(c: Creature, w: Watchers): boolean {
 export function someoneNear(c: Pick<Creature, 'x' | 'y'>, spots: Iterable<{ x: number; y: number }>): boolean {
   for (const p of spots) if (Math.abs(p.x - c.x) <= WAKE_RADIUS && Math.abs(p.y - c.y) <= WAKE_RADIUS) return true;
   return false;
+}
+
+/** Each monster heals at its own rate, always: in a fight or out of it (combat decisions, step 6), resting too. */
+export function rest(c: Creature): void {
+  if (c.hp < c.def.hp) c.hp = Math.min(c.def.hp, c.hp + regenOf(c.def) / TICK_RATE);
 }

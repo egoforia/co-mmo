@@ -48,6 +48,9 @@ interface Patch {
 /** How to choose among a texture's painted places: bare ones by calm, a room's walls by what is common, the rest by the kit's lines too. */
 const KIND: Record<string, 'calm' | 'picture'> = { plaster: 'calm', timber: 'calm', inside: 'picture' };
 
+/** A place showing this share of its texture is finished in its own paint: others may be painted in another shade. */
+const ENOUGH = 0.7;
+
 /** Every painted place of every texture, and how bright each wall was painted all told. */
 interface Read {
   patches: Map<string, Map<string, Patch>>;
@@ -89,6 +92,11 @@ export function paintedTextures(look: PaintedLook): Record<string, Texture> {
   return out;
 }
 
+/** How much a pixel leans to magenta, the ground pictures are painted on. */
+const magenta = (px: Uint8Array, at: number) => Math.min(px[at]!, px[at + 2]!) - px[at + 1]!;
+/** The tops of beams along a house's outline are thin, and some kept a fringe of that ground: more of it than the kit's own colour has is not their paint. */
+const FRINGE = 12;
+
 /** Puts every painted pixel of one view on its texture. */
 function readView(r: ReturnType<typeof render>, faces: Face[], paint: Uint8Array, before: Uint8Array, frame: buildingPieces.PieceFrame, where: string, { patches, light }: Read): void {
   const { w: W, h: H } = r.cv;
@@ -100,6 +108,7 @@ function readView(r: ReturnType<typeof render>, faces: Face[], paint: Uint8Array
     const at = (y * frame.width + x) * 4;
     if (paint[at + 3]! < 250 || (paint[at] === before[at] && paint[at + 1] === before[at + 1] && paint[at + 2] === before[at + 2])) continue;
     const f = faces[id]!;
+    if (f.tex === 'timber' && f.n[2] > 0.5 && magenta(paint, at) - magenta(before, at) > FRINGE) continue;
     const p: buildingKit.Vec3 = [r.pos[i * 3]!, r.pos[i * 3 + 1]!, r.pos[i * 3 + 2]!];
     const [s, t] = [dot(p, f.es), dot(p, f.et)];
     const m = f.mapping;
@@ -131,9 +140,9 @@ function readView(r: ReturnType<typeof render>, faces: Face[], paint: Uint8Array
 /**
  * Of many painted places of one texture, the one nearest their common
  * colours; a `lined` texture also the kit's own lines, and a `calm` one, which
- * repeats all over, the plainest. What it does not show is filled from the
- * others, and what none show from the paint where the kit's own texture has
- * the same colour.
+ * repeats all over, the plainest. When it shows little of the texture
+ * the others fill in; what is still missing (a wall's foot, hidden by the
+ * footing) takes its own paint from where the kit's texture has the same colour.
  */
 function typical(places: Patch[], kitTexture: Texture, kind: 'calm' | 'lined' | 'picture'): Texture | undefined {
   const [calm, lined] = [kind === 'calm', kind === 'lined'];
@@ -170,7 +179,7 @@ function typical(places: Patch[], kitTexture: Texture, kind: 'calm' | 'lined' | 
   for (let k = 0; k < n; k++) if (best.hits[k]) put(k, (c) => colour(best, k, c));
   // Hairline gaps close from the paint beside them before other paintings are asked.
   spread(rgb, known, w, h, 2);
-  for (let k = 0; k < n; k++) if (!known[k] && weight[k]) put(k, (c) => mean[k * 3 + c]!);
+  if (known.filter(Boolean).length < n * ENOUGH) for (let k = 0; k < n; k++) if (!known[k] && weight[k]) put(k, (c) => mean[k * 3 + c]!);
   likeKit(rgb, known, w, h, kitTexture);
   return { w, h, rgb };
 }

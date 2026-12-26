@@ -10,6 +10,8 @@ export * from './floors/ramps.ts';
 export * from './floors/sight.ts';
 export * from './tile-buildings/plan.ts';
 export * from './tile-buildings/standing.ts';
+export * from './tile-buildings/pieces.ts';
+export * from './tile-buildings/layout.ts';
 export * from './wall-looks.ts';
 export * from './hit-boxes.ts';
 export * from './tiles.ts';

@@ -16,3 +16,4 @@ export * from './shape-checker.ts';
 export * from './samples.ts';
 export * from './looks.ts';
 export * from './houses.ts';
+export * from './tile-kit/index.ts';

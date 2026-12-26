@@ -19,17 +19,15 @@ const { RIGHT, UP, VIEW, dot } = buildingKit;
  * into the same piece.
  */
 export class PieceCanvas extends KitCanvas {
-  constructor(faces: Face[], u: number, ss: number) {
-    super(faces, u, ss);
+  constructor(faces: Face[], u: number, ss: number, pad?: number) {
+    super(faces, u, ss, pad);
     const [x, y] = this.origin;
     (this as unknown as { origin: [number, number] }).origin = [Math.round(x / ss) * ss, Math.round(y / ss) * ss];
   }
 }
 
-/** One cell of a view, cut out at the final size: its maps (straight RGBA), where it stands in the frame, and what it is made of. */
-export interface CutPiece {
-  /** Same for two cells that show the same surfaces the same way: they are one piece. */
-  sig: string;
+/** A picture cut out at the final size: its maps (straight RGBA) and where it stands in the frame. */
+export interface PieceMaps {
   x: number;
   y: number;
   w: number;
@@ -37,6 +35,12 @@ export interface CutPiece {
   colour: Uint8Array;
   normal: Uint8Array;
   glow: Uint8Array;
+}
+
+/** One cell of a view, cut out, and what it is made of. */
+export interface CutPiece extends PieceMaps {
+  /** Same for two cells that show the same surfaces the same way: they are one piece. */
+  sig: string;
 }
 
 /** A small number for each texture name, the same for every house cut in this run, so signatures compare. */
@@ -55,7 +59,7 @@ export function cutView(r: Render, storeyH: number): CutPiece[] {
     if (!list) cells.set(cell, (list = []));
     list.push(i);
   }
-  const glass = new Set(r.faces.flatMap((f, i) => (f.tex === 'window' ? [i] : [])));
+  const glass = glassOf(r);
   const pieces: CutPiece[] = [];
   for (const [cell, list] of cells) {
     const [a, b, layer] = cell.split(',').map(Number) as [number, number, number];
@@ -64,6 +68,16 @@ export function cutView(r: Render, storeyH: number): CutPiece[] {
   }
   return pieces;
 }
+
+/** Everything drawn, cut out as one piece. */
+export function cutPiece(r: Render): PieceMaps {
+  const list: number[] = [];
+  for (let i = 0; i < r.fid.length; i++) if (r.fid[i]! >= 0) list.push(i);
+  return cutCell(r, list, [0, 0], { W: r.cv.w, ss: r.cv.ss, glass: glassOf(r) });
+}
+
+/** The faces that are window glass, which shines by itself at night. */
+const glassOf = (r: Render) => new Set(r.faces.flatMap((f, i) => (f.tex === 'window' ? [i] : [])));
 
 interface CellContext {
   W: number;

@@ -1,0 +1,89 @@
+import type { WallSide } from '../edge-walls.ts';
+
+// The names of the pieces a tile building is drawn from. Each look has one
+// fixed set of them, painted once; any outline is the same pieces laid side
+// by side (layout.ts). A piece is one tile long at most and is pinned to the
+// grid by a corner of a tile, so a new shape never needs new art. The baker
+// (server) makes a picture for every name here.
+
+/**
+ * What one tile of wall shows. A plain stretch is dressed in pairs of tiles
+ * between two posts, each half of one panel; an odd tile, a window and each
+ * half of a doorway stand between posts of their own.
+ */
+export type WallFill = 'panel-start' | 'panel-end' | 'plain' | 'window' | 'door-start' | 'door-end';
+
+/** How a wall tile ends, west to east or north to south: at a post, at a corner (which is a piece of its own), or in the middle of a pair. */
+export type WallEnd = 'post' | 'corner' | 'middle';
+
+/**
+ * Round a corner of the grid, which of the four tiles are covered: 1 north-west,
+ * 2 north-east, 4 south-west, 8 south-east. One tile makes an outer corner,
+ * three an inner one.
+ */
+export const CORNER_MASKS = [1, 2, 4, 8, 7, 11, 13, 14] as const;
+
+/** The walls the camera sees from outside, and the ones it sees from inside a room. */
+export const NEAR_SIDES = ['south', 'east'] as const satisfies readonly WallSide[];
+export const FAR_SIDES = ['north', 'west'] as const satisfies readonly WallSide[];
+
+/** Every way a tile of wall can be filled and end. */
+export function wallTiles(): { fill: WallFill; start: WallEnd; end: WallEnd }[] {
+  const ends = ['post', 'corner'] as const;
+  return [
+    ...ends.flatMap((e) => [
+      { fill: 'panel-start' as const, start: e, end: 'middle' as const },
+      { fill: 'panel-end' as const, start: 'middle' as const, end: e },
+      { fill: 'door-start' as const, start: e, end: 'middle' as const },
+      { fill: 'door-end' as const, start: 'middle' as const, end: e },
+    ]),
+    ...(['plain', 'window'] as const).flatMap((fill) => ends.flatMap((start) => ends.map((end) => ({ fill, start, end })))),
+  ];
+}
+
+/** Parts of a wall, one tile long: the wall itself, its stone footing, the low wall a cutaway leaves, and the beam under a storey that hangs over. */
+export type WallPart = 'wall' | 'foot' | 'stub' | 'under';
+
+/** The name of a wall piece. */
+export const wallPiece = (part: WallPart, side: WallSide, fill: WallFill, start: WallEnd, end: WallEnd): string => `${part}/${side}/${fill}/${start}/${end}`;
+
+/** Parts of a corner: as seen from outside, in a cutaway, its footing, the beam under it, and the parapet's corner. */
+export type CornerPart = 'corner' | 'corner-cut' | 'corner-foot' | 'corner-under' | 'corner-parapet';
+
+/** The name of a corner piece. */
+export const cornerPiece = (part: CornerPart, mask: number): string => `${part}/${mask}`;
+
+/** Whether a corner has this part to show: rooms and roofs show every corner, the outside only some. */
+export const cornerShows = (part: CornerPart, mask: number): boolean => part === 'corner-cut' || part === 'corner-parapet' || (mask !== 8 && mask !== 14);
+
+/** Floors and flat roofs repeat over two tiles each way: the name of the one for a tile. */
+export const flatPiece = (part: 'floor' | 'roof', x: number, y: number): string => `${part}/${x & 1}${y & 1}`;
+
+/** A tile of parapet: its side, whether each end meets a corner piece, and which half of the pattern it shows. */
+export const parapetPiece = (side: WallSide, start: boolean, end: boolean, phase: number): string => `parapet/${side}/${start ? 'corner' : 'on'}/${end ? 'corner' : 'on'}/${phase & 1}`;
+
+/** The pillar that lifts a storey. */
+export const PILLAR_PIECE = 'pillar';
+
+/** The fills as a footing, a cut wall and an underbeam show them: a window is plain wall there, and a beam knows no doorway. */
+export function fillUnder(part: WallPart, fill: WallFill): WallFill {
+  if (part === 'wall') return fill;
+  if (fill === 'window') return 'plain';
+  if (part !== 'under') return fill;
+  return fill === 'door-start' ? 'panel-start' : fill === 'door-end' ? 'panel-end' : fill;
+}
+
+/** Every piece one look is made of. */
+export function tilePieceNames(): string[] {
+  const names = new Set<string>();
+  const tiles = wallTiles();
+  for (const side of NEAR_SIDES) {
+    for (const part of ['wall', 'foot', 'stub', 'under'] as const) for (const t of tiles) names.add(wallPiece(part, side, fillUnder(part, t.fill), t.start, t.end));
+  }
+  for (const side of FAR_SIDES) for (const t of tiles) names.add(wallPiece('wall', side, t.fill, t.start, t.end));
+  for (const part of ['corner', 'corner-cut', 'corner-foot', 'corner-under', 'corner-parapet'] as const) for (const mask of CORNER_MASKS) if (cornerShows(part, mask)) names.add(cornerPiece(part, mask));
+  for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) for (const part of ['floor', 'roof'] as const) names.add(flatPiece(part, x, y));
+  for (const side of [...NEAR_SIDES, ...FAR_SIDES]) for (const a of [true, false]) for (const b of [true, false]) for (const phase of [0, 1]) names.add(parapetPiece(side, a, b, phase));
+  names.add(PILLAR_PIECE);
+  return [...names];
+}

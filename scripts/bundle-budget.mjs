@@ -53,11 +53,11 @@ export function compare(sizes, budget) {
 
 /**
  * Words only the building kit's 3D shape checks carry
- * (packages/shared/src/building-kit/building.ts). The game stands houses from
+ * (packages/shared/src/building-kit/building.ts, tile-kit/shapes.ts). The game stands houses from
  * flat 2D pieces; the 3D kit is for making art, on the server, and the Owner
  * asked that the game never download it.
  */
-export const KIT_3D_MARKERS = ['post meets footing', 'stairs meet floor'];
+export const KIT_3D_MARKERS = ['post meets footing', 'stairs meet floor', 'There is no building piece called'];
 
 /** Built scripts that carry the 3D building kit, in plain words. */
 export function kit3dProblems(dir = DIST) {

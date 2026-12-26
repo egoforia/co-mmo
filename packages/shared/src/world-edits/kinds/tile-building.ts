@@ -1,6 +1,6 @@
 import { BUILDING_STYLES } from '../../buildings.ts';
 import { layTileBuilding, takeTileBuilding } from '../../tile-buildings/lay.ts';
-import { TILE_BUILDING_LIMITS, boundsOf, coverOf, everyOtherWindow, firstDoor, footprintOf, planProblems, shiftPlans, type PlanTile, type StoreyPlan } from '../../tile-buildings/plan.ts';
+import { TILE_BUILDING_LIMITS, boundsOf, coverOf, spacedWindows, firstDoor, footprintOf, planProblems, shiftPlans, type PlanTile, type StoreyPlan } from '../../tile-buildings/plan.ts';
 import type { TileBuilding } from '../../tile-buildings/standing.ts';
 import { Tile, blockedTiles, pieceBox, tileAt, type Landmark, type RegionMap } from '../../world/map.ts';
 import type { EditKind, FieldValue } from '../kind.ts';
@@ -26,7 +26,7 @@ export function plansFrom(tiles: PlanTile[], v: Record<string, FieldValue>): Sto
   const door = tiles.length ? firstDoor(tiles) : undefined;
   return Array.from({ length: Math.max(1, Number(v.storeys) || 1) }, (_, i) => {
     const doors = i || !door ? [] : [door];
-    const windows = v.windows === false ? [] : everyOtherWindow(tiles, doors);
+    const windows = v.windows === false ? [] : spacedWindows(tiles, doors);
     return { tiles: tiles.map(([x, y]): PlanTile => [x, y]), ...(doors.length ? { doors } : {}), ...(windows.length ? { windows } : {}) };
   });
 }

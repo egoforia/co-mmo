@@ -3,6 +3,7 @@ import { floorChecks, setOn, tryFlight, type Storey } from '../floors.ts';
 import { takeAwayRamp } from '../floors/ramps.ts';
 import { Tile, isBlocking, pieceBox, set, tileAt, type RegionMap } from '../world/map.ts';
 import { ACROSS, boundsOf, coverOf, doorEnd, footprintOf, outsideEdges, type PlanTile, type StoreyPlan } from './plan.ts';
+import { towerTiles, towersOn } from './crowns.ts';
 import type { TileBuilding } from './standing.ts';
 
 // Standing a tile building on a land. Its floors are plain floor tiles, its
@@ -75,6 +76,9 @@ export function layTileBuilding(map: RegionMap, b: TileBuilding, furniture: { x:
   (map.tileBuildings ??= []).push(b);
   b.storeys.forEach((plan, floor) => {
     for (const [x, y] of plan.pillars ?? []) setOn(map, floor, x, y, Tile.Blocked);
+    // A tower is solid: on the ground all of it, upstairs what of it is in a room.
+    const covers = coverOf(plan.tiles);
+    for (const [x, y] of towersOn(b.storeys, floor)) if (!floor || covers(x, y)) setOn(map, floor, x, y, Tile.Blocked);
   });
   for (const t of furniture) setOn(map, t.floor, t.x, t.y, Tile.Blocked);
   for (let from = 0; from + 1 < b.storeys.length; from++) if (!joinStoreys(map, b, from, known)) return false;
@@ -93,7 +97,7 @@ export function takeTileBuilding(map: RegionMap, b: TileBuilding, keep?: (tiles:
   // Its stairs first, while the floors they stand on are still there to be given back.
   for (const w of map.stairways.filter((w) => covers[w.upper]?.(w.x, w.y))) takeAwayRamp(map, w);
   map.storeys = map.storeys.filter((s) => s.building !== b.id);
-  for (const [x, y] of [...b.storeys[0]!.tiles, ...(b.storeys[0]!.pillars ?? [])]) set(map, x, y, Tile.Ground);
+  for (const [x, y] of [...b.storeys[0]!.tiles, ...(b.storeys[0]!.pillars ?? []), ...(b.storeys[0]!.towers ?? []).flatMap(towerTiles)]) set(map, x, y, Tile.Ground);
   map.landmarks = map.landmarks.filter((l) => {
     const floor = l.floor ?? 0;
     const box = pieceBox(l);

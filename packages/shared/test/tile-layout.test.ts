@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildingKit, cornersOf, dressRun, firstDoor, layStorey, planProblems, spacedWindows, tilePieceNames, type PlanTile, type StoreyPlan } from '../src/index.ts';
+import { buildingKit, cornersOf, dressRun, firstDoor, layStorey, planProblems, spacedWindows, TILE_PIECE_STOREY, tilePieceNames, type PlanTile, type StoreyPlan } from '../src/index.ts';
 
 // Tile buildings as pictures: any outline is laid from one fixed set of
 // pieces, so a new shape never needs new art.
@@ -57,10 +57,25 @@ describe('laying a tile building from pieces', () => {
     expect(beams.map((p) => p.piece.split('/')[1]).sort((a, b) => a!.localeCompare(b!))).toEqual(['east', 'south', 'south', 'south', 'south']);
   });
 
-  it('has a shape for every piece, no wider than its tile and a lap', () => {
+  it('sorts a tower by its middle and leaves out what would show inside it', () => {
+    const tiles = rect(0, 0, 6, 6);
+    const storeys: StoreyPlan[] = [{ tiles, doors: [[2, 5, 'south']], towers: [{ at: [6, 6], size: 2, tall: 3, top: 'cone' }, { at: [0, 0], size: 2, tall: 2, top: 'flat' }] }];
+    const outside = layStorey(storeys, 0, 'outside');
+    const near = outside.filter((p) => p.piece.startsWith('tower') && p.x === 6);
+    // The top storey lays all of a tower that rises over it.
+    expect(near.map((p) => [p.piece, p.near, p.lift])).toEqual([
+      ['tower/round/2', 12, undefined], ['tower-foot/round/2', 12, undefined], ['tower/round/2', 12, TILE_PIECE_STOREY], ['tower/round/2', 12, 2 * TILE_PIECE_STOREY], ['tower-top/round/2/cone', 12, 2 * TILE_PIECE_STOREY],
+    ]);
+    expect(outside.filter((p) => /^(wall|foot|corner|parapet)/.test(p.piece) && ((p.x === 5 && p.y === 6) || (p.x === 6 && p.y >= 5)))).toEqual([]);
+    // Opened up, the one on the near walls is cut low and the one in the far corner stands.
+    expect(layStorey(storeys, 0, 'cutaway').filter((p) => /^tower(-cut)?\//.test(p.piece)).map((p) => p.piece)).toEqual(['tower/round/2', 'tower-cut/round/2']);
+  });
+
+  it('has a shape for every piece, no wider than its tile and a lap but for towers and domes', () => {
     for (const name of names) {
       const { faces } = buildingKit.tilePieceShape(name);
       expect(faces.length, name).toBeGreaterThan(0);
+      if (/^(tower|dome)/.test(name)) continue;
       for (const c of [0, 1] as const) {
         const v = faces.flatMap((f) => f.pts.map((p) => p[c]));
         expect(Math.max(...v) - Math.min(...v), name).toBeLessThan(0.65);

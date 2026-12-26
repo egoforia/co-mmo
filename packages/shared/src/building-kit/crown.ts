@@ -81,7 +81,7 @@ function slab(outline: Vec2[], z0: number, z1: number): Solid {
 }
 
 /** A flat face through these points, facing away from `inside`. */
-function facet(pts: Vec3[], inside: Vec3, paint: Paint, part: string): Face {
+export function facet(pts: Vec3[], inside: Vec3, paint: Paint, part: string): Face {
   let n = cross(sub(pts[1]!, pts[0]!), sub(pts[2]!, pts[0]!));
   const mid = scale(pts.reduce((s, p) => add(s, p), [0, 0, 0] as Vec3), 1 / pts.length);
   if (dot(n, sub(mid, inside)) < 0) {
@@ -92,7 +92,7 @@ function facet(pts: Vec3[], inside: Vec3, paint: Paint, part: string): Face {
 }
 
 /** A polygon in plan scaled about its centre. */
-function shrink(outline: Vec2[], c: Vec2, k: number): Vec2[] {
+export function shrink(outline: Vec2[], c: Vec2, k: number): Vec2[] {
   return outline.map((q) => [c[0] + (q[0] - c[0]) * k, c[1] + (q[1] - c[1]) * k]);
 }
 
@@ -100,7 +100,7 @@ function shrink(outline: Vec2[], c: Vec2, k: number): Vec2[] {
  * A pointed roof over a plan outline: one flat facet from each edge to the
  * apex, with stacked slabs inside it for the shape checks.
  */
-function spire(outline: Vec2[], c: Vec2, z0: number, h: number, paint: Paint, part: string): { faces: Face[]; solids: Solid[] } {
+export function spire(outline: Vec2[], c: Vec2, z0: number, h: number, paint: Paint, part: string): { faces: Face[]; solids: Solid[] } {
   const apex: Vec3 = [c[0], c[1], z0 + h];
   const inside: Vec3 = [c[0], c[1], z0];
   const faces = outline.map((p, i) => {

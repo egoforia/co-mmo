@@ -1,4 +1,5 @@
 import { edgeOf, type WallSide } from '../edge-walls.ts';
+import { crownsKnown, domeProblem, towerProblem, towerTiles, towersOn, type PlanDome, type PlanTower } from './crowns.ts';
 
 // A building drawn tile by tile, as plain data: which tiles each storey
 // covers, and which of its outside edges hold a doorway or a window. This
@@ -26,6 +27,10 @@ export interface StoreyPlan {
   roof?: 'hip';
   /** Tiles of this storey's roof a chimney stands on. */
   chimneys?: PlanTile[];
+  /** Domes on this storey's flat roof. */
+  domes?: PlanDome[];
+  /** The building's towers, kept with its ground storey. */
+  towers?: PlanTower[];
 }
 
 /** What fills one outside edge; a doorway's two tiles are its start and its end. */
@@ -57,9 +62,9 @@ export function coverOf(tiles: readonly PlanTile[]): (x: number, y: number) => b
   return (x, y) => set.has(key(x, y));
 }
 
-/** Every tile of the ground a building stands on or over: its storeys' and its pillars'. */
+/** Every tile of the ground a building stands on or over: its storeys', its pillars' and its towers'. */
 export function footprintOf(storeys: readonly StoreyPlan[]): PlanTile[] {
-  const all = new Map(storeys.flatMap((s) => [...s.tiles, ...(s.pillars ?? [])]).map((t) => [key(t[0], t[1]), t]));
+  const all = new Map(storeys.flatMap((s) => [...s.tiles, ...(s.pillars ?? []), ...(s.towers ?? []).flatMap(towerTiles)]).map((t) => [key(t[0], t[1]), t]));
   return [...all.values()];
 }
 
@@ -181,12 +186,12 @@ function openingProblem(plan: StoreyPlan, i: number, name: string): string | und
   return undefined;
 }
 
-/** What is wrong with what holds one storey up: the pillars on the storey below it, and how far it hangs over. */
+/** What is wrong with what holds one storey up: the pillars and towers beside the storey below it, and how far it hangs over. */
 function supportProblem(storeys: readonly StoreyPlan[], i: number, name: string): string | undefined {
   const [below, plan] = [storeys[i - 1]!, storeys[i]!];
   const pillars = below.pillars ?? [];
   const under = coverOf(below.tiles);
-  const held = coverOf([...below.tiles, ...pillars]);
+  const held = coverOf([...below.tiles, ...pillars, ...towersOn(storeys, i - 1)]);
   const reach = Array.from({ length: OVERHANG_REACH * 2 + 1 }, (_, n) => n - OVERHANG_REACH);
   if (!plan.tiles.every(([x, y]) => reach.some((dx) => reach.some((dy) => held(x + dx, y + dy))))) return `${name} hangs over too far. Put pillars under it, ${OVERHANG_REACH} tiles from any part at most.`;
   return i === 1 || pillars.every(([x, y]) => under(x, y)) ? undefined : `A pillar under ${name.toLowerCase()} stands on nothing. It needs a tile of the storey below.`;
@@ -215,6 +220,7 @@ function pillarProblem(storeys: readonly StoreyPlan[], i: number): string | unde
  */
 export function planProblems(storeys: StoreyPlan[]): string[] {
   if (!Array.isArray(storeys) || !storeys.length || storeys.length > TILE_BUILDING_LIMITS.storeys) return [`A building has 1 to ${TILE_BUILDING_LIMITS.storeys} storeys.`];
+  if (!storeys.every((s) => !s || crownsKnown(s))) return ['It has a tower or a dome the editor did not understand.'];
   const problems: string[] = [];
   for (const [i, plan] of storeys.entries()) {
     const name = storeyName(i);
@@ -232,6 +238,9 @@ export function planProblems(storeys: StoreyPlan[]): string[] {
   }
   if (storeys.at(-1)!.pillars?.length) problems.push('A pillar has nothing above it to hold up.');
   if (problems.length) return problems;
+  // What towers and domes stand on is sound by now.
+  const crowned = [towerProblem(storeys), ...storeys.map((_, i) => domeProblem(storeys, i))].find((p) => p);
+  if (crowned) return [crowned];
   const ground = storeys[0]!;
   // Lifted on pillars, its way in is the stairs that stand under it.
   if (!ground.tiles.length) return [];
@@ -276,5 +285,7 @@ export function shiftPlans(storeys: readonly StoreyPlan[], dx: number, dy: numbe
     ...(s.pillars?.length ? { pillars: s.pillars.map(([x, y]): PlanTile => [x + dx, y + dy]) } : {}),
     ...(s.roof === 'hip' ? { roof: s.roof } : {}),
     ...(s.chimneys?.length ? { chimneys: s.chimneys.map(([x, y]): PlanTile => [x + dx, y + dy]) } : {}),
+    ...(s.domes?.length ? { domes: s.domes.map(([x, y, size]): PlanDome => [x + dx, y + dy, size]) } : {}),
+    ...(s.towers?.length ? { towers: s.towers.map(({ at, size, tall, top, square }): PlanTower => ({ at: [at[0] + dx, at[1] + dy], size, tall, top, ...(square ? { square } : {}) })) } : {}),
   }));
 }

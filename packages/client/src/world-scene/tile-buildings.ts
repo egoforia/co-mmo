@@ -114,7 +114,7 @@ export function tileBuildingObjects(region: Land): Phaser.GameObjects.GameObject
 const TALL = 200;
 
 /** The tall walls among the pictures of an opened storey. */
-const tallWalls = (images: Phaser.GameObjects.Image[]) => images.filter((o) => /^(wall|corner-cut)\//.test(o.frame.name) && o.displayHeight > TALL);
+const tallWalls = (images: Phaser.GameObjects.Image[]) => images.filter((o) => /^(wall|corner-cut|tower)\//.test(o.frame.name) && o.displayHeight > TALL);
 
 /** How solid a thing is drawn when nothing fades it (a foot shadow is see-through to begin with). */
 function fullAlpha(o: Phaser.GameObjects.GameObject): number {

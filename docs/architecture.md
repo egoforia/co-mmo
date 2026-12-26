@@ -423,15 +423,18 @@ stroke is saved as the whole building laid again in place of its `target`.
 They are drawn from one fixed set of **tile pieces** per look, so a new shape
 never needs new art: `tile-buildings/pieces.ts` names every piece (one tile of
 wall, footing, cut wall, floor, roof, parapet or eave, a corner, a pillar, a
-chimney) and
+chimney, a storey of tower, a dome) and
 `layout.ts` (`layStorey`) says which stand where, from outside or as a cutaway.
 Each piece is drawn alone and laid far to near by x + y, running a hair on
 under its nearer neighbour so no seam shows. A sloping
 roof (`StoreyPlan.roof: 'hip'`) needs no more than that: `hips.ts` makes every
 point of it as high as it is far from the nearest wall, so each tile is one of
-47 shapes lifted some steps (`StandingPiece.lift`). Their 3D shapes
+47 shapes lifted some steps (`StandingPiece.lift`). Towers and domes
+(`crowns.ts`, `crown-layout.ts`) are the only pieces wider than a tile: each fills
+a square of tiles, sorts by its middle, and what would show inside it is left
+out; `crown-change.ts` keeps them in step with the building. Their 3D shapes
 (`building-kit/tile-kit/`) and the baker (server `assets/tile-pieces/`) are
-only used while art is made (`npm run bake-tiles` writes `tiles.png` and its
+only used while art is made (`npm run bake-tiles` writes `tiles.webp` and its
 maps beside each look's house pieces). They cost nothing: `painted.ts` reads
 the paint a look's houses already have back onto its textures, so both kinds of
 building match. `tile-piece-bake.test.ts` checks that laid pieces

@@ -9,6 +9,8 @@ import {
   planProblems,
   spacedWindows,
   stampEdit,
+  Tile,
+  tileAt,
   type FieldValue,
   type PlanTile,
   type RegionMap,
@@ -159,6 +161,53 @@ describe('the Building tool', () => {
     expect(site.read([[162, 102]], { part: 'roof' })).toMatch(/covers all of this one/);
     const target = site.map.tileBuildings![0]!.id;
     expect(site.draw([[160, 100]], { storeys: 2, roof: 'flat' }, 0, { target }).map((s) => s.roof)).toEqual([undefined, undefined]);
+  });
+
+  it('stands towers on corners and walls, in step with the building, and takes them away', () => {
+    const site = withRoom();
+    expect(site.read([[162, 102]], { part: 'tower' })).toMatch(/corner or a wall/);
+    // The corner tile's own corner, one storey over the building.
+    const [ground] = site.draw([[165, 105]], { part: 'tower' });
+    expect(ground!.towers).toEqual([{ at: [166, 106], size: 2, tall: 2, top: 'cone' }]);
+    expect(ground!.windows!.filter(([x, y]) => x === 165 && y === 105)).toEqual([]);
+    expect(site.read([[163, 105]], { part: 'tower', wide: 'wide' })).toMatch(/in the way|doorway/);
+    // Solid, inside and out.
+    expect([[165, 105], [166, 106]].map(([x, y]) => tileAt(site.map, x!, y!))).toEqual([Tile.Blocked, Tile.Blocked]);
+    // It rises with the building.
+    const taller = site.draw(rect(160, 100, 6, 6), { part: 'add' }, 1);
+    expect(taller[0]!.towers![0]!.tall).toBe(3);
+    expect(site.draw([[166, 106]], { part: 'tower' })[0]!.towers).toBeUndefined();
+    expect(tileAt(site.map, 166, 106)).toBe(Tile.Ground);
+  });
+
+  it('will not stand a tower in a doorway', () => {
+    const site = withRoom();
+    const [x, y] = site.map.tileBuildings![0]!.storeys[0]!.doors![0]!;
+    expect(site.read([[x, y]], { part: 'tower' })).toMatch(/doorway/);
+  });
+
+  it('stands a dome on a flat roof, which goes when something else takes its place', () => {
+    const site = withRoom();
+    expect(site.read([[160, 100]], { part: 'dome', across: 4 })).toMatch(/4 by 4 tiles/);
+    expect(site.draw([[162, 102]], { part: 'dome', across: 4 })[0]!.domes).toEqual([[161, 101, 4]]);
+    expect(site.read([[162, 102]], { part: 'chimney' })).toMatch(/nothing else there/);
+    // A storey over all of it, and slopes, leave it nowhere to stand.
+    expect(site.draw([[162, 102]], { part: 'roof' })[0]!.domes).toBeUndefined();
+    expect(site.read([[162, 102]], { part: 'dome' })).toMatch(/flat roof/);
+    site.draw([[162, 102]], { part: 'roof' });
+    site.draw([[162, 102]], { part: 'dome', across: 4 });
+    expect(site.draw(rect(160, 100, 6, 6), { part: 'add' }, 1)[0]!.domes).toBeUndefined();
+  });
+
+  it('refuses towers and domes it cannot build', () => {
+    const tiles = rect(0, 0, 6, 6);
+    const plan = (more: Partial<StoreyPlan>) => planProblems([{ tiles, doors: [[2, 5, 'south']], ...more }]);
+    expect(plan({ towers: [{ at: [0, 0], size: 3 as 2, tall: 2, top: 'cone' }] })[0]).toMatch(/did not understand/);
+    expect(plan({ towers: [{ at: [3, 3], size: 2, tall: 2, top: 'cone' }] })[0]).toMatch(/corner or a wall/);
+    expect(plan({ towers: [{ at: [0, 0], size: 2, tall: 1, top: 'cone' }] })[0]).toMatch(/a storey above/);
+    expect(plan({ towers: [{ at: [3, 6], size: 2, tall: 2, top: 'cone' }] })[0]).toMatch(/doorway/);
+    expect(plan({ domes: [[4, 4, 3]] })[0]).toMatch(/flat roof/);
+    expect(plan({ domes: [[1, 1, 4]], towers: [{ at: [0, 0], size: 2, tall: 2, top: 'cone' }] })).toEqual([]);
   });
 
   it('says where to start when a stroke is on no building', () => {

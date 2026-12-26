@@ -3,7 +3,7 @@
 // round a courtyard, and lifted on pillars.
 
 import type { Page } from 'playwright';
-import { spacedWindows, type PlanEdge, type PlanTile, type RegionMap, type StoreyPlan, type WorldEditDraft } from '@co-mmo/shared';
+import { spacedWindows, withTowers, type PlanEdge, type PlanTile, type RegionMap, type StoreyPlan, type WorldEditDraft } from '@co-mmo/shared';
 import type { Shot } from './list.ts';
 
 /** The north-west corner of a stretch of open ground on the testbed. */
@@ -39,16 +39,29 @@ const ring = (style: string) => {
 const sloped = (laid: ReturnType<typeof lay>, chimney: PlanTile) => (map: RegionMap): WorldEditDraft[] => laid(map).map((d) => (d.kind === 'tile-building'
   ? { ...d, storeys: d.storeys.map((s, i): StoreyPlan => ({ ...s, roof: 'hip', ...(i === d.storeys.length - 1 ? { chimneys: [[X + chimney[0], Y + chimney[1]]] } : {}) })) } : d));
 
+/** The U-shaped house with a dome on its back, a wide tower behind it and a slim one on each wing. */
+const crowned = (style: string) => lay(style, () => {
+  const [ground, back] = [
+    { ...storey([...rect(0, 0, 4, 9), ...rect(4, 0, 6, 4), ...rect(10, 0, 4, 9)], [[X + 6, Y + 3, 'south']]), towers: [
+      { at: [X, Y], size: 4, tall: 3, top: 'dome' },
+      { at: [X + 4, Y + 9], size: 2, tall: 2, top: 'flat', square: true },
+      { at: [X + 14, Y + 9], size: 2, tall: 2, top: 'cone' },
+    ] } satisfies StoreyPlan,
+    { ...storey(rect(0, 0, 14, 4)), domes: [[X + 8, Y, 4]] } satisfies StoreyPlan,
+  ];
+  return withTowers([ground, back]);
+});
+
 const at = (x: number, y: number, floor = 0) => () => ({ x: X + x + 0.5, y: Y + y + 0.5, floor });
 /** Draws the camera back and up, so a whole house seen from outside its reach fits the screen. */
-const stepBack = async (page: Page, up = 560) => {
-  await page.evaluate((by) => {
+const stepBack = async (page: Page, up = 560, zoom = 0.45) => {
+  await page.evaluate(([by, to]) => {
     const { game } = window as unknown as { game: { scene: { getScene(key: string): { cameras: { main: { scrollY: number; setZoom(zoom: number): void; stopFollow(): void } } } } } };
     const camera = game.scene.getScene('world').cameras.main;
     camera.stopFollow();
-    camera.setZoom(0.45);
+    camera.setZoom(to);
     camera.scrollY -= by;
-  }, up);
+  }, [up, zoom] as const);
 };
 
 const base = { region: 'arch-testbed', hideUi: true, built: true } as const;
@@ -139,5 +152,22 @@ export const TILE_BUILDING_SHOTS: Shot[] = [
     at: at(8, 2, 1),
     edits: sloped(uHouse('sanctum-inn'), [4, 1]),
     mustSee: ['the upper floor open and nothing of the roofs below in front of it', 'the roofs of the two wings beside it'],
+  },
+  {
+    ...base,
+    name: 'tile-house-towers',
+    about: 'The U-shaped house as a small castle, with three towers and a dome, from outside.',
+    at: at(18, 14),
+    open: (page) => stepBack(page, 1530, 0.32),
+    edits: crowned('woods-castle'),
+    mustSee: ['a wide round tower with a domed top on the far corner, a square one with battlements and a slim one with a pointed roof on the wings', 'each tower rising from a stone foot on the ground, the walls and roofs running into it with no gaps', 'a dome on a drum standing on the back roof'],
+  },
+  {
+    ...base,
+    name: 'tile-house-towers-inside',
+    about: 'The same castle from inside its ground floor.',
+    at: at(5, 2),
+    edits: crowned('woods-castle'),
+    mustSee: ['the wide tower standing whole in the far corner of the room', 'the towers on the near walls cut as low as those walls'],
   },
 ];

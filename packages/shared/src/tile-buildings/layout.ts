@@ -1,7 +1,9 @@
 import type { WallSide } from '../edge-walls.ts';
+import { cornerInside, crownNear, edgeInside, fullTowers, towerTops, towerWalls, towersCut } from './crown-layout.ts';
+import { domeTiles, towersOn, towersThrough } from './crowns.ts';
 import { CHIMNEY_SPOTS, HIP_RISE, HIP_STEPS, hipRoof } from './hips.ts';
 import { FAR_SIDES, NEAR_SIDES, PILLAR_PIECE, chimneyPiece, cornerEavePiece, cornerPiece, cornerShows, eavePiece, fillUnder, flatPiece, hipPiece, parapetPiece, wallPiece, type WallEnd, type WallFill, type WallPart } from './pieces.ts';
-import { ACROSS, coverOf, outsideEdges, wallRuns, type EdgeFill, type PlanTile, type StoreyPlan } from './plan.ts';
+import { ACROSS, coverOf, outsideEdges, wallRuns, type EdgeFill, type PlanEdge, type PlanTile, type StoreyPlan } from './plan.ts';
 
 // Laying a tile building out as pictures: which piece stands on which corner
 // of the grid, and in what order. Everything sorts by how near the camera it
@@ -73,11 +75,12 @@ export function cornersOf(tiles: readonly PlanTile[]): { x: number; y: number; m
 }
 
 /** The walls of storey `i` on some sides, dressed and laid as one part each. */
-function walls(plan: StoreyPlan, sides: readonly WallSide[], parts: readonly WallPart[], only: (part: WallPart, tile: PlanTile, side: WallSide) => boolean): StandingPiece[] {
-  const fills = new Map(outsideEdges(plan).map((e) => [`${e.x},${e.y},${e.side}`, e.fill]));
+function walls(plan: StoreyPlan, sides: readonly WallSide[], parts: readonly WallPart[], only: (part: WallPart, tile: PlanTile, side: WallSide) => boolean, inside: (edge: PlanEdge) => boolean): StandingPiece[] {
+  // The wall beside a tower ends at a post there, as it does at a window.
+  const fills = new Map(outsideEdges(plan).map((e) => [`${e.x},${e.y},${e.side}`, inside([e.x, e.y, e.side]) ? 'window' : e.fill]));
   return wallRuns(plan.tiles).filter((r) => sides.includes(r.side)).flatMap(({ side, tiles }) =>
     dressRun(tiles.map(([x, y]) => fills.get(`${x},${y},${side}`)!)).flatMap((d, n) =>
-      parts.filter((part) => only(part, tiles[n]!, side)).map((part): StandingPiece => ({ piece: wallPiece(part, side, fillUnder(part, d.fill), d.start, d.end), ...edgeAt(tiles[n]!, side) }))));
+      parts.filter((part) => !inside([...tiles[n]!, side]) && only(part, tiles[n]!, side)).map((part): StandingPiece => ({ piece: wallPiece(part, side, fillUnder(part, d.fill), d.start, d.end), ...edgeAt(tiles[n]!, side) }))));
 }
 
 /** Everything a storey's roof runs up to: its own tiles and those of the storey above, whose walls rise from it with no edge there. */
@@ -89,6 +92,7 @@ const hipSteps = (storeys: readonly StoreyPlan[], i: number) => (storeys[i + 1]?
 /** Whether a chimney can stand on a tile of storey `i`'s roof: open to the sky, and level, on one slope or on a straight ridge. */
 export function chimneyFits(storeys: readonly StoreyPlan[], i: number, tile: PlanTile): boolean {
   if (!storeys[i] || !covers(storeys, i)(...tile) || covers(storeys, i + 1)(...tile)) return false;
+  if (coverOf([...towersOn(storeys, i), ...(storeys[i].domes ?? []).flatMap(domeTiles)])(...tile)) return false;
   return storeys[i].roof !== 'hip' || Object.hasOwn(CHIMNEY_SPOTS, hipRoof(coverOf(roofedOver(storeys, i)), hipSteps(storeys, i))(tile).shape);
 }
 
@@ -97,9 +101,10 @@ function roofTiles(storeys: readonly StoreyPlan[], i: number, open: PlanTile[], 
   const { roof, chimneys } = storeys[i]!;
   const at = roof === 'hip' ? hipRoof(coverOf(built), hipSteps(storeys, i)) : () => ({ shape: 'flat', step: 0 });
   const stack = coverOf(chimneys ?? []);
+  const under = crownNear(storeys, i);
   return open.flatMap(([x, y]): StandingPiece[] => {
     const { shape, step } = at([x, y]);
-    const place = { x, y, near: x + y + 1.6, ...(step ? { lift: step * HIP_RISE } : {}) };
+    const place = { x, y, near: under(x, y) ?? x + y + 1.6, ...(step ? { lift: step * HIP_RISE } : {}) };
     const spot = stack(x, y) && CHIMNEY_SPOTS[shape];
     return [{ piece: hipPiece(shape, x, y), ...place }, ...(spot ? [{ piece: chimneyPiece(spot), ...place }] : [])];
   });
@@ -114,10 +119,12 @@ function roofs(storeys: readonly StoreyPlan[], i: number): StandingPiece[] {
   const on = coverOf(built);
   const roofed = coverOf(open);
   const out = roofTiles(storeys, i, open, built);
+  const towers = towersThrough(storeys, i);
+  const [inside, cornerIn] = [edgeInside(towers), cornerInside(towers)];
   const runs = wallRuns(built);
   for (const { side, tiles } of runs) {
     tiles.forEach((t, n) => {
-      if (!roofed(...t)) return;
+      if (!roofed(...t) || inside([...t, side])) return;
       const at = edgeAt(t, side);
       const along = side === 'north' || side === 'south' ? t[0] : t[1];
       out.push({ piece: (hipped ? eavePiece : parapetPiece)(side, n === 0, n === tiles.length - 1, along), ...at, near: at.near + 0.2 });
@@ -126,7 +133,7 @@ function roofs(storeys: readonly StoreyPlan[], i: number): StandingPiece[] {
   for (const { x, y, mask } of cornersOf(built)) {
     const round = [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]] as const;
     // An outer corner belongs to its one tile; an inner one is there when a roof reaches it.
-    if (round.some(([tx, ty]) => on(tx, ty) && roofed(tx, ty))) out.push({ piece: hipped ? cornerEavePiece(mask) : cornerPiece('corner-parapet', mask), x, y, near: x + y + 0.2 });
+    if (!cornerIn(x, y) && round.some(([tx, ty]) => on(tx, ty) && roofed(tx, ty))) out.push({ piece: hipped ? cornerEavePiece(mask) : cornerPiece('corner-parapet', mask), x, y, near: x + y + 0.2 });
   }
   return out;
 }
@@ -143,20 +150,25 @@ export function layStorey(storeys: readonly StoreyPlan[], i: number, view: Store
   // A wall over open air needs a beam of its own; one on a wall, or rising from a roof, does not.
   const hangs = ([x, y]: PlanTile, side: WallSide) => i > 0 && !below(x, y) && !below(x + ACROSS[side][0], y + ACROSS[side][1]);
   const wants = (part: WallPart, tile: PlanTile, side: WallSide) => (part === 'foot' ? i === 0 : part !== 'under' || hangs(tile, side));
-  const corners = cornersOf(plan.tiles);
+  // Outside, a tower hides whatever runs into it. Opened up, one cut low hides only the low walls.
+  const towers = towersThrough(storeys, i);
+  const hides = view === 'outside' ? towers : fullTowers(storeys, i);
+  const [inNear, inFar, cornerIn] = [edgeInside(towers), edgeInside(hides), cornerInside(hides)];
+  const corners = cornersOf(plan.tiles).filter((c) => !cornerIn(c.x, c.y));
   // So does a corner, unless the same one is right under it or roof runs up to it all round.
   const held = ({ x, y, mask }: { x: number; y: number; mask: number }) => mask === maskAt(below, x, y) || (mask | maskAt(below, x, y)) === 15;
   const at = (part: 'corner' | 'corner-cut' | 'corner-foot' | 'corner-under') => corners
     .filter((c) => cornerShows(part, c.mask) && (part === 'corner-foot' ? !i : part !== 'corner-under' || (i > 0 && !held(c))))
     .map(({ x, y, mask }): StandingPiece => ({ piece: cornerPiece(part, mask), x, y, near: x + y }));
   if (view === 'outside') {
-    out.push(...walls(plan, NEAR_SIDES, ['under', 'wall', 'foot'], wants), ...at('corner-under'), ...at('corner'), ...at('corner-foot'), ...roofs(storeys, i));
+    out.push(...walls(plan, NEAR_SIDES, ['under', 'wall', 'foot'], wants, inNear), ...at('corner-under'), ...at('corner'), ...at('corner-foot'), ...towerWalls(storeys, i), ...roofs(storeys, i), ...towerTops(storeys, i));
   } else {
     out.push(
       ...plan.tiles.map(([x, y]): StandingPiece => ({ piece: flatPiece('floor', x, y), x, y, near: x + y + 1, flat: true })),
-      ...walls(plan, FAR_SIDES, ['wall'], () => true),
-      ...walls(plan, NEAR_SIDES, ['under', 'stub', 'foot'], wants),
+      ...walls(plan, FAR_SIDES, ['wall'], () => true, inFar),
+      ...walls(plan, NEAR_SIDES, ['under', 'stub', 'foot'], wants, inNear),
       ...at('corner-under'), ...at('corner-cut'), ...at('corner-foot'),
+      ...towersCut(storeys, i),
     );
   }
   // Farther ones first; what shares a place keeps the order it was laid in.

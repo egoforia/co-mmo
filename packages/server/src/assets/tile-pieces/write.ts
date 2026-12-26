@@ -47,7 +47,7 @@ async function writeSheets(look: string, dir: string, baked: BakedTilePiece[]): 
       for (let row = 0; row < p.h; row++) sheet.set(p[map].subarray(row * p.w * 4, (row + 1) * p.w * 4), ((at[i]!.y + row) * width + at[i]!.x) * 4);
     });
     made.update(sheet);
-    await sharp(Buffer.from(sheet), { raw: { width, height, channels: 4 } }).png({ compressionLevel: 9 }).toFile(join(dir, TILE_PIECE_FILES[map]));
+    await sharp(Buffer.from(sheet), { raw: { width, height, channels: 4 } }).webp({ lossless: true }).toFile(join(dir, TILE_PIECE_FILES[map]));
   }
   const pieces = Object.fromEntries(baked.map((p, i): [string, SheetPiece] => [p.name, [at[i]!.x, at[i]!.y, p.w, p.h, ...p.pin]]));
   const index: TilePieceSheet = { look, made: made.digest('hex').slice(0, 10), sheet: { width, height }, pieces };

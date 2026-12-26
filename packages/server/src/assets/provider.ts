@@ -6,12 +6,16 @@ export interface GeneratedImage {
   outputTokens?: number;
 }
 
+export type ReferenceRole = 'character' | 'guide' | 'other';
+
 export interface ImageRequest {
   prompt: string;
   /** Reference images (anchors, a base pose) the result must match in style. */
   references?: GeneratedImage[];
   /** What each reference is, in order, for God's View; never sent to the service. */
   labels?: string[];
+  /** Role of each reference, in order; never sent to the service. */
+  roles?: ReferenceRole[];
   /** The references show the subject itself (to paint again with a change, or in a new pose), not just the style. */
   edit?: boolean;
   /** Width to height, such as "4:5"; square when left out. */

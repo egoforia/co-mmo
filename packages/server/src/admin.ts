@@ -9,6 +9,7 @@ import { adminArtObjects } from './admin/art-objects.ts';
 import { adminArtPieces } from './admin/art-pieces.ts';
 import { adminArtPiecePaint } from './admin/art-piece-paint.ts';
 import { adminArtMotion } from './admin/art-motion.ts';
+import { adminArtStands } from './admin/art-stands.ts';
 import { adminDebug } from './admin/debug.ts';
 import { adminPeople } from './admin/people.ts';
 import { adminServers } from './admin/servers.ts';
@@ -18,7 +19,7 @@ import type { AdminCall, AdminContext, AdminRoutes } from './admin/types.ts';
 export type { AdminContext } from './admin/types.ts';
 
 /** God's View route groups, each in its own file under `admin/`, asked in turn. */
-const GROUPS: AdminRoutes[] = [adminDebug, adminWishes, adminPeople, adminAi, adminArtWords, adminArtObjects, adminArtPiecePaint, adminArtPieces, adminArtMotion, adminArt, adminServers];
+const GROUPS: AdminRoutes[] = [adminDebug, adminWishes, adminPeople, adminAi, adminArtWords, adminArtObjects, adminArtPiecePaint, adminArtPieces, adminArtMotion, adminArtStands, adminArt, adminServers];
 
 /**
  * God's View API (design doc, God's View). The Owner sees everything;

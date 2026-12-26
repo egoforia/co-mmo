@@ -4879,5 +4879,77 @@
     "height": 187,
     "frames": 12,
     "cycleSeconds": 0.9
+  },
+  "woods-mushroom-stand-front-left": {
+    "file": "art/woods-mushroom-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-mushroom-stand-front-right": {
+    "file": "art/woods-mushroom-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-mushroom-stand-back-left": {
+    "file": "art/woods-mushroom-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-mushroom-stand-back-right": {
+    "file": "art/woods-mushroom-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-crab-knight-stand-front-left": {
+    "file": "art/shore-crab-knight-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-crab-knight-stand-front-right": {
+    "file": "art/shore-crab-knight-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-crab-knight-stand-back-left": {
+    "file": "art/shore-crab-knight-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-crab-knight-stand-back-right": {
+    "file": "art/shore-crab-knight-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-thorn-wolf-stand-front-left": {
+    "file": "art/woods-thorn-wolf-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-thorn-wolf-stand-front-right": {
+    "file": "art/woods-thorn-wolf-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-thorn-wolf-stand-back-left": {
+    "file": "art/woods-thorn-wolf-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-thorn-wolf-stand-back-right": {
+    "file": "art/woods-thorn-wolf-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
   }
 }

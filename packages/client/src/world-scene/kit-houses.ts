@@ -10,6 +10,7 @@ import { buildingKit } from '@co-mmo/shared';
 import { type HouseArt, type HouseSource, type KnownHouse, standHouse } from '../kit-house-view.ts';
 import { PROJECTION } from '../projection.ts';
 import { markScenery } from './park.ts';
+import { dressTileBuildings } from './tile-buildings.ts';
 import { type BuildingView, type DrawnRegion, HOUSE_RETRY_MS, HOUSE_TRIES } from './types.ts';
 
 /** Stands a kit house on a building's floor: its outside from afar, its cutaway close by, with the furniture inside. */
@@ -83,6 +84,7 @@ export async function raiseHouses(
   tries = 0,
 ): Promise<void> {
   const region = drawn.get(id);
+  if (region && !tries) void dressTileBuildings(region, houseArt.tiles, () => drawn.get(id) === region, onPlaced);
   if (!source || !region || PROJECTION.ground.kind !== 'diamond') return;
   if (!region.buildings.some((v) => houseKey(v))) return;
   const houses = await source(id).catch(() => []);

@@ -10,24 +10,24 @@ import {
   Tile,
   SPOTS,
   SPOT_STATES,
-  WINDOW_LIGHT,
   biomeLook,
-  GLOW_LIFT,
-  glowFor,
+  boundsOf,
   nearBuilding,
   rand2,
   spotStateArt,
   stairsEntry,
   stairsLabel,
   storeyAt,
+  tileBuildingAt,
   type ArtManifest,
-  type Light,
   type RegionMap,
 } from '@co-mmo/shared';
 import { standOnTiles } from '../kit-house-view.ts';
-import { fittedAt, followFit, standing } from '../tile-stand.ts';
+import { fittedAt } from '../tile-stand.ts';
 import { moveScenery } from './scenery-motion.ts';
-import { dropLight, makeLight, placeLight } from '../lights.ts';
+import { dropLight } from '../lights.ts';
+import { placeLamps } from './lamps.ts';
+import { tileBuildingViews, tileViewAt, type TileBuildingView } from './tile-buildings.ts';
 import { standEdgeWalls } from './edge-walls.ts';
 import { stateOf, standSpot, type SpotView } from './spot-views.ts';
 import { PROJECTION } from '../projection.ts';
@@ -52,12 +52,10 @@ import {
   GROUND_SHADOW_DEPTH,
   floorShadowDepth,
   LABEL_DEPTH,
-  type Lamp,
   T,
   floorAt,
   floorDepthOffset,
   floorLift,
-  landmarkFeet,
   overlaps,
   forgetShade,
   setDepthShade,
@@ -191,6 +189,8 @@ export function drawRegion(scene: Phaser.Scene, map: RegionMap, layout: string, 
   for (let y = 0; y < map.height; y++) {
     data.push(Array.from(map.tiles.subarray(y * map.width, (y + 1) * map.width)));
   }
+  // The ground runs on under a building drawn tile by tile, whose floor is pieces of its own.
+  for (const b of map.tileBuildings ?? []) for (const [x, y] of b.storeys[0]!.tiles) data[y]![x] = Tile.Ground;
   // Under landmarks, paint whatever ground surrounds them (indoors, the floor).
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
@@ -228,10 +228,11 @@ export function drawRegion(scene: Phaser.Scene, map: RegionMap, layout: string, 
 });
 // Each floor off the ground on a layer of its own over its rectangle, furniture drawn as floor beneath it.
 const floors: FloorView[] = map.storeys.map((storey) => {
+  // A building drawn tile by tile brings its floors and walls itself (tile-buildings.ts); only what stands on them joins here.
+  if (storey.building) return { storey, objects: [], visible: false };
   const rows: number[][] = [];
-  // Where a tile building's storey does not reach (-1) nothing is drawn.
   for (let y = 0; y < storey.height; y++) {
-    rows.push(Array.from(storey.tiles.subarray(y * storey.width, (y + 1) * storey.width), (t, x) => (storey.covers?.[y * storey.width + x] === 0 ? -1 : t === Tile.Blocked ? Tile.Floor : t)));
+    rows.push(Array.from(storey.tiles.subarray(y * storey.width, (y + 1) * storey.width), (t) => (t === Tile.Blocked ? Tile.Floor : t)));
   }
   const hasWall = Boolean(wallFaceKey(scene, storey.style, storey.art));
   const floorRows = hasWall ? rows.map((row) => row.map((t) => (t === Tile.Wall ? Tile.Floor : t))) : rows;
@@ -311,13 +312,28 @@ const floors: FloorView[] = map.storeys.map((storey) => {
       }
     }
   }
-  placeLandmarks(scene, map, ox, oy, views, floors, art);
+  const tileBuildings = tileBuildingViews(map);
+  const rooms: Rooms = { map, views, tileBuildings };
+  placeLandmarks(scene, map, ox, oy, rooms, floors, art);
   const spots = placeSpots(scene, map, ox, oy, art, kit);
-  const stairs = placeStairs(scene, map, ox, oy, views, floors, art);
+  const stairs = placeStairs(scene, map, ox, oy, rooms, floors, art);
   const objects = scene.children.list.filter((o) => !before.has(o));
   markScenery(objects);
-  const lamps = placeLamps(scene, map, ox, oy, views, art);
-  return { layout, objects, tilemaps, buildings: views, kit, map, ground: data, chunks: new Map(), lamps, floors, stairs, edgeWalls, spots };
+  const lamps = placeLamps(scene, map, ox, oy, views, tileBuildings, art);
+  return { layout, objects, tilemaps, buildings: views, tileBuildings, kit, map, ground: data, chunks: new Map(), lamps, floors, stairs, edgeWalls, spots };
+}
+
+/** The ground-floor rooms of a land's buildings, of either kind. */
+interface Rooms {
+  map: RegionMap;
+  views: BuildingView[];
+  tileBuildings: TileBuildingView[];
+}
+
+/** What is kept inside the building over a tile of the ground, shown and hidden with its room; none out in the open. */
+function roomAt({ map, views, tileBuildings }: Rooms, x: number, y: number): Phaser.GameObjects.GameObject[] | undefined {
+  const inside: Phaser.GameObjects.GameObject[] | undefined = views.find((v) => within(v.building, x, y))?.inside;
+  return inside ?? tileViewAt(tileBuildings, map, x, y)?.room;
 }
 
 /**
@@ -328,12 +344,13 @@ function landmarkShadowDepth(map: RegionMap, ox: number, oy: number, floors: Flo
   const [tx, ty] = [Math.floor(l.x), Math.floor(l.y - 0.01)];
   const storey = floor ? floorAt(floors, tx, ty, floor)?.storey : undefined;
   if (storey) return floorShadowDepth(ox + storey.x, oy + storey.y, storey.floor);
-  const b = map.buildings.find((b) => within(b, tx, ty));
+  const drawn = tileBuildingAt(map, tx, ty);
+  const b = drawn ? boundsOf(drawn.storeys[0]!.tiles) : map.buildings.find((b) => within(b, tx, ty));
   return b ? floorShadowDepth(ox + b.x, oy + b.y, 0) : GROUND_SHADOW_DEPTH;
 }
 
 /** Landmarks: set pieces out in the land, furniture inside buildings, and furniture on the floors above and below. */
-export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, oy: number, views: BuildingView[], floors: FloorView[], art: ArtManifest): void {
+export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, oy: number, rooms: Rooms, floors: FloorView[], art: ArtManifest): void {
   for (const l of map.landmarks) {
     if (!scene.textures.exists(l.asset)) continue;
     // Its picture stands centred on the tiles it blocks (piecePicture).
@@ -360,7 +377,7 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
     }
     const [tx, ty] = [Math.floor(l.x), Math.floor(l.y - 0.01)];
     if (l.floor) floorAt(floors, tx, ty, l.floor)?.objects.push(...parts);
-    else views.find((v) => within(v.building, tx, ty))?.inside.push(...parts);
+    else roomAt(rooms, tx, ty)?.push(...parts);
   }
 }
 
@@ -384,7 +401,7 @@ export function placeSpots(scene: Phaser.Scene, map: RegionMap, ox: number, oy: 
  * picture going up or down once there is one, and always a label saying
  * where it goes, since nothing about it is drawn in code.
  */
-export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy: number, views: BuildingView[], floors: FloorView[], manifest: ArtManifest = {}): Phaser.GameObjects.GameObject[] {
+export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy: number, rooms: Rooms, floors: FloorView[], manifest: ArtManifest = {}): Phaser.GameObjects.GameObject[] {
   const open: Phaser.GameObjects.GameObject[] = [];
   for (const s of map.stairways) {
     // A ramp's picture stands on its tiles on the floor below, like a set piece.
@@ -397,11 +414,7 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
         part.setDepth(part.depth + floorDepthOffset(s.lower));
       }
       if (s.lower) floorAt(floors, s.x, s.y, s.lower)?.objects.push(...parts);
-      else {
-        const inside = views.find((v) => within(v.building, s.x, s.y));
-        if (inside) inside.inside.push(...parts);
-        else open.push(...parts);
-      }
+      else (roomAt(rooms, s.x, s.y) ?? open).push(...parts);
     }
     for (const floor of [s.lower, s.upper]) {
       const parts: Phaser.GameObjects.GameObject[] = [];
@@ -440,67 +453,10 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
       // A ramp's head has no floor under it: it shows with the floor of its top landing.
       const [tx, ty] = s.ramp && floor === s.upper ? [Math.floor(s.top.x), Math.floor(s.top.y)] : [s.x, s.y];
       if (floor) floorAt(floors, tx, ty, floor)?.objects.push(...parts);
-      else {
-        const inside = views.find((v) => within(v.building, tx, ty));
-        if (inside) inside.inside.push(...(parts as Phaser.GameObjects.Image[]));
-        else open.push(...parts);
-      }
+      else (roomAt(rooms, tx, ty) ?? open).push(...parts);
     }
   }
   return open;
-}
-
-/** A point on a landmark's picture, moved as its fit moves the picture (standOnTiles). */
-function followPicture(scene: Phaser.Scene, l: RegionMap['landmarks'][number], ox: number, oy: number, point: { x: number; y: number }, art: ArtManifest): { x: number; y: number } {
-  const fit = fitOf(l.asset);
-  if (!fit) return point;
-  const pic = piecePicture(l);
-  const frame = scene.textures.getFrame(l.asset);
-  const tiles = { left: ox + pic.left, top: oy + pic.top, right: ox + pic.left + pic.width, bottom: oy + pic.top + pic.height };
-  return followFit(point, standing(tiles, { width: frame.width, height: frame.height }, art[l.asset]?.view === 'isometric'), fit);
-}
-
-/** Lights for a region's fires, lanterns and shrines, the lights the editor stood on their own, and its buildings' windows. */
-export function placeLamps(scene: Phaser.Scene, map: RegionMap, ox: number, oy: number, views: BuildingView[], art: ArtManifest = {}): Lamp[] {
-  const lamps: Lamp[] = [];
-  const add = (light: Light, x: number, y: number, window: boolean, floor: number, tile: { x: number; y: number }) => {
-    const lit = makeLight(scene, light);
-    if (lit) lamps.push({ lit, x, y, window, floor, tile });
-  };
-  for (const l of map.landmarks) {
-    const glow = glowFor(l.asset);
-    if (!glow) continue;
-    // The flame sits a little above where the piece stands, or where the Art
-    // Studio set it; it moves with the picture when the picture is fitted.
-    const feet = landmarkFeet(l, ox, oy);
-    const at = PROJECTION.toScreen(feet.x, feet.y);
-    const floor = l.floor ?? 0;
-    const home = { x: at.x + glow.at[0], y: at.y - GLOW_LIFT + glow.at[1] };
-    const placed = scene.textures.exists(l.asset) ? followPicture(scene, l, ox, oy, home, art) : home;
-    add(glow.light, placed.x, placed.y - floorLift(floor), false, floor, { x: Math.floor(l.x), y: Math.floor(l.y - 0.01) });
-  }
-  // Lights the world editor stood on their own.
-  for (const l of map.lights ?? []) {
-    const at = PROJECTION.toScreen(ox + l.x, oy + l.y);
-    add(l.light, at.x, at.y - floorLift(l.floor) - T * 0.6, false, l.floor, { x: Math.floor(l.x), y: Math.floor(l.y) });
-  }
-  for (const v of views) {
-    if (!v.outside.length) continue;
-    const b = v.building;
-    const at = PROJECTION.toScreen(ox + b.x + b.width / 2, oy + b.y + b.height);
-    add(WINDOW_LIGHT, at.x, at.y - T * 0.8, true, 0, { x: b.door.x, y: b.door.y });
-  }
-  return lamps;
-}
-
-/** Burns the world's lamps for this frame: brighter after dark, windows only then. */
-export function lightLamps(scene: Phaser.Scene, drawn: Map<string, DrawnRegion>, dark: number): void {
-  for (const region of drawn.values()) {
-    for (const lamp of region.lamps) {
-      placeLight(lamp.lit, lamp.x, lamp.y, scene.time.now, !lamp.hidden && (!lamp.window || dark > 0), dark);
-      if (lamp.window) lamp.lit.point.intensity *= dark;
-    }
-  }
 }
 
 /** Near a building, fade its exterior away to show the inside; farther off, fade it back. */

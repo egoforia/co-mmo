@@ -5,6 +5,8 @@ import {
   storeyAt,
   type RegionMap,
   type Storey,
+  tileBuildingAt,
+  type TileBuilding,
   type TileRect,
 } from '@co-mmo/shared';
 
@@ -20,7 +22,7 @@ export function within(b: Pick<TileRect, 'x' | 'y' | 'width' | 'height'>, x: num
 
 /** Finds a storey on `floor` covering tile (x, y). */
 export function floorAt<F extends { storey: Storey }>(floors: F[], x: number, y: number, floor: number): F | undefined {
-  return floors.find(({ storey: s }) => s.floor === floor && x >= s.x && y >= s.y && x < s.x + s.width && y < s.y + s.height);
+  return floors.find(({ storey: s }) => s.floor === floor && within(s, x, y) && s.covers?.[(y - s.y) * s.width + (x - s.x)] !== 0);
 }
 
 export interface VisibleFloor {
@@ -39,6 +41,8 @@ export interface VisibleRegion {
   map: RegionMap;
   floors: VisibleFloor[];
   buildings: VisibleBuilding[];
+  /** Buildings drawn tile by tile, and what each shows now: its outside, or the storey opened up. */
+  tileBuildings?: { building: TileBuilding; showing?: string | number }[];
 }
 
 /**
@@ -69,6 +73,10 @@ export function isAvatarVisible(
   const tx = Math.floor(rx);
   const ty = Math.floor(ry);
 
+  // Whoever is inside a building drawn tile by tile shows only while their storey is the one opened up.
+  const drawn = floor >= 0 && region.tileBuildings?.length ? tileBuildingAt(region.map, tx, ty, floor) : undefined;
+  if (drawn && region.tileBuildings!.find((v) => v.building === drawn)?.showing !== floor) return false;
+
   // If the entity is on an upper floor above us:
   if (floor > mine) {
     const f = floorAt(region.floors, tx, ty, floor);
@@ -94,7 +102,7 @@ export function isAvatarVisible(
   // If the entity is on a lower floor below us (mine > 0 && floor >= 0):
   // Solid floor under our feet covers whoever stands directly beneath us.
   const here = storeyAt(region.map, Math.floor(shown.x), Math.floor(shown.y), mine);
-  if (here && within(here, tx, ty)) return false;
+  if (here && storeyAt(region.map, tx, ty, mine) === here) return false;
 
   // Ground-floor buildings beneath us remain closed with their roofs on unless cut open.
   if (floor === 0) {

@@ -193,4 +193,19 @@ describe('monster and storey visibility across floors', () => {
     // NPC on floor 0, player on floor 0: visible
     expect(isAvatarVisible(region, 0, { x: 95, y: 160 }, 90, 160, 0, true)).toBe(true);
   });
+
+  it('shows whoever is inside a building drawn tile by tile only while their storey is opened up', () => {
+    const region = makeMockRegion();
+    const tiles: [number, number][] = [[10, 10], [11, 10], [10, 11], [11, 11]];
+    const building = { id: 'hut', style: 'sanctum-inn', storeys: [{ tiles }, { tiles }] };
+    region.map.tileBuildings = [building];
+    const seen = (showing: string | number, mine: number, floor: number, x = 10.5) =>
+      isAvatarVisible({ ...region, tileBuildings: [{ building, showing }] }, mine, { x: 30, y: 30 }, x, 10.5, floor);
+    expect(seen('outside', 0, 0)).toBe(false);
+    expect(seen(0, 0, 0)).toBe(true);
+    expect(seen('outside', 1, 1)).toBe(false);
+    expect(seen(1, 1, 1)).toBe(true);
+    // Beside it, nothing hides them.
+    expect(seen('outside', 0, 0, 14.5)).toBe(true);
+  });
 });

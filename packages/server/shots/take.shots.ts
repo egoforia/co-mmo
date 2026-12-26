@@ -203,7 +203,7 @@ async function take(shot: Shot): Promise<Taken> {
     const { id, token } = owner(world.store);
     const map = generateRegion(def);
     const wanted: Spot = shot.at ? shot.at(map) : map.spawn;
-    const spot = freeSpot(map, wanted);
+    const spot = shot.built ? wanted : freeSpot(map, wanted);
     if (!spot) throw new Error(`The shot ${shot.name} puts the player inside a wall at ${wanted.x}, ${wanted.y}, with no free tile near.`);
     // Tough, so the land's creatures can't knock the player back to a shrine before the picture.
     const hardy = { ...newCharacter(), level: 30 };

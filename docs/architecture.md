@@ -426,6 +426,18 @@ the paint a look's houses already have back onto its textures, so both kinds of
 building match. `tile-piece-bake.test.ts` checks that laid pieces
 make the same picture as the whole shape.
 
+The world draws those pieces as they are, one image each from the look's one
+sheet (client `tile-piece-art.ts`), so nothing is composed on the server and a
+new outline shows at once. `world-scene/tile-layers.ts` is the plain sums: what
+a building shows someone (`tileShowing`: its outside, the storey opened up, or
+nothing underground) and where each piece goes. The outside keeps every storey
+at full height; the storeys under a player upstairs are cut where the next
+floor starts, since floors we walk on lie closer together (`floorLift`).
+`world-scene/tile-buildings.ts` stands each set of pieces the first time it is
+looked at and is the only thing that shows or hides them; the floor view calls
+it. A tall wall of an opened storey that stands between the player and the
+camera, as round a courtyard, turns see-through (`edge-walls.ts`).
+
 **People** are the `person` edit kind (`world-edits/kinds/person.ts`): someone
 new with a name, a look (`PERSON_LOOKS`, the pictures of the shipped people),
 what they say, a shop and the hours they keep, or (`target`) someone already

@@ -1,4 +1,5 @@
 import sharp from 'sharp';
+import { cleanEnclosedMagentaPocketsAndCords, isThinDarkRidge, isVividMagentaKey } from './magenta-clean.ts';
 
 // Cutting a painted subject out of its plain backdrop. Image models are asked
 // for flat magenta, but each paints it a little differently: lighter or
@@ -174,6 +175,7 @@ export async function removeKeyBackground(
   if (holes && vivid(key)) fillHoles(bg, soft, w, h, tolerance * 0.6, Math.max(24, Math.round(size / 20000)));
 
   unmixEdges(data, bg, rgb, w, h);
+  if (holes && vivid(key)) cleanEnclosedMagentaPocketsAndCords(data, w, h, key);
   return { png: await sharp(data, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer(), clean, key };
 }
 
@@ -296,18 +298,24 @@ function pureChannels(key: { r: number; g: number; b: number }): { strong: numbe
  */
 export async function removeKeySpill(png: Buffer, threshold = 70, key = MAGENTA): Promise<Buffer> {
   const { data, info } = await sharp(png).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const w = info.width, h = info.height;
   const { strong, weak } = pureChannels(key) ?? pureChannels(MAGENTA)!;
+  const isMagenta = isVividMagentaKey(key) || !pureChannels(key);
+  const snap = isMagenta ? Buffer.from(data) : undefined;
   for (let i = 0; i < data.length; i += 4) {
     if (!data[i + 3]) continue;
     const high = Math.min(...strong.map((c) => data[i + c]!));
     const low = Math.max(...weak.map((c) => data[i + c]!));
     const spill = high - low;
-    if (spill >= threshold) data[i + 3] = 0;
+    if (snap && spill > 8 && isThinDarkRidge(snap, w, h, i / 4)) {
+      const keep = Math.min(255, data[i + 1]! + 6);
+      for (const c of strong) data[i + c] = Math.min(data[i + c]!, keep);
+    } else if (spill >= threshold) data[i + 3] = 0;
     else if (spill > threshold / 2) {
       // Pull the strong channels back towards the weak ones, which the backdrop has little of.
       const keep = low + threshold / 2;
       for (const c of strong) data[i + c] = Math.min(data[i + c]!, keep);
     }
   }
-  return sharp(data, { raw: { width: info.width, height: info.height, channels: 4 } }).png().toBuffer();
+  return sharp(data, { raw: { width: w, height: h, channels: 4 } }).png().toBuffer();
 }

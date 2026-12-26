@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { TILE_PIECE_FILES, buildingKit, buildingPieces } from '@co-mmo/shared';
+import { TILE_PIECE_FILES, buildingKit, buildingPieces, type TilePieceSheet } from '@co-mmo/shared';
 import { json, serveFile } from '../../http.ts';
 import { decodeSheet, type Sheet } from './compose.ts';
 import { EXTRA_FILES, type LookExtras } from './extras.ts';
@@ -28,6 +28,8 @@ export interface LookPiecesView {
   own: boolean;
   /** The houses to paint the look on, in order, until every piece is painted. */
   paint: HouseToPaint[];
+  /** The pieces of buildings drawn tile by tile in this look: their sheet's URL, and how many there are. */
+  tiles?: { sheet: string; pieces: number };
 }
 
 export interface PieceLibraryOptions {
@@ -50,6 +52,7 @@ export interface Found {
 /** Every look's baked pieces. */
 export class PieceLibrary {
   private readonly found = new Map<string, Promise<Found | undefined>>();
+  private readonly tileSets = new Map<string, Promise<{ dir: string; index?: TilePieceSheet }>>();
   private readonly sheets = new Map<string, Promise<Sheet | undefined>>();
   private readonly extraSets = new Map<string, Promise<{ index: LookExtras; sheet: Sheet } | undefined>>();
 
@@ -63,6 +66,7 @@ export class PieceLibrary {
   /** Forgets what was read of a look, after it is baked again. */
   forget(look: string): void {
     this.found.delete(look);
+    this.tileSets.delete(look);
     for (const map of ['colour', 'normal', 'glow']) this.sheets.delete(`${look}/${map}`);
     this.extraSets.delete(look);
   }
@@ -120,13 +124,34 @@ export class PieceLibrary {
     return known;
   }
 
+  /**
+   * A look's tile pieces and their folder: the Owner's repainted ones, as long
+   * as they are the same pieces in the same places as the shipped ones. A game
+   * update that changes the pieces brings the shipped ones back.
+   */
+  private tiles(look: string): Promise<{ dir: string; index?: TilePieceSheet }> {
+    let known = this.tileSets.get(look);
+    if (!known) {
+      const read = (dir: string) => readFile(join(dir, TILE_PIECE_FILES.index), 'utf8').then((t) => JSON.parse(t) as TilePieceSheet, () => undefined);
+      known = (async () => {
+        const dir = join(this.options.shippedDir, look);
+        const shipped = await read(dir);
+        const own = this.options.bakedDir && join(this.options.bakedDir, look);
+        const repainted = own ? await read(own) : undefined;
+        if (own && repainted && (!shipped || JSON.stringify(repainted.pieces) === JSON.stringify(shipped.pieces))) return { dir: own, index: repainted };
+        return { dir, ...(shipped ? { index: shipped } : {}) };
+      })();
+      this.tileSets.set(look, known);
+    }
+    return known;
+  }
+
   /** Serves `<url>/<look>/<file>`, one of a look's files; false when the path is not one. */
   async serve(path: string, res: ServerResponse, req?: IncomingMessage): Promise<boolean> {
     if (!path.startsWith(`${this.options.url}/`)) return false;
     const [look, name] = path.slice(this.options.url.length + 1).split('/');
     if (look && Object.hasOwn(buildingKit.KIT_LOOKS, look) && Object.values(TILE_PIECE_FILES).includes(name as never)) {
-      // Pieces of buildings drawn tile by tile: the same set whatever houses stand, so only the shipped ones.
-      await serveFile(join(this.options.shippedDir, look, name!), res, req);
+      await serveFile(join((await this.tiles(look)).dir, name!), res, req);
       return true;
     }
     const known = look && name && Object.hasOwn(buildingKit.KIT_LOOKS, look) && Object.values(buildingPieces.PIECE_FILES).includes(name as never);
@@ -149,7 +174,9 @@ export class PieceLibrary {
       }
       const reuse = buildingPieces.pieceReuse(found.pieces);
       const sheet = `${this.options.url}/${id}/${buildingPieces.PIECE_FILES.colour}?v=${reuse.pieces}-${reuse.places}-${Math.round(found.painted)}`;
-      out.push({ look: id, name: look.name, sheet, pieces: reuse.pieces, places: reuse.places, houses: Object.keys(found.pieces.houses), missing, own: found.dir !== join(this.options.shippedDir, id), paint: paintOrder(found.pieces) });
+      const { index } = await this.tiles(id);
+      const tiles = index && { sheet: `${this.options.url}/${id}/${TILE_PIECE_FILES.colour}?v=${index.made}`, pieces: Object.keys(index.pieces).length };
+      out.push({ look: id, name: look.name, ...(tiles ? { tiles } : {}), sheet, pieces: reuse.pieces, places: reuse.places, houses: Object.keys(found.pieces.houses), missing, own: found.dir !== join(this.options.shippedDir, id), paint: paintOrder(found.pieces) });
     }
     return out;
   }

@@ -254,6 +254,14 @@ building kit is a tool for making art:
   paint, in order, until every piece is covered. Ground-floor cutaways often
   take a few tries (the model raises the cut walls or paints a room of its
   own); the checks refuse those.
+- **Buildings drawn tile by tile follow.** Their pieces (`tiles.json` and its
+  sheets) are made from the paint on the look's houses. "Use the ticked
+  paintings" makes them again in the new paint, for free, in about half a
+  minute (`assets/tile-pieces/repaint.ts`), beside the Owner's own copy of the
+  look. Those win over the shipped ones while both hold the same pieces in the
+  same places; after a game update that changes the pieces, the shipped ones
+  are back until the Owner uses the paintings again. The page shows each look's
+  tile pieces folded under its house pieces.
 - **Rooftop extras.** An outside painting may add a weathervane, finial or
   chimney pot at the roof line's high points (gable tops, chimneys, tower
   tops). Only pixels in that band, just above the roof, are kept, per piece

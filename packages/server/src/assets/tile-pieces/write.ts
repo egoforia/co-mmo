@@ -12,7 +12,7 @@ import { paintedTextures } from './painted.ts';
 // A look's tile pieces written beside its houses' pieces, in the paint those
 // houses already have.
 
-/** What a look's tile pieces are made from: its folder of house pieces, and its kit textures and houses. */
+/** What a look's tile pieces are made from: its folder of house pieces, where they go too, and its kit textures and houses. */
 export interface TileLook {
   look: string;
   dir: string;

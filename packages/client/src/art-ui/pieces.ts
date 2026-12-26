@@ -18,6 +18,7 @@ export interface LookPiecesView {
   missing: number;
   own: boolean;
   paint: { house: string; views: string[]; fresh: number }[];
+  tiles?: { sheet: string; pieces: number };
 }
 
 interface PiecesState {
@@ -59,7 +60,15 @@ function lookHtml(l: LookPiecesView): string {
       <p class="note">${counts}${missing} <button data-pieces-bake="${esc(l.look)}"${state?.baking ? ' disabled' : ''}>${baking ? 'Baking…' : 'Bake'}</button></p>
       ${paintSection(l.look, l.paint)}
       ${l.sheet ? `<a href="${esc(l.sheet)}" target="_blank" rel="noopener"><img class="piece-sheet" src="${esc(l.sheet)}" alt="Every piece of ${esc(l.name)}" loading="lazy"></a>` : ''}
+      ${l.tiles ? tilesHtml(l.name, l.tiles) : ''}
     </div>`;
+}
+
+/** The pieces buildings drawn with the world editor's Building tool are laid from, folded away. */
+function tilesHtml(name: string, { sheet, pieces }: NonNullable<LookPiecesView['tiles']>): string {
+  return `<details class="piece-tiles"><summary>Buildings drawn tile by tile: ${pieces} pieces</summary>
+    <p class="note">The world editor's Building tool lays any shape from these. They wear the paint of the houses above, and follow it for free when you use new paintings.</p>
+    <a href="${esc(sheet)}" target="_blank" rel="noopener"><img class="piece-sheet" src="${esc(sheet)}" alt="Every tile piece of ${esc(name)}" loading="lazy"></a></details>`;
 }
 
 /** The page's buttons: Bake and the 3D kit switch; false when the click was not one of them. */

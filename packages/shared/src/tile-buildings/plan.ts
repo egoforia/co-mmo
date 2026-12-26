@@ -22,6 +22,10 @@ export interface StoreyPlan {
   windows?: PlanEdge[];
   /** Tiles of this storey a pillar stands on, holding up the storey above. */
   pillars?: PlanTile[];
+  /** What covers the parts with no storey on them: a flat roof with a parapet when left out, or slopes up from every wall. */
+  roof?: 'hip';
+  /** Tiles of this storey's roof a chimney stands on. */
+  chimneys?: PlanTile[];
 }
 
 /** What fills one outside edge; a doorway's two tiles are its start and its end. */
@@ -188,6 +192,13 @@ function supportProblem(storeys: readonly StoreyPlan[], i: number, name: string)
   return i === 1 || pillars.every(([x, y]) => under(x, y)) ? undefined : `A pillar under ${name.toLowerCase()} stands on nothing. It needs a tile of the storey below.`;
 }
 
+/** What is wrong with a storey's roof; whether each chimney finds a slope to stand on is asked of layout.ts (chimneyFits). */
+function roofProblem(plan: StoreyPlan, name: string): string | undefined {
+  if (plan.roof !== undefined && plan.roof !== 'hip') return `${name} has a roof the editor did not understand.`;
+  const chimneys = plan.chimneys ?? [];
+  return Array.isArray(chimneys) && chimneys.every((t) => Array.isArray(t) && t.length === 2 && t.every(Number.isInteger)) ? undefined : `${name} has a chimney the editor did not understand.`;
+}
+
 /** What is wrong with a storey's pillars: each needs a tile of the storey above on it, and none stands in a doorway. */
 function pillarProblem(storeys: readonly StoreyPlan[], i: number): string | undefined {
   const pillars = storeys[i]!.pillars ?? [];
@@ -210,7 +221,7 @@ export function planProblems(storeys: StoreyPlan[]): string[] {
     // On pillars alone, the ground storey has no rooms of its own.
     const lifted = !i && storeys.length > 1 && Array.isArray(plan?.tiles) && !plan.tiles.length && Boolean(plan.pillars?.length);
     const shape = lifted ? undefined : outlineProblem(plan, name);
-    const why = shape ?? openingProblem(plan, i, name);
+    const why = shape ?? openingProblem(plan, i, name) ?? roofProblem(plan, name);
     if (why) problems.push(why);
     // The checks below read this storey and the one under it, so both must be sound.
     if (shape) return problems;
@@ -263,5 +274,7 @@ export function shiftPlans(storeys: readonly StoreyPlan[], dx: number, dy: numbe
     ...(s.doors?.length ? { doors: s.doors.map(edge) } : {}),
     ...(s.windows?.length ? { windows: s.windows.map(edge) } : {}),
     ...(s.pillars?.length ? { pillars: s.pillars.map(([x, y]): PlanTile => [x + dx, y + dy]) } : {}),
+    ...(s.roof === 'hip' ? { roof: s.roof } : {}),
+    ...(s.chimneys?.length ? { chimneys: s.chimneys.map(([x, y]): PlanTile => [x + dx, y + dy]) } : {}),
   }));
 }

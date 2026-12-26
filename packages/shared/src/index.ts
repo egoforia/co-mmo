@@ -12,6 +12,7 @@ export * from './tile-buildings/plan.ts';
 export * from './tile-buildings/standing.ts';
 export * from './tile-buildings/change.ts';
 export * from './tile-buildings/pieces.ts';
+export * from './tile-buildings/hips.ts';
 export * from './tile-buildings/layout.ts';
 export * from './wall-looks.ts';
 export * from './hit-boxes.ts';

@@ -3,6 +3,7 @@ import type { CornerPart, WallEnd, WallFill, WallPart } from '../../tile-buildin
 import { Z, box, type Face, type Paint, type Vec3 } from '../geometry.ts';
 import { TILE, tile, type TileSizes } from '../sizes.ts';
 import { cornerFaces } from './corners.ts';
+import { chimneyShape, cornerEaveFaces, eaveShape, hipShape } from './roofs.ts';
 import { CORNER as C, FLAT_ROOF as F, LAP, PILLAR as P, TILE_BAYS as W, TILE_KIT as k, fromCorner, tileKitSizes } from './sizes.ts';
 import { wallShape } from './walls.ts';
 
@@ -42,6 +43,14 @@ export function tilePieceShape(name: string, tiles: TileSizes = TILE): PieceShap
       return flat(rest[0]!, k.H + F.t, paint('roof', [1, 0, 0]));
     case 'parapet':
       return parapetShape(rest[0] as WallSide, rest[1] === 'corner', rest[2] === 'corner', Number(rest[3]), paint);
+    case 'hip':
+      return hipShape(rest[0]!, rest[1]!, paint);
+    case 'eave':
+      return eaveShape(rest[0] as WallSide, rest[1] === 'corner', rest[2] === 'corner', Number(rest[3]), paint);
+    case 'corner-eave':
+      return { faces: cornerEaveFaces(Number(rest[0]), paint), pin: [0, 0, 0] };
+    case 'chimney':
+      return chimneyShape(rest[0]!, paint);
     case 'pillar':
       return { faces: pillarFaces(paint), pin: [0, 0, 0] };
     default:

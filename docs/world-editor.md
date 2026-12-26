@@ -71,12 +71,16 @@ says what the next stroke draws:
 - **Pillar**, **Doorway** and **Windows**: click a tile to put one in, and
   click it again to take it away. At a corner, **R** turns the side it goes on.
   A doorway takes two tiles and belongs to the ground storey.
+- **Roof**: click a building to change the roof over the floor shown, from flat
+  with a parapet to slopes that climb from every wall, or back.
+- **Chimney**: click a tile to stand one on that roof, on a flat part, one
+  slope or a straight ridge. Click it again to take it away.
 
 The building opens up on the floor shown while you draw on it. Thin lines show
 the walls it will have, and they turn red when it would not hold together; the
 status strip says why. Windows you placed by hand stay when the outline changes
 elsewhere. Every stroke is one change, so Undo takes back one stroke. Select
-picks the whole building: **Look and storeys** changes those, and **Draw on it**
+picks the whole building: **Look, storeys and roof** changes those, and **Draw on it**
 goes back to the tool. Furniture inside stays while it still fits.
 
 ## Stairs, ladders and ramps

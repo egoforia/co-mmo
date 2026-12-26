@@ -146,6 +146,21 @@ describe('the Building tool', () => {
     expect(site.draw([[160, 100]], { storeys: 1 }, 0, { target })).toHaveLength(1);
   });
 
+  it('slopes a roof and stands a chimney on it, which goes when its slope does', () => {
+    const site = withRoom();
+    expect(site.draw([[162, 102]], { part: 'roof' })[0]!.roof).toBe('hip');
+    // On the middle of its south slope, not where two slopes meet.
+    expect(site.read([[165, 105]], { part: 'chimney' })).toMatch(/one slope/);
+    expect(site.draw([[162, 105]], { part: 'chimney' })[0]!.chimneys).toEqual([[162, 105]]);
+    // A new storey over it takes its place and wears the same roof.
+    const storeys = site.draw(rect(160, 100, 6, 6), { part: 'add' }, 1);
+    expect(storeys[0]!.chimneys).toBeUndefined();
+    expect(storeys[1]!.roof).toBe('hip');
+    expect(site.read([[162, 102]], { part: 'roof' })).toMatch(/covers all of this one/);
+    const target = site.map.tileBuildings![0]!.id;
+    expect(site.draw([[160, 100]], { storeys: 2, roof: 'flat' }, 0, { target }).map((s) => s.roof)).toEqual([undefined, undefined]);
+  });
+
   it('says where to start when a stroke is on no building', () => {
     expect(new Site().read([[160, 100]], { part: 'add' })).toMatch(/on or beside a building/);
     expect(new Site().read([[160, 100]], { part: 'building' }, 1)).toMatch(/stands on the ground/);

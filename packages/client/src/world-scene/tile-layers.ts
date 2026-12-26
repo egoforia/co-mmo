@@ -80,9 +80,9 @@ export function cutawayPieces(b: TileBuilding, floor: number, ox: number, oy: nu
 }
 
 /** Pieces that lie on top of a storey rather than standing on its floor. */
-const ON_TOP = /^(roof|parapet|corner-parapet|hip|eave|corner-eave|chimney)\//;
+const ON_TOP = /^(roof|parapet|corner-parapet|hip|eave|corner-eave|chimney|tower-top|dome)\//;
 /** Pieces that reach from a storey's floor to its top. */
-const FULL_HEIGHT = /^(wall\/|corner\/|pillar$)/;
+const FULL_HEIGHT = /^(wall\/|corner\/|tower\/|pillar$)/;
 
 /**
  * The storeys under floor `mine`, seen from up there. Floors we walk on are

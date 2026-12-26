@@ -94,7 +94,8 @@ export function paintedTextures(look: PaintedLook): Record<string, Texture> {
 
 /** How much a pixel leans to magenta, the ground pictures are painted on. */
 const magenta = (px: Uint8Array, at: number) => Math.min(px[at]!, px[at + 2]!) - px[at + 1]!;
-/** The tops of beams along a house's outline are thin, and some kept a fringe of that ground: more of it than the kit's own colour has is not their paint. */
+/** The tops of beams and parapets along a house's outline are thin, and some kept a fringe of that ground: more of it than the kit's own colour has is not their paint. */
+const FRINGED = new Set(['timber', 'stone']);
 const FRINGE = 12;
 
 /** Puts every painted pixel of one view on its texture. */
@@ -108,7 +109,7 @@ function readView(r: ReturnType<typeof render>, faces: Face[], paint: Uint8Array
     const at = (y * frame.width + x) * 4;
     if (paint[at + 3]! < 250 || (paint[at] === before[at] && paint[at + 1] === before[at + 1] && paint[at + 2] === before[at + 2])) continue;
     const f = faces[id]!;
-    if (f.tex === 'timber' && f.n[2] > 0.5 && magenta(paint, at) - magenta(before, at) > FRINGE) continue;
+    if (FRINGED.has(f.tex) && f.n[2] > 0.5 && magenta(paint, at) - magenta(before, at) > FRINGE) continue;
     const p: buildingKit.Vec3 = [r.pos[i * 3]!, r.pos[i * 3 + 1]!, r.pos[i * 3 + 2]!];
     const [s, t] = [dot(p, f.es), dot(p, f.et)];
     const m = f.mapping;

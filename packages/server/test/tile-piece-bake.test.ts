@@ -13,7 +13,7 @@ const { KIT_TEXTURES, TILE_KIT, add, fromCorner, sub, tilePieceShape } = buildin
 const plain: Texture = { w: 2, h: 2, rgb: new Float32Array(12).fill(0.5) };
 const opts = { textures: Object.fromEntries(KIT_TEXTURES.map((t) => [t, plain])), tiles: buildingKit.TILE, ss: 1 };
 const rect = (x: number, y: number, w: number, h: number): PlanTile[] => Array.from({ length: w * h }, (_, i): PlanTile => [x + (i % w), y + Math.floor(i / w)]);
-const [W, H, X0, Y0] = [1100, 1100, 500, 520];
+const [W, H, X0, Y0] = [1100, 1400, 500, 820];
 
 /** Laid far to near, storey by storey as they sort in the world; a cutaway stands over everything under it. */
 function laid(storeys: StoreyPlan[], cut?: number): (StandingPiece & { floor: number })[] {
@@ -73,6 +73,13 @@ SHAPES['a hipped U with a storey on its back'] = hipped(SHAPES['a U with a store
 SHAPES['a hipped ring'] = hipped(SHAPES['a ring round a courtyard']!, [[4, 1]]);
 SHAPES['a wide hipped block'] = hipped([{ tiles: rect(0, 0, 9, 8), doors: [[3, 7, 'south']] }], [[4, 6]]);
 
+SHAPES['a U with towers, and a dome on its back'] = [
+  { tiles: U, doors: [[4, 2, 'south']], towers: [{ at: [10, 7], size: 2, tall: 2, top: 'flat', square: true }, { at: [0, 0], size: 4, tall: 3, top: 'dome' }, { at: [3, 7], size: 2, tall: 2, top: 'cone' }] },
+  { tiles: upper, domes: [[6, 0, 3]] },
+];
+SHAPES['a hipped ring with towers on its walls'] = [{ ...hipped(SHAPES['a ring round a courtyard']!)[0]!, towers: [{ at: [9, 4], size: 2, tall: 3, top: 'cone' }, { at: [9, 9], size: 2, tall: 2, top: 'flat' }] }];
+SHAPES['a block under a wide dome'] = [{ tiles: rect(0, 0, 9, 8), doors: [[3, 7, 'south']], domes: [[1, 1, 6]] }];
+
 describe('the pieces of buildings drawn tile by tile', () => {
   it('ship for every kit look as they are shaped now', () => {
     const now = Object.fromEntries(tilePieceNames().map((name) => {
@@ -90,7 +97,8 @@ describe('the pieces of buildings drawn tile by tile', () => {
     for (const name of tilePieceNames()) {
       const p = bakeTilePiece(name, opts);
       expect(p.w * p.h, name).toBeGreaterThan(0);
-      expect(p.w, name).toBeLessThan(110);
+      // Only towers and domes are wider than a tile.
+      if (!/^(tower|dome)/.test(name)) expect(p.w, name).toBeLessThan(110);
     }
   });
 

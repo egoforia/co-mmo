@@ -88,7 +88,7 @@ function copyOf(map: RegionMap): RegionMap {
 export const TILE_BUILDING: EditKind<'tile-building'> = {
   kind: 'tile-building',
   name: 'Building',
-  hint: 'Draws a building of any shape, tile by tile. Choose what to draw: a new building, more of a storey, a pillar, a doorway, windows, the roof, a chimney, or tiles to take away. Each stroke is a change of its own, so undo takes back one at a time.',
+  hint: 'Draws a building of any shape, tile by tile. Choose what to draw: a new building, more of a storey, a pillar, a doorway, windows, the roof, a tower, a dome, a chimney, or tiles to take away. Each stroke is a change of its own, so undo takes back one at a time.',
   pointer: 'drag',
   targets: 'thing',
   fields: TOOL_FIELDS,
@@ -105,7 +105,7 @@ export const TILE_BUILDING: EditKind<'tile-building'> = {
   notes: toolNotes,
   outline: toolOutline,
   reads: readTool,
-  shape: '{"kind":"tile-building","style":"<style with a kit look>","storeys":[{"tiles":[[x,y],...],"doors":[[x,y,"south"]],"windows":[[x,y,"east"],...],"pillars":[[x,y],...],"roof":"hip","chimneys":[[x,y]]}]}',
+  shape: '{"kind":"tile-building","style":"<style with a kit look>","storeys":[{"tiles":[[x,y],...],"doors":[[x,y,"south"]],"windows":[[x,y,"east"],...],"pillars":[[x,y],...],"roof":"hip","chimneys":[[x,y]],"domes":[[x,y,<3-6 tiles across>]],"towers":[{"at":[x,y],"size":2|4,"tall":<storeys, above every storey beside it>,"top":"cone"|"dome"|"flat","square":true}]}]}',
   make: (use, v) => ({ kind: 'tile-building', style: String(v.style), storeys: plansFrom(use.tiles ?? [use.at], v), ...(use.target ? { target: use.target } : {}) }),
   check(map, edit) {
     if (!BUILDING_STYLES[edit.style]?.kit) return 'Pick a look the building kit can build.';

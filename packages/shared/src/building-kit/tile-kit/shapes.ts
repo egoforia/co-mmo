@@ -1,8 +1,9 @@
 import type { WallSide } from '../../edge-walls.ts';
-import type { CornerPart, WallEnd, WallFill, WallPart } from '../../tile-buildings/pieces.ts';
+import type { CornerPart, TowerPart, WallEnd, WallFill, WallPart } from '../../tile-buildings/pieces.ts';
 import { Z, box, type Face, type Paint, type Vec3 } from '../geometry.ts';
 import { TILE, tile, type TileSizes } from '../sizes.ts';
 import { cornerFaces } from './corners.ts';
+import { domeShape, towerShape } from './crowns.ts';
 import { chimneyShape, cornerEaveFaces, eaveShape, hipShape } from './roofs.ts';
 import { CORNER as C, FLAT_ROOF as F, LAP, PILLAR as P, TILE_BAYS as W, TILE_KIT as k, fromCorner, tileKitSizes } from './sizes.ts';
 import { wallShape } from './walls.ts';
@@ -51,6 +52,13 @@ export function tilePieceShape(name: string, tiles: TileSizes = TILE): PieceShap
       return { faces: cornerEaveFaces(Number(rest[0]), paint), pin: [0, 0, 0] };
     case 'chimney':
       return chimneyShape(rest[0]!, paint);
+    case 'tower':
+    case 'tower-cut':
+    case 'tower-foot':
+    case 'tower-top':
+      return towerShape(part satisfies TowerPart, rest[0] === 'square', Number(rest[1]), rest[2], paint);
+    case 'dome':
+      return domeShape(Number(rest[0]), paint);
     case 'pillar':
       return { faces: pillarFaces(paint), pin: [0, 0, 0] };
     default:

@@ -1,9 +1,11 @@
 import type { WallSide } from '../edge-walls.ts';
+import { DOME_SIZES, TOWER_SIZES, TOWER_TOPS, type PlanTower, type TowerTop } from './crowns.ts';
 import { CHIMNEY_SPOTS, hipShapes, type HipShape } from './hips.ts';
 
 // The names of the pieces a tile building is drawn from. Each look has one
 // fixed set of them, painted once; any outline is the same pieces laid side
-// by side (layout.ts). A piece is one tile long at most and is pinned to the
+// by side (layout.ts). A piece is one tile long at most, towers and domes
+// apart, and is pinned to the
 // grid by a corner of a tile, so a new shape never needs new art. The baker
 // (server) makes a picture for every name here.
 
@@ -73,6 +75,23 @@ export const cornerEavePiece = (mask: number): string => `corner-eave/${mask}`;
 /** A chimney by what it stands on (CHIMNEY_SPOTS). */
 export const chimneyPiece = (spot: string): string => `chimney/${spot}`;
 
+/** Parts of a tower: one storey of it, that storey cut low in a cutaway, its stone footing, and what it ends in. */
+export type TowerPart = 'tower' | 'tower-cut' | 'tower-foot' | 'tower-top';
+
+/** The name of a part of a tower, its top one of TOWER_TOPS. */
+export const towerPiece = (part: TowerPart, { size, square, top }: Pick<PlanTower, 'size' | 'square' | 'top'>): string => `${part}/${square ? 'square' : 'round'}/${size}${part === 'tower-top' ? `/${top}` : ''}`;
+
+/** A dome by how many tiles across it is. */
+export const domePiece = (size: number): string => `dome/${size}`;
+
+/** Every tower and dome piece. */
+function crownPieces(): string[] {
+  const towers = [false, true].flatMap((square) => TOWER_SIZES.flatMap((size) => TOWER_TOPS.map((top: TowerTop) => ({ size, square, top }))));
+  const parts = ['tower', 'tower-cut', 'tower-foot', 'tower-top'] as const;
+  const domes = Array.from({ length: DOME_SIZES.max - DOME_SIZES.min + 1 }, (_, n) => domePiece(DOME_SIZES.min + n));
+  return [...parts.flatMap((part) => towers.map((t) => towerPiece(part, t))), ...domes];
+}
+
 /** The pillar that lifts a storey. */
 export const PILLAR_PIECE = 'pillar';
 
@@ -99,6 +118,7 @@ export function tilePieceNames(): string[] {
   for (const shape of hipShapes()) for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) names.add(hipPiece(shape, x, y));
   for (const spot of Object.values(CHIMNEY_SPOTS)) names.add(chimneyPiece(spot));
   names.add(PILLAR_PIECE);
+  for (const name of crownPieces()) names.add(name);
   return [...names];
 }
 
@@ -118,5 +138,5 @@ export interface TilePieceSheet {
   pieces: Record<string, SheetPiece>;
 }
 
-/** The file names of a look's tile pieces: their index, colours, the way each pixel faces, and what shines by itself. */
-export const TILE_PIECE_FILES = { index: 'tiles.json', colour: 'tiles.png', normal: 'tiles-normal.png', glow: 'tiles-glow.png' } as const;
+/** The file names of a look's tile pieces: their index, colours, the way each pixel faces, and what shines by itself; lossless, at half a PNG's size. */
+export const TILE_PIECE_FILES = { index: 'tiles.json', colour: 'tiles.webp', normal: 'tiles-normal.webp', glow: 'tiles-glow.webp' } as const;

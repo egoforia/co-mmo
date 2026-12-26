@@ -73,6 +73,14 @@ says what the next stroke draws:
   A doorway takes two tiles and belongs to the ground storey.
 - **Roof**: click a building to change the roof over the floor shown, from flat
   with a parapet to slopes that climb from every wall, or back.
+- **Tower**: click a tile at a corner or along a wall to stand one there, round
+  or square, 2 or 4 tiles wide, with a pointed roof, a dome or battlements. It
+  is solid, goes up from the ground, and rises one to three storeys above the
+  building beside it; when that grows, so does the tower. Click a tower to take
+  it away. It cannot stand in front of a doorway.
+- **Dome**: click where its middle goes on the flat roof over the floor shown.
+  It takes 3 to 6 tiles each way with nothing else on them. Click it again to
+  take it away.
 - **Chimney**: click a tile to stand one on that roof, on a flat part, one
   slope or a straight ridge. Click it again to take it away.
 

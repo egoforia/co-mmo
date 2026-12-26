@@ -1,6 +1,8 @@
 import { BUILDING_STYLES } from '../../buildings.ts';
 import { WALL_SIDES, type WallSide } from '../../edge-walls.ts';
 import { addTiles, cutTiles, doorwayAt, liftedPlans, openingEdge, strokeOn, toggleChimney, toggleDoor, togglePillar, toggleRoof, toggleWindows, withRoof, withStoreys } from '../../tile-buildings/change.ts';
+import { domeAt, toggleDome, toggleTower, towerAt, type TowerMake } from '../../tile-buildings/crown-change.ts';
+import { DOME_SIZES, TOWER_TOPS, type TowerTop } from '../../tile-buildings/crowns.ts';
 import { TILE_BUILDING_LIMITS, doorEnd, firstDoor, outsideEdges, spacedWindows, type PlanTile, type StoreyPlan } from '../../tile-buildings/plan.ts';
 import type { TileBuilding } from '../../tile-buildings/standing.ts';
 import type { RegionMap } from '../../world/map.ts';
@@ -27,12 +29,14 @@ const PARTS = {
   door: { name: 'Doorway', how: 'Click a tile along an outside wall. A doorway takes two tiles. At a corner, R picks the side. Click a doorway to take it away.' },
   window: { name: 'Windows', how: 'Click or drag along an outside wall. At a corner, R picks the side. Start on a window to take windows away.' },
   roof: { name: 'Roof', how: 'Click a building to change the roof over the floor shown: from flat with a parapet to slopes, or back.' },
+  tower: { name: 'Tower', how: 'Click a corner or a wall of a building to stand a tower there. It goes up from the ground and is solid. Click a tower to take it away.' },
+  dome: { name: 'Dome', how: 'Click where the middle goes on the flat roof over the floor shown. Click a dome to take it away.' },
   chimney: { name: 'Chimney', how: 'Click a tile to stand a chimney on the roof over the floor shown. Click a chimney to take it away.' },
 };
 type Part = keyof typeof PARTS;
 
 /** The parts a click puts in, however far the pointer slid. */
-const CLICKED: Part[] = ['pillar', 'door', 'roof', 'chimney'];
+const CLICKED: Part[] = ['pillar', 'door', 'roof', 'tower', 'dome', 'chimney'];
 
 const partOf = (v: Values): Part => (Object.hasOwn(PARTS, String(v.part)) ? (v.part as Part) : 'building');
 const sideOf = (v: Values): WallSide => (WALL_SIDES.includes(v.side as WallSide) ? (v.side as WallSide) : 'south');
@@ -47,6 +51,17 @@ const STOREYS: EditField = { key: 'storeys', label: 'Storeys', type: 'number', m
 const ROOF: EditField = { key: 'roof', label: 'Roof', type: 'choice', choices: () => [{ id: 'flat', name: 'Flat' }, { id: 'hip', name: 'Sloping' }] };
 const roofOf = (v: Values): StoreyPlan['roof'] => (v.roof === 'hip' ? 'hip' : undefined);
 
+const TOP_NAMES: Record<TowerTop, string> = { cone: 'Pointed roof', dome: 'Dome', flat: 'Battlements' };
+
+/** The tower the settings ask for. */
+const towerMake = (v: Values): TowerMake => ({
+  size: v.wide === 'wide' ? 4 : 2,
+  top: TOWER_TOPS.find((t) => t === v.top) ?? 'cone',
+  over: Math.max(1, Number(v.over) || 1),
+  ...(v.plan === 'square' ? { square: true } : {}),
+});
+const domeSize = (v: Values) => Number(v.across) || DOME_SIZES.min;
+
 /** A building's roof as the setting shows it: its top one's. */
 export const roofSetting = (storeys: readonly StoreyPlan[]): string => storeys.at(-1)!.roof ?? 'flat';
 
@@ -60,6 +75,11 @@ export const TOOL_FIELDS: EditField[] = [
   { key: 'windows', label: 'Windows', type: 'flag', default: true, when: during('building', 'add', 'cut') },
   { key: 'lifted', label: 'Lift it on pillars', type: 'flag', default: false, when: during('building') },
   { key: 'side', label: 'Side at a corner', type: 'choice', turns: true, choices: () => (['south', 'east', 'north', 'west'] as const).map((id) => ({ id, name: SIDE_NAMES[id] })), when: during('door', 'window') },
+  { key: 'plan', label: 'Tower shape', type: 'choice', choices: () => [{ id: 'round', name: 'Round' }, { id: 'square', name: 'Square' }], when: during('tower') },
+  { key: 'wide', label: 'Tower width', type: 'choice', choices: () => [{ id: 'slim', name: 'Slim, 2 tiles' }, { id: 'wide', name: 'Wide, 4 tiles' }], when: during('tower') },
+  { key: 'top', label: 'Tower top', type: 'choice', choices: () => TOWER_TOPS.map((id) => ({ id, name: TOP_NAMES[id] })), when: during('tower') },
+  { key: 'over', label: 'Storeys above the building', type: 'number', min: 1, max: 3, default: 1, when: during('tower') },
+  { key: 'across', label: 'Tiles across', type: 'number', ...DOME_SIZES, default: 4, when: during('dome') },
 ];
 
 /** The settings of the whole building, from the Select tool's card. */
@@ -104,6 +124,8 @@ function changed(b: TileBuilding, use: Use, v: Values): StoreyPlan[] | string {
     case 'door': return toggleDoor(b.storeys, use.level, start, sideOf(v));
     case 'window': return toggleWindows(b.storeys, use.level, tiles, sideOf(v));
     case 'roof': return toggleRoof(b.storeys, use.level, start);
+    case 'tower': return toggleTower(b.storeys, start, towerMake(v));
+    case 'dome': return toggleDome(b.storeys, use.level, start, domeSize(v));
     case 'chimney': return toggleChimney(b.storeys, use.level, start);
     case 'building': return b.storeys;
   }
@@ -147,6 +169,12 @@ export function toolOutline(map: RegionMap, use: Use, v: Values): Outline[] {
   if (part === 'roof') {
     const plan = buildingFor(map, [start])?.storeys[use.level];
     return plan?.tiles.length ? wallsOf({ tiles: plan.tiles }) : boxes();
+  }
+  if (part === 'tower' || part === 'dome') {
+    const b = buildingFor(map, [start]);
+    const tower = b && part === 'tower' ? towerAt(b.storeys, start, towerMake(v)) : undefined;
+    const [x, y, size] = part === 'dome' ? domeAt(start, domeSize(v)) : tower ? [tower.at[0] - tower.size / 2, tower.at[1] - tower.size / 2, tower.size] : [...start, 1];
+    return [{ x, y, w: size, h: size }];
   }
   if (!use.tiles) return boxes();
   const draft = readTool(map, use, v);

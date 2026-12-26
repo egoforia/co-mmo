@@ -268,7 +268,12 @@ tab, `server/src/assets/ramp-kit.ts`: stone, wood or earth, 2 or 3 long,
 rising away or toward the camera) stands on its tiles like a set piece,
 mirrored for ramps climbing west or east; a land's own
 `ramp-<biome>-<look>-<length>-<way>` wins (`rampTexture` in
-`client/src/stair-art.ts`). Until one is painted a ramp shows its labels. Players, creatures, NPCs and bodies carry their floor, and
+`client/src/stair-art.ts`). Until one is painted a ramp shows its labels.
+A mountain (`floors/mountains.ts`, `raiseMountain`) is a mass of rock laid
+as tiers of open storeys tagged `Storey.mountain`, with tunnels walled in
+rock at ground level and ramps between the tiers; the client cuts all its
+tiers above you away together when they would cover you
+(`client/src/world-scene/mountain-view.ts`). Players, creatures, NPCs and bodies carry their floor, and
 snapshots, fights, talk, loot, trades and chat only reach the same floor.
 Walkers take stairs only on purpose (`goTo`, `stairsToward`): a creature
 follows its prey up stairs or a ramp within its leash, never up a ladder; people who

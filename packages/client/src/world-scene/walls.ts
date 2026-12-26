@@ -104,6 +104,8 @@ export function rockWalls(
   hasUpperTile?: (wx: number, wy: number) => boolean,
   /** A wall tile's own look (wall-looks.ts), by world tile, when it has one. */
   lookAt?: (wx: number, wy: number) => string | undefined,
+  /** True where no cliff hangs from an edge tile: a mountain's tunnel comes out under it (floors/mountains.ts). */
+  noCliff?: (wx: number, wy: number) => boolean,
 ): (Phaser.GameObjects.Image | Phaser.Tilemaps.TilemapLayer)[] {
   const ground = PROJECTION.ground;
   const face = wallFaceKey(scene, style, art);
@@ -279,6 +281,7 @@ export function rockWalls(
       const southEdge = y === h - 1 && getTile(x, y + 1) === undefined;
       const eastEdge = x === w - 1 && getTile(x + 1, y) === undefined;
       if (!southEdge && !eastEdge) return;
+      if (noCliff?.(tx, ty)) return;
       const drops = Math.max(1, cliffDrops ? cliffDrops(tx, ty) : 1);
       for (let d = 0; d < drops; d++) {
         const f = floor - d;

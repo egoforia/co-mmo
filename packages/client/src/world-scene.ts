@@ -891,7 +891,12 @@ export class WorldScene extends Phaser.Scene {
     const next = edits?.some((e) => e.draft) ? { region, edits } : undefined;
     if (JSON.stringify(next) === JSON.stringify(this.preview)) return;
     this.preview = next;
-    if (this.predictor) this.enterRegion(this.welcome);
+    if (!this.predictor) return;
+    // Only drawn again: the last welcome tells where we stood when it came,
+    // not now, so arriving by it again put us back there and the camera with us.
+    this.showRegion(this.welcome);
+    this.predictor.walkOver(this.map);
+    this.revealBuildings(true);
   }
 
   private withPreview(def: RegionDef): RegionDef {

@@ -35,13 +35,18 @@ export class Predictor {
    * those after `start` over too, so they are replayed here and the player
    * walks on without a jump.
    */
-  constructor(private readonly map: RegionMap, start: Vec2 & { floor?: number }, lastSeq = 0, carried: PendingInput[] = [], ack = 0) {
+  constructor(private map: RegionMap, start: Vec2 & { floor?: number }, lastSeq = 0, carried: PendingInput[] = [], ack = 0) {
     this.position = { x: start.x, y: start.y, floor: start.floor ?? 0 };
     this.seq = lastSeq;
     if (carried.length) {
       this.pending = carried.slice();
       this.reconcile(ack, start);
     }
+  }
+
+  /** Walks on the same land drawn anew (the world editor's drafts), from where we stand now. */
+  walkOver(map: RegionMap): void {
+    this.map = map;
   }
 
   get lastSeq(): number {

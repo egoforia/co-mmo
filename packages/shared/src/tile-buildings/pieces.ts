@@ -1,4 +1,5 @@
 import type { WallSide } from '../edge-walls.ts';
+import { CHIMNEY_SPOTS, hipShapes, type HipShape } from './hips.ts';
 
 // The names of the pieces a tile building is drawn from. Each look has one
 // fixed set of them, painted once; any outline is the same pieces laid side
@@ -62,6 +63,16 @@ export const flatPiece = (part: 'floor' | 'roof', x: number, y: number): string 
 /** A tile of parapet: its side, whether each end meets a corner piece, and which half of the pattern it shows. */
 export const parapetPiece = (side: WallSide, start: boolean, end: boolean, phase: number): string => `parapet/${side}/${start ? 'corner' : 'on'}/${end ? 'corner' : 'on'}/${phase & 1}`;
 
+/** A tile of hipped roof by its shape; like a flat one, its covering repeats over two tiles each way. A level one is a flat roof's. */
+export const hipPiece = (shape: HipShape, x: number, y: number): string => (shape === 'flat' ? flatPiece('roof', x, y) : `hip/${shape}/${x & 1}${y & 1}`);
+
+/** A tile of a hipped roof's eave, named as a parapet's is, and its turn round a corner. */
+export const eavePiece = (side: WallSide, start: boolean, end: boolean, phase: number): string => parapetPiece(side, start, end, phase).replace('parapet', 'eave');
+export const cornerEavePiece = (mask: number): string => `corner-eave/${mask}`;
+
+/** A chimney by what it stands on (CHIMNEY_SPOTS). */
+export const chimneyPiece = (spot: string): string => `chimney/${spot}`;
+
 /** The pillar that lifts a storey. */
 export const PILLAR_PIECE = 'pillar';
 
@@ -83,7 +94,10 @@ export function tilePieceNames(): string[] {
   for (const side of FAR_SIDES) for (const t of tiles) names.add(wallPiece('wall', side, t.fill, t.start, t.end));
   for (const part of ['corner', 'corner-cut', 'corner-foot', 'corner-under', 'corner-parapet'] as const) for (const mask of CORNER_MASKS) if (cornerShows(part, mask)) names.add(cornerPiece(part, mask));
   for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) for (const part of ['floor', 'roof'] as const) names.add(flatPiece(part, x, y));
-  for (const side of [...NEAR_SIDES, ...FAR_SIDES]) for (const a of [true, false]) for (const b of [true, false]) for (const phase of [0, 1]) names.add(parapetPiece(side, a, b, phase));
+  for (const side of [...NEAR_SIDES, ...FAR_SIDES]) for (const a of [true, false]) for (const b of [true, false]) for (const phase of [0, 1]) for (const piece of [parapetPiece, eavePiece]) names.add(piece(side, a, b, phase));
+  for (const mask of CORNER_MASKS) names.add(cornerEavePiece(mask));
+  for (const shape of hipShapes()) for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]] as const) names.add(hipPiece(shape, x, y));
+  for (const spot of Object.values(CHIMNEY_SPOTS)) names.add(chimneyPiece(spot));
   names.add(PILLAR_PIECE);
   return [...names];
 }

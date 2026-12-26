@@ -27,7 +27,7 @@ function composed(pieces: ReturnType<typeof laid>): Float32Array {
   for (const p of pieces) {
     const b = baked.get(p.piece) ?? bakeTilePiece(p.piece, opts);
     baked.set(p.piece, b);
-    const [x, y] = [X0 + (p.x - p.y) * 50 - b.pin[0], Y0 + (p.x + p.y) * 25 - p.floor * TILE_PIECE_STOREY - b.pin[1]];
+    const [x, y] = [X0 + (p.x - p.y) * 50 - b.pin[0], Y0 + (p.x + p.y) * 25 - p.floor * TILE_PIECE_STOREY - (p.lift ?? 0) - b.pin[1]];
     for (let i = 0; i < b.w * b.h; i++) if (b.normal[i * 4 + 3]) out.set(b.normal.subarray(i * 4, i * 4 + 4), ((y + Math.floor(i / b.w)) * W + x + (i % b.w)) * 4);
   }
   return out;
@@ -36,7 +36,7 @@ function composed(pieces: ReturnType<typeof laid>): Float32Array {
 function whole(pieces: ReturnType<typeof laid>): Float32Array {
   const faces = pieces.flatMap((p) => {
     const { faces: shape, pin } = tilePieceShape(p.piece);
-    const by = sub(fromCorner(p.x, p.y, p.floor * TILE_KIT.H), pin);
+    const by = sub(fromCorner(p.x, p.y, (p.floor + (p.lift ?? 0) / TILE_PIECE_STOREY) * TILE_KIT.H), pin);
     return shape.map((f) => new buildingKit.Face(f.pts.map((q) => add(q, by)), f.n, f.tex, f.mapping, f.holes.map((h) => h.map((q) => add(q, by)))));
   });
   const cv = new PieceCanvas(faces, 100, 1);
@@ -68,6 +68,11 @@ const SHAPES: Record<string, StoreyPlan[]> = {
   'a storey reaching out onto pillars': [{ tiles: rect(0, 0, 5, 6), doors: [[1, 5, 'south']], pillars: [[7, 1], [7, 5]] }, { tiles: rect(0, 0, 8, 7) }],
 };
 
+const hipped = (storeys: StoreyPlan[], chimneys: PlanTile[] = []): StoreyPlan[] => storeys.map((s, i) => ({ ...s, roof: 'hip', ...(i === storeys.length - 1 ? { chimneys } : {}) }));
+SHAPES['a hipped U with a storey on its back'] = hipped(SHAPES['a U with a storey on its back']!, [[4, 1]]);
+SHAPES['a hipped ring'] = hipped(SHAPES['a ring round a courtyard']!, [[4, 1]]);
+SHAPES['a wide hipped block'] = hipped([{ tiles: rect(0, 0, 9, 8), doors: [[3, 7, 'south']] }], [[4, 6]]);
+
 describe('the pieces of buildings drawn tile by tile', () => {
   it('ship for every kit look as they are shaped now', () => {
     const now = Object.fromEntries(tilePieceNames().map((name) => {
@@ -91,7 +96,9 @@ describe('the pieces of buildings drawn tile by tile', () => {
 
   for (const [name, storeys] of Object.entries(SHAPES)) {
     it(`make the true picture of ${name}, outside and in every cutaway`, () => {
-      for (const cut of [undefined, ...storeys.keys()]) {
+      // A sloping roof below rises past the floor a cutaway opens, which is drawn over it all the same.
+      const cuts = storeys[0]!.roof ? [undefined, 0] : [undefined, ...storeys.keys()];
+      for (const cut of cuts) {
         const pieces = laid(storeys, cut);
         // What is left is the hair a piece runs on under its neighbour.
         expect(differ(composed(pieces), whole(pieces)), `cut ${cut}`).toBeLessThan(0.03);

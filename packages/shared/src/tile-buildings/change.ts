@@ -1,4 +1,5 @@
 import type { WallSide } from '../edge-walls.ts';
+import { chimneyFits } from './layout.ts';
 import { ACROSS, OVERHANG_REACH, coverOf, doorEnd, firstDoor, footprintOf, hasWayIn, outsideEdges, spacedWindows, wallRuns, type PlanEdge, type PlanTile, type StoreyPlan } from './plan.ts';
 
 // Changing a tile building's shape a stroke at a time: tiles more or fewer on
@@ -12,16 +13,17 @@ const sameEdge = (a: PlanEdge) => (b: PlanEdge) => a[0] === b[0] && a[1] === b[1
 const sameTile = (a: PlanTile) => (b: PlanTile) => a[0] === b[0] && a[1] === b[1];
 const sameEdges = (a: PlanEdge[], b: PlanEdge[]) => a.length === b.length && a.every((e) => b.some(sameEdge(e)));
 
-/** A storey without the lists it leaves empty. */
-function storey(tiles: PlanTile[], doors: PlanEdge[], windows: PlanEdge[], pillars: PlanTile[] = []): StoreyPlan {
-  return { tiles, ...(doors.length ? { doors } : {}), ...(windows.length ? { windows } : {}), ...(pillars.length ? { pillars } : {}) };
+/** A storey with some of it changed, without the lists it leaves empty. */
+function changed(s: StoreyPlan, by: Partial<StoreyPlan>): StoreyPlan {
+  const { tiles, ...rest } = { ...s, ...by };
+  return { tiles, ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v?.length)) };
 }
 
 /** The windows of a redrawn storey: spaced afresh when they were never touched, else those left, with windows in walls that are new. */
 function windowsFor(was: StoreyPlan | undefined, tiles: PlanTile[], doors: PlanEdge[], more: boolean): PlanEdge[] {
   const spaced = more ? spacedWindows(tiles, doors) : [];
   if (!was || (more && sameEdges(was.windows ?? [], spacedWindows(was.tiles, was.doors)))) return spaced;
-  const plain = outsideEdges(storey(tiles, doors, [])).filter((e) => e.fill === 'wall').map((e): PlanEdge => [e.x, e.y, e.side]);
+  const plain = outsideEdges({ tiles, doors }).filter((e) => e.fill === 'wall').map((e): PlanEdge => [e.x, e.y, e.side]);
   const kept = (was.windows ?? []).filter((w) => plain.some(sameEdge(w)));
   const before = outsideEdges(was).map((e): PlanEdge => [e.x, e.y, e.side]);
   const inNewWall = wallRuns(tiles).flatMap(({ side, tiles: run }) => {
@@ -77,9 +79,34 @@ function propped(storeys: StoreyPlan[]): StoreyPlan[] {
     const doorway = coverOf(doorwayTiles(s.doors));
     const standsOn = i ? coverOf(s.tiles) : () => true;
     const left = (s.pillars ?? []).filter(([x, y]) => holds(x, y) && standsOn(x, y) && !doorway(x, y));
-    const plan = storey(s.tiles, s.doors ?? [], s.windows ?? [], left);
-    return above && !i ? storey(plan.tiles, plan.doors ?? [], plan.windows ?? [], morePillars(plan, above)) : plan;
+    const plan = changed(s, { pillars: left });
+    return above && !i ? changed(plan, { pillars: morePillars(plan, above) }) : plan;
   });
+}
+
+/** The storeys without the chimneys a change left with no roof to stand on. */
+const withoutLooseChimneys = (storeys: StoreyPlan[]) => storeys.map((s, i) => (s.chimneys ? changed(s, { chimneys: s.chimneys.filter((t) => chimneyFits(storeys, i, t)) }) : s));
+
+/** The storeys with the roof of some of them (all when `floor` is left out) hipped, or flat with a parapet. */
+export function withRoof(storeys: StoreyPlan[], roof: StoreyPlan['roof'], floor?: number): StoreyPlan[] {
+  return withoutLooseChimneys(storeys.map((s, i) => (floor === undefined || i === floor ? changed(s, { roof }) : s)));
+}
+
+/** The roof over a floor changed from flat to hipped, or back. */
+export function toggleRoof(storeys: StoreyPlan[], floor: number, at: PlanTile): StoreyPlan[] | string {
+  const s = storeys[floor];
+  if (!s || !coverOf(s.tiles)(...at)) return 'There is no storey of a building there on this floor.';
+  if (s.tiles.every((t) => coverOf(storeys[floor + 1]?.tiles ?? [])(...t))) return 'Another storey covers all of this one. Go up to the floor whose roof you want to change.';
+  return withRoof(storeys, s.roof === 'hip' ? undefined : 'hip', floor);
+}
+
+/** A chimney on the roof over a floor; taken away when one stands there. */
+export function toggleChimney(storeys: StoreyPlan[], floor: number, at: PlanTile): StoreyPlan[] | string {
+  const chimneys = storeys[floor]?.chimneys ?? [];
+  const there = chimneys.some(sameTile(at));
+  if (!there && !chimneyFits(storeys, floor, at)) return 'A chimney stands on a flat roof, on one slope or on a straight ridge, with no storey above it. Try a tile beside this one.';
+  const next = there ? chimneys.filter((c) => !sameTile(at)(c)) : [...chimneys, at];
+  return storeys.map((s, i) => (i === floor ? changed(s, { chimneys: next }) : s));
 }
 
 /** A building with one storey's outline drawn again; `windows` puts windows in its new walls. A storey left with no tiles goes, when it is the top one. */
@@ -97,9 +124,9 @@ function redrawn(storeys: StoreyPlan[], floor: number, tiles: PlanTile[], window
   // A pillar that stood outside goes when a room takes its place.
   const pillars = (was?.pillars ?? []).filter(([x, y]) => !covered(x, y) || wasCovered(x, y));
   const next = [...storeys];
-  if (tiles.length || floor < storeys.length - 1) next[floor] = storey(tiles, doors, tiles.length ? windowsFor(was?.tiles.length ? was : undefined, tiles, doors, windows) : [], pillars);
+  if (tiles.length || floor < storeys.length - 1) next[floor] = changed(was ?? { tiles, roof: storeys.at(-1)!.roof }, { tiles, doors, windows: tiles.length ? windowsFor(was?.tiles.length ? was : undefined, tiles, doors, windows) : [], pillars });
   else next.length = floor;
-  return propped(next);
+  return withoutLooseChimneys(propped(next));
 }
 
 /** More tiles on a storey, or a new storey on top when `floor` is the one above the last. */
@@ -128,7 +155,7 @@ export function togglePillar(storeys: StoreyPlan[], floor: number, at: PlanTile)
   if (!s || !coverOf(storeys[floor + 1]?.tiles ?? [])(...at)) return 'A pillar holds up the storey above it. Click under a part of the building.';
   const pillars = s.pillars ?? [];
   const next = pillars.some(sameTile(at)) ? pillars.filter((p) => !sameTile(at)(p)) : [...pillars, at];
-  return storeys.map((t, i) => (i === floor ? storey(t.tiles, t.doors ?? [], t.windows ?? [], next) : t));
+  return storeys.map((t, i) => (i === floor ? changed(t, { pillars: next }) : t));
 }
 
 /** The outside edge of a tile an opening goes in: on the side asked for when that is an outside one, else the one that faces the camera most. */
@@ -154,7 +181,7 @@ export function toggleDoor(storeys: StoreyPlan[], floor: number, at: PlanTile, s
   if (!edge) return 'A doorway goes in an outside wall. Click a tile along one.';
   const doors = s.doors ?? [];
   const there = doors.find((d) => sameEdge(edge)(d) || sameEdge(edge)(doorEnd(d)));
-  const having = (next: PlanEdge[], windows = s.windows ?? []) => storeys.map((t, i) => (i ? t : storey(t.tiles, next, windows, t.pillars)));
+  const having = (next: PlanEdge[], windows = s.windows ?? []) => storeys.map((t, i) => (i ? t : changed(t, { doors: next, windows })));
   if (there) {
     const left = doors.filter((d) => d !== there);
     return hasWayIn({ tiles: s.tiles, doors: left }) ? having(left) : 'That is its only way in. Make another doorway first.';
@@ -176,7 +203,7 @@ export function toggleWindows(storeys: StoreyPlan[], floor: number, tiles: PlanT
     ? windows.filter((w) => !edges.some(sameEdge(w)))
     : [...windows, ...edges.filter((e) => plain.some((o) => sameEdge(e)([o.x, o.y, o.side])))];
   if (next.length === windows.length) return 'There is a doorway there already.';
-  return storeys.map((t, i) => (i === floor ? storey(t.tiles, t.doors ?? [], next, t.pillars) : t));
+  return storeys.map((t, i) => (i === floor ? changed(t, { windows: next }) : t));
 }
 
 /** A building with so many storeys: more of its top one, or its top ones taken off. One on pillars keeps at least the storey they hold up. */
@@ -184,13 +211,13 @@ export function withStoreys(storeys: StoreyPlan[], count: number): StoreyPlan[] 
   const n = Math.max(storeys[0]!.tiles.length ? 1 : 2, count);
   const top = storeys.at(-1)!;
   // The new ones are the top one again, with its doorways' walls closed.
-  const above = storey(top.tiles, [], spacedWindows(top.tiles));
-  return propped(Array.from({ length: n }, (_, i) => storeys[i] ?? above));
+  const above = changed(top, { doors: [], pillars: [], windows: spacedWindows(top.tiles) });
+  return withoutLooseChimneys(propped(Array.from({ length: n }, (_, i) => storeys[i] ?? above)));
 }
 
 /** A building lifted on pillars: open ground under the storeys given. */
 export function liftedPlans(storeys: StoreyPlan[]): StoreyPlan[] {
-  return propped([{ tiles: [] }, ...storeys.map((s) => storey(s.tiles, [], s.windows?.length ? spacedWindows(s.tiles) : []))]);
+  return propped([{ tiles: [] }, ...storeys.map((s) => changed(s, { doors: [], windows: s.windows?.length ? spacedWindows(s.tiles) : [] }))]);
 }
 
 /** How many of a stroke's tiles are on a building, and how many only beside it, to tell which building a stroke is for. */

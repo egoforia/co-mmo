@@ -35,16 +35,20 @@ const ring = (style: string) => {
   return lay(style, () => [storey(rect(0, 0, 11, 10).filter((t) => !yard.has(String(t))), [[X + 4, Y + 9, 'south'], [X + 4, Y + 2, 'south']])]);
 };
 
+/** The same storeys under sloping roofs, a chimney on the top one. */
+const sloped = (laid: ReturnType<typeof lay>, chimney: PlanTile) => (map: RegionMap): WorldEditDraft[] => laid(map).map((d) => (d.kind === 'tile-building'
+  ? { ...d, storeys: d.storeys.map((s, i): StoreyPlan => ({ ...s, roof: 'hip', ...(i === d.storeys.length - 1 ? { chimneys: [[X + chimney[0], Y + chimney[1]]] } : {}) })) } : d));
+
 const at = (x: number, y: number, floor = 0) => () => ({ x: X + x + 0.5, y: Y + y + 0.5, floor });
 /** Draws the camera back and up, so a whole house seen from outside its reach fits the screen. */
-const stepBack = async (page: Page) => {
-  await page.evaluate(() => {
+const stepBack = async (page: Page, up = 560) => {
+  await page.evaluate((by) => {
     const { game } = window as unknown as { game: { scene: { getScene(key: string): { cameras: { main: { scrollY: number; setZoom(zoom: number): void; stopFollow(): void } } } } } };
     const camera = game.scene.getScene('world').cameras.main;
     camera.stopFollow();
     camera.setZoom(0.45);
-    camera.scrollY -= 560;
-  });
+    camera.scrollY -= by;
+  }, up);
 };
 
 const base = { region: 'arch-testbed', hideUi: true, built: true } as const;
@@ -55,7 +59,7 @@ export const TILE_BUILDING_SHOTS: Shot[] = [
     name: 'tile-house-outside',
     about: 'A U-shaped timber house drawn tile by tile, its back two storeys high, seen from outside.',
     at: at(17, 11),
-    open: stepBack,
+    open: (page) => stepBack(page),
     edits: uHouse('sanctum-inn'),
     mustSee: ['a U-shaped house with a flat roof and parapet, its back one storey higher', 'walls, windows and roof join without gaps or seams', 'a door in the yard between the wings'],
   },
@@ -80,7 +84,7 @@ export const TILE_BUILDING_SHOTS: Shot[] = [
     name: 'tile-house-lifted',
     about: 'A castle house whose upper storey hangs over its ground floor on two pillars, from outside.',
     at: at(11, 10),
-    open: stepBack,
+    open: (page) => stepBack(page),
     edits: lifted('woods-castle'),
     mustSee: ['the upper storey bigger than the one below, a beam along its underside', 'two pillars from the ground up to it', 'the ground running on under it'],
   },
@@ -97,7 +101,7 @@ export const TILE_BUILDING_SHOTS: Shot[] = [
     name: 'tile-house-courtyard',
     about: 'A temple round a courtyard in the evening, from outside.',
     at: at(14, 13),
-    open: stepBack,
+    open: (page) => stepBack(page),
     hour: 18.5,
     edits: ring('sanctum-temple'),
     mustSee: ['a ring of roof with the courtyard open in its middle', 'the inner walls of the courtyard seen over the near wing'],
@@ -109,5 +113,31 @@ export const TILE_BUILDING_SHOTS: Shot[] = [
     at: at(5, 5),
     edits: ring('sanctum-temple'),
     mustSee: ['the four wings open round the player', 'the player standing on open ground, whole, with low walls in front'],
+  },
+  {
+    ...base,
+    name: 'tile-house-sloped',
+    about: 'The U-shaped timber house under sloping roofs, with a chimney.',
+    at: at(17, 11),
+    open: (page) => stepBack(page, 900),
+    edits: sloped(uHouse('sanctum-inn'), [4, 1]),
+    mustSee: ['roofs climbing evenly from every wall to a ridge, their eaves a little over the walls', 'the roofs of the two wings running up to the walls of the taller back', 'rows of shingles meeting along the hips with no gaps', 'a stone chimney set into the back roof'],
+  },
+  {
+    ...base,
+    name: 'tile-house-sloped-courtyard',
+    about: 'The temple round a courtyard under a sloping roof, from outside.',
+    at: at(14, 13),
+    open: (page) => stepBack(page),
+    edits: sloped(ring('sanctum-temple'), [9, 5]),
+    mustSee: ['a ring of roof with its ridge all the way round and the courtyard open in the middle', 'slopes facing the sun lighter than those turned from it'],
+  },
+  {
+    ...base,
+    name: 'tile-house-sloped-upstairs',
+    about: 'The U-shaped house from its upper storey, over the sloping roofs of its wings.',
+    at: at(8, 2, 1),
+    edits: sloped(uHouse('sanctum-inn'), [4, 1]),
+    mustSee: ['the upper floor open and nothing of the roofs below in front of it', 'the roofs of the two wings beside it'],
   },
 ];

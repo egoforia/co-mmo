@@ -1,5 +1,6 @@
 import type { WallSide } from '../edge-walls.ts';
-import { FAR_SIDES, NEAR_SIDES, PILLAR_PIECE, cornerPiece, cornerShows, fillUnder, flatPiece, parapetPiece, wallPiece, type WallEnd, type WallFill, type WallPart } from './pieces.ts';
+import { CHIMNEY_SPOTS, HIP_RISE, HIP_STEPS, hipRoof } from './hips.ts';
+import { FAR_SIDES, NEAR_SIDES, PILLAR_PIECE, chimneyPiece, cornerEavePiece, cornerPiece, cornerShows, eavePiece, fillUnder, flatPiece, hipPiece, parapetPiece, wallPiece, type WallEnd, type WallFill, type WallPart } from './pieces.ts';
 import { ACROSS, coverOf, outsideEdges, wallRuns, type EdgeFill, type PlanTile, type StoreyPlan } from './plan.ts';
 
 // Laying a tile building out as pictures: which piece stands on which corner
@@ -18,6 +19,8 @@ export interface StandingPiece {
   y: number;
   /** Where it sorts among everything standing on the land, as a place's x + y. */
   near: number;
+  /** How far above its storey's own height it is, in pieces' pixels: a roof's steps. */
+  lift?: number;
   /** Laid flat under everyone on that floor, not standing among them. */
   flat?: boolean;
 }
@@ -77,28 +80,53 @@ function walls(plan: StoreyPlan, sides: readonly WallSide[], parts: readonly Wal
       parts.filter((part) => only(part, tiles[n]!, side)).map((part): StandingPiece => ({ piece: wallPiece(part, side, fillUnder(part, d.fill), d.start, d.end), ...edgeAt(tiles[n]!, side) }))));
 }
 
-/** The flat roof over every tile of storey `i` with no storey on it, and the parapet along its open edges. */
+/** Everything a storey's roof runs up to: its own tiles and those of the storey above, whose walls rise from it with no edge there. */
+const roofedOver = (storeys: readonly StoreyPlan[], i: number): PlanTile[] => [...storeys[i]!.tiles, ...(storeys[i + 1]?.tiles ?? []).filter(([x, y]) => !covers(storeys, i)(x, y))];
+
+/** How many steps storey `i`'s hipped roof may climb. */
+const hipSteps = (storeys: readonly StoreyPlan[], i: number) => (storeys[i + 1]?.tiles.some(([x, y]) => covers(storeys, i)(x, y)) ? HIP_STEPS.underWalls : HIP_STEPS.top);
+
+/** Whether a chimney can stand on a tile of storey `i`'s roof: open to the sky, and level, on one slope or on a straight ridge. */
+export function chimneyFits(storeys: readonly StoreyPlan[], i: number, tile: PlanTile): boolean {
+  if (!storeys[i] || !covers(storeys, i)(...tile) || covers(storeys, i + 1)(...tile)) return false;
+  return storeys[i].roof !== 'hip' || Object.hasOwn(CHIMNEY_SPOTS, hipRoof(coverOf(roofedOver(storeys, i)), hipSteps(storeys, i))(tile).shape);
+}
+
+/** The tiles of storey `i`'s roof: flat, or hipped with its steps, and any chimneys through it. */
+function roofTiles(storeys: readonly StoreyPlan[], i: number, open: PlanTile[], built: PlanTile[]): StandingPiece[] {
+  const { roof, chimneys } = storeys[i]!;
+  const at = roof === 'hip' ? hipRoof(coverOf(built), hipSteps(storeys, i)) : () => ({ shape: 'flat', step: 0 });
+  const stack = coverOf(chimneys ?? []);
+  return open.flatMap(([x, y]): StandingPiece[] => {
+    const { shape, step } = at([x, y]);
+    const place = { x, y, near: x + y + 1.6, ...(step ? { lift: step * HIP_RISE } : {}) };
+    const spot = stack(x, y) && CHIMNEY_SPOTS[shape];
+    return [{ piece: hipPiece(shape, x, y), ...place }, ...(spot ? [{ piece: chimneyPiece(spot), ...place }] : [])];
+  });
+}
+
+/** The roof over every tile of storey `i` with no storey on it, and the parapet or eaves along its open edges. */
 function roofs(storeys: readonly StoreyPlan[], i: number): StandingPiece[] {
   const above = covers(storeys, i + 1);
   const open = storeys[i]!.tiles.filter(([x, y]) => !above(x, y));
-  // A roof runs up to the walls of the storey above it: no parapet there.
-  const built = [...storeys[i]!.tiles, ...(storeys[i + 1]?.tiles ?? []).filter(([x, y]) => !covers(storeys, i)(x, y))];
+  const built = roofedOver(storeys, i);
+  const hipped = storeys[i]!.roof === 'hip';
   const on = coverOf(built);
   const roofed = coverOf(open);
-  const out: StandingPiece[] = open.map(([x, y]) => ({ piece: flatPiece('roof', x, y), x, y, near: x + y + 1.6 }));
+  const out = roofTiles(storeys, i, open, built);
   const runs = wallRuns(built);
   for (const { side, tiles } of runs) {
     tiles.forEach((t, n) => {
       if (!roofed(...t)) return;
       const at = edgeAt(t, side);
       const along = side === 'north' || side === 'south' ? t[0] : t[1];
-      out.push({ piece: parapetPiece(side, n === 0, n === tiles.length - 1, along), ...at, near: at.near + 0.2 });
+      out.push({ piece: (hipped ? eavePiece : parapetPiece)(side, n === 0, n === tiles.length - 1, along), ...at, near: at.near + 0.2 });
     });
   }
   for (const { x, y, mask } of cornersOf(built)) {
     const round = [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]] as const;
     // An outer corner belongs to its one tile; an inner one is there when a roof reaches it.
-    if (round.some(([tx, ty]) => on(tx, ty) && roofed(tx, ty))) out.push({ piece: cornerPiece('corner-parapet', mask), x, y, near: x + y + 0.2 });
+    if (round.some(([tx, ty]) => on(tx, ty) && roofed(tx, ty))) out.push({ piece: hipped ? cornerEavePiece(mask) : cornerPiece('corner-parapet', mask), x, y, near: x + y + 0.2 });
   }
   return out;
 }

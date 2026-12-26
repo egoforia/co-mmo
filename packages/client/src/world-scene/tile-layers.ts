@@ -62,7 +62,7 @@ export function tileShowing(b: TileBuilding, at: { x: number; y: number }, mine:
 function place(p: StandingPiece, ox: number, oy: number, lift: number, storey: number): PlacedPiece {
   const at = PROJECTION.toScreen(ox + p.x, oy + p.y);
   // Of two pieces at one place the higher storey's goes in front.
-  return { piece: p.piece, x: at.x, y: at.y - lift, depth: PROJECTION.depth(ox + oy + p.near, 0) + storey * 0.01, storey };
+  return { piece: p.piece, x: at.x, y: at.y - lift - (p.lift ?? 0) * TILE_PIECE_SCALE, depth: PROJECTION.depth(ox + oy + p.near, 0) + storey * 0.01, storey };
 }
 
 /** The whole building from outside, every storey at its full height. */
@@ -80,7 +80,7 @@ export function cutawayPieces(b: TileBuilding, floor: number, ox: number, oy: nu
 }
 
 /** Pieces that lie on top of a storey rather than standing on its floor. */
-const ON_TOP = /^(roof|parapet|corner-parapet)\//;
+const ON_TOP = /^(roof|parapet|corner-parapet|hip|eave|corner-eave|chimney)\//;
 /** Pieces that reach from a storey's floor to its top. */
 const FULL_HEIGHT = /^(wall\/|corner\/|pillar$)/;
 

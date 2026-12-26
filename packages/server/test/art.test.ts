@@ -51,10 +51,29 @@ const fourFigures = async () => {
     .toBuffer();
 };
 
+// Four stand-in figures in a 2×2 square grid: the default sheet of the four isometric ways.
+const fourFigures2x2 = async () => {
+  const one = await figure(300, 300, 150, 280);
+  return sharp({ create: { width: 600, height: 600, channels: 3, background: '#FF00FF' } })
+    .composite([
+      { input: one, left: 0, top: 0 },
+      { input: one, left: 300, top: 0 },
+      { input: one, left: 0, top: 300 },
+      { input: one, left: 300, top: 300 },
+    ])
+    .png()
+    .toBuffer();
+};
+
 const figurePainter = (): ImageProvider => ({
   id: 'gemini',
   model: 'gemini-3.1-flash-image',
-  generate: async (r) => ({ mimeType: 'image/png', data: r.prompt.includes('four times side by side') ? await fourFigures() : await figure(400, 300, 200, 280) }),
+  generate: async (r) => ({
+    mimeType: 'image/png',
+    data: r.prompt.includes('2×2 grid')
+      ? await fourFigures2x2()
+      : (r.prompt.includes('four times side by side') ? await fourFigures() : await figure(400, 300, 200, 280)),
+  }),
 });
 
 const video = (): VideoProvider & { asked: VideoRequest[] } => ({
@@ -453,7 +472,7 @@ describe('the Art tab', () => {
     const steps = sheet.body.parts[0].recipe.steps;
     expect(steps).toHaveLength(1);
     expect(steps[0].pictures.map((p: any) => p.name)).toEqual(["Sun Scarab's approved picture, on magenta"]);
-    expect(steps[0].prompt).toContain('four times side by side in one row');
+    expect(steps[0].prompt).toContain('2×2 grid on a 1:1 square canvas');
     expect(steps[0].prompt.indexOf('LOWER-LEFT')).toBeLessThan(steps[0].prompt.indexOf('LOWER-RIGHT'));
 
     // The ways sheet can also be reviewed with the 4-way isometric standing guide reference
@@ -469,6 +488,7 @@ describe('the Art tab', () => {
       "Sun Scarab's approved picture, on magenta",
       '4-Way Isometric Standing Guide, on magenta',
     ]);
+    expect(guideSheet.body.parts[0].recipe.steps[0].prompt).toContain('four times side by side in one row');
     expect(guideSheet.body.parts[0].recipe.steps[0].prompt).toContain('4-way isometric standing guide');
     const asked = painted.length;
     expect((await api(base, '/api/admin/art/ways', owner.token, 'POST', { walker: 'desert-scarab', approved: sheet.body.fingerprint })).status).toBe(202);

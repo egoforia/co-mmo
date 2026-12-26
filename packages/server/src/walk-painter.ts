@@ -8,7 +8,7 @@ import { KEY_COLOR } from './assets/style.ts';
 import { DEFAULT_VIDEO_MODEL, videoUsd, type VideoProvider } from './assets/video.ts';
 import { checkWalk } from './assets/walk-checks.ts';
 import { normalizeWalk } from './assets/walk-frames.ts';
-import { LOOK_GEAR, soleFigure, type Carried, startFrame, videoFrames, viewPrompt, walkFromFrames, walkVideoPrompt, waysFromSheet, waysSheetPrompt } from './assets/walk-video.ts';
+import { LOOK_GEAR, soleFigure, type Carried, startFrame, videoFrames, viewPrompt, walkFromFrames, walkVideoPrompt } from './assets/walk-video.ts';
 import { resolveReferenceImage } from './assets/wild-kit.ts';
 import { estimateImageUsd, imageUsd } from './assets/wish-art.ts';
 import { plain, type ArtJobHandle } from './art-jobs.ts';
@@ -16,6 +16,7 @@ import { ArtHistory, historyFolder, type ArtVersion } from './art-history.ts';
 import { type Recipe } from './art-recipes.ts';
 import { PaintStopped, watched } from './paint-queue.ts';
 import { Busy, clearPutAside, markPutAside, rawDenied, Serial, walkVersions, writeWhole, type DeniedWalkClip, type WalkVersion } from './walk-painter/clips.ts';
+import { buildWaysRequest, characterReferenceFromRequest, sliceCheckedWaysSheet } from './walk-painter/ways.ts';
 import type { BuildingPainterOptions } from './building-painter.ts';
 
 /** Where painted walk strips are served from, under the wished-art directory. */
@@ -325,9 +326,10 @@ export class WalkPainter {
    * sheet and keeps each as that way's standing picture; the pictures they
    * replace are kept as versions.
    */
-  async paintWays(walker: Walker, handle?: ArtJobHandle, prompt?: string, customRefs?: { data: Buffer; label: string }[]): Promise<boolean> {
+  async paintWays(walker: Walker, handle?: ArtJobHandle, prompt?: string, customRefs?: { data: Buffer; label: string; role?: 'character' | 'guide' | 'other' }[]): Promise<boolean> {
     handle?.start();
     let usd = 0;
+    let lastRefusal = 'it did not show exactly four figures';
     for (let attempt = 0; attempt < 2; attempt++) {
       const provider = this.options.provider();
       if (!provider || this.options.overBudget()) return handle?.skip(stopReason(this.options)), false;
@@ -336,20 +338,22 @@ export class WalkPainter {
       const cost = imageUsd(provider.model, image);
       usd += cost;
       this.options.spend(cost, provider as ImageProvider);
-      const ways = await waysFromSheet(image.data).catch((err) => {
-        console.error(`The ways sheet of ${walker.id} was refused:`, (err as Error).message);
-        return undefined;
-      });
-      if (!ways) continue;
+      const referencePng = characterReferenceFromRequest(request) ?? await walker.reference();
+      const layout = request.aspectRatio === '16:9' ? '1x4' : '2x2';
+      const checked = await sliceCheckedWaysSheet(walker.id, image.data, referencePng, layout);
+      if ('refusal' in checked) {
+        lastRefusal = checked.refusal;
+        continue;
+      }
       for (const way of ISO_WAYS) {
         await this.history.keep(viewKey(walker, way), this.viewPath(walker, way));
         // Each way's share of the sheet, so the four add up to what it cost.
-        await this.keepView(walker, way, { figure: ways[way], usd: usd / ISO_WAYS.length, request, provider: provider as ImageProvider });
+        await this.keepView(walker, way, { figure: checked.ways[way], usd: usd / ISO_WAYS.length, request, provider: provider as ImageProvider });
       }
       handle?.done(usd);
       return true;
     }
-    const reason = `No clean sheet of ${walker.name}'s four ways: it did not show exactly four figures twice.`;
+    const reason = `No clean sheet of ${walker.name}'s four ways: ${lastRefusal} twice.`;
     handle?.fail(reason);
     throw new Error(reason);
   }
@@ -594,34 +598,17 @@ export class WalkPainter {
 
 
   /** What painting the four isometric ways on one sheet sends: the approved picture, and the sheet's words. */
-  private async waysRequest(walker: Walker, prompt?: string, customRefs?: { data: Buffer; label: string }[]): Promise<ImageRequest> {
-    const refs: ImageRequest['references'] = [];
-    const labels: string[] = [];
-
-    if (customRefs && customRefs.length > 0) {
-      for (const ref of customRefs) {
-        refs.push({ mimeType: 'image/png', data: ref.data });
-        labels.push(ref.label);
-      }
-    } else {
-      refs.push({ mimeType: 'image/png', data: await this.onMagenta(walker) });
-      labels.push(`${walker.name}'s approved picture, on magenta`);
-    }
-
-    const hasGuide = labels.some((l) => l.toLowerCase().includes('guide'));
-    const fullPrompt = prompt
-      ? (prompt.includes('Stylised low-poly') ? prompt : `${waysSheetPrompt(walker.name, walker.gear, refs.length, undefined, hasGuide)}\n\n${prompt}`)
-      : waysSheetPrompt(walker.name, walker.gear, refs.length, undefined, hasGuide);
-
-    return {
-      prompt: fullPrompt,
-      references: refs,
-      labels,
-      edit: true,
-      // Four standing figures in a row, with room between them.
-      aspectRatio: '16:9',
-      size: '2K',
-    };
+  private async waysRequest(walker: Walker, prompt?: string, customRefs?: { data: Buffer; label: string; role?: 'character' | 'guide' | 'other' }[]): Promise<ImageRequest> {
+    const refs: ImageRequest['references'] = customRefs?.length
+      ? customRefs.map((ref) => ({ mimeType: 'image/png', data: ref.data }))
+      : [{ mimeType: 'image/png', data: await this.onMagenta(walker) }];
+    const labels = customRefs?.length
+      ? customRefs.map((ref) => ref.label)
+      : [`${walker.name}'s approved picture, on magenta`];
+    const roles = customRefs?.length
+      ? customRefs.map((ref) => ref.role ?? (ref.label.toLowerCase().includes('guide') ? 'guide' : 'other'))
+      : (['character'] as const);
+    return buildWaysRequest(walker, refs, labels, prompt, [...roles]);
   }
 
   /** Writes the walk strips of every way a walker has frames for. */

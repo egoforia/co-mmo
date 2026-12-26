@@ -19,7 +19,7 @@ import { artSrc, knowArt, lookArt, onContent, playerArt, updateContent } from '.
 import { GameSound, soundControls } from './sound.ts';
 import { WorldScene } from './world-scene.ts';
 import { knowClips, setSceneryMotions } from './world-scene/scenery-motion.ts';
-import { EditorUi } from './editor/in-game.ts';
+import type { EditorUi } from './editor/in-game.ts';
 import { MiniMap } from './mini-map.ts';
 import { chooseCamera } from './camera.ts';
 import { PerfOverlay } from './perf-overlay.ts';
@@ -429,18 +429,21 @@ function play(token: string): void {
       link.hidden = false;
       const artStudioLink = document.getElementById('art-studio-link');
       if (artStudioLink) artStudioLink.hidden = welcome.you.role !== 'owner';
-      // The Owner and Stewards can change the world where they stand.
-      const edit = document.getElementById('edit-world-button')!;
-      const opened = new EditorUi({ token, scene: () => scene ?? undefined, region: () => ({ id: regionId, name: region }), teleport: (to) => connection.send({ t: 'teleport', ...to }) });
-      editor = opened;
-      edit.hidden = false;
-      edit.addEventListener('click', () => opened.toggle());
-      // The Art Studio's Map tab opens the game straight into the editor's Plan camera.
-      const editAt = new URLSearchParams(location.search).get('edit');
-      if (editAt) {
-        opened.toggle(true, editAt === 'plan' ? 'plan' : 'world');
-        history.replaceState(null, '', location.pathname);
-      }
+      // The Owner and Stewards can change the world where they stand. The
+      // editor is fetched only for them, so players never download it.
+      void import('./editor/in-game.ts').then(({ EditorUi }) => {
+        const edit = document.getElementById('edit-world-button')!;
+        const opened = new EditorUi({ token, scene: () => scene ?? undefined, region: () => ({ id: regionId, name: region }), teleport: (to) => connection.send({ t: 'teleport', ...to }) });
+        editor = opened;
+        edit.hidden = false;
+        edit.addEventListener('click', () => opened.toggle());
+        // The Art Studio's Map tab opens the game straight into the editor's Plan camera.
+        const editAt = new URLSearchParams(location.search).get('edit');
+        if (editAt) {
+          opened.toggle(true, editAt === 'plan' ? 'plan' : 'world');
+          history.replaceState(null, '', location.pathname);
+        }
+      }, () => toast("The world editor didn't load. Reload the page to try again."));
     }
     // Painted status icons show in the stats line; a status without one is named instead.
     const statusIcon = (key: string) => manifest[key]?.file;

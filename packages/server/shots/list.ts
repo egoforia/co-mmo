@@ -774,12 +774,24 @@ export const SHOTS: Shot[] = [
     ready: '.piece-sheet',
     open: async (page) => {
       // The sheets load lazily and the paint lists push the last ones off screen: bring each into view once.
-      for (const sheet of await page.locator('.piece-sheet').all()) await sheet.scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.piece-sheet')].every((i) => i.complete && i.naturalWidth > 0));
+      for (const sheet of await page.locator('.piece-look > a .piece-sheet').all()) await sheet.scrollIntoViewIfNeeded();
+      await page.waitForFunction(() => [...document.querySelectorAll<HTMLImageElement>('.piece-look > a .piece-sheet')].every((i) => i.complete && i.naturalWidth > 0));
       await page.evaluate(() => document.querySelector('.piece-sheet')?.closest('section, .panel, main')?.scrollTo(0, 0));
       await page.evaluate(() => window.scrollTo(0, 0));
     },
     mustSee: ['a card per look with its name and a line saying how many places its pieces fill', 'each card shows a sheet of wall, roof, post and floor pieces on a dark background, none broken', 'cards of baked looks list the houses to paint in order, each with a Paint button per view'],
+  },
+  {
+    name: 'art-studio-tile-pieces',
+    about: "The first look's pieces for buildings drawn tile by tile, unfolded on the Building pieces page.",
+    page: '/art-studio.html#art/pieces',
+    ready: '.piece-tiles',
+    open: async (page) => {
+      await page.locator('.piece-tiles summary').first().click();
+      await page.waitForFunction(() => (document.querySelector<HTMLImageElement>('.piece-tiles[open] .piece-sheet')?.naturalWidth ?? 0) > 0);
+      await page.evaluate(() => document.querySelector('.piece-tiles')?.scrollIntoView({ block: 'start' }));
+    },
+    mustSee: ['a line saying how many pieces there are, and a note that they follow the houses\' paint', 'one sheet with towers and domes first, then single tiles of wall, roof and corners, in the look\'s own colours'],
   },
   {
     name: 'art-studio-picked',

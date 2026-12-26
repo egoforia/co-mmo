@@ -229,8 +229,9 @@ export function drawRegion(scene: Phaser.Scene, map: RegionMap, layout: string, 
 // Each floor off the ground on a layer of its own over its rectangle, furniture drawn as floor beneath it.
 const floors: FloorView[] = map.storeys.map((storey) => {
   const rows: number[][] = [];
+  // Where a tile building's storey does not reach (-1) nothing is drawn.
   for (let y = 0; y < storey.height; y++) {
-    rows.push(Array.from(storey.tiles.subarray(y * storey.width, (y + 1) * storey.width), (t) => (t === Tile.Blocked ? Tile.Floor : t)));
+    rows.push(Array.from(storey.tiles.subarray(y * storey.width, (y + 1) * storey.width), (t, x) => (storey.covers?.[y * storey.width + x] === 0 ? -1 : t === Tile.Blocked ? Tile.Floor : t)));
   }
   const hasWall = Boolean(wallFaceKey(scene, storey.style, storey.art));
   const floorRows = hasWall ? rows.map((row) => row.map((t) => (t === Tile.Wall ? Tile.Floor : t))) : rows;

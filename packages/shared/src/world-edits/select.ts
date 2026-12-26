@@ -8,6 +8,8 @@ import { floorName, stairwayAt, type Heading, type Stairway } from '../floors.ts
 import { rampLook, rampWords } from '../floors/ramps.ts';
 import { setPiece } from '../sea-cave-kit.ts';
 import { WALL_HEIGHTS, wallOn, type EdgeWall, type WallSide } from '../edge-walls.ts';
+import { boundsOf, footprintOf, shiftPlans } from '../tile-buildings/plan.ts';
+import { tileBuildingAt } from '../tile-buildings/standing.ts';
 import { isKitHouse, wallLookAt, wallTileOwner } from '../wall-looks.ts';
 import { Tile, storeyAt, type Landmark, type RegionMap } from '../world/map.ts';
 import type { Outline } from './kind.ts';
@@ -22,7 +24,7 @@ import type { TilePoint, WorldEditDraft } from './types.ts';
 // name, so they find it again whatever the tile.
 
 /** What can be picked. */
-export type PickKind = 'building' | 'storey' | 'stairway' | 'landmark' | 'spot' | 'monster' | 'person' | 'bookmark' | 'light' | 'wall';
+export type PickKind = 'building' | 'tile-building' | 'storey' | 'stairway' | 'landmark' | 'spot' | 'monster' | 'person' | 'bookmark' | 'light' | 'wall';
 
 /** How near a side of a tile the pointer must be, in tiles, to pick the wall standing on it. */
 export const WALL_PICK_REACH = 0.2;
@@ -84,6 +86,14 @@ export function pickAt(map: RegionMap, at: TilePoint, level: number, within?: [n
     const own = look !== walled.style;
     return { kind: 'wall', name: `${BUILDING_STYLES[look]?.name ?? look} wall tile`, level, box: tile(x, y), details: [own ? `Its own look; the rest of its walls are ${BUILDING_STYLES[walled.style]?.name ?? walled.style}` : 'The same look as the rest of its walls'], wall: { tile: true, style: look } };
   }
+  // Any storey of a tile building is the building: its storeys change with it.
+  const drawn = tileBuildingAt(map, x, y, level);
+  if (drawn) {
+    const under = footprintOf(drawn.storeys);
+    const b = boundsOf(under);
+    const n = drawn.storeys.length;
+    return { kind: 'tile-building', id: drawn.id, name: BUILDING_STYLES[drawn.style]?.name ?? drawn.style, level, box: tile(b.x, b.y, b.width, b.height), details: [`Drawn tile by tile: ${under.length} tiles, ${n} storey${n === 1 ? '' : 's'}`] };
+  }
   const storey = level ? storeyAt(map, x, y, level) : undefined;
   if (storey) {
     const look = BUILDING_STYLES[storey.style]?.name ?? storey.style;
@@ -106,7 +116,8 @@ function wallPick(map: RegionMap, [x, y]: TilePoint, level: number, [fx, fy]: [n
   for (const [side, d] of sides) {
     if (d >= WALL_PICK_REACH) break;
     const w = wallOn(map, x, y, side, level);
-    if (w) return wallPicked(map, w, level);
+    // A tile building's own wall is picked as the building.
+    if (w && !w.building) return wallPicked(map, w, level);
   }
   return undefined;
 }
@@ -179,6 +190,10 @@ export function copyDraft(map: RegionMap, p: Picked, to: TilePoint): WorldEditDr
     case 'building': {
       const b = buildingAt(map, [x, y]);
       return b && { kind: 'house', at: [b.x + dx, b.y + dy], floor: [b.width - 2, b.height - 2], style: b.style };
+    }
+    case 'tile-building': {
+      const b = map.tileBuildings?.find((t) => t.id === p.id);
+      return b && { kind: 'tile-building', style: b.style, storeys: shiftPlans(b.storeys, dx, dy) };
     }
     case 'storey': {
       const s = storeyAt(map, x, y, p.level);

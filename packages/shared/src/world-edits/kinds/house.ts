@@ -1,7 +1,7 @@
 import { BUILDING_STYLES } from '../../buildings.ts';
 import { building } from '../../world/map.ts';
 import type { EditKind } from '../kind.ts';
-import { footprint, inside, overlaps } from '../tiles.ts';
+import { buildingIn, footprint, inside, overlaps } from '../tiles.ts';
 import { HOUSE_FLOOR, KIT_HOUSE_FLOORS, houseCorner } from '../types.ts';
 
 /** A walled house of any building style. */
@@ -38,13 +38,13 @@ export const HOUSE: EditKind<'house'> = {
     if (![w, h].every((n) => Number.isInteger(n) && n >= HOUSE_FLOOR.min && n <= HOUSE_FLOOR.max)) return `A house's floor is ${HOUSE_FLOOR.min} to ${HOUSE_FLOOR.max} tiles a side.`;
     if (!inside(map, edit.at) || !inside(map, [edit.at[0] + w + 2, edit.at[1] + h + 2])) return 'The house would stand off the edge of this land.';
     const rect = { x: edit.at[0] - 1, y: edit.at[1] - 1, width: w + 4, height: h + 4 };
-    if (map.buildings.some((b) => overlaps(rect, b))) return 'Another building stands there. Leave a tile of room around it.';
+    if (buildingIn(map, rect)) return 'Another building stands there. Leave a tile of room around it.';
     return undefined;
   },
   apply(map, { at, floor, style }) {
     if (!BUILDING_STYLES[style]) return false;
     const rect = { x: at[0] - 1, y: at[1] - 1, width: floor[0] + 4, height: floor[1] + 4 };
-    if (map.buildings.some((b) => overlaps(rect, b))) return false;
+    if (buildingIn(map, rect)) return false;
     // Set pieces under the new walls and the clearing around them make way.
     map.landmarks = map.landmarks.filter((l) => {
       const f = footprint(l);

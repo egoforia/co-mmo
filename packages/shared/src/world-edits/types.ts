@@ -10,6 +10,7 @@ import type { PieceAngle } from '../piece-angles.ts';
 import type { Routine } from '../routines.ts';
 import type { QuestGoal } from '../rpg.ts';
 import type { Weather } from '../sky.ts';
+import type { StoreyPlan } from '../tile-buildings/plan.ts';
 import type { MonsterWays } from './kinds/monster-ways.ts';
 
 /** A tile position, x east and y south, from the land's top-left corner. */
@@ -101,6 +102,8 @@ export type WorldEditDraft = EditPlace & (
   | { kind: 'bookmark'; at: TilePoint; name: string; note?: string }
   /** A building of a kit look (`style`) with its walls' top-left corner at `at`, built to `spec` (D bays across, W deep; its one doorway in the ground storey's south, `left`, wall). */
   | { kind: 'kit'; at: TilePoint; style: string; spec: BuildingSpec }
+  /** A building drawn tile by tile (tile-buildings/), in a look the building kit builds; it takes the place of the one named by `target`, keeping its name. */
+  | { kind: 'tile-building'; style: string; storeys: StoreyPlan[] }
   /** A person standing on the edit's floor at `at`: someone new (name and look needed), or the person named by `target` moved there; what is given replaces what they had. */
   | { kind: 'person'; at: TilePoint; name?: string; look?: string; greeting?: string; shop?: ShopDef; routine?: Partial<Routine>; stories?: LoreTopic[] }
 );

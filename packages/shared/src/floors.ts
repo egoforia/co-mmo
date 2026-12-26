@@ -1,4 +1,4 @@
-import { standWall, takeDownWall, wallOn } from './edge-walls.ts';
+import { WALL_SIDES, standWall, takeDownWall, wallOn } from './edge-walls.ts';
 import { collides } from './movement.ts';
 import { anchorNear, spotMiddle, type TileSpot } from './tiles/grid.ts';
 import { openTile } from './tiles/steps.ts';
@@ -49,6 +49,9 @@ export interface Storey extends TileRect {
   open?: boolean;
   /** Wall tiles drawn in a look of their own ("x,y" → a key of BUILDING_STYLES; wall-looks.ts). */
   wallLooks?: Record<string, string>;
+  /** The tile building (tile-buildings/) it is an upper floor of, and which of its rectangle's tiles that building covers (1); the rest are not there at all. */
+  building?: string;
+  covers?: Uint8Array;
 }
 
 /**
@@ -168,65 +171,6 @@ export function addTerraceEdgeWalls(map: RegionMap, storey: Storey): void {
   }
 }
 
-/**
- * True when two positions on different floors have line of sight to each other:
- * between the open ground outside (floor 0) and an open outdoor balcony, terrace
- * or rooftop (floor > 0). Underground floors are subterranean and never visible.
- */
-export function canSeeAcrossFloors(
-  map: RegionMap,
-  a: { x: number; y: number; floor?: number },
-  b: { x: number; y: number; floor?: number },
-): boolean {
-  const fa = a.floor ?? 0;
-  const fb = b.floor ?? 0;
-  if (fa === fb) return true;
-  if (fa < 0 || fb < 0) return false;
-
-  const isOpenOutdoors = (pos: { x: number; y: number; floor?: number }): boolean => {
-    const f = pos.floor ?? 0;
-    if (f === 0) {
-      return !map.buildings.some((bld) =>
-        pos.x >= bld.x && pos.x < bld.x + bld.width && pos.y >= bld.y && pos.y < bld.y + bld.height
-      );
-    }
-    const storey = storeyAt(map, Math.floor(pos.x), Math.floor(pos.y), f);
-    if (!storey) return false;
-    if (storey.open) return true;
-    return !map.buildings.some((bld) =>
-      pos.x >= bld.x && pos.x < bld.x + bld.width && pos.y >= bld.y && pos.y < bld.y + bld.height
-    );
-  };
-
-  return isOpenOutdoors(a) && isOpenOutdoors(b);
-}
-
-/**
- * True when someone outside on the ground sees a floor above it: only an open
- * terrace or rooftop standing over no building. A building's upper floors
- * stay hidden from outside, even open ones, so its roof is all that shows.
- */
-export function seenFromGround(map: RegionMap, storey: Storey): boolean {
-  if (storey.floor <= 0 || !storey.open) return false;
-  return !map.buildings.some((b) => storey.x < b.x + b.width && b.x < storey.x + storey.width && storey.y < b.y + b.height && b.y < storey.y + storey.height);
-}
-
-/**
- * True when a thing on `floor` at a tile is drawn for someone standing on
- * `mine`: our own floor always; from the ground, only open terraces over no
- * building; from upstairs, the floors below down to the ground. Floors above
- * us and underground floors other than our own are never drawn, so whoever
- * stands there must not float in the air either.
- */
-export function floorDrawnFrom(map: RegionMap, mine: number, floor: number, x: number, y: number): boolean {
-  if (floor === mine) return true;
-  if (mine === 0) {
-    const s = storeyAt(map, Math.floor(x), Math.floor(y), floor);
-    return Boolean(s && seenFromGround(map, s));
-  }
-  return mine > 0 && floor >= 0 && floor < mine;
-}
-
 /** Sets one tile on a floor; off the ground, only where a storey of that floor lies. */
 export function setOn(map: RegionMap, floor: number, x: number, y: number, tile: Tile): void {
   if (floor === 0) return set(map, x, y, tile);
@@ -275,10 +219,8 @@ export function addStairs(map: RegionMap, plan: StairPlan): Stairway {
     // Remove edge walls across the stairway opening so players can freely step on and off
     for (let ty = y; ty <= y + height; ty++) {
       for (let tx = x; tx <= x + width; tx++) {
-        takeDownWall(map, tx, ty, 'north', floor);
-        takeDownWall(map, tx, ty, 'south', floor);
-        takeDownWall(map, tx, ty, 'west', floor);
-        takeDownWall(map, tx, ty, 'east', floor);
+        // A tile building's outside walls stay: its stairs stand inside them.
+        for (const side of WALL_SIDES) if (!wallOn(map, tx, ty, side, floor)?.building) takeDownWall(map, tx, ty, side, floor);
       }
     }
   }
@@ -468,7 +410,7 @@ export function floorChecks(map: RegionMap): string[] {
     if (s.x < 0 || s.y < 0 || s.x + s.width > map.width || s.y + s.height > map.height) problems.push(`${where} goes past the edge of the land.`);
     if (s.tiles.length !== s.width * s.height) problems.push(`${where} has ${s.tiles.length} tiles, not ${s.width * s.height}.`);
     for (const o of map.storeys.slice(i + 1)) {
-      if (o.floor === s.floor && overlap(s, o)) problems.push(`${where} overlaps another part of the same floor at (${o.x}, ${o.y}).`);
+      if (o.floor === s.floor && overlap(s, o) && shareTile(s, o)) problems.push(`${where} overlaps another part of the same floor at (${o.x}, ${o.y}).`);
     }
   });
   map.stairways.forEach((s, i) => {
@@ -499,6 +441,13 @@ export function floorChecks(map: RegionMap): string[] {
     }
   });
   return problems;
+}
+
+/** True when two storeys whose rectangles overlap cover a tile both; a tile building's covers only its own tiles. */
+function shareTile(a: Storey, b: Storey): boolean {
+  const covered = (s: Storey, x: number, y: number) => x >= s.x && y >= s.y && x < s.x + s.width && y < s.y + s.height && (!s.covers || s.covers[(y - s.y) * s.width + (x - s.x)] === 1);
+  for (let y = a.y; y < a.y + a.height; y++) for (let x = a.x; x < a.x + a.width; x++) if (covered(a, x, y) && covered(b, x, y)) return true;
+  return false;
 }
 
 function overlap(a: TileRect, b: TileRect): boolean {
@@ -552,23 +501,35 @@ function placeFlight(map: RegionMap, b: Walled, from: number, kind: StairKind, e
       const rect = { x, y, width: w, height: h };
       // Two tiles clear of the doorway, so the way in stays open.
       if (overlap(rect, { x: b.door.x - 1, y: b.door.y - 2, width: 4, height: 3 })) continue;
-      if (!fits(map, rect, from)) continue;
-      const way = addStairs(map, { kind, ...rect, from });
-      // Never where it would cover the landing of the flight next to it.
-      const clash = map.stairways.some((o) => o !== way && ((o.lower === from + 1 && on(rect, o.top.x, o.top.y)) || (o.upper === from && on(rect, o.bottom.x, o.bottom.y)) || (o.lower === from + 1 && on(o, way.top.x, way.top.y)) || (o.upper === from && on(o, way.bottom.x, way.bottom.y))));
-      if (!clash && floorChecks(map).every((p) => known.has(p))) return true;
-      map.stairways.splice(map.stairways.indexOf(way), 1);
+      if (tryFlight(map, rect, from, kind, known)) return true;
     }
   }
   return false;
 }
 
+/**
+ * Sets a flight on a rectangle from a floor to the next when it fits there
+ * and brings no problem not in `known`; false, with none laid, when it does
+ * not. `outdoors` lets it stand on open ground, under a storey on pillars.
+ */
+export function tryFlight(map: RegionMap, rect: TileRect, from: number, kind: StairKind, known: ReadonlySet<string>, outdoors = false): boolean {
+  if (!fits(map, rect, from, outdoors)) return false;
+  const way = addStairs(map, { kind, ...rect, from });
+  // Never where it would cover the landing of the flight next to it.
+  const clash = map.stairways.some((o) => o !== way && ((o.lower === from + 1 && on(rect, o.top.x, o.top.y)) || (o.upper === from && on(rect, o.bottom.x, o.bottom.y)) || (o.lower === from + 1 && on(o, way.top.x, way.top.y)) || (o.upper === from && on(o, way.bottom.x, way.bottom.y))));
+  if (!clash && floorChecks(map).every((p) => known.has(p))) return true;
+  map.stairways.splice(map.stairways.indexOf(way), 1);
+  return false;
+}
+
 /** True when a flight could stand on a rectangle: open floor on both its floors, on no other stairs, with room to step off. */
-function fits(map: RegionMap, r: TileRect, from: number): boolean {
+function fits(map: RegionMap, r: TileRect, from: number, outdoors = false): boolean {
   for (const floor of [from, from + 1]) {
     for (let ty = r.y; ty < r.y + r.height; ty++) {
       for (let tx = r.x; tx < r.x + r.width; tx++) {
-        if (tileAt(map, tx, ty, floor) !== Tile.Floor || stairwayAt(map, tx + 0.5, ty + 0.5, floor)) return false;
+        const tile = tileAt(map, tx, ty, floor);
+        const stands = tile === Tile.Floor || (outdoors && !floor && (tile === Tile.Ground || tile === Tile.Path));
+        if (!stands || stairwayAt(map, tx + 0.5, ty + 0.5, floor)) return false;
       }
     }
     if (!landing(map, r, floor, 'north')) return false;

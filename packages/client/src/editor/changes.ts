@@ -1,4 +1,4 @@
-import { BUILDING_STYLES, editWords, type EditKindId, type Outline, type RegionMap, type WorldEdit } from '@co-mmo/shared';
+import { BUILDING_STYLES, boundsOf, editWords, footprintOf, type EditKindId, type Outline, type RegionMap, type WorldEdit } from '@co-mmo/shared';
 import { escapeHtml } from '../ui.ts';
 import type { EditList } from './core.ts';
 import { GROUPS } from './rail.ts';
@@ -18,6 +18,10 @@ const GROUP_OF: Partial<Record<EditKindId, string>> = {
 /** Where an edit is, on its floor: the box of tiles it covers when it has a size, else the tile it names. */
 export function editBox(edit: WorldEdit): (Outline & { level: number }) | undefined {
   const e = edit as WorldEdit & { at?: [number, number]; from?: [number, number]; to?: [number, number] | null; tiles?: [number, number][]; size?: [number, number]; floor?: [number, number] };
+  if (e.kind === 'tile-building') {
+    const { x, y, width, height } = boundsOf(footprintOf(e.storeys));
+    return { x, y, w: width, h: height, level: 0 };
+  }
   const at = e.at ?? e.from ?? e.tiles?.[0];
   if (!at) return undefined;
   const [w, h] = e.size ?? (e.kind === 'house' && e.floor ? [e.floor[0] + 2, e.floor[1] + 2] : [1, 1]);

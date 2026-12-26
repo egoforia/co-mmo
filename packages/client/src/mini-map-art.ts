@@ -1,5 +1,5 @@
 import Phaser from 'phaser';
-import { TILE_PIXELS, Tile, piecePicture, type RegionMap } from '@co-mmo/shared';
+import { TILE_PIXELS, Tile, piecePicture, tileBuildingAt, type RegionMap } from '@co-mmo/shared';
 import { TILE_MARGIN, propTexture, registerBuildingTileset, registerStoreyTileset, registerTileset, stairTexture } from './textures.ts';
 
 // The mini map's pictures of each floor, put together from the same painted
@@ -34,6 +34,7 @@ export function floorPlan(scene: Phaser.Scene, map: RegionMap, floor: number): P
         const strip = registerStoreyTileset(scene, s);
         // Furniture stands on the floor, as it is drawn in the world.
         const piece = tiles(s.width, s.height, (x, y) => {
+          if (s.covers?.[y * s.width + x] === 0) return undefined;
           const t = s.tiles[y * s.width + x] as Tile;
           return swatch(strip, t === Tile.Blocked ? Tile.Floor : t);
         });
@@ -48,6 +49,8 @@ export function floorPlan(scene: Phaser.Scene, map: RegionMap, floor: number): P
   const canvas = tiles(map.width, map.height, (x, y) => {
     const home = inside.find(({ b }) => x >= b.x && y >= b.y && x < b.x + b.width && y < b.y + b.height);
     const t = groundTile(map, x, y);
+    const drawn = home ? undefined : tileBuildingAt(map, x, y);
+    if (drawn) return swatch(registerBuildingTileset(scene, drawn.style), Tile.Floor);
     return swatch(home?.strip ?? land, home && t === Tile.Ground ? Tile.Floor : t);
   });
   const ctx = canvas.getContext('2d')!;

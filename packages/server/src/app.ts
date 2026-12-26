@@ -342,6 +342,7 @@ export function createApp(options: AppOptions): App {
   const artStudio = new ArtStudio({
     store, wishes, ai, budget, buildings: buildingPainter, walks: walkPainter, jobs: artJobs, sounds,
     anchorDir: options.wishes.anchorDir, artDir: options.wishes.artDir, shipped: painterOptions.shipped, requests: paintRequests, recipes,
+    ...(options.shippedArt ? { clientArtDir: dirname(options.shippedArt), manifestPath: options.shippedArt } : {}),
     // Pictures painted here before the game shipped a newer one are flagged (art-studio/older-repaints.ts).
     ...(options.shippedArt ? { shippedChanged: shippedChanges(dirname(dirname(options.shippedArt))) } : {}),
     readArt: artFileReader(options.wishes.artDir, options.shippedArt),

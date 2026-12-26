@@ -42,24 +42,26 @@ const figure = (width: number, height: number, x: number, y: number) =>
     `<rect x="${x - 20}" y="${y - 160}" width="40" height="100" fill="#3060c0"/><circle cx="${x}" cy="${y - 180}" r="22" fill="#e0b090"/><rect x="${x - 14}" y="${y - 60}" width="28" height="60" fill="#604020"/>` +
     `<rect x="${x + 20}" y="${y - 150}" width="30" height="24" fill="#d02020"/></svg>`)).png().toBuffer();
 
-// Four stand-in figures side by side: a sheet of the four isometric ways.
+// Four stand-in figures side by side in turntable order (front-left, front-right, back-right, back-left).
 const fourFigures = async () => {
-  const one = await figure(300, 300, 150, 280);
+  const rightFacing = await figure(300, 300, 150, 280);
+  const leftFacing = await sharp(rightFacing).flop().png().toBuffer();
   return sharp({ create: { width: 1200, height: 300, channels: 3, background: '#FF00FF' } })
-    .composite([0, 1, 2, 3].map((i) => ({ input: one, left: i * 300, top: 0 })))
+    .composite([leftFacing, rightFacing, rightFacing, leftFacing].map((input, i) => ({ input, left: i * 300, top: 0 })))
     .png()
     .toBuffer();
 };
 
-// Four stand-in figures in a 2×2 square grid: the default sheet of the four isometric ways.
+// Four stand-in figures in a 2×2 square grid: the default sheet of the four isometric ways (front-left, front-right, back-left, back-right).
 const fourFigures2x2 = async () => {
-  const one = await figure(300, 300, 150, 280);
+  const rightFacing = await figure(300, 300, 150, 280);
+  const leftFacing = await sharp(rightFacing).flop().png().toBuffer();
   return sharp({ create: { width: 600, height: 600, channels: 3, background: '#FF00FF' } })
     .composite([
-      { input: one, left: 0, top: 0 },
-      { input: one, left: 300, top: 0 },
-      { input: one, left: 0, top: 300 },
-      { input: one, left: 300, top: 300 },
+      { input: leftFacing, left: 0, top: 0 },
+      { input: rightFacing, left: 300, top: 0 },
+      { input: leftFacing, left: 0, top: 300 },
+      { input: rightFacing, left: 300, top: 300 },
     ])
     .png()
     .toBuffer();

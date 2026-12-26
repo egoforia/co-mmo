@@ -398,20 +398,12 @@ export class ArtStudio {
         if (references && references.length > 0) {
           customRefBuffers = [];
           for (const ref of references) {
-            const resolved = await resolveReferenceImage(ref, {
-              anchorDir: this.options.anchorDir,
-              artDir: this.options.artDir,
-              outDir: this.redoneDir,
-              readArt: this.options.readArt,
-              nameOf: (id) => this.catalog.nameOf(id),
-            });
+            const resolved = await resolveReferenceImage(ref, { anchorDir: this.options.anchorDir, artDir: this.options.artDir, outDir: this.redoneDir, readArt: this.options.readArt, nameOf: (id) => this.catalog.nameOf(id) });
             if (resolved) {
               const magentaBuf = await sharp(resolved.data).flatten({ background: KEY_COLOR.hex }).png().toBuffer();
               const isGuide = ref === 'ref-isometric-standing';
               const role = isGuide ? 'guide' : (ref === walker.id || resolved.label === walker.name ? 'character' : 'other');
-              const label = isGuide
-                ? '4-Way Isometric Standing Guide, on magenta'
-                : `${resolved.label}'s approved picture, on magenta`;
+              const label = isGuide ? '4-Way Isometric Standing Guide, on magenta' : `${resolved.label}'s approved picture, on magenta`;
               customRefBuffers.push({ data: magentaBuf, label, role });
             }
           }

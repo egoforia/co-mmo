@@ -16,6 +16,7 @@ import { ArtHistory, historyFolder, type ArtVersion } from './art-history.ts';
 import { type Recipe } from './art-recipes.ts';
 import { PaintStopped, watched } from './paint-queue.ts';
 import { Busy, clearPutAside, markPutAside, rawDenied, Serial, walkVersions, writeWhole, type DeniedWalkClip, type WalkVersion } from './walk-painter/clips.ts';
+import { WAYS_PREVIEW_NOTES } from './walk-painter/verify-ways.ts';
 import { buildWaysRequest, characterReferenceFromRequest, sliceCheckedWaysSheet } from './walk-painter/ways.ts';
 import type { BuildingPainterOptions } from './building-painter.ts';
 
@@ -272,10 +273,7 @@ export class WalkPainter {
     return {
       at: Date.now(),
       steps: [step],
-      notes: [
-        'The four ways are painted together on one sheet, so they keep one look, then cut apart into a standing picture each. The pictures they replace are kept as versions.',
-        'A sheet that does not show exactly four figures is painted once more, for about the same again.',
-      ],
+      notes: [...WAYS_PREVIEW_NOTES],
     };
   }
 
@@ -353,7 +351,7 @@ export class WalkPainter {
       handle?.done(usd);
       return true;
     }
-    const reason = `No clean sheet of ${walker.name}'s four ways: ${lastRefusal} twice.`;
+    const reason = `No clean sheet of ${walker.name}'s four ways after 2 attempts: ${lastRefusal}`;
     handle?.fail(reason);
     throw new Error(reason);
   }
@@ -595,7 +593,6 @@ export class WalkPainter {
       aspectRatio: '3:4',
     };
   }
-
 
   /** What painting the four isometric ways on one sheet sends: the approved picture, and the sheet's words. */
   private async waysRequest(walker: Walker, prompt?: string, customRefs?: { data: Buffer; label: string; role?: 'character' | 'guide' | 'other' }[]): Promise<ImageRequest> {

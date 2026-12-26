@@ -10,7 +10,7 @@ import { MAX_STROKE, type TilePoint } from '../types.ts';
 // open; only the line between them is closed. R turns the side.
 
 /** Each side in the editor's words, with where it lies on the isometric screen. */
-const SIDE_NAMES: Record<WallSide, string> = {
+export const SIDE_NAMES: Record<WallSide, string> = {
   north: 'North (upper right)',
   east: 'East (lower right)',
   south: 'South (lower left)',

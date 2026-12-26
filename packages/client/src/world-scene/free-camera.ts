@@ -15,6 +15,8 @@ const USUAL = FREE_ZOOMS.indexOf(1);
 export class FreeCamera {
   private on = false;
   private step = USUAL;
+  /** Where the editor works on a building (tiles of our land): it opens up as if we stood there. */
+  eye: { x: number; y: number } | undefined;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -42,6 +44,7 @@ export class FreeCamera {
       cam.stopFollow();
       return;
     }
+    this.eye = undefined;
     this.step = USUAL;
     cam.setZoom(cameraZoom());
     this.zoomed();

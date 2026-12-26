@@ -1,21 +1,18 @@
 import {
-  BUILDING_STYLES,
   CREATURES,
   checkEdit,
   EDIT_KINDS,
   MAX_STROKE,
-  SPOTS,
   Tile,
   buildingAt,
   editWords,
-  floorName,
   landmarkAt,
   brushTiles,
   pickAt,
   setPiece,
   tileAt,
-  tileBuildingAt,
   type BrushShape,
+  type EditField,
   type EditKind,
   type EditKindId,
   type FieldChoice,
@@ -30,6 +27,7 @@ import {
 import { escapeHtml } from '../ui.ts';
 import { AreaTool } from './area.ts';
 import { CONTEXT, fieldsHtml, filled, hasRules, readField } from './fields.ts';
+import { TILE_NAMES, describe } from './here-words.ts';
 import { Inspector } from './inspector.ts';
 
 // The world editor's core, shared by edit mode's two cameras (in-game.ts):
@@ -64,17 +62,12 @@ export interface EditList {
 const SELECT = { id: 'select' as const, name: 'Select', hint: 'Click a building, storey, stairs, piece, spot, person, monster, light or bookmark to see and change it; point near a wall on the side of a tile to pick the wall. Drag over bare ground to copy an area.' };
 const AREA = { id: 'area' as const, name: 'Copy and paste', hint: 'Click two corners to copy an area: its ground and everything standing in it. Then each click pastes it, all or none. Keep a copy as a prefab to paste in any land.' };
 
-const TILE_NAMES: Partial<Record<Tile, string>> = {
-  [Tile.Ground]: 'open ground', [Tile.Path]: 'a path', [Tile.Water]: 'water', [Tile.Tree]: 'a tree', [Tile.Rock]: 'a rock',
-  [Tile.Wall]: 'a wall', [Tile.Floor]: 'a floor', [Tile.Door]: 'a doorway', [Tile.Bridge]: 'a bridge', [Tile.Blocked]: 'under a set piece',
-};
-
 /** The editor's tools, settings and half-made edits, for one view. */
 export class EditorCore {
   tool: ToolId = 'select';
   private readonly values: Partial<Record<EditKindId, Record<string, FieldValue>>> = {};
   /** Mid-tool: the brush stroke, or what was picked up (or where a road starts). */
-  private stroke: { region: string; level: number; tiles: Map<string, TilePoint>; from: TilePoint; kind?: EditKind<EditKindId> } | undefined;
+  private stroke: { region: string; map: RegionMap; level: number; tiles: Map<string, TilePoint>; from: TilePoint; kind?: EditKind<EditKindId> } | undefined;
   private held: { region: string; at: TilePoint; what: string; target?: string } | undefined;
   private readonly area = new AreaTool();
   /** The last aimAt, by land and a key of the tool, tile and settings. */
@@ -124,6 +117,11 @@ export class EditorCore {
     return this.tool === 'select' || this.tool === 'area' ? undefined : (EDIT_KINDS[this.tool] as unknown as EditKind<EditKindId>);
   }
 
+  /** Where the Building tool works, so the building there opens up: where its stroke started, or under the pointer. Undefined for other tools. */
+  worksAt(at: TilePoint): TilePoint | undefined {
+    return this.kind()?.reads && (this.stroke?.from ?? at);
+  }
+
   /** The current tool's settings, chosen or as they start. */
   settings(kind = this.kind()): Record<string, FieldValue> {
     if (!kind) return {};
@@ -149,7 +147,22 @@ export class EditorCore {
   /** True when the tool has a setting R turns (a wall's side). */
   turns(): boolean {
     if (this.tool === 'select') return this.inspector.turns();
-    return !!this.kind()?.fields.some((f) => f.type === 'choice' && f.turns);
+    return !!this.turning();
+  }
+
+  /** Alt-click with the Wall tool: the wall there lends the tool its look and height. What to say of it. */
+  eyedrop(map: RegionMap, at: TilePoint, level: number, within: [number, number]): string {
+    const picked = pickAt(map, at, level, within);
+    if (!picked?.wall) return 'Alt-click near a wall to copy its look and height.';
+    this.set('style', picked.wall.style);
+    if ('height' in picked.wall) this.set('height', picked.wall.height);
+    return `Copied the look and height of this ${picked.name} into the Wall tool.`;
+  }
+
+  /** The setting R turns, while it applies. */
+  private turning(): Extract<EditField, { type: 'choice' }> | undefined {
+    const kind = this.kind();
+    return kind?.fields.find((f): f is Extract<EditField, { type: 'choice' }> => f.type === 'choice' && !!f.turns && (f.when?.(this.settings(kind)) ?? true));
   }
 
   /** The R key with Select: turns what is picked (a piece's way it stands) as a change of its own. */
@@ -164,8 +177,8 @@ export class EditorCore {
    */
   turn(direction: 1 | -1): string | undefined {
     const kind = this.kind();
-    const field = kind?.fields.find((f) => f.type === 'choice' && f.turns);
-    if (!kind || field?.type !== 'choice') return undefined;
+    const field = this.turning();
+    if (!kind || !field) return undefined;
     const choices = field.choices(CONTEXT);
     const now = choices.findIndex((c) => c.id === String(this.settings(kind)[field.key]));
     const next = choices[(Math.max(0, now) + direction + choices.length) % choices.length]!;
@@ -186,24 +199,27 @@ export class EditorCore {
   }
 
   /**
-   * What a one-click making tool would make on a tile, before it is sent:
-   * why it would not fit (the server's own check, in words), and the picture
-   * it would stand there, for the ghost. Undefined for the other tools.
+   * What a one-click making tool would make on a tile (or the Building tool
+   * from the stroke so far), before it is sent: why it would not fit (the
+   * server's own check, in words), and the picture it would stand there, for
+   * the ghost. Undefined for the other tools.
    */
   aimAt(map: RegionMap, at: TilePoint, level: number): { problem?: string; art?: string; character: boolean } | undefined {
     const kind = this.kind();
-    if (!kind || kind.pointer !== 'click' || this.holding()) return undefined;
+    const stroke = kind?.reads && this.stroke;
+    if (!kind || (kind.pointer !== 'click' && !stroke) || this.holding()) return undefined;
     const values = this.settings(kind);
     // The pointer moves many times over one tile: the check runs once per tile, land and settings.
-    const key = `${kind.kind}|${at[0]},${at[1]},${level}|${JSON.stringify(values)}`;
+    const key = `${kind.kind}|${at[0]},${at[1]},${level}|${stroke ? stroke.tiles.size : ''}|${JSON.stringify(values)}`;
     if (this.aimed?.map === map && this.aimed.key === key) return this.aimed.found;
-    const found = this.aim(kind, map, at, level, values);
+    const found = this.aim(kind, map, stroke ? this.strokeUse() : { at }, level, values);
     this.aimed = { map, key, found };
     return found;
   }
 
-  private aim(kind: EditKind<EditKindId>, map: RegionMap, at: TilePoint, level: number, values: Record<string, FieldValue>): { problem?: string; art?: string; character: boolean } {
-    const draft = kind.make({ at }, values) as WorldEditDraft;
+  private aim(kind: EditKind<EditKindId>, map: RegionMap, use: ToolUse, level: number, values: Record<string, FieldValue>): { problem?: string; art?: string; character: boolean } {
+    const draft = (kind.reads?.(map, { ...use, level }, values) ?? kind.make(use, values)) as WorldEditDraft | string;
+    if (typeof draft === 'string') return { problem: draft, character: false };
     let problem: string | undefined;
     try {
       problem = checkEdit(map, kind.onFloors ? { ...draft, level } : draft, CREATURES);
@@ -263,6 +279,12 @@ export class EditorCore {
 
   /** The inspector's buttons (`data-pick`): take the pick away, copy or move it with the next click, or change it. */
   pickAction(action: string): ToolStep {
+    // A building drawn tile by tile is changed with the tool that drew it.
+    if (action === 'draw' && this.hasPick()) {
+      this.choose('tile-building');
+      this.set('part', 'add');
+      return { say: 'Drag beside the building to add to it, or choose another part to draw.' };
+    }
     return this.tool === 'select' ? this.inspector.action(action) : {};
   }
 
@@ -277,7 +299,7 @@ export class EditorCore {
     if (this.inspector.path && p) {
       if (p.region !== region) return { say: 'Draw the path in the land its monsters live in.' };
       const home: TilePoint = [p.thing.box.x, p.thing.box.y];
-      this.stroke = { region, level: p.thing.level, tiles: new Map([[`${home[0]},${home[1]}`, home]]), from: home, kind: EDIT_KINDS.patrol as unknown as EditKind<EditKindId> };
+      this.stroke = { region, map, level: p.thing.level, tiles: new Map([[`${home[0]},${home[1]}`, home]]), from: home, kind: EDIT_KINDS.patrol as unknown as EditKind<EditKindId> };
       this.drag(region, map, at);
       return {};
     }
@@ -292,7 +314,7 @@ export class EditorCore {
     if (!kind) return { say: `${describe(map, at, level)} at ${at[0]}, ${at[1]} in ${map.def.name}.` };
     switch (kind.pointer) {
       case 'drag':
-        this.stroke = { region, level, tiles: new Map(), from: at };
+        this.stroke = { region, map, level, tiles: new Map(), from: at };
         this.drag(region, map, at);
         return {};
       case 'two-clicks':
@@ -351,7 +373,13 @@ export class EditorCore {
     if (stroke?.kind) this.inspector.path = false;
     if (!stroke?.tiles.size || !kind) return {};
     const tiles = [...stroke.tiles.values()];
-    return this.make(kind, { at: tiles[0]!, tiles }, stroke.region, stroke.level);
+    return this.make(kind, { at: tiles[0]!, tiles, from: stroke.from }, stroke.region, stroke.level, stroke.map);
+  }
+
+  /** The stroke so far, as a tool's use. */
+  private strokeUse(): ToolUse {
+    const { from, tiles } = this.stroke!;
+    return { at: from, from, tiles: [...tiles.values()] };
   }
 
   /** The move tool's Take it away: what was picked up goes. */
@@ -379,8 +407,10 @@ export class EditorCore {
     return held;
   }
 
-  private make(kind: EditKind<EditKindId>, use: ToolUse, region: string, level: number): ToolStep {
-    const draft = kind.make(use, this.settings(kind)) as WorldEditDraft;
+  private make(kind: EditKind<EditKindId>, use: ToolUse, region: string, level: number, map?: RegionMap): ToolStep {
+    const values = this.settings(kind);
+    const draft = ((map && kind.reads?.(map, { ...use, level }, values)) ?? kind.make(use, values)) as WorldEditDraft | string;
+    if (typeof draft === 'string') return { say: draft };
     // Tools that work on every floor work on the one shown; the rest work on the ground, as before.
     return { draft: kind.onFloors ? { ...draft, level } : draft, region };
   }
@@ -393,36 +423,12 @@ export class EditorCore {
     const kind = this.kind();
     if (!kind) return [{ x: at[0], y: at[1], w: 1, h: 1 }];
     const values = this.settings(kind);
+    if (kind.reads && this.stroke?.region === region) return kind.outline?.(map, { ...this.strokeUse(), level }, values) ?? [];
     const stroke = this.stroke?.region === region ? [...this.stroke.tiles.values()].map((t) => kind.mark?.(t, values) ?? { x: t[0], y: t[1], w: 1, h: 1 }) : [];
     const from = this.held?.region === region ? this.held.at : undefined;
     const aim = kind.outline?.(map, { at, level, ...(from ? { from } : {}) }, values) ?? [{ x: at[0], y: at[1], w: 1, h: 1 }];
     return [...stroke, ...aim];
   }
-}
-
-/** What stands on a tile of a floor, in a few words. */
-export function describe(map: RegionMap, at: TilePoint, level = 0): string {
-  const [x, y] = at;
-  const spot = !level && map.spots?.find((s) => s.x === x && s.y === y);
-  if (spot) return SPOTS[spot.kind]?.name ?? 'A gathering spot';
-  const piece = landmarkAt(map, at, level);
-  if (piece) return setPiece(piece.asset)?.name ?? `A set piece (${piece.asset})`;
-  const npc = !level && map.npcs.find((n) => Math.round(n.x) === x && Math.round(n.y) === y);
-  if (npc) return npc.name;
-  const building = buildingAt(map, at) ?? tileBuildingAt(map, x, y, level);
-  const words = TILE_NAMES[tileAt(map, x, y, level)] ?? 'Something';
-  const name = building && BUILDING_STYLES[building.style]?.name;
-  return `${words[0]!.toUpperCase()}${words.slice(1)}${name ? ` of ${name}` : ''}`;
-}
-
-/** The status strip's words for the tile under the pointer: what stands there, where, and on which floor. */
-export function hereWords(map: RegionMap, at: TilePoint, level = 0): string {
-  return `${describe(map, at, level)} · ${at[0]}, ${at[1]}${level ? ` · ${floorName(level)}` : ''}`;
-}
-
-/** The status strip's words for the pointer: whether a making tool's thing fits there (aimAt), then what is there. */
-export function aimWords(aim: { problem?: string } | undefined, map: RegionMap, at: TilePoint, level = 0): string {
-  return `${aim ? (aim.problem ? `✗ ${aim.problem} · ` : '✓ It fits here · ') : ''}${hereWords(map, at, level)}`;
 }
 
 /** A land's edits, newest first, drafts marked, each with a button to take it out (`data-remove`). */

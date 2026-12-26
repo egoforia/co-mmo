@@ -24,7 +24,7 @@ world:
   | --- | --- | --- |
   | V | Select | Select, Copy and paste |
   | G | Ground | Paint, Scenery, Road |
-  | B | Build | Kit building, House, Wall, Storey, Stairs |
+  | B | Build | Kit building, Building, House, Wall, Storey, Stairs |
   | F | Furnish | Furniture, Set piece, Light |
   | L | Life | Person, Monsters, Gathering |
   | P | Places | Bookmark, Land settings |
@@ -52,6 +52,32 @@ world:
   zoom, and Tiles, Hitboxes, Spots and People layers. The same tools, panel
   and drafts work here. The Art Studio's **Map editor** tab opens the game
   straight into the Plan camera.
+
+## Buildings drawn tile by tile
+
+**Building** (under Build) draws a building of any shape. Its **Draw** setting
+says what the next stroke draws:
+
+- **A new building**: drag over tiles, as a rectangle or freely. Its walls,
+  windows, a doorway and the stairs between its storeys follow the outline.
+  Tick **Lift it on pillars** to stand it over open ground.
+- **More of a storey**: start on or beside a building and drag over the tiles
+  to add. With the floor just above a building shown, this draws its next
+  storey, which may be smaller, bigger or a different shape. Where it reaches
+  out over the ground more than two tiles, it gets pillars.
+- **Take tiles away**: from the storey on the floor shown. Tiles taken from
+  the middle make a courtyard; taking a top storey's last tile takes the
+  storey off.
+- **Pillar**, **Doorway** and **Windows**: click a tile to put one in, and
+  click it again to take it away. At a corner, **R** turns the side it goes on.
+  A doorway takes two tiles and belongs to the ground storey.
+
+The building opens up on the floor shown while you draw on it. Thin lines show
+the walls it will have, and they turn red when it would not hold together; the
+status strip says why. Windows you placed by hand stay when the outline changes
+elsewhere. Every stroke is one change, so Undo takes back one stroke. Select
+picks the whole building: **Look and storeys** changes those, and **Draw on it**
+goes back to the tool. Furniture inside stays while it still fits.
 
 ## Stairs, ladders and ramps
 

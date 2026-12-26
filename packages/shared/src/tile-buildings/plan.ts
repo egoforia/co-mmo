@@ -128,6 +128,12 @@ function outsideOf(tiles: readonly PlanTile[]): (x: number, y: number) => boolea
   return (x, y) => seen.has(key(x, y));
 }
 
+/** True when a ground storey has a doorway from outside, not only from a courtyard. */
+export function hasWayIn(ground: StoreyPlan): boolean {
+  const open = outsideOf(ground.tiles);
+  return (ground.doors ?? []).some(([x, y, side]) => open(x + ACROSS[side][0], y + ACROSS[side][1]));
+}
+
 /** A storey's name in the checks. */
 const storeyName = (i: number) => (i ? `Storey ${i + 1}` : 'The ground storey');
 
@@ -179,8 +185,7 @@ function supportProblem(storeys: readonly StoreyPlan[], i: number, name: string)
   const held = coverOf([...below.tiles, ...pillars]);
   const reach = Array.from({ length: OVERHANG_REACH * 2 + 1 }, (_, n) => n - OVERHANG_REACH);
   if (!plan.tiles.every(([x, y]) => reach.some((dx) => reach.some((dy) => held(x + dx, y + dy))))) return `${name} hangs over too far. Put pillars under it, ${OVERHANG_REACH} tiles from any part at most.`;
-  const further = i > 1 ? coverOf(storeys[i - 2]!.pillars ?? []) : () => true;
-  return pillars.every(([x, y]) => i === 1 || under(x, y) || further(x, y)) ? undefined : `A pillar under ${name.toLowerCase()} stands on nothing. Stand another below it.`;
+  return i === 1 || pillars.every(([x, y]) => under(x, y)) ? undefined : `A pillar under ${name.toLowerCase()} stands on nothing. It needs a tile of the storey below.`;
 }
 
 /** What is wrong with a storey's pillars: each needs a tile of the storey above on it, and none stands in a doorway. */
@@ -219,9 +224,7 @@ export function planProblems(storeys: StoreyPlan[]): string[] {
   const ground = storeys[0]!;
   // Lifted on pillars, its way in is the stairs that stand under it.
   if (!ground.tiles.length) return [];
-  const open = outsideOf(ground.tiles);
-  const wayIn = (ground.doors ?? []).some(([x, y, side]) => open(x + ACROSS[side][0], y + ACROSS[side][1]));
-  return wayIn ? [] : [ground.doors?.length ? 'Its only doorway opens on a courtyard. Give it one from outside.' : 'It has no doorway yet.'];
+  return hasWayIn(ground) ? [] : [ground.doors?.length ? 'Its only doorway opens on a courtyard. Give it one from outside.' : 'It has no doorway yet.'];
 }
 
 /** A doorway for an outline that has none chosen: in the middle of its longest outside wall facing south, else east, else any. */

@@ -79,6 +79,8 @@ export interface Inspects {
   title: string;
   /** The button's words: "Change it", "Add this quest". */
   action: string;
+  /** The settings there, when they are not the tool's own. */
+  fields?: EditField[];
   current?(map: RegionMap, picked: Picked): Record<string, FieldValue> | undefined;
 }
 
@@ -108,6 +110,8 @@ export interface EditKind<K extends EditKindId> {
   mark?(at: TilePoint, values: Record<string, FieldValue>): Outline;
   /** The draft a tool makes from where it was used and its settings. */
   make(use: ToolUse, values: Record<string, FieldValue>): DraftOf<K>;
+  /** For a tool whose change depends on what stands there: the draft from the land too, or why not in words. The editor asks this instead of `make`. */
+  reads?(map: RegionMap, use: ToolUse & { level: number }, values: Record<string, FieldValue>): DraftOf<K> | string;
   /** The draft as one JSON line, for the AI Map Architect's prompt. */
   shape: string;
   /** Why it cannot be made on this land, in words for the editor, or undefined when it can. */

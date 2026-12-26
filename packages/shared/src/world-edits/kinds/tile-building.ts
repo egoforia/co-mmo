@@ -1,15 +1,16 @@
 import { BUILDING_STYLES } from '../../buildings.ts';
 import { layTileBuilding, takeTileBuilding } from '../../tile-buildings/lay.ts';
-import { TILE_BUILDING_LIMITS, boundsOf, coverOf, spacedWindows, firstDoor, footprintOf, planProblems, shiftPlans, type PlanTile, type StoreyPlan } from '../../tile-buildings/plan.ts';
+import { boundsOf, coverOf, footprintOf, planProblems, shiftPlans, type PlanTile } from '../../tile-buildings/plan.ts';
 import type { TileBuilding } from '../../tile-buildings/standing.ts';
 import { Tile, blockedTiles, pieceBox, tileAt, type Landmark, type RegionMap } from '../../world/map.ts';
-import type { EditKind, FieldValue } from '../kind.ts';
+import type { EditKind } from '../kind.ts';
 import { thingById } from '../names.ts';
 import { OFF_EDGE, inside, overlaps } from '../tiles.ts';
 import type { DraftOf, EditOf } from '../types.ts';
+import { TOOL_FIELDS, WHOLE_FIELDS, plansFrom, readTool, toolNotes, toolOutline } from './tile-building-tool.ts';
 
 // The Building tool: a building of any shape, drawn tile by tile, a storey at
-// a time. Its walls, doorway, windows, floors and stairs follow from the
+// a time; tile-building-tool.ts reads what a stroke of the tool means. Its walls, doorway, windows, floors and stairs follow from the
 // tiles. Laid with a `target`, it takes that building's place and keeps its
 // name and whatever furniture still stands inside.
 
@@ -17,19 +18,6 @@ type Draft = DraftOf<'tile-building'>;
 
 /** Said when a building of several storeys has nowhere for its stairs. */
 const NO_STAIRS = 'There is no room for stairs between its storeys. They need two tiles side by side with a row of floor before and behind, on both storeys.';
-
-/** Looks the building kit builds, which tile buildings can be drawn in. */
-const looks = () => Object.values(BUILDING_STYLES).filter((s) => s.kit).map((s) => ({ id: s.id, name: s.name }));
-
-/** The storeys of a stroke of tiles: all the same outline, a doorway in the ground one and windows as chosen. */
-export function plansFrom(tiles: PlanTile[], v: Record<string, FieldValue>): StoreyPlan[] {
-  const door = tiles.length ? firstDoor(tiles) : undefined;
-  return Array.from({ length: Math.max(1, Number(v.storeys) || 1) }, (_, i) => {
-    const doors = i || !door ? [] : [door];
-    const windows = v.windows === false ? [] : spacedWindows(tiles, doors);
-    return { tiles: tiles.map(([x, y]): PlanTile => [x, y]), ...(doors.length ? { doors } : {}), ...(windows.length ? { windows } : {}) };
-  });
-}
 
 /** The building an edit takes the place of, if it names one. */
 function replaced(map: RegionMap, edit: Draft): TileBuilding | undefined {
@@ -93,15 +81,23 @@ function copyOf(map: RegionMap): RegionMap {
 export const TILE_BUILDING: EditKind<'tile-building'> = {
   kind: 'tile-building',
   name: 'Building',
-  hint: 'Drag over tiles to draw a building of any shape: its walls, doorway and windows follow the outline. Every tile must touch the rest along a side.',
+  hint: 'Draws a building of any shape, tile by tile. Choose what to draw: a new building, more of a storey, a pillar, a doorway, windows, or tiles to take away. Each stroke is a change of its own, so undo takes back one at a time.',
   pointer: 'drag',
   targets: 'thing',
-  fields: [
-    { key: 'style', label: 'Look', type: 'choice', choices: looks },
-    { key: 'shape', label: 'Shape', type: 'choice', choices: () => [{ id: 'rect', name: 'Rectangle' }, { id: 'free', name: 'Where I drag' }] },
-    { key: 'storeys', label: 'Storeys', type: 'number', min: 1, max: TILE_BUILDING_LIMITS.storeys, default: 1 },
-    { key: 'windows', label: 'Windows', type: 'flag', default: true },
-  ],
+  fields: TOOL_FIELDS,
+  inspects: {
+    picks: ['tile-building'],
+    title: 'Look and storeys',
+    action: 'Change it',
+    fields: WHOLE_FIELDS,
+    current(map, p) {
+      const b = thingById(map, p.id);
+      return b?.kind === 'tile-building' ? { style: b.thing.style, storeys: b.thing.storeys.length } : undefined;
+    },
+  },
+  notes: toolNotes,
+  outline: toolOutline,
+  reads: readTool,
   shape: '{"kind":"tile-building","style":"<style with a kit look>","storeys":[{"tiles":[[x,y],...],"doors":[[x,y,"south"]],"windows":[[x,y,"east"],...],"pillars":[[x,y],...]}]}',
   make: (use, v) => ({ kind: 'tile-building', style: String(v.style), storeys: plansFrom(use.tiles ?? [use.at], v), ...(use.target ? { target: use.target } : {}) }),
   check(map, edit) {
@@ -124,6 +120,6 @@ export const TILE_BUILDING: EditKind<'tile-building'> = {
   words(e) {
     const tiles = footprintOf(e.storeys);
     const { x, y } = boundsOf(tiles);
-    return `${BUILDING_STYLES[e.style]?.name ?? 'A building'} drawn tile by tile, ${tiles.length} tiles, ${e.storeys.length} storey${e.storeys.length === 1 ? '' : 's'}, at ${x}, ${y}`;
+    return `${BUILDING_STYLES[e.style]?.name ?? 'A building'} ${e.target ? 'changed' : 'drawn tile by tile'}, ${tiles.length} tiles, ${e.storeys.length} storey${e.storeys.length === 1 ? '' : 's'}, at ${x}, ${y}`;
   },
 };

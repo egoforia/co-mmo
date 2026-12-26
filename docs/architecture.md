@@ -413,6 +413,13 @@ one a tile is inside (`tileBuildingAt`). They live in `RegionMap.tileBuildings`,
 beside the rectangles in `buildings`, so code asking "is this inside a
 building?" asks both.
 
+The editor's Building tool draws and changes one a stroke at a time.
+`tile-buildings/change.ts` works out the new storeys (doorways and windows
+follow the outline, pillars go where a part hangs over too far), and
+`world-edits/kinds/tile-building-tool.ts` reads what a stroke means on the land
+(`EditKind.reads`, for tools whose edit depends on what stands there). Each
+stroke is saved as the whole building laid again in place of its `target`.
+
 They are drawn from one fixed set of **tile pieces** per look, so a new shape
 never needs new art: `tile-buildings/pieces.ts` names every piece (one tile of
 wall, footing, cut wall, floor, roof or parapet, a corner, a pillar) and

@@ -44,9 +44,15 @@ export function inspecting(kind: PickKind): EditKind<EditKindId>[] {
   return (Object.values(EDIT_KINDS) as EditKind<EditKindId>[]).filter((k) => k.inspects?.picks.includes(kind) && (k.available?.() ?? true));
 }
 
+/** A kind's settings on the card: its own, or the ones it keeps for a thing already standing. */
+const fieldsOf = (k: EditKind<EditKindId>): EditField[] => k.inspects?.fields ?? k.fields;
+
+/** True for a change drawn from the thing (a patrol path), not made by the button alone. */
+const drawn = (k: EditKind<EditKindId>): boolean => k.pointer === 'drag' && !k.reads;
+
 /** The Select tool's state: the pick and its sections, a copy or move waiting for where it goes, an area being dragged, a patrol path to draw. */
 export class Inspector {
-  picked: { region: string; thing: Picked; placing?: 'copy' | 'move' } | undefined;
+  picked: { region: string; map: RegionMap; thing: Picked; placing?: 'copy' | 'move' } | undefined;
   /** An area being dragged out over bare ground. */
   box: { region: string; map: RegionMap; from: TilePoint; to: TilePoint } | undefined;
   /** The picked spawn's patrol path waits to be drawn from its home. */
@@ -76,7 +82,7 @@ export class Inspector {
         ? [copyDraft(map, p.thing, at)].filter((d) => !!d).map((d) => ({ ...d, ...onto }))
         : moveDrafts(map, p.thing, at, p.thing.kind === 'person' ? level : p.thing.level);
       if (!drafts?.length) return { say: 'That cannot be copied yet.' };
-      this.picked = p.placing === 'copy' ? { region, thing: p.thing, placing: 'copy' } : undefined;
+      this.picked = p.placing === 'copy' ? { region, map, thing: p.thing, placing: 'copy' } : undefined;
       return drafts.length === 1 ? { draft: drafts[0]!, region } : { drafts, region };
     }
     const thing = pickAt(map, at, level, within);
@@ -92,10 +98,10 @@ export class Inspector {
 
   /** Picks a thing, filling its sections with how it is now and opening the first. */
   private pick(region: string, map: RegionMap, thing: Picked): void {
-    this.picked = { region, thing };
+    this.picked = { region, map, thing };
     this.values = {};
     const kinds = inspecting(thing.kind);
-    for (const k of kinds) this.values[k.kind] = filled(k.fields, k.inspects?.current?.(map, thing) ?? {});
+    for (const k of kinds) this.values[k.kind] = filled(fieldsOf(k), k.inspects?.current?.(map, thing) ?? {});
     this.opened.clear();
     if (kinds[0]) this.opened.add(kinds[0].kind);
   }
@@ -130,12 +136,15 @@ export class Inspector {
     const kind = kindId && inspecting(p.thing.kind).find((k) => k.kind === kindId);
     if (!kind) return {};
     // A patrol path is drawn: the next drag starts at the home.
-    if (kind.pointer === 'drag') {
+    if (drawn(kind)) {
       this.path = true;
       return { say: 'Drag along the way they should walk, then let go. The path starts at their home.' };
     }
     const { thing } = p;
-    const draft = kind.make({ at: [thing.box.x, thing.box.y], ...(thing.id ? { target: thing.id } : {}) }, this.values[kind.kind] ?? {}) as WorldEditDraft;
+    const use = { at: [thing.box.x, thing.box.y] as TilePoint, ...(thing.id ? { target: thing.id } : {}) };
+    const values = this.values[kind.kind] ?? {};
+    const draft = (kind.reads?.(p.map, { ...use, level: thing.level }, values) ?? kind.make(use, values)) as WorldEditDraft | string;
+    if (typeof draft === 'string') return { say: draft };
     return { draft: kind.onFloors ? { ...draft, level: thing.level } : draft, region: p.region };
   }
 
@@ -162,7 +171,7 @@ export class Inspector {
     const p = this.picked;
     if (!p || p.placing) return undefined;
     for (const kind of inspecting(p.thing.kind)) {
-      const field = kind.fields.find((f): f is Extract<EditField, { type: 'choice' }> => f.type === 'choice' && !!f.turns);
+      const field = fieldsOf(kind).find((f): f is Extract<EditField, { type: 'choice' }> => f.type === 'choice' && !!f.turns);
       if (field) return { kind, field };
     }
     return undefined;
@@ -177,9 +186,10 @@ export class Inspector {
     const p = this.picked;
     if (!p || p.placing || p.region !== region || !p.thing.id) return;
     const thing = thingById(map, p.thing.id);
-    if (thing?.kind !== 'landmark') return;
+    if (thing?.kind !== 'landmark' && thing?.kind !== 'tile-building') return;
     // Any of its tiles: a bookmark or light on one is picked before it.
-    const f = landmarkBox(thing.thing);
+    const box = p.thing.box;
+    const f = thing.kind === 'landmark' ? landmarkBox(thing.thing) : { left: box.x, top: box.y, width: box.w, height: box.h };
     let again: Picked | undefined;
     for (let y = f.top; y < f.top + f.height && again?.id !== p.thing.id; y++) {
       for (let x = f.left; x < f.left + f.width && again?.id !== p.thing.id; x++) again = pickAt(map, [x, y], p.thing.level);
@@ -194,7 +204,7 @@ export class Inspector {
   /** An inspector input changed; false when the name is not one of its own. */
   set(name: string, raw: string, checked?: boolean): boolean {
     const [kindId, key] = this.input(name);
-    const field = kindId && EDIT_KINDS[kindId]?.fields.find((f) => f.key === key);
+    const field = kindId && fieldsOf(EDIT_KINDS[kindId] as unknown as EditKind<EditKindId>).find((f) => f.key === key);
     if (!kindId || !field) return false;
     (this.values[kindId] ??= {})[field.key] = readField(field, raw, checked);
     return true;
@@ -208,7 +218,7 @@ export class Inspector {
   /** True when changing this input can show or hide another of its section. */
   redraws(name: string): boolean {
     const [kindId] = this.input(name);
-    return !!kindId && hasRules(EDIT_KINDS[kindId]?.fields ?? []);
+    return !!kindId && hasRules(fieldsOf(EDIT_KINDS[kindId] as unknown as EditKind<EditKindId>));
   }
 
   /** A section was folded or unfolded, kept as the card is drawn again. */
@@ -232,12 +242,12 @@ export class Inspector {
     const fixed = !!thing.wall && 'tile' in thing.wall;
     const actions = fixed ? '' : p.placing
       ? `<p class="note">Click where its top-left corner goes${thing.kind === 'person' ? ', on any floor' : ''}. Esc to stop.</p>`
-      : `<span class="pick-actions"><button type="button" class="quiet" data-pick="move">Move <kbd>M</kbd></button><button type="button" class="quiet" data-pick="copy">Copy <kbd>Ctrl C</kbd></button><button type="button" class="quiet" data-pick="remove">Take away <kbd>Del</kbd></button></span>`;
+      : `<span class="pick-actions"><button type="button" class="quiet" data-pick="move">Move <kbd>M</kbd></button><button type="button" class="quiet" data-pick="copy">Copy <kbd>Ctrl C</kbd></button><button type="button" class="quiet" data-pick="remove">Take away <kbd>Del</kbd></button>${thing.kind === 'tile-building' ? '<button type="button" class="quiet" data-pick="draw" title="Storeys, pillars, doorways, windows and its outline">Draw on it</button>' : ''}</span>`;
     const sections = p.placing ? [] : inspecting(thing.kind).map((k) => {
-      const values = this.values[k.kind] ?? filled(k.fields, {});
-      const drawing = this.path && k.pointer === 'drag';
+      const values = this.values[k.kind] ?? filled(fieldsOf(k), {});
+      const drawing = this.path && drawn(k);
       return `<details class="inspect" data-section="${k.kind}"${this.opened.has(k.kind) ? ' open' : ''}><summary>${escapeHtml(k.inspects!.title)}</summary>
-        <div class="settings">${fieldsHtml(k.fields, values, `${PREFIX}${k.kind}.`)}</div>
+        <div class="settings">${fieldsHtml(fieldsOf(k), values, `${PREFIX}${k.kind}.`)}</div>
         ${drawing ? '<p class="note">Drag along the way, then let go.</p>' : `<button type="button" data-pick="apply:${k.kind}">${escapeHtml(k.inspects!.action)}</button>`}</details>`;
     });
     return `<div class="picked inspector"><header><strong>${escapeHtml(thing.name)}</strong><span class="kind">${KIND_WORDS[thing.kind]}</span></header>

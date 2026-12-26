@@ -15,6 +15,7 @@ import { wordsOf } from '../src/art-studio/ground-words.ts';
 import { GUIDE_LABEL, footprintGuide } from '../src/assets/footprint-guide.ts';
 import { footprintWords } from '../src/assets/style.ts';
 import { TILE_BUILDING_SHOTS } from './tile-buildings.ts';
+import { BUILDING_TOOL_SHOTS } from './building-tool.ts';
 
 /** Where the camera stands: a tile on a floor. */
 export interface Spot {
@@ -1920,4 +1921,5 @@ export const SHOTS: Shot[] = [
     mustSee: ['an image provider list that offers Gemini and Replicate', 'a note that owner/name models paint on Replicate', 'the price table lists openai/gpt-image-2 at about $0.047 a picture'],
   },
   ...TILE_BUILDING_SHOTS,
+  ...BUILDING_TOOL_SHOTS,
 ];

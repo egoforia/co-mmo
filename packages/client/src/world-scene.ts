@@ -113,7 +113,7 @@ export type { MapFigure, MiniMapView, SceneCounts, WorldSceneOptions } from './w
 const FALLEN_ALPHA = 0.45;
 
 export class WorldScene extends Phaser.Scene {
-  private readonly freeCam = new FreeCamera(this, () => this.me?.body, () => this.fitTint());
+  readonly freeCam = new FreeCamera(this, () => this.me?.body, () => this.fitTint());
   private welcome: WelcomeMessage;
   private map!: RegionMap;
   private predictor?: Predictor;
@@ -440,10 +440,10 @@ export class WorldScene extends Phaser.Scene {
    * most of a frame's work.
    */
   private applyFloor(whenChanged = false): void {
-    const key = floorViewKey(this.drawn, this.welcome.region.def.id, this.map, this.shown, this.shownFloor);
+    const key = floorViewKey(this.drawn, this.welcome.region.def.id, this.map, this.freeCam.eye ?? this.shown, this.shownFloor);
     if (whenChanged && key === this.floorKey) return;
     this.floorKey = key;
-    applyFloorView(this, this.drawn, this.welcome.region.def.id, this.map, this.shown, this.shownFloor);
+    applyFloorView(this, this.drawn, this.welcome.region.def.id, this.map, this.freeCam.eye ?? this.shown, this.shownFloor);
   }
 
   /** How the sky turns changed (God's View, Sky tab). */

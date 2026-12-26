@@ -1,7 +1,7 @@
 import type { Outline, TilePoint, WorldEditDraft } from '@co-mmo/shared';
 import { escapeHtml } from '../ui.ts';
 import type { EditorCore, ToolStep } from './core.ts';
-import { aimWords } from './core.ts';
+import { aimWords } from './here-words.ts';
 import { readLand, type LandView } from './lands-io.ts';
 import { drawPlan, type PlanLayers } from './plan-draw.ts';
 
@@ -197,7 +197,7 @@ export class PlanView {
       if (!v || !this.hover) return this.host.readOut('');
       const floor = this.host.floor(v.region);
       if (e.buttons & 1) this.host.core.drag(v.region, v.map, this.hover);
-      const aim = e.buttons ? undefined : this.host.core.aimAt(v.map, this.hover, floor);
+      const aim = e.buttons & ~1 ? undefined : this.host.core.aimAt(v.map, this.hover, floor);
       this.host.readOut(aimWords(aim, v.map, this.hover, floor));
       this.draw();
     };

@@ -308,6 +308,28 @@ at once. The code map is in `docs/architecture.md`; the rules for art are:
 - **Look at them** with `npm run shots -- --only tile-house-towers` and the
   other `tile-house-*` and `editor-building-*` shots.
 
+## Mountains
+
+A mountain (`raiseMountain` in `packages/shared/src/floors/mountains.ts`) turns
+a mass of boulders into stepped rock: Frostpeak's Crag Ridge, east of the
+Eyrie (`home-lands/frostpeak-crag-ridge.ts`), is the first.
+
+- **Tiers.** Floor 1 is the whole footprint, each next floor stands on the one
+  below. Every tier is an open storey made of rectangles, with no parapets:
+  its south and east rims drop in standing rock cliffs (the cliff skirts, in
+  the plan's `art.face`) to the tier below or the ground.
+- **Under it** the ground is solid but drawn as ground, and the boulders are
+  cleared for three tiles round its foot.
+- **Tunnels** cross it at ground level, walled in tall rock edge walls where
+  the mountain is beside them; where one comes out of a south or east cliff,
+  no cliff hangs over it, so the opening shows.
+- **Ramps** climb from the ground to floor 1, from tier to tier, and back down.
+- **Cutaway.** When any tier above your floor would cover you on the screen
+  (you are in a tunnel, or behind the mountain), every tier of it above your
+  floor goes at once, and the tunnels' walls show. In front of its cliffs and
+  along its sides it stays.
+- Look at it with `npm run shots -- --only frostpeak-mountain`.
+
 ## Checking buildings in the Art tab
 
 Art > Buildings lists every building in every land: whether it stands as a

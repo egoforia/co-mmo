@@ -19,6 +19,7 @@ import {
   stairsLabel,
   storeyAt,
   tileBuildingAt,
+  tunnelMouth,
   type ArtManifest,
   type RegionMap,
 } from '@co-mmo/shared';
@@ -273,6 +274,7 @@ const floors: FloorView[] = map.storeys.map((storey) => {
     cliffDrops,
     (wx, wy) => Boolean(storeyAt(map, wx - ox, wy - oy, storey.floor + 1)),
     ownLooks(storey, ox, oy),
+    (wx, wy) => tunnelMouth(map, storey, wx - ox, wy - oy),
   );
   const upperShellWalls =
     storey.floor > 0 && !storey.open

@@ -4,6 +4,8 @@ import { rand2, valueNoise } from '../random.ts';
 import { CATHEDRAL_SIZE, SANCTUM_NORTH_GATE, placer, creatures } from '../world/layout-kit.ts';
 import { Tile, building, disc, road, scatter, type RegionMap } from '../world/map.ts';
 import { addStairs, addStorey, setOn } from '../floors.ts';
+import { raiseMountain } from '../floors/mountains.ts';
+import { CRAG_RIDGE } from './frostpeak-crag-ridge.ts';
 import type { HomeLand } from './types.ts';
 import { toolOffers } from '../crafts.ts';
 import { furnitureArt } from '../buildings.ts';
@@ -592,6 +594,9 @@ function layout(map: RegionMap, c: number): void {
   map.creatures.push({ kind: 'rime-stalker', name: 'Rime Stalker', asset: 'frostpeak-rime-stalker', x: 39.5, y: 87.5, floor: -4 });
   map.creatures.push({ kind: 'ice-wisp', name: 'Ice Wisp', asset: 'frostpeak-ice-wisp', x: 45.5, y: 88.5, floor: -4 });
   map.creatures.push({ kind: 'ice-wisp', name: 'Ice Wisp', asset: 'frostpeak-ice-wisp', x: 41.5, y: 90.5, floor: -4 });
+
+  // The Crag Ridge east of the Eyrie, once a field of boulders, now a mountain.
+  raiseMountain(map, CRAG_RIDGE);
 
   // Surface creatures
   creatures(map, 'snow-hare', 'Snow Hare', 'frostpeak-snow-hare', 32);

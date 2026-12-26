@@ -52,6 +52,8 @@ export interface Storey extends TileRect {
   /** The tile building (tile-buildings/) it is an upper floor of, and which of its rectangle's tiles that building covers (1); the rest are not there at all. */
   building?: string;
   covers?: Uint8Array;
+  /** The mountain (floors/mountains.ts) it is a tier of: the whole mountain is cut away together. */
+  mountain?: string;
 }
 
 /**

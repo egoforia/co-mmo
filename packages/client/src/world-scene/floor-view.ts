@@ -10,6 +10,7 @@ import { type DrawnRegion, floorLift, overlaps, setDepthShade, setShown, within 
 import { closedWallsIn, showFloorsBelow } from './below.ts';
 import { showTileBuildings, tileBuildingObjects } from './tile-buildings.ts';
 import { tileShowing } from './tile-layers.ts';
+import { mountainHides } from './mountain-view.ts';
 
 /** Where `shown`, a place on our own land `map`, is in another land's tiles. */
 function inLandOf(region: DrawnRegion, map: RegionMap, shown: { x: number; y: number }): { x: number; y: number } {
@@ -24,6 +25,8 @@ function compromisesPlayerView(
   shown: { x: number; y: number },
   mine: number,
 ): boolean {
+  // A mountain is cut away whole, by what its tiers cover on the screen.
+  if (s.mountain) return mountainHides(region.map, s, shown, mine);
   // From the ground, kit houses stand their own multi-storey sprite when closed and cut to floor 0 when open.
   if (mine === 0 && region.buildings.some((v) => v.kit && overlaps(s, v.building))) {
     return !seenFromGround(region.map, s);

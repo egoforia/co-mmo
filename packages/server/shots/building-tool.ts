@@ -77,4 +77,19 @@ export const BUILDING_TOOL_SHOTS: Shot[] = [
     },
     mustSee: ['the second storey over the first and reaching out east of it', 'pillars holding up the far end', 'the floor stepper on floor 1'],
   },
+  {
+    ...base,
+    name: 'editor-building-tower',
+    about: 'A house drawn with the Building tool, one tower on its near corner and the outline of the next on another.',
+    open: async (page) => {
+      await openTool(page);
+      await stroke(page, [129, 131], [135, 136]);
+      await part(page, 'tower');
+      await stroke(page, [135, 136], [135, 136]);
+      await page.waitForTimeout(1500);
+      await stroke(page, [129, 131], [129, 131], true);
+      await page.waitForTimeout(500);
+    },
+    mustSee: ['a round tower on the near corner, cut low with the walls beside it', 'the outline of a second tower round the far corner', 'the panel with the tower\'s shape, width, top and height'],
+  },
 ];

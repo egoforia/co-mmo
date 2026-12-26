@@ -82,7 +82,8 @@ Read the matching skill or guide before making changes:
   look's reusable pieces (`assets/building-pieces/<look>/`), the Owner paints a
   look over them, and the 3D kit is loaded only while baking or when the
   Owner's "3D kit houses" switch is on. After any kit shape change run
-  `npm run bake-pieces`; the client bundle must never carry the 3D kit. Buildings may be
+  `npm run bake-pieces`, and after a change to a tile piece's shape or a look's
+  paint `npm run bake-tiles`; the client bundle must never carry the 3D kit. Buildings may be
   mirrored; characters and anything that walks never are. Wall and floor textures
   are 100% full-bleed and seamless (never on magenta/transparent backgrounds).
   Building and wall guidelines are in `docs/buildings-and-walls.md`.

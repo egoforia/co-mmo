@@ -69,12 +69,17 @@ describe('a draft in the world editor', () => {
     await page.waitForTimeout(1000);
 
     // Walk a few tiles from where we arrived: the welcome still says the arrival spot.
+    // A slow runner draws few frames, so the key is held until we are far enough, not for a set time.
+    const away = async () => {
+      const at = await seen(page);
+      return Math.hypot(at.x - (spot.x + 0.5), at.y - (spot.y + 0.5));
+    };
     await page.keyboard.down('ArrowRight');
-    await page.waitForTimeout(2000);
+    await expect.poll(away, { message: 'we walked away from where we arrived', timeout: 30_000 }).toBeGreaterThan(3);
     await page.keyboard.up('ArrowRight');
-    await page.waitForTimeout(800);
+    // Until the server has heard every step and agrees where we stand.
+    await page.waitForTimeout(1500);
     const walked = await seen(page);
-    expect(Math.hypot(walked.x - (spot.x + 0.5), walked.y - (spot.y + 0.5)), 'we walked away from where we arrived').toBeGreaterThan(2.5);
 
     await page.click('#edit-world-button');
     await page.waitForSelector('#editor:not([hidden]) .editor-rail');

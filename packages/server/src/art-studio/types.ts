@@ -218,6 +218,10 @@ export interface ArtStudioOptions {
   budget: Budget;
   anchorDir: string;
   artDir: string;
+  /** Client public art directory where published `<id>-stand-<way>.png` files live (optional; used by publish-stands). */
+  clientArtDir?: string;
+  /** Path to the client art `manifest.json` updated atomically when standing turnarounds are published. */
+  manifestPath?: string;
   shipped: () => Promise<ArtManifest>;
   /** When each shipped picture last changed on main, by its file (older-repaints.ts); none flags no picture as older. */
   shippedChanged?: () => Promise<Record<string, number>>;

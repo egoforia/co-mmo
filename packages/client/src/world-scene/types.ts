@@ -23,6 +23,7 @@ import type { HouseSource } from '../kit-house-view.ts';
 import type { LitPoint } from '../lights.ts';
 import type { EdgeWallView } from './edge-walls.ts';
 import type { SpotView } from './spot-views.ts';
+import type { TileBuildingView } from './tile-buildings.ts';
 import { PROJECTION } from '../projection.ts';
 
 export interface Avatar {
@@ -108,6 +109,8 @@ export interface DrawnRegion {
   objects: Phaser.GameObjects.GameObject[];
   tilemaps: Phaser.Tilemaps.Tilemap[];
   buildings: BuildingView[];
+  /** Its buildings drawn tile by tile (tile-buildings.ts). */
+  tileBuildings: TileBuildingView[];
   /** Art ids of its biome kit: when one is painted, it is drawn again. */
   kit: Set<string>;
   map: RegionMap;
@@ -256,7 +259,7 @@ export function landmarkFeet(l: { x: number; y: number; footprint: { width: numb
 
 /** The drawn storey of a floor over a tile. */
 export function floorAt(floors: FloorView[], x: number, y: number, floor: number): FloorView | undefined {
-  return floors.find(({ storey: s }) => s.floor === floor && x >= s.x && y >= s.y && x < s.x + s.width && y < s.y + s.height);
+  return floors.find(({ storey: s }) => s.floor === floor && within(s, x, y) && s.covers?.[(y - s.y) * s.width + (x - s.x)] !== 0);
 }
 
 /** True when two tile rectangles share a tile. */

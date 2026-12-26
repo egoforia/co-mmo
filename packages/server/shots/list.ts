@@ -14,6 +14,7 @@ import { kitPieces } from '../src/assets/sea-cave-kit.ts';
 import { wordsOf } from '../src/art-studio/ground-words.ts';
 import { GUIDE_LABEL, footprintGuide } from '../src/assets/footprint-guide.ts';
 import { footprintWords } from '../src/assets/style.ts';
+import { TILE_BUILDING_SHOTS } from './tile-buildings.ts';
 
 /** Where the camera stands: a tile on a floor. */
 export interface Spot {
@@ -47,6 +48,8 @@ export interface Shot {
   skills?: string[];
   /** World edits laid live before the page opens (a stash chest beside the player), worked out from the land and the spot. */
   edits?: (map: RegionMap, spot: Spot) => WorldEditDraft[];
+  /** The spot is inside something `edits` build, so it is taken as given and not looked up on the land as it was. */
+  built?: boolean;
   /** What the account's shared stash holds (docs/stash.md). */
   stash?: { item: string; qty: number }[];
   /** More characters on the player's account, by name, for shots of the character screen (docs/characters.md). */
@@ -1916,4 +1919,5 @@ export const SHOTS: Shot[] = [
     ready: '#studio-models-form',
     mustSee: ['an image provider list that offers Gemini and Replicate', 'a note that owner/name models paint on Replicate', 'the price table lists openai/gpt-image-2 at about $0.047 a picture'],
   },
+  ...TILE_BUILDING_SHOTS,
 ];

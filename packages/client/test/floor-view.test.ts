@@ -11,6 +11,7 @@ function region(): DrawnRegion {
   return {
     objects: [{}, {}],
     floors: [],
+    tileBuildings: [],
     stairs: [],
     lamps: [],
     chunks: new Map([[0, {}]]),

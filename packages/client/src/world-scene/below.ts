@@ -110,14 +110,14 @@ export function showFloorsBelow(
   region: DrawnRegion,
   current: boolean,
   mine: number,
-  here: TileRect | undefined,
+  here: (TileRect & { building?: string }) | undefined,
 ): void {
   const upstairs = current && mine > 0;
   // Kit houses shown under us, and how many of their storeys they stand for.
   const kitUnder: { v: BuildingView; storeys: number }[] = [];
   for (const v of region.buildings) {
     // The same buildings whose inside shows from upstairs (applyFloorView's showUnder).
-    const covered = upstairs && Boolean(here && overlaps(here, v.building));
+    const covered = upstairs && Boolean(here && !here.building && overlaps(here, v.building));
     const under = covered;
     const walls = under ? closedWalls(scene, region, v, mine) : (closed.get(v) ?? []);
     show(walls, under, mine);
@@ -130,7 +130,7 @@ export function showFloorsBelow(
     // A storey inside a kit house standing under us is already pictured by the house's own walls;
     // open outdoor terraces are supported by their downward cliff skirts rather than closed room walls above their floor.
     const pictured = kitUnder.some((k) => s.floor < k.storeys && overlaps(s, k.v.building));
-    const under = upstairs && s.floor > 0 && s.floor < mine && !s.open && !pictured;
+    const under = upstairs && s.floor > 0 && s.floor < mine && !s.open && !s.building && !pictured;
     if (under) show(closedWalls(scene, region, f, mine), true, mine - s.floor);
     else show(closed.get(f) ?? [], false, 0);
     // Its floor and furniture are inside the house: drawn over the house's walls they would cover them.

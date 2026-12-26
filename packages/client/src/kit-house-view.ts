@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { buildingKit, fitOf, hashString } from '@co-mmo/shared';
 import { PROJECTION } from './projection.ts';
+import { TilePieceArt } from './tile-piece-art.ts';
 import { STRIP, depthAt, fittedAt, standing, type Floor } from './tile-stand.ts';
 
 // Kit houses in the world, for the isometric camera: the server draws each
@@ -35,8 +36,12 @@ export class HouseArt {
   private readonly loaded = new Map<string, { url: string; done: Promise<boolean> }>();
   /** Houses whose pictures have loaded, by house key (buildingKit.kitHouse). */
   private readonly known = new Map<string, KnownHouse>();
+  /** The pieces buildings drawn tile by tile are made of. */
+  readonly tiles: TilePieceArt;
 
-  constructor(private readonly scene: Phaser.Scene) {}
+  constructor(private readonly scene: Phaser.Scene) {
+    this.tiles = new TilePieceArt(scene);
+  }
 
   /** Notes a house's loaded pictures, so a land drawn again stands it at once (the world editor draws a land again on every change). */
   remember(house: string, known: KnownHouse): void {

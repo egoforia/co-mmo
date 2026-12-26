@@ -79,12 +79,12 @@ import { cullOffscreen } from './world-scene/cull.ts';
 import { placeRemotes } from './world-scene/remote-view.ts';
 import { applyFloorView, floorViewKey } from './world-scene/floor-view.ts';
 import { seeThroughWalls } from './world-scene/edge-walls.ts';
+import { lightLamps } from './world-scene/lamps.ts';
 import { raiseHouses } from './world-scene/kit-houses.ts';
 import { putInPlace } from './world-scene/redraw.ts';
 import {
   drawNearChunks,
   drawRegion,
-  lightLamps,
   revealBuildings,
   undrawRegion,
 } from './world-scene/regions.ts';
@@ -841,10 +841,10 @@ export class WorldScene extends Phaser.Scene {
   /** Near a building, fade its exterior away to show the inside; farther off, fade it back. */
   private revealBuildings(instant: boolean): void {
     revealBuildings(this, this.buildings(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, instant, this.shownFloor);
-    this.sky.setIndoors(indoorsAt(this.buildings(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor));
+    this.sky.setIndoors(indoorsAt(this.drawn.values(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor));
     this.applyFloor(!instant);
     // After the floor view, which sets every picture solid again.
-    seeThroughWalls([...this.drawn.values()].flatMap((r) => r.edgeWalls), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor);
+    seeThroughWalls(this.drawn.values(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor);
   }
 
   private readInput(): { dx: number; dy: number } {

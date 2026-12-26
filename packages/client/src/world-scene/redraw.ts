@@ -7,6 +7,7 @@
 import type Phaser from 'phaser';
 import type { HouseArt } from '../kit-house-view.ts';
 import { standKnownHouses } from './kit-houses.ts';
+import { dressKnownTileBuildings } from './tile-buildings.ts';
 import { undrawRegion } from './regions.ts';
 import { keepChunks } from './keep-chunks.ts';
 import type { DrawnRegion } from './types.ts';
@@ -26,4 +27,5 @@ export function putInPlace(scene: Phaser.Scene, drawn: Map<string, DrawnRegion>,
   }
   drawn.set(id, fresh);
   standKnownHouses(scene, fresh, houseArt);
+  dressKnownTileBuildings(fresh, houseArt.tiles);
 }

@@ -25,7 +25,7 @@ describe('indoor light', () => {
 
   it('counts standing on a building, or on any other floor, as indoors', () => {
     const building = { x: 10, y: 10, width: 4, height: 3 };
-    const views = [{ building, ox: 100, oy: 200 }] as unknown as Parameters<typeof indoorsAt>[0];
+    const views = [{ buildings: [{ building, ox: 100, oy: 200 }], tileBuildings: [] }] as unknown as Parameters<typeof indoorsAt>[0];
     expect(indoorsAt(views, 112, 211, 0)).toBe(true);
     expect(indoorsAt(views, 120, 211, 0)).toBe(false);
     expect(indoorsAt(views, 120, 211, 1)).toBe(true);

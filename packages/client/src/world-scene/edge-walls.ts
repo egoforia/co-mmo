@@ -2,7 +2,7 @@ import type Phaser from 'phaser';
 import { FALLBACK_BUILDING_STYLE, storeyAt, type EdgeWall, type RegionMap } from '@co-mmo/shared';
 import { PROJECTION } from '../projection.ts';
 import { registerWallCopingCap, registerWallFace } from '../textures.ts';
-import { EAST_WALL_TINT, WALL_RISE, floorDepthOffset, floorLift } from './types.ts';
+import { EAST_WALL_TINT, WALL_RISE, floorDepthOffset, floorLift, type DrawnRegion } from './types.ts';
 import { wallFaceKey } from './walls.ts';
 
 // Walls on one side of a tile (the world editor's Wall tool, edge-walls.ts in
@@ -40,6 +40,8 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
   const ground = PROJECTION.ground;
   const views: EdgeWallView[] = [];
   for (const wall of map.edgeWalls ?? []) {
+    // A building drawn tile by tile shows its own walls (tile-buildings.ts).
+    if (wall.building) continue;
     if (wall.height === 'low' && wall.floor) {
       const across = wall.along === 'h';
       const tx = across ? wall.x : wall.x - 1;
@@ -81,20 +83,25 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
 
 /**
  * Turns see-through each wall standing in front of the player at world tile
- * (x, y) on `floor` and over them on the screen, and solid again the rest.
+ * (x, y) on `floor` and over them on the screen, and solid again the rest:
+ * walls on a tile's side, and the tall ones inside an opened building drawn
+ * tile by tile, which can stand between us and the camera round a yard.
  */
-export function seeThroughWalls(walls: EdgeWallView[], x: number, y: number, floor: number): void {
-  if (!walls.length) return;
+export function seeThroughWalls(regions: Iterable<Pick<DrawnRegion, 'edgeWalls' | 'tileBuildings'>>, x: number, y: number, floor: number): void {
   const me = PROJECTION.toScreen(x, y);
   const myDepth = PROJECTION.depth(x, y);
   const meY = me.y - floorLift(floor);
-  for (const { wall, image, cap } of walls) {
-    // In front means drawn after us on our floor, and over any of the space our figure stands in (about a storey tall above our feet, a body wide).
-    // Its box is measured only for walls on our floor and in front: this runs every frame for every wall.
-    const box = wall.floor === floor && image.depth - floorDepthOffset(floor) > myDepth ? image.getBounds() : undefined;
+  // In front means drawn after us on our floor, and over any of the space our figure stands in (about a storey tall above our feet, a body wide).
+  // A wall's box is measured only for walls on our floor and in front: this runs every frame for every wall.
+  const look = (on: number, image: Phaser.GameObjects.Image, cap?: Phaser.GameObjects.Image) => {
+    const box = on === floor && image.depth - floorDepthOffset(floor) > myDepth ? image.getBounds() : undefined;
     const front = Boolean(box) && me.x + FIGURE.halfWidth > box!.left && me.x - FIGURE.halfWidth < box!.right && meY > box!.top && meY - FIGURE.height < box!.bottom;
     const alpha = front ? SEE_THROUGH : 1;
     if (image.alpha !== alpha) image.setAlpha(alpha);
     if (cap && cap.alpha !== alpha) cap.setAlpha(alpha);
+  };
+  for (const region of regions) {
+    for (const { wall, image, cap } of region.edgeWalls) look(wall.floor, image, cap);
+    for (const v of region.tileBuildings) for (const wall of v.walls) look(floor, wall);
   }
 }

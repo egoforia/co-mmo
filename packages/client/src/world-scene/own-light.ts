@@ -1,17 +1,21 @@
 import type Phaser from 'phaser';
-import { SELF_GLOW, nearBuilding } from '@co-mmo/shared';
+import { SELF_GLOW, inTileBuilding, nearBuilding } from '@co-mmo/shared';
 import { dropLight, makeLight, placeLight, type LitPoint } from '../lights.ts';
-import type { Avatar, BuildingView } from './types.ts';
+import type { Avatar, DrawnRegion } from './types.ts';
 
 // The light that follows you: a faint glow at your feet after dark, so the
 // ground around you stays readable away from lamps, and whether you stand
 // inside a building, where the room's own steady light replaces the sky's
 // (sky.ts, setIndoors).
 
-/** True when (worldX, worldY) stands inside one of `buildings`, or on any floor above or below the ground. */
-export function indoorsAt(buildings: BuildingView[], worldX: number, worldY: number, floor: number): boolean {
+/** True when (worldX, worldY) stands inside a building of one of the drawn `regions`, or on any floor above or below the ground. */
+export function indoorsAt(regions: Iterable<Pick<DrawnRegion, 'buildings' | 'tileBuildings'>>, worldX: number, worldY: number, floor: number): boolean {
   if (floor !== 0) return true;
-  return buildings.some((v) => nearBuilding(v.building, worldX - v.ox, worldY - v.oy, 0));
+  for (const r of regions) {
+    if (r.buildings.some((v) => nearBuilding(v.building, worldX - v.ox, worldY - v.oy, 0))) return true;
+    if (r.tileBuildings.some((v) => inTileBuilding(v.building, worldX - v.ox, worldY - v.oy))) return true;
+  }
+  return false;
 }
 
 /** The faint glow around your own character after dark; nothing by day or without WebGL. */

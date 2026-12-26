@@ -4,7 +4,18 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import sharp from 'sharp';
-import { TURNTABLE_WAYS, heldBehind, type IsoWay } from '@co-mmo/shared';
+import { TURNTABLE_WAYS, type IsoWay } from '@co-mmo/shared';
+import {
+  NPC_GEAR,
+  NPC_SILHOUETTE_NOTES,
+  gearPlacement,
+  projectCarrySide,
+  walkerGear,
+  type Carried,
+  type CarryAxis,
+  type CarrySide,
+  type ProjectedSide,
+} from './npc-gear.ts';
 import { removeKeyBackground, removeKeySpill } from './postprocess.ts';
 import { cut2x2Figures, GRID_2X2_QUADRANTS, GRID_2X2_WAYS, normalizeSheetFigures, type SheetLayout } from './turnaround-grid.ts';
 import { countFigures, cutFigures, type Box } from './walk-frames.ts';
@@ -22,11 +33,17 @@ export const VIDEO_FRAME = { width: 1280, height: 720 };
 const FIGURE_HEIGHT = 520;
 const FOOT_MARGIN = 80;
 
-/** Something a look carries, by the wearer's own side, so each view knows whether it is near or far. */
-export interface Carried {
-  item: string;
-  side: 'right' | 'left' | 'back';
-}
+export {
+  NPC_GEAR,
+  NPC_SILHOUETTE_NOTES,
+  gearPlacement,
+  projectCarrySide,
+  walkerGear,
+  type Carried,
+  type CarryAxis,
+  type CarrySide,
+  type ProjectedSide,
+};
 
 /** What the walking looks carry; a wished look adds its own line. */
 export const LOOK_GEAR: Record<string, Carried[]> = {
@@ -58,22 +75,6 @@ const WRONG_CORNER: Record<IsoWay, string> = {
   'back-left': 'facing the upper-right corner',
   'back-right': 'facing the upper-left corner',
 };
-
-/**
- * Where each carried item shows in a view, item by item. Rules about "their
- * left side" in general fail; naming each item and saying in front of or
- * behind the body works.
- */
-export function gearPlacement(gear: Carried[], direction: IsoWay): string {
-  const where = (g: Carried): string => {
-    if (g.side === 'back') return direction.startsWith('back-') ? `the ${g.item} is fully seen on the back` : `the ${g.item} peeks out behind the body`;
-    // Turned halfway, the side turned towards the way they face is the far one, as the game draws held items.
-    return heldBehind(direction, g.side)
-      ? `the ${g.item} is on the far side, BEHIND the body, partly hidden`
-      : `the ${g.item} is on the near side, IN FRONT of the body, fully visible`;
-  };
-  return gear.length ? `In this view: ${gear.map(where).join('; ')}.` : '';
-}
 
 /** The prompt for painting a look standing still facing one way, from its front-facing reference. */
 export function viewPrompt(name: string, gear: Carried[], direction: IsoWay, references = 1): string {

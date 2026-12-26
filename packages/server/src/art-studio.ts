@@ -32,6 +32,7 @@ import { ArtCatalog } from './art-studio/catalog.ts';
 import { normalAsk, referenceInfos, reviewAsk, sheetAsk } from './art-studio/review.ts';
 import { annotateReview, ReferenceChoice } from './art-studio/reference-choice.ts';
 import { checkGround, type GroundCheck } from './art-studio/ground-check.ts';
+import { publishStandsFor, reviewStripFor } from './art-studio/publish-stands.ts';
 import { GroundWordsChoice } from './art-studio/ground-words.ts';
 import { shownWith, TryLog } from './art-studio/try-log.ts';
 import { UpNextQueue } from './art-studio/up-next-queue.ts';
@@ -393,23 +394,17 @@ export class ArtStudio {
     for (const walker of todo) {
       const handle = this.options.jobs.add(`${walker.id}-ways`, `${walker.name} standing in the four isometric ways`, 'picture', 'gods-view', usd);
       this.enqueue(async () => {
-        let customRefBuffers: { data: Buffer; label: string }[] | undefined;
+        let customRefBuffers: { data: Buffer; label: string; role?: 'character' | 'guide' | 'other' }[] | undefined;
         if (references && references.length > 0) {
           customRefBuffers = [];
           for (const ref of references) {
-            const resolved = await resolveReferenceImage(ref, {
-              anchorDir: this.options.anchorDir,
-              artDir: this.options.artDir,
-              outDir: this.redoneDir,
-              readArt: this.options.readArt,
-              nameOf: (id) => this.catalog.nameOf(id),
-            });
+            const resolved = await resolveReferenceImage(ref, { anchorDir: this.options.anchorDir, artDir: this.options.artDir, outDir: this.redoneDir, readArt: this.options.readArt, nameOf: (id) => this.catalog.nameOf(id) });
             if (resolved) {
               const magentaBuf = await sharp(resolved.data).flatten({ background: KEY_COLOR.hex }).png().toBuffer();
-              const label = ref === 'ref-isometric-standing'
-                ? '4-Way Isometric Standing Guide, on magenta'
-                : `${resolved.label}'s approved picture, on magenta`;
-              customRefBuffers.push({ data: magentaBuf, label });
+              const isGuide = ref === 'ref-isometric-standing';
+              const role = isGuide ? 'guide' : (ref === walker.id || resolved.label === walker.name ? 'character' : 'other');
+              const label = isGuide ? '4-Way Isometric Standing Guide, on magenta' : `${resolved.label}'s approved picture, on magenta`;
+              customRefBuffers.push({ data: magentaBuf, label, role });
             }
           }
         }
@@ -440,6 +435,8 @@ export class ArtStudio {
     const d = this.catalog.way(direction);
     return this.options.walks.adoptDeniedClip(walker, d, useRetry);
   }
+  turnaroundReviewStrip = (walkerId: string) => reviewStripFor(walkerId, this.options);
+  publishStandingViews = (walkerId: string) => publishStandsFor(walkerId, this.options, () => this.invalidateOverview());
 
   /** Generates an exact prompt to copy a single reference at a rotated isometric angle. */
   anglePrompt(options: {

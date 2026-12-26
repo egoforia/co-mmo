@@ -30,6 +30,8 @@ export interface LookPainterOptions {
   url: string;
   /** Where a painted look is written: `<baked>/<look>/`, read before the shipped pieces. */
   baked: string;
+  /** Makes the look's tile pieces again in its new paint; true when they follow it. */
+  follow?(look: string): Promise<boolean>;
 }
 
 /** What would be sent to paint one view, for the Owner to see before paying. */
@@ -132,9 +134,10 @@ export class LookPainter {
   /**
    * Gives the look's pieces their colours from the chosen paintings (outside
    * views first, so cutaways copy the outside's wall stubs); none puts the
-   * kit's colours back. Writes the look where it wins over the shipped one.
+   * kit's colours back. Writes the look where it wins over the shipped one;
+   * `tiles` says whether buildings drawn tile by tile follow.
    */
-  async use(look: string, ids: number[]): Promise<{ painted: number; pieces: number }> {
+  async use(look: string, ids: number[]): Promise<{ painted: number; pieces: number; tiles: boolean }> {
     const { pieces, colour } = await this.kit(look);
     const chosen = (await this.list(look)).filter((p) => ids.includes(p.id));
     const stale = chosen.find((p) => p.layout !== sha(JSON.stringify(pieces.houses[p.house] ?? null)));
@@ -161,7 +164,9 @@ export class LookPainter {
     await sharp(Buffer.from(data), { raw: { width: colour.width, height: colour.height, channels: 4 } }).png({ compressionLevel: 9 }).toFile(join(dir, F.colour));
     await writeFile(join(dir, 'painted.json'), JSON.stringify({ paintings: chosen.map((p) => p.id) }));
     this.o.pieces.forget(look);
-    return { painted, pieces: pieces.pieces.length };
+    // The houses are painted whatever becomes of the tile pieces.
+    const tiles = (await this.o.follow?.(look).catch(() => false)) ?? false;
+    return { painted, pieces: pieces.pieces.length, tiles };
   }
 
   /**

@@ -58,20 +58,21 @@ function paintExtras(data: Buffer, W: number, H: number): void {
   }
 }
 
-async function painterWith(provider: ImageProvider) {
+async function painterWith(provider: ImageProvider, follow?: (look: string) => Promise<boolean>) {
   const art = await mkdtemp(join(tmpdir(), 'look-painter-'));
   const pieces = new PieceLibrary({ shippedDir: SHIPPED, bakedDir: join(art, 'building-pieces'), url: '/building-pieces' });
   const spent: number[] = [];
   const budget = { state: () => ({ over: false, overToday: false }), spend: (_k: string, _s: unknown, usd: number) => spent.push(usd) } as unknown as Budget;
   const ai = { image: () => provider } as unknown as AiServices;
-  const painter = new LookPainter({ pieces, ai, budget, paintings: join(art, 'piece-paintings'), url: '/wished-art/piece-paintings', baked: join(art, 'building-pieces') });
+  const painter = new LookPainter({ pieces, ai, budget, paintings: join(art, 'piece-paintings'), url: '/wished-art/piece-paintings', baked: join(art, 'building-pieces'), ...(follow ? { follow } : {}) });
   return { painter, pieces, spent, art };
 }
 
 describe('painting a look over its pieces', () => {
   it('shows what it would send, paints only that, and colours the pieces from it', async () => {
     const provider = standIn();
-    const { painter, pieces, spent } = await painterWith(provider);
+    const followed: string[] = [];
+    const { painter, pieces, spent } = await painterWith(provider, (look) => Promise.resolve(followed.push(look) > 0));
     const ask = await painter.ask(LOOK, undefined, 'outside');
     expect(ask.prompt).toMatch(/magenta/);
     expect(ask.prompt).toMatch(/NO BAKED LIGHTING/);
@@ -91,6 +92,8 @@ describe('painting a look over its pieces', () => {
     const before = (await decodeSheet(join(SHIPPED, LOOK, KIT_COLOUR)))!;
     const used = await painter.use(LOOK, [kept.id]);
     expect(used.painted).toBeGreaterThan(0);
+    // Buildings drawn tile by tile are asked to follow.
+    expect([used.tiles, followed]).toEqual([true, [LOOK]]);
     const after = (await pieces.sheet(LOOK, 'colour'))!;
     expect(after.data.length).toBe(before.data.length);
     // The painted pieces came out darker; the others kept the kit's colours.

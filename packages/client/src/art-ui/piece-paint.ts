@@ -128,9 +128,11 @@ export function handlePaintClick(t: HTMLButtonElement): boolean {
   if (d.pieceUse) {
     const look = d.pieceUse;
     const ids = [...(t.closest('.piece-paint')?.querySelectorAll<HTMLInputElement>('[data-piece-pick]') ?? [])].filter((c) => c.checked).map((c) => Number(c.dataset.piecePick));
-    void artState.ctx.api<{ painted: number; pieces: number }>('art/pieces/use', 'POST', { look, ids }).then(
+    artState.ctx.toast('Putting the paint on the pieces. It takes about half a minute.');
+    void artState.ctx.api<{ painted: number; pieces: number; tiles: boolean }>('art/pieces/use', 'POST', { look, ids }).then(
       (r) => {
-        artState.ctx.toast(ids.length ? `${r.painted} of ${r.pieces} pieces now take their colours from the paintings.` : "The kit's colours are back.");
+        const follow = r.tiles ? ' Buildings drawn tile by tile follow.' : '';
+        artState.ctx.toast(`${ids.length ? `${r.painted} of ${r.pieces} pieces now take their colours from the paintings.` : "The kit's colours are back."}${follow}`);
         return refresh(look);
       },
       failed,

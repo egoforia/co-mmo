@@ -1,15 +1,19 @@
-import { mkdtemp, rm } from 'node:fs/promises';
+import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { TILE_PIECE_FILES, buildingKit, buildingPieces, type TilePieceSheet } from '@co-mmo/shared';
+import { KitSheets } from '../src/assets/building-kit/kit-sheets.ts';
 import type { Texture } from '../src/assets/building-kit/raster.ts';
 import { bakeLook } from '../src/assets/building-pieces/bake.ts';
 import { decodeSheet } from '../src/assets/building-pieces/compose.ts';
-import { writeLook } from '../src/assets/building-pieces/sheet.ts';
+import { PieceLibrary } from '../src/assets/building-pieces/library.ts';
+import { KIT_COLOUR, writeLook } from '../src/assets/building-pieces/sheet.ts';
 import { worldHouses } from '../src/assets/building-pieces/world-houses.ts';
 import { paintedTextures } from '../src/assets/tile-pieces/painted.ts';
+import { TileRepainter } from '../src/assets/tile-pieces/repaint.ts';
+import { STYLE } from '../src/assets/style-profile.ts';
 import { start } from './helpers.ts';
 
 // Tile pieces wear the paint a look's houses already have: read back from the
@@ -46,6 +50,34 @@ describe('the paint of a look', () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  it('follows the Owner\'s own paint, until the pieces themselves change', async () => {
+    const shippedDir = resolve(import.meta.dirname, '../../../assets/building-pieces');
+    const bakedDir = await mkdtemp(join(tmpdir(), 'tile-follow-'));
+    try {
+      // The Owner's copy of the look with nothing painted: its colours are the kit's.
+      const F = buildingPieces.PIECE_FILES;
+      const own = join(bakedDir, look);
+      await mkdir(own);
+      for (const file of [F.index, F.normal, F.glow, KIT_COLOUR]) await copyFile(join(shippedDir, look, file), join(own, file));
+      await copyFile(join(own, KIT_COLOUR), join(own, F.colour));
+      const pieces = new PieceLibrary({ shippedDir, bakedDir, url: '/building-pieces' });
+      const shown = async () => (await pieces.overview(new Map())).find((l) => l.look === look)!.tiles!;
+      const before = await shown();
+      const sheets = new KitSheets({ shippedDir: resolve(import.meta.dirname, '../../../assets/kit-sheets'), dir: join(bakedDir, 'none'), style: STYLE.kitTextures });
+      expect(await new TileRepainter({ pieces, sheets, dir: bakedDir, standing: () => new Map() }).repaint(look)).toBe(true);
+      const after = await shown();
+      expect(after.pieces).toBe(before.pieces);
+      expect(after.sheet).not.toBe(before.sheet);
+      // Pieces of another make no longer fit the game: the shipped ones are back.
+      const index = JSON.parse(await readFile(join(own, TILE_PIECE_FILES.index), 'utf8')) as TilePieceSheet;
+      await writeFile(join(own, TILE_PIECE_FILES.index), JSON.stringify({ ...index, pieces: { pillar: index.pieces.pillar } }));
+      pieces.forget(look);
+      expect(await shown()).toEqual(before);
+    } finally {
+      await rm(bakedDir, { recursive: true, force: true });
+    }
+  }, 120_000);
 
   it('is served with its pieces to the browser', async () => {
     const shipped = resolve(import.meta.dirname, '../../../assets/building-pieces');

@@ -1,5 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { buildingKit, layStorey, spacedWindows, tilePieceNames, type PlanTile, type StandingPiece, type StoreyPlan } from '@co-mmo/shared';
+import { TILE_PIECE_FILES, TILE_PIECE_STOREY, buildingKit, layStorey, spacedWindows, tilePieceNames, type PlanTile, type StandingPiece, type StoreyPlan, type TilePieceSheet } from '@co-mmo/shared';
 import { render, type Texture } from '../src/assets/building-kit/raster.ts';
 import { PieceCanvas, cutPiece } from '../src/assets/building-pieces/cut.ts';
 import { bakeTilePiece } from '../src/assets/tile-pieces/bake.ts';
@@ -8,7 +9,7 @@ import { bakeTilePiece } from '../src/assets/tile-pieces/bake.ts';
 // depth test makes of the whole building's shapes. Compared by which way each
 // pixel faces, so the look's own textures do not matter.
 
-const { KIT_TEXTURES, STOREY_PX, TILE_KIT, add, fromCorner, sub, tilePieceShape } = buildingKit;
+const { KIT_TEXTURES, TILE_KIT, add, fromCorner, sub, tilePieceShape } = buildingKit;
 const plain: Texture = { w: 2, h: 2, rgb: new Float32Array(12).fill(0.5) };
 const opts = { textures: Object.fromEntries(KIT_TEXTURES.map((t) => [t, plain])), tiles: buildingKit.TILE, ss: 1 };
 const rect = (x: number, y: number, w: number, h: number): PlanTile[] => Array.from({ length: w * h }, (_, i): PlanTile => [x + (i % w), y + Math.floor(i / w)]);
@@ -26,7 +27,7 @@ function composed(pieces: ReturnType<typeof laid>): Float32Array {
   for (const p of pieces) {
     const b = baked.get(p.piece) ?? bakeTilePiece(p.piece, opts);
     baked.set(p.piece, b);
-    const [x, y] = [X0 + (p.x - p.y) * 50 - b.pin[0], Y0 + (p.x + p.y) * 25 - p.floor * STOREY_PX - b.pin[1]];
+    const [x, y] = [X0 + (p.x - p.y) * 50 - b.pin[0], Y0 + (p.x + p.y) * 25 - p.floor * TILE_PIECE_STOREY - b.pin[1]];
     for (let i = 0; i < b.w * b.h; i++) if (b.normal[i * 4 + 3]) out.set(b.normal.subarray(i * 4, i * 4 + 4), ((y + Math.floor(i / b.w)) * W + x + (i % b.w)) * 4);
   }
   return out;
@@ -68,6 +69,18 @@ const SHAPES: Record<string, StoreyPlan[]> = {
 };
 
 describe('the pieces of buildings drawn tile by tile', () => {
+  it('ship for every kit look as they are shaped now', () => {
+    const now = Object.fromEntries(tilePieceNames().map((name) => {
+      const p = bakeTilePiece(name, { ...opts, ss: 2 });
+      return [name, [p.w, p.h, ...p.pin]];
+    }));
+    for (const look of Object.keys(buildingKit.KIT_LOOKS)) {
+      const file = new URL(`../../../assets/building-pieces/${look}/${TILE_PIECE_FILES.index}`, import.meta.url);
+      const shipped = JSON.parse(readFileSync(file, 'utf8')) as TilePieceSheet;
+      expect(Object.fromEntries(Object.entries(shipped.pieces).map(([name, p]) => [name, p.slice(2)])), `${look}: run npm run bake-tiles`).toEqual(now);
+    }
+  });
+
   it('are all baked, each with its pin near its picture', () => {
     for (const name of tilePieceNames()) {
       const p = bakeTilePiece(name, opts);

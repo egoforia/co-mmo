@@ -1,4 +1,5 @@
 import type { WallSide } from '../../edge-walls.ts';
+import { TILE_PIECE_STOREY, TILE_PIECE_U } from '../../tile-buildings/pieces.ts';
 import { C30, K, R2, type KitSizes, type Side, type TileSizes } from '../sizes.ts';
 import type { Vec3 } from '../geometry.ts';
 
@@ -10,13 +11,10 @@ import type { Vec3 } from '../geometry.ts';
 /** One tile, in bays. */
 export const TILE_BAYS = 0.5;
 
-/** Pixels a storey rises in the pieces' pictures (100 pixels to a bay). */
-export const STOREY_PX = 196;
-
 /** The kit's sizes for these pieces. */
 export const TILE_KIT: KitSizes = {
   ...K,
-  H: STOREY_PX / (R2 * C30 * 100),
+  H: TILE_PIECE_STOREY / (R2 * C30 * TILE_PIECE_U),
   floorUp: K.floor,
   winW: 0.28,
   winSill: 0.6,

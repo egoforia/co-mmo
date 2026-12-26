@@ -1,5 +1,6 @@
-import { buildingKit, tilePieceNames } from '@co-mmo/shared';
+import { TILE_PIECE_U, buildingKit, tilePieceNames } from '@co-mmo/shared';
 import { cutPiece, PieceCanvas, type PieceMaps } from '../building-pieces/cut.ts';
+import { paintedName } from './painted.ts';
 import { render, type Texture } from '../building-kit/raster.ts';
 
 // Baking the pieces of buildings drawn tile by tile: every name's shape drawn
@@ -12,7 +13,7 @@ export interface BakedTilePiece extends PieceMaps {
   pin: [number, number];
 }
 
-/** What baking needs: the look's textures and tile sizes, the pixels per bay, and how much finer the drawing is before it is averaged down. */
+/** What baking needs: the look's textures (its painted ones too, by paintedName) and tile sizes, the pixels per bay, and how much finer the drawing is before it is averaged down. */
 export interface TileBakeOptions {
   textures: Record<string, Texture>;
   tiles: buildingKit.TileSizes;
@@ -21,8 +22,10 @@ export interface TileBakeOptions {
 }
 
 /** Bakes one piece by name. */
-export function bakeTilePiece(name: string, { textures, tiles, u = 100, ss = 2 }: TileBakeOptions): BakedTilePiece {
+export function bakeTilePiece(name: string, { textures, tiles, u = TILE_PIECE_U, ss = 2 }: TileBakeOptions): BakedTilePiece {
   const { faces, pin } = buildingKit.tilePieceShape(name, tiles);
+  // Where the look has paint of its own for a face, the piece wears it.
+  for (const f of faces) if (textures[paintedName(f.tex, f.n)]) f.tex = paintedName(f.tex, f.n);
   const cv = new PieceCanvas(faces, u, ss, 4);
   const piece = cutPiece(render(faces, textures, cv));
   const at = cv.px(pin);

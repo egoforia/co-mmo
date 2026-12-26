@@ -436,7 +436,7 @@ export function createApp(options: AppOptions): App {
     if (path.startsWith('/api/')) return json(res, 404, { error: 'not_found' });
 
     if (await serveArtFile(options.wishes.artDir, path, req, res)) return;
-    if (req.method === 'GET' && (await pieces.serve(path, res))) return;
+    if (req.method === 'GET' && (await pieces.serve(path, res, req))) return;
 
     if (options.clientDir && req.method === 'GET') return serveStatic(options.clientDir, path, res, req);
     json(res, 404, { error: 'not_found' });

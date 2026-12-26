@@ -1,7 +1,7 @@
 import { readFile, stat } from 'node:fs/promises';
-import type { ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { join } from 'node:path';
-import { buildingKit, buildingPieces } from '@co-mmo/shared';
+import { TILE_PIECE_FILES, buildingKit, buildingPieces } from '@co-mmo/shared';
 import { json, serveFile } from '../../http.ts';
 import { decodeSheet, type Sheet } from './compose.ts';
 import { EXTRA_FILES, type LookExtras } from './extras.ts';
@@ -121,12 +121,17 @@ export class PieceLibrary {
   }
 
   /** Serves `<url>/<look>/<file>`, one of a look's files; false when the path is not one. */
-  async serve(path: string, res: ServerResponse): Promise<boolean> {
+  async serve(path: string, res: ServerResponse, req?: IncomingMessage): Promise<boolean> {
     if (!path.startsWith(`${this.options.url}/`)) return false;
     const [look, name] = path.slice(this.options.url.length + 1).split('/');
+    if (look && Object.hasOwn(buildingKit.KIT_LOOKS, look) && Object.values(TILE_PIECE_FILES).includes(name as never)) {
+      // Pieces of buildings drawn tile by tile: the same set whatever houses stand, so only the shipped ones.
+      await serveFile(join(this.options.shippedDir, look, name!), res, req);
+      return true;
+    }
     const known = look && name && Object.hasOwn(buildingKit.KIT_LOOKS, look) && Object.values(buildingPieces.PIECE_FILES).includes(name as never);
     const found = known ? await this.find(look) : undefined;
-    await (found ? serveFile(join(found.dir, name!), res) : json(res, 404, { error: 'not_found' }));
+    await (found ? serveFile(join(found.dir, name!), res, req) : json(res, 404, { error: 'not_found' }));
     return true;
   }
 

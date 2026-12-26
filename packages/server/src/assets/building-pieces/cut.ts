@@ -77,7 +77,7 @@ export function cutPiece(r: Render): PieceMaps {
 }
 
 /** The faces that are window glass, which shines by itself at night. */
-const glassOf = (r: Render) => new Set(r.faces.flatMap((f, i) => (f.tex === 'window' ? [i] : [])));
+const glassOf = (r: Render) => new Set(r.faces.flatMap((f, i) => (f.tex === 'window' || f.tex.startsWith('window@') ? [i] : [])));
 
 interface CellContext {
   W: number;

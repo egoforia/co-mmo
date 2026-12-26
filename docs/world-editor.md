@@ -84,6 +84,10 @@ says what the next stroke draws:
 - **Chimney**: click a tile to stand one on that roof, on a flat part, one
   slope or a straight ridge. Click it again to take it away.
 
+To build a small castle: draw a new building, set the floor stepper to 1 and
+draw **More of a storey** over its back, go back to the ground and put a
+**Tower** on each front corner, then a **Dome** on the back's roof from floor 1.
+
 The building opens up on the floor shown while you draw on it. Thin lines show
 the walls it will have, and they turn red when it would not hold together; the
 status strip says why. Windows you placed by hand stay when the outline changes

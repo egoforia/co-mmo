@@ -138,7 +138,7 @@ When extending `KitShape` with `numStoreys`:
 
 Before merging or committing new buildings or biomes, verify:
 - [ ] **No Flat Billboards:** In diamond isometric mode, the building does not display one free-standing 2D exterior picture; a kit house is composed from its look's pieces.
-- [ ] **Pieces Baked:** After a kit shape or look change, `npm run bake-pieces` has been run and `assets/building-pieces/` committed (`kit-houses.test.ts` fails for a standing house with no pieces).
+- [ ] **Pieces Baked:** After a kit shape or look change, `npm run bake-pieces` has been run and `assets/building-pieces/` committed (`kit-houses.test.ts` fails for a standing house with no pieces). After a change to a look's paint or to a tile piece's shape, `npm run bake-tiles` too.
 - [ ] **Sufficient Height:** The wall height multiplier in `world-scene/regions.ts` (`rockWalls` in `world-scene/walls.ts`) is $\ge 2.0$ ($128\text{px}$) for multi-storey buildings and $\ge 1.0$ ($64\text{px}$) for cottages.
 - [ ] **Full-Bleed Textures:** `*-wall.png` and `*-floor.png` have 0 magenta pixels and fill the entire 128×128 image rectangle.
 - [ ] **Bay Grid Alignment:** Floor width in tiles is an even number resulting in an odd number of bays (e.g. 10, 14, 18).
@@ -282,6 +282,31 @@ building kit is a tool for making art:
 - **3D kit houses switch** (God's View settings, off by default). On, the
   server lazy-loads the 3D kit and draws houses with no pieces as before.
   `scripts/bundle-budget.mjs` fails a client build that carries the 3D kit.
+
+## Buildings drawn tile by tile
+
+A building drawn with the world editor's Building tool (`docs/world-editor.md`)
+is never baked as a house. It is plain data (`TileBuilding`: tiles, doorways,
+windows, pillars, roof, chimneys, domes and towers per storey), laid from one
+fixed set of 462 **tile pieces** per look, so any shape costs nothing and shows
+at once. The code map is in `docs/architecture.md`; the rules for art are:
+
+- **One tile is half a bay.** A doorway takes two tiles and a window one. A
+  piece is one tile long and pinned to a corner of the grid; only towers (2 or
+  4 tiles) and domes (3 to 6) are wider.
+- **Laid far to near.** Every piece sorts by where it stands, among walkers and
+  everything else, so wings, courtyards and overhangs need no special cases. A
+  tower or dome sorts by the middle of its square, and what would show inside
+  it is left out.
+- **Same cutaway rules as houses.** The storey you are on opens, its far walls
+  whole and its near ones low; towers follow the wall they stand on.
+- **New shapes of piece** go in `building-kit/tile-kit/` (3D, used only while
+  baking), get a name in `tile-buildings/pieces.ts` and a place in
+  `layout.ts`. Then run `npm run bake-tiles` and commit the sheets;
+  `tile-piece-bake.test.ts` fails when a look's sheet is behind its shapes, or
+  when laid pieces do not make the true picture of the building.
+- **Look at them** with `npm run shots -- --only tile-house-towers` and the
+  other `tile-house-*` and `editor-building-*` shots.
 
 ## Checking buildings in the Art tab
 

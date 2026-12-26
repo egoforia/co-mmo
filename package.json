@@ -31,6 +31,7 @@
     "building-art": "npm run building-art -w @co-mmo/server --",
     "surfaces": "npm run surfaces -w @co-mmo/server --",
     "bake-pieces": "npm run bake-pieces -w @co-mmo/server --",
+    "bake-tiles": "npm run bake-tiles -w @co-mmo/server --",
     "atmosphere-art": "npm run atmosphere-art -w @co-mmo/server --",
     "region-server": "npm run region-server -w @co-mmo/server"
   },

@@ -420,7 +420,10 @@ wall, footing, cut wall, floor, roof or parapet, a corner, a pillar) and
 Each piece is drawn alone and laid far to near by x + y, running a hair on
 under its nearer neighbour so no seam shows. Their 3D shapes
 (`building-kit/tile-kit/`) and the baker (server `assets/tile-pieces/`) are
-only used while art is made; `tile-piece-bake.test.ts` checks that laid pieces
+only used while art is made (`npm run bake-tiles` writes `tiles.png` and its
+maps beside each look's house pieces). They cost nothing: `painted.ts` reads
+the paint a look's houses already have back onto its textures, so both kinds of
+building match. `tile-piece-bake.test.ts` checks that laid pieces
 make the same picture as the whole shape.
 
 **People** are the `person` edit kind (`world-edits/kinds/person.ts`): someone

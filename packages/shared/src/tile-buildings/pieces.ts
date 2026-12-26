@@ -87,3 +87,22 @@ export function tilePieceNames(): string[] {
   names.add(PILLAR_PIECE);
   return [...names];
 }
+
+/** Pixels per bay (two tiles) the pieces are pictured at, and how many a storey rises. */
+export const TILE_PIECE_U = 100;
+export const TILE_PIECE_STOREY = 196;
+
+/** A piece in a look's sheets: where it is, its size, and the pixel of it that goes on the corner of the grid it is pinned to. */
+export type SheetPiece = readonly [x: number, y: number, w: number, h: number, pinX: number, pinY: number];
+
+/** One look's pieces, as they ship beside its houses' (assets/building-pieces/<look>/). */
+export interface TilePieceSheet {
+  look: string;
+  /** Changes whenever a sheet does, so a browser never keeps an old one. */
+  made: string;
+  sheet: { width: number; height: number };
+  pieces: Record<string, SheetPiece>;
+}
+
+/** The file names of a look's tile pieces: their index, colours, the way each pixel faces, and what shines by itself. */
+export const TILE_PIECE_FILES = { index: 'tiles.json', colour: 'tiles.png', normal: 'tiles-normal.png', glow: 'tiles-glow.png' } as const;

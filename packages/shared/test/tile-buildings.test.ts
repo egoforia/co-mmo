@@ -8,7 +8,7 @@ import {
   collides,
   copyArea,
   copyDraft,
-  everyOtherWindow,
+  spacedWindows,
   firstDoor,
   floorChecks,
   generateRegion,
@@ -42,7 +42,7 @@ const L = [...rect(160, 100, 4, 4), ...rect(160, 104, 8, 3)];
 const ring = rect(160, 100, 8, 8).filter(([x, y]) => !(x >= 163 && x < 165 && y >= 103 && y < 105));
 const planOf = (tiles: PlanTile[]): StoreyPlan => {
   const door = firstDoor(tiles)!;
-  return { tiles, doors: [door], windows: everyOtherWindow(tiles, [door]) };
+  return { tiles, doors: [door], windows: spacedWindows(tiles, [door]) };
 };
 const building = (...storeys: StoreyPlan[]): WorldEditDraft => ({ kind: 'tile-building', style: look, storeys });
 
@@ -89,7 +89,7 @@ describe('a building\'s outline', () => {
 
   it('gives it a doorway in its longest south wall, and windows clear of the corners and the doorway', () => {
     expect(firstDoor(L)).toEqual([163, 106, 'south']);
-    const windows = everyOtherWindow(L, [[163, 106, 'south']]);
+    const windows = spacedWindows(L, [[163, 106, 'south']]);
     expect(windows).toContainEqual([161, 106, 'south']);
     expect(windows).not.toContainEqual([163, 106, 'south']);
     expect(windows).not.toContainEqual([165, 106, 'south']);

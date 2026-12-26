@@ -413,6 +413,16 @@ one a tile is inside (`tileBuildingAt`). They live in `RegionMap.tileBuildings`,
 beside the rectangles in `buildings`, so code asking "is this inside a
 building?" asks both.
 
+They are drawn from one fixed set of **tile pieces** per look, so a new shape
+never needs new art: `tile-buildings/pieces.ts` names every piece (one tile of
+wall, footing, cut wall, floor, roof or parapet, a corner, a pillar) and
+`layout.ts` (`layStorey`) says which stand where, from outside or as a cutaway.
+Each piece is drawn alone and laid far to near by x + y, running a hair on
+under its nearer neighbour so no seam shows. Their 3D shapes
+(`building-kit/tile-kit/`) and the baker (server `assets/tile-pieces/`) are
+only used while art is made; `tile-piece-bake.test.ts` checks that laid pieces
+make the same picture as the whole shape.
+
 **People** are the `person` edit kind (`world-edits/kinds/person.ts`): someone
 new with a name, a look (`PERSON_LOOKS`, the pictures of the shipped people),
 what they say, a shop and the hours they keep, or (`target`) someone already

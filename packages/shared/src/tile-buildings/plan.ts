@@ -235,15 +235,21 @@ export function firstDoor(tiles: readonly PlanTile[]): PlanEdge | undefined {
   return undefined;
 }
 
-/** Windows in every other tile of each outside wall, never at a wall's end nor beside a doorway. */
-export function everyOtherWindow(tiles: readonly PlanTile[], doors: readonly PlanEdge[] = []): PlanEdge[] {
-  const nearDoor = new Set(doors.flatMap((d) => {
-    const [ex, ey] = doorEnd(d);
-    const [sx, sy] = [ex - d[0], ey - d[1]];
-    return [-1, 0, 1, 2].map((n) => edgeKey(d[0] + n * sx, d[1] + n * sy, d[2]));
-  }));
-  return wallRuns(tiles).flatMap(({ side, tiles: run }) =>
-    run.filter(([x, y], n) => n % 2 === 1 && n < run.length - 1 && !nearDoor.has(edgeKey(x, y, side))).map(([x, y]): PlanEdge => [x, y, side]));
+/** Windows along each outside wall, two tiles of wall between them, in the middle of every stretch between its corners and doorways. */
+export function spacedWindows(tiles: readonly PlanTile[], doors: readonly PlanEdge[] = []): PlanEdge[] {
+  const doorway = new Set(doors.flatMap((d) => [edgeKey(...d), edgeKey(...doorEnd(d))]));
+  return wallRuns(tiles).flatMap(({ side, tiles: run }) => {
+    const out: PlanEdge[] = [];
+    for (let from = 0; from < run.length; ) {
+      let to = from;
+      while (to < run.length && !doorway.has(edgeKey(...run[to]!, side))) to++;
+      const count = Math.floor((to - from) / 3);
+      const first = from + Math.floor((to - from - (3 * count - 2)) / 2);
+      for (let n = 0; n < count; n++) out.push([...run[first + 3 * n]!, side]);
+      from = to + 1;
+    }
+    return out;
+  });
 }
 
 /** Storeys moved so many tiles east and south. */

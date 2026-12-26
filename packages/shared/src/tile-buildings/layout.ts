@@ -1,0 +1,136 @@
+import type { WallSide } from '../edge-walls.ts';
+import { FAR_SIDES, NEAR_SIDES, PILLAR_PIECE, cornerPiece, cornerShows, fillUnder, flatPiece, parapetPiece, wallPiece, type WallEnd, type WallFill, type WallPart } from './pieces.ts';
+import { ACROSS, coverOf, outsideEdges, wallRuns, type EdgeFill, type PlanTile, type StoreyPlan } from './plan.ts';
+
+// Laying a tile building out as pictures: which piece stands on which corner
+// of the grid, and in what order. Everything sorts by how near the camera it
+// stands (x + y), so walkers pass behind and in front of a wing, and through
+// a courtyard, as they do with any other thing in the world.
+
+/** How a storey is shown: from outside, or as a cutaway with its near walls low and its room in view. */
+export type StoreyView = 'outside' | 'cutaway';
+
+/** One piece standing in the world. */
+export interface StandingPiece {
+  piece: string;
+  /** The corner of the grid it is pinned to. */
+  x: number;
+  y: number;
+  /** Where it sorts among everything standing on the land, as a place's x + y. */
+  near: number;
+  /** Laid flat under everyone on that floor, not standing among them. */
+  flat?: boolean;
+}
+
+/** The storeys as cover tests; one that is not there covers nothing. */
+const covers = (storeys: readonly StoreyPlan[], i: number) => coverOf(storeys[i]?.tiles ?? []);
+
+/** Tiles of one straight wall with how each is dressed: pairs of plain tiles share a panel, everything else stands between posts. */
+export function dressRun(fills: readonly EdgeFill[]): { fill: WallFill; start: WallEnd; end: WallEnd }[] {
+  const out: { fill: WallFill; start: WallEnd; end: WallEnd }[] = [];
+  for (let n = 0; n < fills.length; n++) {
+    const pair = fills[n] === 'door-start' || (fills[n] === 'wall' && fills[n + 1] === 'wall');
+    const start: WallEnd = n ? 'post' : 'corner';
+    if (!pair) {
+      out.push({ fill: fills[n] === 'window' ? 'window' : 'plain', start, end: n === fills.length - 1 ? 'corner' : 'post' });
+      continue;
+    }
+    const [a, b] = fills[n] === 'door-start' ? (['door-start', 'door-end'] as const) : (['panel-start', 'panel-end'] as const);
+    n++;
+    out.push({ fill: a, start, end: 'middle' }, { fill: b, start: 'middle', end: n === fills.length - 1 ? 'corner' : 'post' });
+  }
+  return out;
+}
+
+/** Where a tile's wall starts (its western or northern corner), and how near its middle is. */
+function edgeAt([x, y]: PlanTile, side: WallSide): { x: number; y: number; near: number } {
+  const at = { x: x + (side === 'east' ? 1 : 0), y: y + (side === 'south' ? 1 : 0) };
+  return { ...at, near: at.x + at.y + 0.5 };
+}
+
+/** Which of the four tiles round a corner of the grid are covered. */
+const maskAt = (on: (x: number, y: number) => boolean, x: number, y: number) => (on(x - 1, y - 1) ? 1 : 0) + (on(x, y - 1) ? 2 : 0) + (on(x - 1, y) ? 4 : 0) + (on(x, y) ? 8 : 0);
+
+/** The four tiles round every corner where an outline turns, as a mask (CORNER_MASKS). */
+export function cornersOf(tiles: readonly PlanTile[]): { x: number; y: number; mask: number }[] {
+  const on = coverOf(tiles);
+  const seen = new Set<string>();
+  const out: { x: number; y: number; mask: number }[] = [];
+  for (const [tx, ty] of tiles) {
+    for (const [x, y] of [[tx, ty], [tx + 1, ty], [tx, ty + 1], [tx + 1, ty + 1]] as const) {
+      const key = `${x},${y}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      const mask = maskAt(on, x, y);
+      const count = [1, 2, 4, 8].filter((b) => mask & b).length;
+      if (count % 2) out.push({ x, y, mask });
+    }
+  }
+  return out;
+}
+
+/** The walls of storey `i` on some sides, dressed and laid as one part each. */
+function walls(plan: StoreyPlan, sides: readonly WallSide[], parts: readonly WallPart[], only: (part: WallPart, tile: PlanTile, side: WallSide) => boolean): StandingPiece[] {
+  const fills = new Map(outsideEdges(plan).map((e) => [`${e.x},${e.y},${e.side}`, e.fill]));
+  return wallRuns(plan.tiles).filter((r) => sides.includes(r.side)).flatMap(({ side, tiles }) =>
+    dressRun(tiles.map(([x, y]) => fills.get(`${x},${y},${side}`)!)).flatMap((d, n) =>
+      parts.filter((part) => only(part, tiles[n]!, side)).map((part): StandingPiece => ({ piece: wallPiece(part, side, fillUnder(part, d.fill), d.start, d.end), ...edgeAt(tiles[n]!, side) }))));
+}
+
+/** The flat roof over every tile of storey `i` with no storey on it, and the parapet along its open edges. */
+function roofs(storeys: readonly StoreyPlan[], i: number): StandingPiece[] {
+  const above = covers(storeys, i + 1);
+  const open = storeys[i]!.tiles.filter(([x, y]) => !above(x, y));
+  // A roof runs up to the walls of the storey above it: no parapet there.
+  const built = [...storeys[i]!.tiles, ...(storeys[i + 1]?.tiles ?? []).filter(([x, y]) => !covers(storeys, i)(x, y))];
+  const on = coverOf(built);
+  const roofed = coverOf(open);
+  const out: StandingPiece[] = open.map(([x, y]) => ({ piece: flatPiece('roof', x, y), x, y, near: x + y + 1.6 }));
+  const runs = wallRuns(built);
+  for (const { side, tiles } of runs) {
+    tiles.forEach((t, n) => {
+      if (!roofed(...t)) return;
+      const at = edgeAt(t, side);
+      const along = side === 'north' || side === 'south' ? t[0] : t[1];
+      out.push({ piece: parapetPiece(side, n === 0, n === tiles.length - 1, along), ...at, near: at.near + 0.2 });
+    });
+  }
+  for (const { x, y, mask } of cornersOf(built)) {
+    const round = [[x - 1, y - 1], [x, y - 1], [x - 1, y], [x, y]] as const;
+    // An outer corner belongs to its one tile; an inner one is there when a roof reaches it.
+    if (round.some(([tx, ty]) => on(tx, ty) && roofed(tx, ty))) out.push({ piece: cornerPiece('corner-parapet', mask), x, y, near: x + y + 0.2 });
+  }
+  return out;
+}
+
+/**
+ * The pieces of storey `i` of a building in one view. From outside it is the
+ * walls that face the camera and any roof with no storey on it; as a cutaway,
+ * its floor, the inside of its far walls, and its near walls cut low.
+ */
+export function layStorey(storeys: readonly StoreyPlan[], i: number, view: StoreyView): StandingPiece[] {
+  const plan = storeys[i]!;
+  const below = covers(storeys, i - 1);
+  const out: StandingPiece[] = (plan.pillars ?? []).map(([x, y]) => ({ piece: PILLAR_PIECE, x, y, near: x + y + 1 }));
+  // A wall over open air needs a beam of its own; one on a wall, or rising from a roof, does not.
+  const hangs = ([x, y]: PlanTile, side: WallSide) => i > 0 && !below(x, y) && !below(x + ACROSS[side][0], y + ACROSS[side][1]);
+  const wants = (part: WallPart, tile: PlanTile, side: WallSide) => (part === 'foot' ? i === 0 : part !== 'under' || hangs(tile, side));
+  const corners = cornersOf(plan.tiles);
+  // So does a corner, unless the same one is right under it or roof runs up to it all round.
+  const held = ({ x, y, mask }: { x: number; y: number; mask: number }) => mask === maskAt(below, x, y) || (mask | maskAt(below, x, y)) === 15;
+  const at = (part: 'corner' | 'corner-cut' | 'corner-foot' | 'corner-under') => corners
+    .filter((c) => cornerShows(part, c.mask) && (part === 'corner-foot' ? !i : part !== 'corner-under' || (i > 0 && !held(c))))
+    .map(({ x, y, mask }): StandingPiece => ({ piece: cornerPiece(part, mask), x, y, near: x + y }));
+  if (view === 'outside') {
+    out.push(...walls(plan, NEAR_SIDES, ['under', 'wall', 'foot'], wants), ...at('corner-under'), ...at('corner'), ...at('corner-foot'), ...roofs(storeys, i));
+  } else {
+    out.push(
+      ...plan.tiles.map(([x, y]): StandingPiece => ({ piece: flatPiece('floor', x, y), x, y, near: x + y + 1, flat: true })),
+      ...walls(plan, FAR_SIDES, ['wall'], () => true),
+      ...walls(plan, NEAR_SIDES, ['under', 'stub', 'foot'], wants),
+      ...at('corner-under'), ...at('corner-cut'), ...at('corner-foot'),
+    );
+  }
+  // Farther ones first; what shares a place keeps the order it was laid in.
+  return out.sort((a, b) => Number(Boolean(b.flat)) - Number(Boolean(a.flat)) || a.near - b.near);
+}

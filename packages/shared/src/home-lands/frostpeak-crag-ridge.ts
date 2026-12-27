@@ -21,8 +21,8 @@ export const CRAG_RIDGE: MountainPlan = {
     { x: 79, y: 58, width: 2, height: 54 },
   ],
   ramps: [
-    // Up from the ground on the west side, onto the southern spur.
-    { x: 73, y: 104, length: 3, from: 0, climbs: 'east', look: 'stone' },
+    // Up from the ground on the west side, in the corner beside the southern spur.
+    { x: 72, y: 101, length: 3, from: 0, climbs: 'north', look: 'stone' },
     // From the first tier to the second, and the second to the peak.
     { x: 74, y: 92, length: 3, from: 1, climbs: 'north', look: 'stone' },
     { x: 75, y: 82, length: 2, from: 2, climbs: 'north', look: 'stone' },

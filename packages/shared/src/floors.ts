@@ -335,47 +335,6 @@ export function wayTaken(map: RegionMap, from: number, now: Placed): Stairway | 
   });
 }
 
-/** How far off, in tiles, a walker looks for stairs toward another floor. */
-const STAIRS_REACH = 32;
-
-/**
- * The stairs or ladder to take from where a walker is to get toward another
- * floor: the nearest on its floor that starts a shortest way there.
- * Undefined when there is none within reach (or none it can climb).
- */
-export function stairsToward(map: RegionMap, from: Placed, floor: number, climbs = true): Stairway | undefined {
-  if (from.floor === floor) return undefined;
-  const ways = map.stairways.filter((s) => climbs || s.kind !== 'ladder');
-  // Steps from each floor to the one wanted, counted back from it.
-  const steps = new Map<number, number>([[floor, 0]]);
-  for (let frontier = [floor]; frontier.length;) {
-    const next: number[] = [];
-    for (const f of frontier) {
-      for (const s of ways) {
-        const other = s.lower === f ? s.upper : s.upper === f ? s.lower : undefined;
-        if (other === undefined || steps.has(other)) continue;
-        steps.set(other, steps.get(f)! + 1);
-        next.push(other);
-      }
-    }
-    frontier = next;
-  }
-  const here = steps.get(from.floor);
-  if (here === undefined) return undefined;
-  let best: Stairway | undefined;
-  let bestD = STAIRS_REACH;
-  for (const s of ways) {
-    if (s.lower !== from.floor && s.upper !== from.floor) continue;
-    if (steps.get(s.lower === from.floor ? s.upper : s.lower) !== here - 1) continue;
-    const d = Math.hypot(s.x + s.width / 2 - from.x, s.y + s.height / 2 - from.y);
-    if (d <= bestD) {
-      bestD = d;
-      best = s;
-    }
-  }
-  return best;
-}
-
 /** The middle of a stairway's tiles, where walkers head to take it. */
 export function stairsMiddle(s: TileRect): { x: number; y: number } {
   return { x: s.x + s.width / 2, y: s.y + s.height / 2 };

@@ -3,6 +3,7 @@ import {
   DEFAULT_SKY,
   nextHour,
   TICK_RATE,
+  stairsToward,
   addRamp,
   addStairs,
   addStorey,
@@ -198,6 +199,38 @@ describe('a ramp in a building', () => {
     const lodger = region.npc('test-lodger')!;
     expect(region.floorOf('test-lodger')).toBe(0);
     expect(Math.hypot(lodger.x - region.map.spawn.x, lodger.y - region.map.spawn.y)).toBeLessThan(8);
+  });
+});
+
+describe("the ramps of Frostpeak's Crag Ridge", () => {
+  const ramps = new Region(regionDef('frostpeak')!, undefined, () => hour(12), () => 0.5).map.stairways.filter((s) => s.kind === 'ramp' && s.x >= 60 && s.x <= 92);
+  const down = { north: [0, 1], south: [0, -1], east: [-1, 0], west: [1, 0] } as const;
+
+  it.each(ramps.map((r) => [`${r.upper} to ${r.lower} at ${r.x},${r.y}`, r] as const))('lets a player down from floor %s without being taken for wedged', (_, ramp) => {
+    const clock = { now: hour(12) };
+    const region = new Region(regionDef('frostpeak')!, undefined, () => clock.now, () => 0.5);
+    const conn = fakeConn();
+    region.join(info('a'), conn, { x: ramp.bottom.x, y: ramp.bottom.y }, newCharacter());
+    region.placePlayer('a', ramp.top.x, ramp.top.y, ramp.upper);
+    const [dx, dy] = down[ramp.climbs!];
+    for (let i = 0; i < 40; i++) {
+      region.handle('a', { t: 'input', seq: i + 1, dx, dy });
+      clock.now += 1000 / TICK_RATE;
+      region.tick();
+    }
+    const notices = conn.messages.filter((m) => m.t === 'notice').map((m) => (m as { text: string }).text);
+    expect(notices.filter((t) => t.includes('wedged'))).toEqual([]);
+    expect(region.position('a')?.floor ?? 0).toBe(ramp.lower);
+  });
+
+  it("are not climbed by the Eyrie's people on their way home", () => {
+    const { map } = new Region(regionDef('frostpeak')!, undefined, () => hour(12), () => 0.5);
+    const home = { x: 42.5, y: 87.5, floor: 6 };
+    const first = stairsToward(map, { x: 76, y: 112.5, floor: 0 }, home, true, Infinity)!;
+    expect(first.kind).not.toBe('ramp');
+    expect(first.x).toBeLessThan(60);
+    // From the peak there is a way to the Eyrie: back down to the ground first.
+    expect(stairsToward(map, { x: 75.5, y: 80.5, floor: 3 }, home, true, Infinity)).toMatchObject({ kind: 'ramp', lower: 2 });
   });
 });
 

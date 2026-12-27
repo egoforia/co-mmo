@@ -203,7 +203,7 @@ export function standClear(map: RegionMap, w: Stepper, speed: number, among: Amo
  */
 export function goTo(map: RegionMap, w: Walker, to: Placed, speed: number, climbs = false, among?: Among): boolean {
   if (w.floor === to.floor) return moveToward(map, w, to.x, to.y, speed, among);
-  const way = stairsToward(map, w, to.floor, climbs);
+  const way = stairsToward(map, w, to, climbs);
   if (!way) return false;
   const middle = stairsEntry(way, w.floor);
   // Only the stairs it set out for: others it crosses on the way are walked over.
@@ -223,7 +223,7 @@ export function goTo(map: RegionMap, w: Walker, to: Placed, speed: number, climb
 
 /** True when a walker can get to a place: on its floor, or by stairs within reach. */
 export function canReach(map: RegionMap, w: Placed, to: Placed, climbs = false): boolean {
-  return w.floor === to.floor || Boolean(stairsToward(map, w, to.floor, climbs));
+  return w.floor === to.floor || Boolean(stairsToward(map, w, to, climbs));
 }
 
 /** Steps away from a point, tile by tile, staying inside the region; one with nowhere farther to go stands at bay. */
@@ -282,8 +282,8 @@ export function stalled(before: Spot, now: Spot, to: Spot): boolean {
   return Math.hypot(to.x - now.x, to.y - now.y) >= Math.hypot(to.x - before.x, to.y - before.y) - 1e-3;
 }
 
-/** The farthest a path is searched for, in tiles walked; beyond it walkers go straight and slide. */
-const MAX_PATH_TILES = 16384;
+/** The most tiles a path is searched over (a whole land); beyond it walkers go straight and slide. */
+const MAX_PATH_TILES = 65536;
 
 /**
  * A way from one point to another around anything in the way, as tile
@@ -300,18 +300,29 @@ export function findPath(map: RegionMap, from: Spot, to: Spot, floor = from.floo
   if (!open(goalX, goalY)) return undefined;
   const goal = goalY * w + goalX;
   const came = new Int32Array(w * h).fill(-1);
-  came[start] = start;
-  const queue = [start];
-  for (let i = 0; i < queue.length && i < MAX_PATH_TILES; i++) {
-    const at = queue[i]!;
+  const left = (x: number, y: number) => Math.abs(x - goalX) + Math.abs(y - goalY);
+  // Steps toward the goal are tried before any that turn away from it (each of
+  // those makes the way two longer), so a long clear walk looks at few tiles
+  // and the way found is still a shortest one. Pairs: a tile, the one before it.
+  let nearer = [start, start];
+  let later: number[] = [];
+  for (let looked = 0; looked < MAX_PATH_TILES;) {
+    if (!nearer.length) {
+      if (!later.length) break;
+      [nearer, later] = [later, nearer];
+    }
+    const before = nearer.pop()!;
+    const at = nearer.pop()!;
+    if (came[at] !== -1) continue;
+    came[at] = before;
     if (at === goal) break;
+    looked++;
     const x = at % w;
     const y = (at - x) / w;
     for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
       const n = (y + dy) * w + (x + dx);
-      if (!open(x + dx, y + dy) || came[n] !== -1 || wallBetween(map, x, y, dx, dy, floor)) continue;
-      came[n] = at;
-      queue.push(n);
+      if (came[n] !== -1 || !open(x + dx, y + dy) || wallBetween(map, x, y, dx, dy, floor)) continue;
+      (left(x + dx, y + dy) < left(x, y) ? nearer : later).push(n, at);
     }
   }
   if (came[goal] === -1) return undefined;

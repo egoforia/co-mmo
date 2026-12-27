@@ -7,6 +7,7 @@ export * from './movement.ts';
 export * from './edge-walls.ts';
 export * from './floors.ts';
 export * from './floors/ramps.ts';
+export * from './floors/ways.ts';
 export * from './floors/mountains.ts';
 export * from './floors/sight.ts';
 export * from './tile-buildings/plan.ts';

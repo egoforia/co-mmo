@@ -318,12 +318,17 @@ Eyrie (`home-lands/frostpeak-crag-ridge.ts`), is the first.
   below. Every tier is an open storey made of rectangles, with no parapets:
   its south and east rims drop in standing rock cliffs (the cliff skirts, in
   the plan's `art.face`) to the tier below or the ground.
+- **Solid rock.** A tier is solid where the next one stands on it, so nobody
+  walks into a cliff and under the floor above; a low rock lip shows where it
+  starts when the tiers above are cut away.
 - **Under it** the ground is solid but drawn as ground, and the boulders are
   cleared for three tiles round its foot.
 - **Tunnels** cross it at ground level, walled in tall rock edge walls where
   the mountain is beside them; where one comes out of a south or east cliff,
   no cliff hangs over it, so the opening shows.
-- **Ramps** climb from the ground to floor 1, from tier to tier, and back down.
+- **Ramps** climb from the ground to floor 1, from tier to tier, and back down. Lay
+  them climbing north or west: those rise away from the camera and show their
+  whole slope, while one 2 tiles long climbing south or east is seen edge-on.
 - **Cutaway.** When any tier above your floor would cover you on the screen
   (you are in a tunnel, or behind the mountain), every tier of it above your
   floor goes at once, and the tunnels' walls show. In front of its cliffs and

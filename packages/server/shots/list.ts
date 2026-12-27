@@ -1491,11 +1491,11 @@ export const SHOTS: Shot[] = [
   },
   {
     name: 'testbed-ramp',
-    about: "The testbed's bookmark G6-F: a stone ramp 3 long rising north from the ground onto the terrace's south edge. Its picture is not painted yet, so it shows its label.",
+    about: "The testbed's bookmark G6-F: a stone ramp 3 long rising north from the ground onto the terrace's south edge.",
     region: 'arch-testbed',
     at: bookmark('G6-F'),
     hideUi: true,
-    mustSee: ['a "Ramp up to floor 1" label on the ground south of the terrace', 'a "Ramp down to the ground floor" label at the terrace\'s south edge', 'no ramp picture yet: it is painted in R3'],
+    mustSee: ['a "Ramp up to floor 1" label on the ground south of the terrace', 'a "Ramp down to the ground floor" label at the terrace\'s south edge', 'the ramp\'s high end meets the terrace\'s edge, a full storey up'],
   },
   {
     name: 'editor-testbed',

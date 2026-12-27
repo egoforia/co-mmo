@@ -111,7 +111,8 @@ function day(n: Townsperson, town: Town): void {
 /** The way to walk to a spot: there on this floor, or to the stairs that lead toward its floor; none when close by. */
 function plan(map: RegionMap, n: Townsperson, spot: Placed): Spot[] {
   if (n.floor !== spot.floor) {
-    const way = stairsToward(map, n, spot.floor);
+    // However far: someone out in the square at dusk goes all the way home.
+    const way = stairsToward(map, n, spot, true, Infinity);
     if (!way) return [];
     const middle = stairsEntry(way, n.floor);
     return findPath(map, n, middle) ?? [middle];

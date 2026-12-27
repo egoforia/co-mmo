@@ -2207,7 +2207,7 @@
     "file": "art/ramp-earth-2-away.png",
     "kind": "prop",
     "width": 240,
-    "height": 188,
+    "height": 289,
     "view": "isometric"
   },
   "ramp-earth-2-toward": {
@@ -2221,7 +2221,7 @@
     "file": "art/ramp-earth-3-away.png",
     "kind": "prop",
     "width": 320,
-    "height": 245,
+    "height": 331,
     "view": "isometric"
   },
   "ramp-earth-3-toward": {
@@ -2235,7 +2235,7 @@
     "file": "art/ramp-stone-2-away.png",
     "kind": "prop",
     "width": 240,
-    "height": 189,
+    "height": 292,
     "view": "isometric"
   },
   "ramp-stone-2-toward": {
@@ -2249,7 +2249,7 @@
     "file": "art/ramp-stone-3-away.png",
     "kind": "prop",
     "width": 320,
-    "height": 240,
+    "height": 333,
     "view": "isometric"
   },
   "ramp-stone-3-toward": {
@@ -2263,7 +2263,7 @@
     "file": "art/ramp-wood-2-away.png",
     "kind": "prop",
     "width": 240,
-    "height": 223,
+    "height": 287,
     "view": "isometric"
   },
   "ramp-wood-2-toward": {
@@ -2277,7 +2277,7 @@
     "file": "art/ramp-wood-3-away.png",
     "kind": "prop",
     "width": 320,
-    "height": 256,
+    "height": 340,
     "view": "isometric"
   },
   "ramp-wood-3-toward": {

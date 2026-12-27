@@ -1,6 +1,6 @@
-import { WALL_SIDES, standWall, type WallSide } from '../edge-walls.ts';
+import { WALL_SIDES, standWall, wallOn, type WallSide } from '../edge-walls.ts';
 import { Tile, isBlocking, set, tileAt, type RegionMap, type TileArt } from '../world/map.ts';
-import type { Storey, TileRect } from '../floors.ts';
+import { setOn, type Storey, type TileRect } from '../floors.ts';
 import { addRamp, type RampPlan } from './ramps.ts';
 
 // Mountains: a mass of rock that stands as stepped tiers instead of a field of
@@ -42,7 +42,7 @@ function inside(r: TileRect, x: number, y: number): boolean {
  * Raises a mountain on a land: its footprint (the first tier) turns solid,
  * the ground round it is cleared of boulders and trees for a tile, the
  * tunnels are cut and walled, every tier stands as an open storey with no
- * parapets, and the ramps are laid. Throws in plain words when a ramp does
+ * parapets, solid where the next one stands on it, and the ramps are laid. Throws in plain words when a ramp does
  * not fit. Returns the storeys it made.
  */
 export function raiseMountain(map: RegionMap, plan: MountainPlan): Storey[] {
@@ -95,6 +95,25 @@ export function raiseMountain(map: RegionMap, plan: MountainPlan): Storey[] {
       map.storeys.push(storey);
       storeys.push(storey);
     });
+  }
+  // The rock under each higher tier is solid: nobody walks into the cliff. A low rock lip on its far
+  // sides shows where it starts when the tiers above are cut away.
+  for (const tier of plan.tiers) {
+    const below = tier.floor - 1;
+    const rock = (x: number, y: number) => tier.rects.some((r) => inside(r, x, y)) && !(below === 0 && tunnel(x, y));
+    for (const r of tier.rects) {
+      for (let y = r.y; y < r.y + r.height; y++) {
+        for (let x = r.x; x < r.x + r.width; x++) {
+          if (!rock(x, y)) continue;
+          if (below > 0) setOn(map, below, x, y, Tile.Blocked);
+          for (const side of ['north', 'west'] as const) {
+            const [dx, dy] = STEP[side];
+            if (rock(x + dx, y + dy) || wallOn(map, x, y, side, below)) continue;
+            standWall(map, { id: `${plan.id}:foot:${below}:${x},${y}:${side}`, floor: below, style: plan.style, height: 'low' }, x, y, side);
+          }
+        }
+      }
+    }
   }
   for (const ramp of plan.ramps) {
     // A ramp on the ground stands on cleared ground, its landing too.

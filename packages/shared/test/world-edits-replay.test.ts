@@ -61,13 +61,13 @@ const LANDS: RegionDef[] = [...WORLD_REGIONS, ARCH_TESTBED_REGION];
 // Updated again: Mirage Desert's Tomb of the Sun King split its two 2x1 canopic-jars into four 1x1 jars on the same
 // tiles, the left pair turned (piece-angles.ts) to face the central aisle.
 // Updated again: Frostpeak's boulders east of the Eyrie stand as the Crag Ridge, a mountain of three tiers with
-// tunnels and ramps (floors/mountains.ts).
+// tunnels and ramps (floors/mountains.ts); then its tiers turned solid under the next, and its west ramp moved.
 const EXPECTED: Record<string, number> = {
   sanctum: 1135126894,
   woods: 868971857,
   shore: 4214622821,
   desert: 1522541777,
-  frostpeak: 1453056302,
+  frostpeak: 2424387265,
   'mushroom-hollow': 3079168074,
   'arch-testbed': 2836699154,
 };

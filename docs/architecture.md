@@ -268,14 +268,19 @@ tab, `server/src/assets/ramp-kit.ts`: stone, wood or earth, 2 or 3 long,
 rising away or toward the camera) stands on its tiles like a set piece,
 mirrored for ramps climbing west or east; a land's own
 `ramp-<biome>-<look>-<length>-<way>` wins (`rampTexture` in
-`client/src/stair-art.ts`). Until one is painted a ramp shows its labels.
+`client/src/stair-art.ts`). Until one is painted a ramp shows its labels. A
+picture rising away is raised to the full storey after it is painted
+(`server/src/assets/ramp-raise.ts`), as models stop about half way up.
 A mountain (`floors/mountains.ts`, `raiseMountain`) is a mass of rock laid
 as tiers of open storeys tagged `Storey.mountain`, with tunnels walled in
-rock at ground level and ramps between the tiers; the client cuts all its
+rock at ground level and ramps between the tiers, each tier solid where the
+next one stands on it; the client cuts all its
 tiers above you away together when they would cover you
 (`client/src/world-scene/mountain-view.ts`). Players, creatures, NPCs and bodies carry their floor, and
 snapshots, fights, talk, loot, trades and chat only reach the same floor.
-Walkers take stairs only on purpose (`goTo`, `stairsToward`): a creature
+Walkers take stairs only on purpose (`goTo`, `stairsToward` in
+`floors/ways.ts`, which counts storeys that touch as one place, so nobody
+climbs the wrong building to reach a floor of the same number): a creature
 follows its prey up stairs or a ramp within its leash, never up a ladder; people who
 live upstairs come down to the square. `buildFloors` gives a building floors
 and finds room for each flight; the world editor's Floors tool uses it. The

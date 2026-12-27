@@ -11,6 +11,7 @@ import type { GeneratedImage, ImageProvider } from './provider.ts';
 import { buildPrompt, paintedFootprint } from './style.ts';
 import { retryNote, tileChecks } from './style-check.ts';
 import { busyReason, surfaceStats } from './surface-check.ts';
+import { raiseRamp, raisedLength } from './ramp-raise.ts';
 import { fitToBox, scaleToFootprint } from './wish-art.ts';
 
 // The biome kit for biomes no launch region uses: the ground, water, trees
@@ -355,6 +356,9 @@ export async function processKitAsset(asset: KitAsset, raw: Buffer, outDir: stri
       // The footprint guide it was sent sometimes comes back painted on the ground under it:
       // cleared, but its frame kept, since painted to the guide the piece is sized right by it.
       out = await scaleToFootprint((await removeGuideMarksInFrame(keyed)).png, footprint);
+      // A ramp must reach the floor above, however low it was painted.
+      const ramp = raisedLength(asset.id);
+      if (ramp) out = await raiseRamp(out, ramp);
       const { width = 0, height = 0 } = await sharp(out).metadata();
       size = { width, height };
       view = 'isometric';

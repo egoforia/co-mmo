@@ -22,6 +22,17 @@ describe("Frostpeak's Crag Ridge, a mountain of rock tiers", () => {
     for (let y = 58; y <= 111; y++) expect(collides(map, 79.5, y + 0.5, 0), `y ${y}`).toBe(false);
   });
 
+  it('is solid rock under every higher tier, with a rock lip where it starts', () => {
+    for (const s of tiers.filter((t) => t.floor > 1)) {
+      for (let y = s.y; y < s.y + s.height; y++) {
+        for (let x = s.x; x < s.x + s.width; x++) expect(tileAt(map, x, y, s.floor - 1), `${x},${y} floor ${s.floor - 1}`).toBe(Tile.Blocked);
+      }
+    }
+    const lips = (map.edgeWalls ?? []).filter((w) => w.id.startsWith('crag-ridge:foot:'));
+    expect(lips.length).toBeGreaterThan(0);
+    expect(lips.every((w) => w.height === 'low')).toBe(true);
+  });
+
   it('walls its tunnels in rock, and leaves them open where they come out and where they cross', () => {
     expect(wallOn(map, 70, 84, 'north')?.height).toBe('full');
     expect(wallOn(map, 70, 85, 'south')?.height).toBe('full');

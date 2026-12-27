@@ -1,5 +1,5 @@
 // A player's upkeep each tick: health and energy coming back, leaving by an edge or into the next cell, and being freed when wedged (region.ts).
-import { TICK_SECONDS, collides, energyPerSecond, maxEnergy, maxHp, outsideSide, regenPerSecond, type RegionMap } from '@co-mmo/shared';
+import { TICK_SECONDS, anchorNear, collides, energyPerSecond, maxEnergy, maxHp, openTile, outsideSide, regenPerSecond, stairwayAt, type RegionMap } from '@co-mmo/shared';
 import type { PlayerState } from './state.ts';
 import type { Cell, Departure } from './types.ts';
 
@@ -29,9 +29,21 @@ export function leavingBy(map: RegionMap, cell: Cell | undefined, p: PlayerState
   return undefined;
 }
 
+/**
+ * True while a player steps from open floor onto a ramp's head: there is no
+ * floor under it (floors/ramps.ts), so they touch thin air on the way, but the
+ * step ends on the ramp.
+ */
+function ontoRamp(map: RegionMap, p: PlayerState): boolean {
+  if (!p.to || Math.hypot(p.to.tx + 0.5 - p.x, p.to.ty + 0.5 - p.y) > 1.5) return false;
+  const way = stairwayAt(map, p.to.tx + 0.5, p.to.ty + 0.5, p.floor);
+  const on = anchorNear(p.x, p.y);
+  return way?.kind === 'ramp' && openTile(map, on.tx, on.ty, p.floor);
+}
+
 /** Moves a player standing inside something solid to the nearest open spot; true when they were moved. */
 export function freeWedged(map: RegionMap, p: PlayerState): boolean {
-  if (!collides(map, p.x, p.y, p.floor)) return false;
+  if (!collides(map, p.x, p.y, p.floor) || ontoRamp(map, p)) return false;
   const free = nearestOpen(map, p.x, p.y, p.floor) ?? (p.floor === 0 ? { ...map.spawn } : undefined);
   if (!free) return false;
   p.x = free.x;

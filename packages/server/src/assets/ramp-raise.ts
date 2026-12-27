@@ -68,10 +68,11 @@ export async function raiseRamp(png: Buffer, length: number): Promise<Buffer> {
     while (y < height && alphaAt(x, y) < 128) y++;
     top[x] = y;
   }
+  // Its head already stands a storey over its far corner: raised before, or painted right.
+  if (height - Math.min(...top) >= DEEP + length * DEEP + STOREY - CLOSE) return png;
   const { kerb, rise, levelAt } = paintedSlope(top, height, length);
   const lacks = (v: number) => (STOREY * v) / length - rise * Math.min(1, v / levelAt);
   const taller = Math.ceil(STOREY - rise);
-  if (taller < CLOSE) return png;
   const outHeight = height + taller;
   const out = Buffer.alloc(width * outHeight * 4);
   for (let x = 0; x < width; x++) {

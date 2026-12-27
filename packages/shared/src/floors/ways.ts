@@ -1,5 +1,5 @@
 import { storeyAt, type RegionMap } from '../world/map.ts';
-import type { Placed, Stairway, Storey } from '../floors.ts';
+import { stairwayAt, type Placed, type Stairway, type Storey } from '../floors.ts';
 
 // Which stairs lead a walker toward another floor. Two storeys on the same
 // floor need not be one place: the Eyrie and the Crag Ridge both have a floor
@@ -49,8 +49,12 @@ export function stairsToward(map: RegionMap, from: Placed, to: number | Placed, 
   const parts = partsOf(map);
   const partAt = (at: { x: number; y: number }, on: number) => {
     if (on === 0) return GROUND;
-    const s = storeyAt(map, Math.floor(at.x), Math.floor(at.y), on);
-    return s && parts.get(s);
+    const here = storeyAt(map, Math.floor(at.x), Math.floor(at.y), on);
+    if (here) return parts.get(here);
+    // Over a ramp's head there is no floor: whoever steps there is still of its top landing's.
+    const ramp = stairwayAt(map, at.x, at.y, on);
+    const landing = ramp?.upper === on ? storeyAt(map, Math.floor(ramp.top.x), Math.floor(ramp.top.y), on) : undefined;
+    return landing && parts.get(landing);
   };
   const ways = map.stairways.filter((s) => climbs || s.kind !== 'ladder').map((way) => ({ way, low: partAt(way.bottom, way.lower), high: partAt(way.top, way.upper) }));
   const goal = typeof to === 'number' ? undefined : partAt(to, floor);

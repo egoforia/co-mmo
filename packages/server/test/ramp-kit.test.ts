@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { RAMP_ARTS, artFootprint } from '@co-mmo/shared';
+import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { raiseRamp, raisedLength } from '../src/assets/ramp-raise.ts';
@@ -64,6 +65,8 @@ describe('the ramp pictures', () => {
       if (!length) continue;
       const { height = 0 } = await sharp(resolve(art, `${id}.png`)).metadata();
       expect(height, id).toBeGreaterThanOrEqual(40 + length * 40 + 160 - 12);
+      const shipped = await readFile(resolve(art, `${id}.png`));
+      expect((await raiseRamp(shipped, length)) === shipped, `${id} is left alone`).toBe(true);
     }
   });
 });

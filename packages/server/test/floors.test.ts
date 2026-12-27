@@ -223,6 +223,25 @@ describe("the ramps of Frostpeak's Crag Ridge", () => {
     expect(region.position('a')?.floor ?? 0).toBe(ramp.lower);
   });
 
+  it('let a creature chase a player down, over a head with no floor under it', () => {
+    const clock = { now: hour(12) };
+    const region = new Region(regionDef('frostpeak')!, undefined, () => clock.now, () => 0.5);
+    const ramp = ramps.find((r) => r.lower === 2)!;
+    region.join(info('a'), fakeConn(), { x: ramp.bottom.x, y: ramp.bottom.y }, newCharacter());
+    region.placePlayer('a', ramp.top.x, ramp.top.y - 1, 3);
+    const [hunter] = region.creatureIds();
+    region.placeCreature(hunter!, ramp.top.x, ramp.top.y - 2, 3);
+    region.facePlayer('a', 0, -1);
+    region.handle('a', { t: 'attack' });
+    expect(region.creatureMood(hunter!)?.aggro).toBe('a');
+    region.placePlayer('a', ramp.bottom.x, ramp.bottom.y + 2, 2);
+    for (let i = 0; i < 6 * TICK_RATE; i++) {
+      clock.now += 1000 / TICK_RATE;
+      region.tick();
+    }
+    expect(region.floorOf(hunter!)).toBe(2);
+  });
+
   it("are not climbed by the Eyrie's people on their way home", () => {
     const { map } = new Region(regionDef('frostpeak')!, undefined, () => hour(12), () => 0.5);
     const home = { x: 42.5, y: 87.5, floor: 6 };

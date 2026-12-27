@@ -1,6 +1,7 @@
 // Spatial visibility rules for avatars (players, creatures, monsters, NPCs, bodies)
 // across multiple storeys, underground caverns, terraces and buildings.
 
+import { viewSpot } from './slopes.ts';
 import {
   storeyAt,
   type RegionMap,
@@ -68,8 +69,8 @@ export function isAvatarVisible(
 
   const ox = region.map.def.at.x * region.map.width;
   const oy = region.map.def.at.y * region.map.height;
-  const rx = wx - ox;
-  const ry = wy - oy;
+  // On a ramp's head there is no floor: they show with its landing's.
+  const { x: rx, y: ry } = viewSpot(region.map, { x: wx - ox, y: wy - oy }, floor);
   const tx = Math.floor(rx);
   const ty = Math.floor(ry);
 
@@ -101,7 +102,8 @@ export function isAvatarVisible(
 
   // If the entity is on a lower floor below us (mine > 0 && floor >= 0):
   // Solid floor under our feet covers whoever stands directly beneath us.
-  const here = storeyAt(region.map, Math.floor(shown.x), Math.floor(shown.y), mine);
+  const from = viewSpot(region.map, shown, mine);
+  const here = storeyAt(region.map, Math.floor(from.x), Math.floor(from.y), mine);
   if (here && storeyAt(region.map, tx, ty, mine) === here) return false;
 
   // Ground-floor buildings beneath us remain closed with their roofs on unless cut open.

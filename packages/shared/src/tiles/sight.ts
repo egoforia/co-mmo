@@ -1,4 +1,5 @@
 import { wallBetween } from '../edge-walls.ts';
+import { rampOn } from '../floors/ramp-walk.ts';
 import { Tile, tileAt, type RegionMap } from '../world/map.ts';
 import { tilesApart, type TileSpot } from './grid.ts';
 
@@ -83,11 +84,13 @@ export function tilesBetween(from: TileSpot, to: TileSpot): (TileSpot | [TileSpo
 /**
  * True when a shot from one tile reaches another: no tall tile and no wall
  * on a tile's side in the way, and none of `blocked` (tiles bodies stand on,
- * when bodies stop shots). Past a corner, one open side is enough.
+ * when bodies stop shots). Past a corner, one open side is enough. A ramp is
+ * solid, but whoever stands on one shoots and is shot over its slope.
  */
 export function clearLine(map: RegionMap, from: TileSpot, to: TileSpot, floor = 0, blocked?: (t: TileSpot) => boolean): boolean {
   if (tilesApart(from, 1, to, 1) <= 1 && !wallInWay(map, from, to, floor)) return true;
-  const open = (t: TileSpot) => seeThrough(map, t.tx, t.ty, floor) && !blocked?.(t);
+  const slope = rampOn(map, from.tx, from.ty, floor) ?? rampOn(map, to.tx, to.ty, floor);
+  const open = (t: TileSpot) => (seeThrough(map, t.tx, t.ty, floor) || (slope !== undefined && rampOn(map, t.tx, t.ty, floor) === slope)) && !blocked?.(t);
   let at = from;
   for (const step of [...tilesBetween(from, to), to]) {
     if (Array.isArray(step)) {

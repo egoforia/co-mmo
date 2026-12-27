@@ -260,10 +260,15 @@ a `Storey` on the map, its own tiles over a rectangle (`tileAt` and
 on the two floors it joins; stepping onto it puts you on the landing beside
 it on the other floor (`walkOn`, used by the server and by each browser's
 prediction alike). A ramp (`floors/ramps.ts`, `addRamp`) is the exception:
-1 wide and 2 or 3 long, its tiles stand on the lower floor only, with an open
-foot to step on and a solid body; from the floor above you step onto its head
-(over the top tile, no floor needed) and land in front of its foot. Walkers
-head for `stairsEntry`, the end on their floor. Its picture (12 in the Art
+1 wide and 2 or 3 long, its tiles stand on the lower floor only, and it is
+walked like any ground (`floors/ramp-walk.ts`). You get on and off at its two
+ends, never over its sides. Its head tile belongs to both floors (over the
+top one, no floor needed), and your floor changes as you walk off the head,
+not when you step onto the ramp. `onSlope` says how high up you are, the same
+from either floor, so the browser draws everyone rising evenly
+(`client/src/world-scene/slopes.ts`) and never fades the screen as it does
+for stairs. Out in the open a ramp's picture shows from the floors above too.
+Walkers head for `stairsEntry`, the end on their floor. Its picture (12 in the Art
 tab, `server/src/assets/ramp-kit.ts`: stone, wood or earth, 2 or 3 long,
 rising away or toward the camera) stands on its tiles like a set piece,
 mirrored for ramps climbing west or east; a land's own

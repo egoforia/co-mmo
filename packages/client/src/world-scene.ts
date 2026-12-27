@@ -48,6 +48,7 @@ import { lightTint } from './textures.ts';
 import { ArtWaves } from './world-scene/art-waves.ts';
 import { setCoords } from './ui.ts';
 import { sceneArt } from './wished.ts';
+import { slopeUnder, viewSpot } from './world-scene/slopes.ts';
 import {
   FigureMetricsCache,
   bodyLabel,
@@ -424,13 +425,13 @@ export class WorldScene extends Phaser.Scene {
     this.applyFloor();
   }
 
-  /** We took stairs or a ladder: stand on the landing and show the floor we came to. */
-  private changeFloor(to: { x: number; y: number; floor: number }): void {
+  /** We took stairs or a ladder: stand on the landing and show the floor we came to. On a ramp (`walked`) we just walk on. */
+  private changeFloor(to: { x: number; y: number; floor: number }, walked: boolean): void {
     this.floor = to.floor;
-    this.shown = { x: to.x, y: to.y };
+    if (!walked) this.shown = { x: to.x, y: to.y };
     this.revealBuildings(true);
     this.applyFloor();
-    this.cameras.main.fadeIn(200, 24, 20, 37);
+    if (!walked) this.cameras.main.fadeIn(200, 24, 20, 37);
   }
 
   /**
@@ -440,10 +441,11 @@ export class WorldScene extends Phaser.Scene {
    * most of a frame's work.
    */
   private applyFloor(whenChanged = false): void {
-    const key = floorViewKey(this.drawn, this.welcome.region.def.id, this.map, this.freeCam.eye ?? this.shown, this.shownFloor);
+    const from = this.freeCam.eye ?? viewSpot(this.map, this.shown, this.shownFloor);
+    const key = floorViewKey(this.drawn, this.welcome.region.def.id, this.map, from, this.shownFloor);
     if (whenChanged && key === this.floorKey) return;
     this.floorKey = key;
-    applyFloorView(this, this.drawn, this.welcome.region.def.id, this.map, this.freeCam.eye ?? this.shown, this.shownFloor);
+    applyFloorView(this, this.drawn, this.welcome.region.def.id, this.map, from, this.shownFloor);
   }
 
   /** How the sky turns changed (God's View, Sky tab). */
@@ -671,7 +673,8 @@ export class WorldScene extends Phaser.Scene {
 
     const target = predictor.position;
     const gap = Math.hypot(target.x - this.shown.x, target.y - this.shown.y);
-    if (target.floor !== this.floor) this.changeFloor(target);
+    const walked = gap <= 2 && slopeUnder(this.map, this.shown.x, this.shown.y, this.floor) !== undefined;
+    if (target.floor !== this.floor) this.changeFloor(target, walked);
     else if (gap > 2) this.shown = { x: target.x, y: target.y };
     else {
       // Half the way each 60th of a second, however fast the screen draws.
@@ -856,7 +859,7 @@ export class WorldScene extends Phaser.Scene {
   }
 
   private placeAvatar(a: Avatar, x: number, y: number): void {
-    placeAvatar(this, a, a === this.me, this.floor, this.origin, this.options.points, this.sky.darkness(), x, y);
+    placeAvatar(this, a, a === this.me, this.floor, this.map, this.origin, this.options.points, this.sky.darkness(), x, y);
   }
 
   /**

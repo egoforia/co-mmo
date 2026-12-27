@@ -5,8 +5,10 @@ import {
   addRamp,
   addStorey,
   climbWords,
+  clearLine,
   collides,
   floorChecks,
+  onSlope,
   rampProblem,
   rampTiles,
   stairsEntry,
@@ -14,14 +16,15 @@ import {
   stairwayAt,
   tileAt,
   walkOn,
+  wayTaken,
   wallOn,
   type Placed,
   type RegionMap,
 } from '../src/index.ts';
 
-// Ramps: a kind of stairs standing on the lower floor only. Step on the
-// foot, land in front of the top; step onto the head (over empty space)
-// from the floor above, land in front of the foot, facing away.
+// Ramps: a kind of stairs standing on the lower floor only, walked tile by
+// tile from the foot to the head (over empty space above), where whoever
+// climbs or goes down changes floor without a jump.
 
 /** An open land with a terrace on floor 1 over (10, 4)-(19, 9), and a ramp rising north to its south edge from (14, 11). */
 function terraced(): RegionMap {
@@ -35,12 +38,6 @@ function terraced(): RegionMap {
   return map;
 }
 
-function walk(map: RegionMap, from: Placed, dx: number, dy: number, steps = 60): Placed {
-  let at = from;
-  for (let i = 0; i < steps && at.floor === from.floor; i++) at = walkOn(map, at, dx, dy);
-  return at;
-}
-
 describe('ramps', () => {
   it('stand on the lower floor: an open foot, a solid body, and a head over empty space above', () => {
     const map = terraced();
@@ -52,7 +49,7 @@ describe('ramps', () => {
     expect(tileAt(map, 14, 10, 1)).toBe(Tile.Blocked);
     expect(wallOn(map, 14, 9, 'south', 1)).toBeUndefined();
     expect(wallOn(map, 13, 9, 'south', 1)).toBeDefined();
-    // Taken only at its ends.
+    // Its label and its way on are at its ends.
     expect(stairwayAt(map, 14.5, 11.5, 0)).toBe(ramp);
     expect(stairwayAt(map, 14.5, 10.5, 0)).toBeUndefined();
     expect(stairwayAt(map, 14.5, 10.5, 1)).toBe(ramp);
@@ -64,16 +61,62 @@ describe('ramps', () => {
     expect(ramp.art?.up).toBe('ramp-stone-2-away');
   });
 
-  it('take you up from the foot to in front of the top, and down from the head to in front of the foot', () => {
+  /** Every spot of a walk of `ticks`, holding one way. */
+  function trail(map: RegionMap, from: Placed, dx: number, dy: number, ticks: number): Placed[] {
+    const out = [from];
+    for (let i = 0; i < ticks; i++) out.push(walkOn(map, out.at(-1)!, dx, dy));
+    return out;
+  }
+
+  it('are walked up and down at full pace, changing floor on the head and never jumping', () => {
     const map = terraced();
-    const up = walk(map, { x: 14.5, y: 13.5, floor: 0 }, 0, -1);
-    expect(up).toMatchObject({ x: 14.5, y: 9.5, floor: 1 });
-    // Walking on north stays on the terrace.
-    expect(walk(map, up, 0, -1, 10).floor).toBe(1);
-    const down = walk(map, { x: 14.5, y: 8.5, floor: 1 }, 0, 1);
-    expect(down).toMatchObject({ x: 14.5, y: 12.5, floor: 0 });
-    // Walking on south carries you away from the ramp, not back up it.
-    expect(walk(map, down, 0, 1, 10).floor).toBe(0);
+    for (const [from, dy, floor, end] of [[{ x: 14.5, y: 14.5, floor: 0 }, -1, 1, 6.5], [{ x: 14.5, y: 6.5, floor: 1 }, 1, 0, 14.5]] as const) {
+      const went = trail(map, from, 0, dy, 40);
+      expect(went.at(-1)).toMatchObject({ x: 14.5, y: expect.closeTo(end, 6), floor });
+      went.slice(1).forEach((p, i) => expect(Math.abs(p.y - went[i]!.y), `tick ${i}`).toBeCloseTo(0.2, 6));
+      const turned = went.find((p) => p.floor === floor)!;
+      expect(Math.abs(turned.y - 10.5)).toBeLessThan(1);
+      expect(wayTaken(map, from.floor, turned)?.kind).toBe('ramp');
+    }
+  });
+
+  it('let you turn round anywhere on the slope', () => {
+    const map = terraced();
+    // Up to the head and a step on, then straight back down.
+    const up = trail(map, { x: 14.5, y: 12.5, floor: 0 }, 0, -1, 10).at(-1)!;
+    expect(up).toMatchObject({ y: expect.closeTo(10.5, 6), floor: 0 });
+    expect(trail(map, up, 0, 1, 10).at(-1)).toMatchObject({ y: expect.closeTo(12.5, 6), floor: 0 });
+    const over = trail(map, up, 0, -1, 1).at(-1)!;
+    expect(over.floor).toBe(1);
+    const back = trail(map, over, 0, 1, 40).at(-1)!;
+    expect(back.floor).toBe(0);
+    expect(back.y).toBeGreaterThan(12.5);
+  });
+
+  it('are left only at their ends, not over their sides', () => {
+    const map = terraced();
+    for (const [y, floor] of [[11.5, 0], [10.5, 0], [10.5, 1]] as const) {
+      for (const dx of [-1, 1]) expect(trail(map, { x: 14.5, y, floor }, dx, 0, 10).at(-1), `${y} ${floor} ${dx}`).toMatchObject({ x: 14.5, y, floor });
+    }
+    // Nor onto the foot from beside it.
+    expect(trail(map, { x: 13.5, y: 11.5, floor: 0 }, 1, 0, 10).at(-1)!.x).toBe(13.5);
+    // A diagonal pressed on the slope walks along it.
+    expect(trail(map, { x: 14.5, y: 11.5, floor: 0 }, 1, -1, 10).at(-1)!.y).toBeLessThan(10.5);
+  });
+
+  it('say how far up the slope someone is, the same on both floors at the head', () => {
+    const map = terraced();
+    expect(onSlope(map, 14.5, 12, 0)).toBeUndefined();
+    expect(onSlope(map, 14.5, 11.5, 0)?.up).toBeCloseTo(0.25);
+    expect(onSlope(map, 14.5, 10.5, 0)?.up).toBeCloseTo(0.75);
+    expect(onSlope(map, 14.5, 10.5, 1)?.up).toBeCloseTo(0.75);
+    expect(onSlope(map, 14.5, 11.5, 1)).toBeUndefined();
+  });
+
+  it('let whoever stands on one shoot and be shot along it, but stop shots across it', () => {
+    const map = terraced();
+    expect(clearLine(map, { tx: 14, ty: 14 }, { tx: 14, ty: 10 }, 0)).toBe(true);
+    expect(clearLine(map, { tx: 12, ty: 10 }, { tx: 16, ty: 10 }, 0)).toBe(false);
   });
 
   it('cannot be walked into from the side or under', () => {
@@ -93,7 +136,7 @@ describe('ramps', () => {
     const p = new Predictor(map, { x: 14.5, y: 13.5 });
     let steps = 0;
     for (; steps < 60 && p.position.floor === 0; steps++) p.apply(0, -1);
-    expect(p.position).toMatchObject({ x: 14.5, y: 9.5, floor: 1 });
+    expect(p.position).toMatchObject({ x: 14.5, floor: 1 });
     // The server's own walk changes floor on the same tick.
     let at: Placed = { x: 14.5, y: 13.5, floor: 0 };
     let server = 0;

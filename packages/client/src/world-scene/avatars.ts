@@ -30,12 +30,14 @@ import {
   type CreatureSizeTier,
   type CreatureState,
   type RaceId,
+  type RegionMap,
 } from '@co-mmo/shared';
 import { dropLight, litFigure, makeLight, placeLight } from '../lights.ts';
 import { PROJECTION } from '../projection.ts';
 import { mirroredFor } from './drawn-facing.ts';
 import { figureRows, groundFrame, standingMetrics } from './figure-ground.ts';
 import { artSrc, lookArt, playerArt } from '../wished.ts';
+import { standingAt } from './slopes.ts';
 import { dropStatusIcons, placeStatusIcons } from './status-icons.ts';
 import {
   type Avatar,
@@ -43,8 +45,6 @@ import {
   LABEL_DEPTH,
    type Remote,
   T,
-  floorDepthOffset,
-  floorLift,
   keepDepth,
 } from './types.ts';
 
@@ -344,12 +344,13 @@ export function syncAvatars<E extends { id: string; x: number; y: number; health
   }
 }
 
-/** Places an avatar at (x, y) in our region, counted from its corner. */
+/** Places an avatar at (x, y) in our region `map`, counted from its corner: on its floor, or up a ramp's slope. */
 export function placeAvatar(
   scene: Phaser.Scene,
   a: Avatar,
   isMe: boolean,
   currentFloor: number,
+  map: RegionMap,
   origin: { x: number; y: number },
   points: ArtPointsManifest,
   darkness: number,
@@ -358,8 +359,8 @@ export function placeAvatar(
 ): void {
   const floor = isMe ? currentFloor : (a.floor ?? 0);
   const { x: px, y: py0 } = PROJECTION.toScreen(origin.x + x, origin.y + y);
-  const py = py0 - floorLift(floor);
-  const depth = floorDepthOffset(floor) + PROJECTION.depth(origin.x + x, origin.y + y);
+  const { lift, depth } = standingAt(map, origin.x, origin.y, x, y, floor);
+  const py = py0 - lift;
   a.at = { x, y };
   a.shadow?.setPosition(px, py + T / 16);
   a.body.setPosition(px + a.nudge.x, py + T / 10 + a.nudge.y);

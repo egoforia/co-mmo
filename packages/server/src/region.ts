@@ -14,6 +14,7 @@ import {
   anchorNear,
   faceAfterTick,
   wayTaken,
+  onRampLane,
   Tile,
   type Character,
   type ClientMessage,
@@ -372,7 +373,7 @@ export class Region {
     this.map.entries = fresh.entries;
     for (const p of this.s.players.values()) {
       // A road may now run where someone stood; the new land never traps anyone.
-      if (collides(this.map, p.x, p.y, p.floor)) Object.assign(p, this.map.spawn, { floor: 0 });
+      if (collides(this.map, p.x, p.y, p.floor) && !onRampLane(this.map, p.x, p.y, p.floor)) Object.assign(p, this.map.spawn, { floor: 0 });
       this.welcome(p);
     }
   }

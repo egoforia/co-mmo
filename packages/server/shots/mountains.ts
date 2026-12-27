@@ -54,4 +54,12 @@ export const MOUNTAIN_SHOTS: Shot[] = [
     at: () => ({ x: 91.5, y: 86.5 }),
     mustSee: ['an opening in the cliff where the tunnel comes out', 'the cliff stands whole round the opening', 'the ramp down beside it'],
   },
+  {
+    name: 'frostpeak-mountain-ramp-top',
+    hideUi: true,
+    about: 'On the first tier of the Crag Ridge, at the top of the ramp down to the ground on its east side.',
+    region: 'frostpeak',
+    at: up(86.5, 95.5, 1),
+    mustSee: ['the ramp down to the ground shows below the edge, its high end meeting it', 'its "Ramp down to the ground floor" label'],
+  },
 ];

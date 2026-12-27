@@ -1,4 +1,4 @@
-import { PERSON_RADIUS, TICK_RATE, dayPart, routineOf, routineWords, stairsEntry, stairsToward, takeStairs, type DayPart, type Among, type Bodies, type NpcPlacement, type Placed, type RegionMap, type RoutinePlace } from '@co-mmo/shared';
+import { PERSON_RADIUS, TICK_RATE, dayPart, offRamp, routineOf, routineWords, stairsEntry, stairsToward, takeStairs, type DayPart, type Among, type Bodies, type NpcPlacement, type Placed, type RegionMap, type RoutinePlace } from '@co-mmo/shared';
 import { findPath, findSpots, keepStepping, moveToward, standClear, wander, type Walker } from './walkers.ts';
 
 // The people of a region going about their day (routines.ts): walking to
@@ -114,11 +114,18 @@ function plan(map: RegionMap, n: Townsperson, spot: Placed): Spot[] {
     // However far: someone out in the square at dusk goes all the way home.
     const way = stairsToward(map, n, spot, true, Infinity);
     if (!way) return [];
-    const middle = stairsEntry(way, n.floor);
-    return findPath(map, n, middle) ?? [middle];
+    const middle = stairsEntry(way, way.ramp ? way.upper : n.floor);
+    // A ramp is walked onto from its landing.
+    return way.ramp ? [...walk(map, n, n.floor === way.lower ? way.bottom : way.top), middle] : walk(map, n, middle);
   }
   const far = Math.hypot(spot.x - n.x, spot.y - n.y) > STROLL_RADIUS;
-  return far ? findPath(map, n, spot) ?? [spot] : [];
+  return far ? walk(map, n, spot) : [];
+}
+
+/** The bends of the way to a spot on a person's floor: off the ramp they are on first. */
+function walk(map: RegionMap, n: Townsperson, to: Spot): Spot[] {
+  const off = offRamp(map, n, to, n.floor);
+  return [...(off ? [off] : []), ...(findPath(map, off ?? n, to, n.floor) ?? [to])];
 }
 
 /** What a person says first when spoken to now (woken up, or busy with their evening), if anything. */

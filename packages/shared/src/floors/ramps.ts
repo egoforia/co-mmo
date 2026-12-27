@@ -1,18 +1,14 @@
 import { takeDownWall } from '../edge-walls.ts';
 import { collides } from '../movement.ts';
 import { Tile, isBlocking, tileAt, type RegionMap } from '../world/map.ts';
+import { HEADING_STEP } from './ramp-walk.ts';
 import { floorName, setOn, stairwayAt, type Heading, type Stairway } from '../floors.ts';
 
-// Ramps: a new kind of stairs. A ramp's tiles exist only on the lower floor,
-// one tile wide and two or three long, rising toward where it climbs. Its
-// foot (the low end) is the way on: stepping onto it puts you on the upper
-// floor at the top landing, the tile in front of its high end. Its body is
-// solid, so nobody walks under it or onto its side. On the upper floor its
-// head is the spot over its top tile, which needs no floor: stepping onto it
-// from the top landing puts you on the lower floor at the foot landing, in
-// front of the ramp and facing away from it, so the next step does not take
-// you straight back up. After that the stair rules (walkOn, takeStairs) work
-// unchanged, on the server and in each browser's prediction alike.
+// Ramps: a kind of stairs you walk. A ramp's tiles stand on the lower floor
+// only, one tile wide and two or three long, rising from its foot (the low
+// end) to its head (the top tile), over which the upper floor needs no floor.
+// To everything but walkers its body is solid, so nothing is placed, blown or
+// shot through it. How it is walked is in ramp-walk.ts.
 
 /** How long a ramp may be, in tiles. */
 export const RAMP_LENGTHS = [2, 3] as const;
@@ -54,11 +50,9 @@ export interface RampPlan {
   names?: Stairway['names'];
 }
 
-const STEP: Record<Heading, [number, number]> = { north: [0, -1], south: [0, 1], east: [1, 0], west: [-1, 0] };
-
 /** A ramp's tiles from its plan, foot first, head last. */
 export function rampTiles(plan: Pick<RampPlan, 'x' | 'y' | 'length' | 'climbs'>): { x: number; y: number }[] {
-  const [dx, dy] = STEP[plan.climbs];
+  const [dx, dy] = HEADING_STEP[plan.climbs];
   const along = dx !== 0;
   const tiles = Array.from({ length: plan.length }, (_, i) => (along ? { x: plan.x + i, y: plan.y } : { x: plan.x, y: plan.y + i }));
   // Rising north or west, the foot is the last tile from the corner.
@@ -68,9 +62,9 @@ export function rampTiles(plan: Pick<RampPlan, 'x' | 'y' | 'length' | 'climbs'>)
 /** Why a ramp cannot stand here, in plain words, or undefined when it can. */
 export function rampProblem(map: RegionMap, plan: RampPlan): string | undefined {
   if (!RAMP_LENGTHS.includes(plan.length as 2 | 3)) return 'A ramp is 2 or 3 tiles long.';
-  if (!STEP[plan.climbs]) return 'A ramp rises north, south, east or west.';
+  if (!HEADING_STEP[plan.climbs]) return 'A ramp rises north, south, east or west.';
   const tiles = rampTiles(plan);
-  const [dx, dy] = STEP[plan.climbs];
+  const [dx, dy] = HEADING_STEP[plan.climbs];
   const lower = plan.from;
   const upper = plan.from + 1;
   for (const t of tiles) {
@@ -89,19 +83,19 @@ export function rampProblem(map: RegionMap, plan: RampPlan): string | undefined 
 }
 
 /**
- * Lays a ramp: makes its body solid on the lower floor, opens the way from
- * the top landing onto its head, and finds both landings. Throws in plain
+ * Lays a ramp: makes its body solid on the lower floor (its slope is walked
+ * all the same), opens the way from the top landing onto its head, and finds both landings. Throws in plain
  * words when it does not fit.
  */
 export function addRamp(map: RegionMap, plan: RampPlan): Stairway {
   const problem = rampProblem(map, plan);
   if (problem) throw new Error(problem);
   const tiles = rampTiles(plan);
-  const [dx, dy] = STEP[plan.climbs];
+  const [dx, dy] = HEADING_STEP[plan.climbs];
   const [lower, upper] = [plan.from, plan.from + 1];
   const foot = tiles[0]!;
   const head = tiles.at(-1)!;
-  // The body is solid; the foot stays open to step on.
+  // The body is solid; the foot stays open.
   // What stood under the body, so taking the ramp away gives it back.
   const under = tiles.slice(1).map((t) => tileAt(map, t.x, t.y, lower));
   for (const t of tiles.slice(1)) setOn(map, lower, t.x, t.y, Tile.Blocked);

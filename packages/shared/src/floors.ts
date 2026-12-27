@@ -1,9 +1,11 @@
 import { WALL_SIDES, standWall, takeDownWall, wallOn } from './edge-walls.ts';
+import { PLAYER_SPEED, TICK_SECONDS } from './constants.ts';
 import { collides } from './movement.ts';
 import { anchorNear, spotMiddle, type TileSpot } from './tiles/grid.ts';
 import { openTile } from './tiles/steps.ts';
 import { walkTiles } from './tiles/walker.ts';
 import type { Among } from './hit-boxes.ts';
+import { floorAhead, rampOn } from './floors/ramp-walk.ts';
 import { Tile, block, blockedTiles, isBlocking, pieceBox, set, storeyAt, tileAt, type RegionMap, type TileArt } from './world/map.ts';
 
 // Floors above and below the ground. The ground is floor 0; a building's
@@ -293,19 +295,21 @@ export function stairsEntry(s: Stairway, floor: number): { x: number; y: number 
   return { x: end.x + 0.5, y: end.y + 0.5 };
 }
 
-/** Where taking these stairs from a floor puts you. */
+/** The landings a way joins: where it leads from a floor. */
 export function otherEnd(s: Stairway, from: number): Placed {
   return from === s.lower ? { ...s.top, floor: s.upper } : { ...s.bottom, floor: s.lower };
 }
 
 /**
  * Where someone standing on stairs or a ladder ends up: the landing on the
- * other floor. Undefined when they are not on any, or it is a ladder and
- * they cannot climb.
+ * other floor; on a ramp's head, the same spot on the other floor. Undefined
+ * when they are not on any, or it is a ladder and they cannot climb.
  */
 export function takeStairs(map: RegionMap, at: Placed, climbs = true): Placed | undefined {
+  const ramp = map.stairways.find((w) => w.ramp && w.ramp.head.x === Math.floor(at.x) && w.ramp.head.y === Math.floor(at.y) && (w.lower === at.floor || w.upper === at.floor));
+  if (ramp) return { x: at.x, y: at.y, floor: at.floor === ramp.lower ? ramp.upper : ramp.lower };
   const s = stairwayAt(map, at.x, at.y, at.floor);
-  if (!s || (s.kind === 'ladder' && !climbs)) return undefined;
+  if (!s || s.ramp || (s.kind === 'ladder' && !climbs)) return undefined;
   return otherEnd(s, at.floor);
 }
 
@@ -313,11 +317,20 @@ export function takeStairs(map: RegionMap, at: Placed, climbs = true): Placed | 
  * One tick of a player's input on their floor, on tiles (tiles/walker.ts),
  * taking any stairs they step onto. The server moves players with it and
  * each browser predicts its own player with it, so both change floors on the
- * same step. `among` stops it at tiles others stand on (hit-boxes.ts).
+ * same step. A ramp is walked: on its head they take the floor they head
+ * for (floors/ramp-walk.ts). `among` stops it at tiles others stand on (hit-boxes.ts).
  */
 export function walkOn(map: RegionMap, at: Placed, dx: number, dy: number, pace = 1, among?: Among): Placed {
-  const next = walkTiles(map, at, dx, dy, pace, among, undefined, (x, y) => stairwayAt(map, x, y, at.floor) !== undefined);
-  if (next === at) return at;
+  const ahead = at.to ? undefined : floorAhead(map, at, dx, dy);
+  const from = ahead === undefined ? at : { ...at, floor: ahead };
+  const head = (x: number, y: number) => floorAhead(map, { x, y, floor: from.floor }, dx, dy) !== undefined;
+  const next = walkTiles(map, from, dx, dy, pace, among, undefined, (x, y) => (rampOn(map, Math.floor(x), Math.floor(y), from.floor) ? head(x, y) : stairwayAt(map, x, y, from.floor) !== undefined));
+  if (next === from) return at;
+  // Come to the head with some of the tick left: on over it, so a climb never hitches.
+  if (!next.to && head(next.x, next.y)) {
+    const left = pace - Math.hypot(next.x - at.x, next.y - at.y) / (PLAYER_SPEED * TICK_SECONDS);
+    return left > 1e-6 ? walkOn(map, next, dx, dy, left, among) : next;
+  }
   // Stairs are taken on arriving at a tile's middle, landing on the middle of a tile on the other floor.
   if (next.to) return next;
   const other = takeStairs(map, next);
@@ -331,6 +344,8 @@ export function wayTaken(map: RegionMap, from: number, now: Placed): Stairway | 
   if (now.floor === from) return undefined;
   return map.stairways.find((s) => {
     const end = otherEnd(s, from);
+    // A ramp's floors meet on its head: they are there, or a step on from it.
+    if (s.ramp) return (s.lower === from || s.upper === from) && end.floor === now.floor && Math.hypot(s.ramp.head.x + 0.5 - now.x, s.ramp.head.y + 0.5 - now.y) < 1;
     return (s.lower === from || s.upper === from) && end.floor === now.floor && end.x === now.x && end.y === now.y;
   });
 }

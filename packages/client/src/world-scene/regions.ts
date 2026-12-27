@@ -416,7 +416,8 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
         part.setDepth(part.depth + floorDepthOffset(s.lower));
       }
       if (s.lower) floorAt(floors, s.x, s.y, s.lower)?.objects.push(...parts);
-      else (roomAt(rooms, s.x, s.y) ?? open).push(...parts);
+      // Out in the open it is scenery, seen from the floors above too; only its labels go with the floor you are on.
+      else roomAt(rooms, s.x, s.y)?.push(...parts);
     }
     for (const floor of [s.lower, s.upper]) {
       const parts: Phaser.GameObjects.GameObject[] = [];

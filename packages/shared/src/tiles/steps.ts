@@ -1,4 +1,5 @@
 import { wallOn, type WallSide } from '../edge-walls.ts';
+import { rampOn, rampSide } from '../floors/ramp-walk.ts';
 import { isBlocking, tileAt, type RegionMap } from '../world/map.ts';
 import { DIAGONAL_COST, isDiagonal, squareTiles, stepped, type StepWay, type TileSpot } from './grid.ts';
 
@@ -8,17 +9,11 @@ import { DIAGONAL_COST, isDiagonal, squareTiles, stepped, type StepWay, type Til
 
 /**
  * True when a body can stand on this tile of a floor: nothing solid fills it,
- * or it is a ramp's head (floors/ramps.ts), stepped onto from the floor above
- * with no floor under it, and left at once down the ramp.
+ * or it is part of a ramp's slope (floors/ramp-walk.ts), which other things
+ * take for solid and whose head has no floor under it above.
  */
 export function openTile(map: RegionMap, tx: number, ty: number, floor = 0): boolean {
-  return !isBlocking(tileAt(map, tx + 0.5, ty + 0.5, floor)) || rampHead(map, tx, ty, floor);
-}
-
-/** True when a ramp's head is on this tile of a floor. */
-function rampHead(map: RegionMap, tx: number, ty: number, floor: number): boolean {
-  for (const s of map.stairways ?? []) if (s.ramp && s.upper === floor && s.ramp.head.x === tx && s.ramp.head.y === ty) return true;
-  return false;
+  return !isBlocking(tileAt(map, tx + 0.5, ty + 0.5, floor)) || rampOn(map, tx, ty, floor) !== undefined;
 }
 
 /** True when every tile of a `width`-wide square is open. */
@@ -26,14 +21,13 @@ export function openSquare(map: RegionMap, anchor: TileSpot, width = 1, floor = 
   return squareTiles(anchor, width).every((t) => openTile(map, t.tx, t.ty, floor));
 }
 
-/** True when a straight step leaves the square through a wall on one of its leading tiles' sides. */
+/** True when a straight step leaves the square through a wall, or over a ramp's side, on one of its leading tiles. */
 function wallAhead(map: RegionMap, anchor: TileSpot, way: StepWay, width: number, floor: number): boolean {
-  if (!map.edgeWalls?.length) return false;
   const side: WallSide = way.dx > 0 ? 'east' : way.dx < 0 ? 'west' : way.dy > 0 ? 'south' : 'north';
   for (let i = 0; i < width; i++) {
     const tx = way.dx > 0 ? anchor.tx + width - 1 : way.dx < 0 ? anchor.tx : anchor.tx + i;
     const ty = way.dy > 0 ? anchor.ty + width - 1 : way.dy < 0 ? anchor.ty : anchor.ty + i;
-    if (wallOn(map, tx, ty, side, floor)) return true;
+    if (wallOn(map, tx, ty, side, floor) || rampSide(map, tx, ty, way.dx, way.dy, floor)) return true;
   }
   return false;
 }

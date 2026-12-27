@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { INDOOR_LIGHT } from '@co-mmo/shared';
+import { INDOOR_LIGHT, generateRegion, regionDef } from '@co-mmo/shared';
 import { SkyClock } from '../src/sky.ts';
 
 vi.mock('../src/lights.ts', () => ({}));
@@ -25,11 +25,21 @@ describe('indoor light', () => {
 
   it('counts standing on a building, or on any other floor, as indoors', () => {
     const building = { x: 10, y: 10, width: 4, height: 3 };
-    const views = [{ buildings: [{ building, ox: 100, oy: 200 }], tileBuildings: [] }] as unknown as Parameters<typeof indoorsAt>[0];
+    const views = [{ buildings: [{ building, ox: 100, oy: 200 }], tileBuildings: [], map: generateRegion(regionDef('frostpeak')!) }] as unknown as Parameters<typeof indoorsAt>[0];
     expect(indoorsAt(views, 112, 211, 0)).toBe(true);
     expect(indoorsAt(views, 120, 211, 0)).toBe(false);
     expect(indoorsAt(views, 120, 211, 1)).toBe(true);
     expect(indoorsAt(views, 120, 211, -1)).toBe(true);
+  });
+
+  it('leaves a mountain, and the ramps up it, under the sky', () => {
+    const map = generateRegion(regionDef('frostpeak')!);
+    const views = [{ buildings: [], tileBuildings: [], map }] as unknown as Parameters<typeof indoorsAt>[0];
+    const [ox, oy] = [map.def.at.x * map.width, map.def.at.y * map.height];
+    const ramp = map.stairways.find((s) => s.kind === 'ramp' && s.lower === 0 && s.climbs === 'west')!;
+    expect(indoorsAt(views, ox + ramp.top.x, oy + ramp.top.y, 1)).toBe(false);
+    expect(indoorsAt(views, ox + ramp.ramp!.head.x + 0.5, oy + ramp.ramp!.head.y + 0.5, 1)).toBe(false);
+    expect(indoorsAt(views, ox + 42.5, oy + 87.5, 6), 'high in the Eyrie').toBe(true);
   });
 });
 

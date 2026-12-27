@@ -1,4 +1,4 @@
-import { STEP_WAYS, TICK_RATE, TICK_SECONDS, anchorNear, canStep, collides, findTileRoute, openSquare, spotMiddle, stairsEntry, stairsToward, stairwayAt, stepped, takeStairs, tileTaken, wallBetween, isBlocking, outsideSide, tileAt, type Among, type Placed, type RegionMap, type StepWay, type Tile, type TileSpot } from '@co-mmo/shared';
+import { STEP_WAYS, TICK_RATE, TICK_SECONDS, anchorNear, canStep, collides, findTileRoute, offRamp, openSquare, rampOn, spotMiddle, stairsEntry, stairsToward, stairwayAt, stepped, takeStairs, tileTaken, wallBetween, isBlocking, outsideSide, tileAt, type Among, type Placed, type RegionMap, type Stairway, type StepWay, type Tile, type TileSpot } from '@co-mmo/shared';
 
 // How creatures and people move about a region: stepping toward a point,
 // strolling near a spot, running from someone, and finding a way around
@@ -157,7 +157,8 @@ function standsAt(w: Stepper, x: number, y: number): boolean {
 /** Steps toward a point, tile by tile, round walls and anyone in the way. True once it stands on the square nearest it. */
 export function moveToward(map: RegionMap, w: Stepper, tx: number, ty: number, speed: number, among?: Among, stopsAt?: (at: TileSpot) => boolean): boolean {
   if (standsAt(w, tx, ty)) return true;
-  tread(map, w, speed, (from) => wayToward(map, w, from, { x: tx, y: ty }, among), stopsAt);
+  // From a ramp's slope the only way anywhere is off its end.
+  tread(map, w, speed, (from) => wayToward(map, w, from, offRamp(map, spotMiddle(from), { x: tx, y: ty }, w.floor ?? 0) ?? { x: tx, y: ty }, among), stopsAt);
   return standsAt(w, tx, ty);
 }
 
@@ -205,13 +206,14 @@ export function goTo(map: RegionMap, w: Walker, to: Placed, speed: number, climb
   if (w.floor === to.floor) return moveToward(map, w, to.x, to.y, speed, among);
   const way = stairsToward(map, w, to, climbs);
   if (!way) return false;
-  const middle = stairsEntry(way, w.floor);
+  const middle = wayOn(map, way, w);
+  const crossing = (x: number, y: number) => (way.ramp ? way.ramp.head.x === Math.floor(x) && way.ramp.head.y === Math.floor(y) : stairwayAt(map, x, y, w.floor) === way);
   // Only the stairs it set out for: others it crosses on the way are walked over.
   moveToward(map, w, middle.x, middle.y, speed, among, (t) => {
     const m = spotMiddle(t, w.width ?? 1);
-    return stairwayAt(map, m.x, m.y, w.floor) === way;
+    return crossing(m.x, m.y);
   });
-  if (!w.to && stairwayAt(map, w.x, w.y, w.floor) === way) {
+  if (!w.to && crossing(w.x, w.y)) {
     const landed = takeStairs(map, w, climbs);
     if (landed) {
       Object.assign(w, landed);
@@ -219,6 +221,14 @@ export function goTo(map: RegionMap, w: Walker, to: Placed, speed: number, climb
     }
   }
   return false;
+}
+
+/** Where a walker heads next to take a way between floors: the stairs, or a ramp's landing first and then up or down its slope to its head. */
+export function wayOn(map: RegionMap, way: Stairway, w: Placed): Spot {
+  if (!way.ramp) return stairsEntry(way, w.floor);
+  const landing = w.floor === way.lower ? way.bottom : way.top;
+  const there = Math.floor(w.x) === Math.floor(landing.x) && Math.floor(w.y) === Math.floor(landing.y);
+  return there || rampOn(map, Math.floor(w.x), Math.floor(w.y), w.floor) === way ? stairsEntry(way, way.upper) : landing;
 }
 
 /** True when a walker can get to a place: on its floor, or by stairs within reach. */

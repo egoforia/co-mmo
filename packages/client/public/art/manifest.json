@@ -5071,5 +5071,149 @@
     "kind": "stand",
     "width": 128,
     "height": 128
+  },
+  "shore-gull-raider-stand-front-left": {
+    "file": "art/shore-gull-raider-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-gull-raider-stand-front-right": {
+    "file": "art/shore-gull-raider-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-gull-raider-stand-back-left": {
+    "file": "art/shore-gull-raider-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-gull-raider-stand-back-right": {
+    "file": "art/shore-gull-raider-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-scarab-stand-front-left": {
+    "file": "art/desert-scarab-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-scarab-stand-front-right": {
+    "file": "art/desert-scarab-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-scarab-stand-back-left": {
+    "file": "art/desert-scarab-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-scarab-stand-back-right": {
+    "file": "art/desert-scarab-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dune-jackal-stand-front-left": {
+    "file": "art/desert-dune-jackal-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dune-jackal-stand-front-right": {
+    "file": "art/desert-dune-jackal-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dune-jackal-stand-back-left": {
+    "file": "art/desert-dune-jackal-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dune-jackal-stand-back-right": {
+    "file": "art/desert-dune-jackal-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-mummy-guard-stand-front-left": {
+    "file": "art/desert-mummy-guard-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-mummy-guard-stand-front-right": {
+    "file": "art/desert-mummy-guard-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-mummy-guard-stand-back-left": {
+    "file": "art/desert-mummy-guard-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-mummy-guard-stand-back-right": {
+    "file": "art/desert-mummy-guard-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-sand-wyrm-stand-front-left": {
+    "file": "art/desert-sand-wyrm-stand-front-left.png",
+    "kind": "stand",
+    "width": 256,
+    "height": 224
+  },
+  "desert-sand-wyrm-stand-front-right": {
+    "file": "art/desert-sand-wyrm-stand-front-right.png",
+    "kind": "stand",
+    "width": 256,
+    "height": 224
+  },
+  "desert-sand-wyrm-stand-back-left": {
+    "file": "art/desert-sand-wyrm-stand-back-left.png",
+    "kind": "stand",
+    "width": 256,
+    "height": 224
+  },
+  "desert-sand-wyrm-stand-back-right": {
+    "file": "art/desert-sand-wyrm-stand-back-right.png",
+    "kind": "stand",
+    "width": 256,
+    "height": 224
+  },
+  "frostpeak-crag-ram-stand-front-left": {
+    "file": "art/frostpeak-crag-ram-stand-front-left.png",
+    "kind": "stand",
+    "width": 154,
+    "height": 168
+  },
+  "frostpeak-crag-ram-stand-front-right": {
+    "file": "art/frostpeak-crag-ram-stand-front-right.png",
+    "kind": "stand",
+    "width": 154,
+    "height": 168
+  },
+  "frostpeak-crag-ram-stand-back-left": {
+    "file": "art/frostpeak-crag-ram-stand-back-left.png",
+    "kind": "stand",
+    "width": 154,
+    "height": 168
+  },
+  "frostpeak-crag-ram-stand-back-right": {
+    "file": "art/frostpeak-crag-ram-stand-back-right.png",
+    "kind": "stand",
+    "width": 154,
+    "height": 168
   }
 }

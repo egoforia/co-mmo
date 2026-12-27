@@ -3,8 +3,9 @@ import type { KitAsset } from './kit.ts';
 import { SPRITE_FRAMING } from './style.ts';
 
 // Ramp pictures (shared floors/ramps.ts): one per look (stone, wood, earth),
-// length (2 or 3 tiles) and way (rising away from the camera or toward it),
-// 12 in all. A ramp climbing west or east shows the same picture mirrored,
+// length (1 to 3 tiles) and way (rising away from the camera or toward it; one
+// tile long only away), 15 in all. The one-long ones are made from the two-long
+// (ramp-shorten.ts). A ramp climbing west or east shows the same picture mirrored,
 // as buildings may be. Each is painted standing on its tiles, 1 across and
 // its length deep, so the game stands it on them like a set piece. A land
 // may have its own (ramp-<biome>-<look>-<length>-<way>), which wins. Nothing
@@ -49,7 +50,7 @@ function framing(length: number, way: 'away' | 'toward'): string {
     ? 'Its low end is at the front corner, nearest the viewer, and it rises steadily toward the right corner, away from the viewer, where its high end is a full storey above the ground.'
     : 'Its high end is at the front corner, nearest the viewer, a full storey above the ground, and it slopes steadily down toward the right corner, away from the viewer, where its low end meets the ground.';
   return [
-    `A straight ramp ${length} tiles long and one tile wide, seen from the isometric camera.`,
+    `A straight ramp ${length} tile${length === 1 ? '' : 's'} long and one tile wide, seen from the isometric camera.`,
     rise,
     'The top of the high end is flat and level, ready to meet a floor above. Its sides are solid down to the ground: no gap under it, no railing, no stairs or steps.',
     'Nothing else: no wall, floor or building behind it.',

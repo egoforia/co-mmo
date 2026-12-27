@@ -62,12 +62,13 @@ const LANDS: RegionDef[] = [...WORLD_REGIONS, ARCH_TESTBED_REGION];
 // tiles, the left pair turned (piece-angles.ts) to face the central aisle.
 // Updated again: Frostpeak's boulders east of the Eyrie stand as the Crag Ridge, a mountain of three tiers with
 // tunnels and ramps (floors/mountains.ts); then its tiers turned solid under the next, and its west ramp moved.
+// Updated again: the ridge's ramps are one tile long, with open ground beside them.
 const EXPECTED: Record<string, number> = {
   sanctum: 1135126894,
   woods: 868971857,
   shore: 4214622821,
   desert: 1522541777,
-  frostpeak: 2424387265,
+  frostpeak: 2498001082,
   'mushroom-hollow': 3079168074,
   'arch-testbed': 2836699154,
 };

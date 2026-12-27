@@ -260,17 +260,19 @@ a `Storey` on the map, its own tiles over a rectangle (`tileAt` and
 on the two floors it joins; stepping onto it puts you on the landing beside
 it on the other floor (`walkOn`, used by the server and by each browser's
 prediction alike). A ramp (`floors/ramps.ts`, `addRamp`) is the exception:
-1 wide and 2 or 3 long, its tiles stand on the lower floor only, and it is
+1 wide and 1 to 3 long, its tiles stand on the lower floor only, and it is
 walked like any ground (`floors/ramp-walk.ts`). You get on and off at its two
-ends, never over its sides. Its head tile belongs to both floors (over the
+ends, never over its sides, except that one a single tile long is stepped onto
+and off from any side (and only rises north or west, so its slope shows). Its head tile belongs to both floors (over the
 top one, no floor needed), and your floor changes as you walk off the head,
 not when you step onto the ramp. `onSlope` says how high up you are, the same
 from either floor, so the browser draws everyone rising evenly
 (`client/src/world-scene/slopes.ts`) and never fades the screen as it does
 for stairs. Out in the open a ramp's picture shows from the floors above too.
-Walkers head for `stairsEntry`, the end on their floor. Its picture (12 in the Art
-tab, `server/src/assets/ramp-kit.ts`: stone, wood or earth, 2 or 3 long,
-rising away or toward the camera) stands on its tiles like a set piece,
+Walkers head for `stairsEntry`, the end on their floor. Its picture (15 in the Art
+tab, `server/src/assets/ramp-kit.ts`: stone, wood or earth, 1 to 3 long,
+rising away or toward the camera; the ones 1 long are made from the ones 2 long by
+`npm run shorten-ramps`) stands on its tiles like a set piece,
 mirrored for ramps climbing west or east; a land's own
 `ramp-<biome>-<look>-<length>-<way>` wins (`rampTexture` in
 `client/src/stair-art.ts`). Until one is painted a ramp shows its labels. A
@@ -290,7 +292,9 @@ follows its prey up stairs or a ramp within its leash, never up a ladder; people
 live upstairs come down to the square. `buildFloors` gives a building floors
 and finds room for each flight; the world editor's Floors tool uses it. The
 browser draws your active floor along with non-occluding upper storeys above
-(`compromisesPlayerView` in `world-scene/regions.ts`) and depth-shaded lower
+(`compromisesPlayerView` in `world-scene/floor-view.ts`; the ground of an open
+floor above is lit a step lighter for each floor up, `setDepthShade`, so its
+far edges show) and depth-shaded lower
 storeys and vertical cliff skirts (`skirt` in `world-scene/walls.ts`) below
 when above ground (`mine >= 0`), while enclosed lower storeys (`!s.open`)
 stand on closed full-height walls (`world-scene/below.ts`); underground

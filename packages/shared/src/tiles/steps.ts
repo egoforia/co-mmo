@@ -27,7 +27,7 @@ function wallAhead(map: RegionMap, anchor: TileSpot, way: StepWay, width: number
   for (let i = 0; i < width; i++) {
     const tx = way.dx > 0 ? anchor.tx + width - 1 : way.dx < 0 ? anchor.tx : anchor.tx + i;
     const ty = way.dy > 0 ? anchor.ty + width - 1 : way.dy < 0 ? anchor.ty : anchor.ty + i;
-    if (wallOn(map, tx, ty, side, floor) || rampSide(map, tx, ty, way.dx, way.dy, floor)) return true;
+    if (wallOn(map, tx, ty, side, floor) || rampSide(map, tx, ty, way, floor, width)) return true;
   }
   return false;
 }

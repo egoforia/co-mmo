@@ -31,6 +31,14 @@ export const MOUNTAIN_SHOTS: Shot[] = [
     mustSee: ['the tiers above are cut away, so the player shows', 'rock walls line both sides of the tunnel', 'the far wall stands tall'],
   },
   {
+    name: 'frostpeak-mountain-far-edge',
+    hideUi: true,
+    about: 'On the first tier of the Crag Ridge, west of the second tier, whose far edge has no cliff facing the camera.',
+    region: 'frostpeak',
+    at: up(64.5, 81.5, 1),
+    mustSee: ['the tops of the second and third tiers are each a step lighter than the rock underfoot, so where they start shows', 'the ground below is darker'],
+  },
+  {
     name: 'frostpeak-mountain-tier-1',
     hideUi: true,
     about: 'On the first tier of the Crag Ridge, below the cliff of the second tier and its ramp.',

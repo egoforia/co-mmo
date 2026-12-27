@@ -326,9 +326,13 @@ Eyrie (`home-lands/frostpeak-crag-ridge.ts`), is the first.
 - **Tunnels** cross it at ground level, walled in tall rock edge walls where
   the mountain is beside them; where one comes out of a south or east cliff,
   no cliff hangs over it, so the opening shows.
-- **Ramps** climb from the ground to floor 1, from tier to tier, and back down. Lay
+- **Ramps** one tile long climb from the ground to floor 1, from tier to tier, and back down. Lay
   them climbing north or west: those rise away from the camera and show their
-  whole slope, while one 2 tiles long climbing south or east is seen edge-on.
+  whole slope. Leave the tiles beside them open, as they are stepped onto from any
+  side.
+- **Tops.** The top of each tier above your floor is a step lighter than the
+  one below it, and lower ground a step darker, so far edges, which have no
+  cliff facing the camera, still show.
 - **Light.** The mountain's tiers and ramps stand under the sky, so they keep
   the hour's light. Other floors above ground are lit as rooms.
 - **Cutaway.** When any tier above your floor would cover you on the screen

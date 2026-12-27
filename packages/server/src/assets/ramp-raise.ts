@@ -19,7 +19,7 @@ const DECK_STEPS = 8;
 
 /** The ramp's length when a picture is one to raise, else undefined. */
 export function raisedLength(id: string): number | undefined {
-  const m = /^ramp-.+-([23])-away$/.exec(id);
+  const m = /^ramp-.+-([123])-away$/.exec(id);
   return m ? Number(m[1]) : undefined;
 }
 

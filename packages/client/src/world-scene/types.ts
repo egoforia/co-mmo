@@ -291,21 +291,31 @@ export function forgetShade(o: Phaser.GameObjects.GameObject): void {
 }
 
 /**
- * Dims/darkens a game object when it belongs to a floor below the player's current floor.
- * deltaFloors: player floor - object floor (e.g. 1 floor below -> 1, 2 floors below -> 2)
+ * Dims/darkens a game object when it belongs to a floor below the player's current floor,
+ * and lightens the ground of a floor above it: its far edges have no cliff facing the
+ * camera, so without a step in brightness they melt into the floor we stand on.
+ * deltaFloors: player floor - object floor (e.g. 1 floor below -> 1, 2 floors above -> -2)
  */
 export function setDepthShade(o: Phaser.GameObjects.GameObject, deltaFloors: number, keepAlpha = false): void {
   if (!o.scene) return;
-  if (o instanceof Phaser.Tilemaps.TilemapLayer && !o.layer) return;
+  const ground = o instanceof Phaser.Tilemaps.TilemapLayer ? o : undefined;
+  if (ground && !ground.layer) return;
   // A contact shadow keeps its own dark tint and see-through alpha on every floor.
   if (typeof o.getData === 'function' && o.getData('keepLook')) return;
   const alphaObj = o as Partial<Phaser.GameObjects.Components.Alpha>;
   const tintObj = o as Partial<Phaser.GameObjects.Components.Tint>;
   const tint = deltaFloors > 0 ? lowerFloorTint(deltaFloors) : undefined;
-  const shade = `${tint ?? 'base'}${keepAlpha ? '' : ' solid'}`;
-  if (shades.get(o) === shade) return;
+  const lift = ground && deltaFloors < 0 ? upperFloorLift(-deltaFloors) : undefined;
+  const shade = `${lift === undefined ? '' : 'lift '}${lift ?? tint ?? 'base'}${keepAlpha ? '' : ' solid'}`;
+  const before = shades.get(o);
+  if (before === shade) return;
   shades.set(o, shade);
   if (!keepAlpha) alphaObj.setAlpha?.(1.0);
+  if (ground && lift !== undefined) {
+    ground.setTint(lift).setTintMode(Phaser.TintModes.ADD);
+    return;
+  }
+  if (before?.startsWith('lift')) ground?.setTintMode(Phaser.TintModes.MULTIPLY);
   if (tint !== undefined) {
     tintObj.setTint?.(tint);
     return;
@@ -323,6 +333,12 @@ function lowerFloorTint(deltaFloors: number): number {
   const g = Math.round(255 * factor * 0.97);
   const b = Math.round(255 * Math.min(1, factor * 1.02));
   return (r << 16) | (g << 8) | b;
+}
+
+/** The light added to the ground of a floor above ours: a step for each floor up, as pale as haze. */
+function upperFloorLift(floorsUp: number): number {
+  const step = Math.min(3, floorsUp);
+  return ((14 * step) << 16) | ((15 * step) << 8) | (18 * step);
 }
 
 /** True when tile (x, y) lies within a building's walls (or a floor's rectangle). */

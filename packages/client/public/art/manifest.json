@@ -4879,5 +4879,26 @@
     "height": 187,
     "frames": 12,
     "cycleSeconds": 0.9
+  },
+  "ramp-stone-1-away": {
+    "file": "art/ramp-stone-1-away.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 252,
+    "view": "isometric"
+  },
+  "ramp-wood-1-away": {
+    "file": "art/ramp-wood-1-away.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 247,
+    "view": "isometric"
+  },
+  "ramp-earth-1-away": {
+    "file": "art/ramp-earth-1-away.png",
+    "kind": "prop",
+    "width": 160,
+    "height": 249,
+    "view": "isometric"
   }
 }

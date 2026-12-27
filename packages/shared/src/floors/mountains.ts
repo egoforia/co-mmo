@@ -118,10 +118,14 @@ export function raiseMountain(map: RegionMap, plan: MountainPlan): Storey[] {
   for (const ramp of plan.ramps) {
     // A ramp on the ground stands on cleared ground, its landing too.
     if (ramp.from === 0) {
+      const along = ramp.climbs === 'east' || ramp.climbs === 'west';
+      // One a single tile long is stepped onto from its sides too.
+      const beside = ramp.length === 1 ? 1 : 0;
       for (let i = -1; i <= ramp.length; i++) {
-        const along = ramp.climbs === 'east' || ramp.climbs === 'west';
-        const [x, y] = along ? [ramp.x + i, ramp.y] : [ramp.x, ramp.y + i];
-        if (!under(x, y) && isBlocking(tileAt(map, x, y))) set(map, x, y, Tile.Ground);
+        for (let j = -beside; j <= beside; j++) {
+          const [x, y] = along ? [ramp.x + i, ramp.y + j] : [ramp.x + j, ramp.y + i];
+          if (!under(x, y) && isBlocking(tileAt(map, x, y))) set(map, x, y, Tile.Ground);
+        }
       }
     }
     addRamp(map, ramp);

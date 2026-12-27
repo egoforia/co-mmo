@@ -153,7 +153,8 @@ export function applyFloorView(
           }
         }
         setShown(o, showObj);
-        setDepthShade(o, Math.max(0, delta));
+        // Open floors above ours are lit a step lighter; a building's roof keeps its look.
+        setDepthShade(o, s.open ? delta : Math.max(0, delta));
       }
     }
     // Upstairs, the floors beneath stand on closed full-height walls instead of their cutaways.

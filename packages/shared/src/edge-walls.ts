@@ -64,7 +64,7 @@ export function turnSide(side: WallSide, turn: 1 | -1 = 1): WallSide {
 
 const key = (floor: number, along: 'h' | 'v', x: number, y: number) => `${floor}|${along}|${x}|${y}`;
 
-/** Each land's walls by edge, made when first asked for and dropped when its walls change (or are another list). */
+/** Each land's walls by edge, made when first asked for (or when its walls are another list) and kept in step as they are stood and taken down: a mountain stands hundreds, one after another. */
 const indexes = new WeakMap<RegionMap, { of: EdgeWall[] | undefined; walls: Map<string, EdgeWall> }>();
 
 function index(map: RegionMap): Map<string, EdgeWall> {
@@ -86,16 +86,24 @@ export function wallOn(map: RegionMap, x: number, y: number, side: WallSide, flo
 export function standWall(map: RegionMap, wall: Omit<EdgeWall, 'x' | 'y' | 'along'>, x: number, y: number, side: WallSide): void {
   const e = edgeOf(x, y, side);
   takeDownWall(map, x, y, side, wall.floor);
-  (map.edgeWalls ??= []).push({ ...wall, ...e });
-  indexes.delete(map);
+  const walls = index(map);
+  const stood = { ...wall, ...e };
+  (map.edgeWalls ??= []).push(stood);
+  walls.set(key(stood.floor, stood.along, stood.x, stood.y), stood);
+  indexes.set(map, { of: map.edgeWalls, walls });
 }
 
 /** Takes away the wall on a side of a tile, if there is one; true when one went. */
 export function takeDownWall(map: RegionMap, x: number, y: number, side: WallSide, floor = 0): boolean {
   const there = wallOn(map, x, y, side, floor);
   if (!there) return false;
+  const walls = index(map);
+  // Two walls on one edge (never stood by standWall, but a map can come with them): the other shows again.
+  const doubled = walls.size !== map.edgeWalls!.length;
   map.edgeWalls = map.edgeWalls!.filter((w) => w !== there);
-  indexes.delete(map);
+  walls.delete(key(there.floor, there.along, there.x, there.y));
+  if (doubled) indexes.delete(map);
+  else indexes.set(map, { of: map.edgeWalls, walls });
   return true;
 }
 

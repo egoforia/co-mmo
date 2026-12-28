@@ -46,6 +46,7 @@ import { PROJECTION } from './projection.ts';
 import { SkyClock } from './sky.ts';
 import { lightTint } from './textures.ts';
 import { ArtWaves } from './world-scene/art-waves.ts';
+import { bringIn, touching } from './world-scene/land-steps.ts';
 import { setCoords } from './ui.ts';
 import { sceneArt } from './wished.ts';
 import { slopeUnder, viewSpot } from './world-scene/slopes.ts';
@@ -368,17 +369,19 @@ export class WorldScene extends Phaser.Scene {
     });
     this.options.ready?.();
     this.waves.loadLater((asked) => {
-      if (asked) for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
-      // One land beside ours a frame or so apart, so the world does not stop while they are drawn.
-      let ours = !asked;
-      const next = () => {
-        this.waves.neighbours = this.waves.neighbours >= 8 ? Infinity : this.waves.neighbours + 1;
-        this.showRegion(this.welcome, ours);
-        ours = true;
+      const show = (sameLand: boolean) => {
+        this.showRegion(this.welcome, sameLand);
         this.revealBuildings(true);
-        if (this.waves.neighbours !== Infinity) this.time.delayedCall(50, next);
       };
-      next();
+      if (asked) {
+        // At once: getting the first land beside ours ready takes many frames, and we stand on this one meanwhile.
+        for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
+        show(false);
+      }
+      bringIn(this, this.waves, (n) => {
+        const land = this.landsBeside(this.welcome)[n];
+        return land && !this.drawn.has(land.id) ? land : undefined;
+      }, () => show(true));
     });
   }
 
@@ -396,8 +399,7 @@ export class WorldScene extends Phaser.Scene {
     this.origin = { x: def.at.x * size, y: def.at.y * size };
     this.marks?.clear();
     // The lands beside ours wait for their scenery's pictures (art-waves.ts).
-    const near = welcome.neighbours.map((n) => this.withPreview(n)).filter((n) => Math.max(Math.abs(n.at.x - def.at.x), Math.abs(n.at.y - def.at.y)) === 1);
-    const around = [def, ...near.slice(0, this.waves.neighbours)];
+    const around = [def, ...this.landsBeside(welcome).slice(0, this.waves.neighbours)];
     const wanted = new Set(around.map((d) => d.id));
     for (const [id, region] of this.drawn) {
       if (!wanted.has(id)) undrawRegion(this, id, region, this.drawn);
@@ -901,6 +903,11 @@ export class WorldScene extends Phaser.Scene {
     this.showRegion(this.welcome);
     this.predictor.walkOver(this.map);
     this.revealBuildings(true);
+  }
+
+  /** The lands that touch ours, corners too, as they are to be drawn. */
+  private landsBeside(welcome: WelcomeMessage): RegionDef[] {
+    return touching(welcome.region.def, welcome.neighbours).map((n) => this.withPreview(n));
   }
 
   private withPreview(def: RegionDef): RegionDef {

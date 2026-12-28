@@ -4879,5 +4879,557 @@
     "height": 187,
     "frames": 12,
     "cycleSeconds": 0.9
+  },
+  "woods-mushroom-stand-front-left": {
+    "file": "art/woods-mushroom-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-mushroom-stand-front-right": {
+    "file": "art/woods-mushroom-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-mushroom-stand-back-left": {
+    "file": "art/woods-mushroom-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-mushroom-stand-back-right": {
+    "file": "art/woods-mushroom-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-crab-knight-stand-front-left": {
+    "file": "art/shore-crab-knight-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-crab-knight-stand-front-right": {
+    "file": "art/shore-crab-knight-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-crab-knight-stand-back-left": {
+    "file": "art/shore-crab-knight-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-crab-knight-stand-back-right": {
+    "file": "art/shore-crab-knight-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-thorn-wolf-stand-front-left": {
+    "file": "art/woods-thorn-wolf-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-thorn-wolf-stand-front-right": {
+    "file": "art/woods-thorn-wolf-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-thorn-wolf-stand-back-left": {
+    "file": "art/woods-thorn-wolf-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-thorn-wolf-stand-back-right": {
+    "file": "art/woods-thorn-wolf-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "woods-bark-golem-stand-front-left": {
+    "file": "art/woods-bark-golem-stand-front-left.png",
+    "kind": "stand",
+    "width": 192,
+    "height": 192
+  },
+  "woods-bark-golem-stand-front-right": {
+    "file": "art/woods-bark-golem-stand-front-right.png",
+    "kind": "stand",
+    "width": 192,
+    "height": 192
+  },
+  "woods-bark-golem-stand-back-left": {
+    "file": "art/woods-bark-golem-stand-back-left.png",
+    "kind": "stand",
+    "width": 192,
+    "height": 192
+  },
+  "woods-bark-golem-stand-back-right": {
+    "file": "art/woods-bark-golem-stand-back-right.png",
+    "kind": "stand",
+    "width": 192,
+    "height": 192
+  },
+  "sanctum-lantern-moth-stand-front-left": {
+    "file": "art/sanctum-lantern-moth-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-lantern-moth-stand-front-right": {
+    "file": "art/sanctum-lantern-moth-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-lantern-moth-stand-back-left": {
+    "file": "art/sanctum-lantern-moth-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-lantern-moth-stand-back-right": {
+    "file": "art/sanctum-lantern-moth-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-antler-warden-stand-front-left": {
+    "file": "art/sanctum-antler-warden-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-antler-warden-stand-front-right": {
+    "file": "art/sanctum-antler-warden-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-antler-warden-stand-back-left": {
+    "file": "art/sanctum-antler-warden-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-antler-warden-stand-back-right": {
+    "file": "art/sanctum-antler-warden-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-hermit-crab-stand-front-left": {
+    "file": "art/shore-hermit-crab-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-hermit-crab-stand-front-right": {
+    "file": "art/shore-hermit-crab-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-hermit-crab-stand-back-left": {
+    "file": "art/shore-hermit-crab-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-hermit-crab-stand-back-right": {
+    "file": "art/shore-hermit-crab-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-drowned-deckhand-stand-front-left": {
+    "file": "art/shore-drowned-deckhand-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-drowned-deckhand-stand-front-right": {
+    "file": "art/shore-drowned-deckhand-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-drowned-deckhand-stand-back-left": {
+    "file": "art/shore-drowned-deckhand-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-drowned-deckhand-stand-back-right": {
+    "file": "art/shore-drowned-deckhand-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-gull-raider-stand-front-left": {
+    "file": "art/shore-gull-raider-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-gull-raider-stand-front-right": {
+    "file": "art/shore-gull-raider-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-gull-raider-stand-back-left": {
+    "file": "art/shore-gull-raider-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "shore-gull-raider-stand-back-right": {
+    "file": "art/shore-gull-raider-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-scarab-stand-front-left": {
+    "file": "art/desert-scarab-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-scarab-stand-front-right": {
+    "file": "art/desert-scarab-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-scarab-stand-back-left": {
+    "file": "art/desert-scarab-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-scarab-stand-back-right": {
+    "file": "art/desert-scarab-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dune-jackal-stand-front-left": {
+    "file": "art/desert-dune-jackal-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dune-jackal-stand-front-right": {
+    "file": "art/desert-dune-jackal-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dune-jackal-stand-back-left": {
+    "file": "art/desert-dune-jackal-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-dune-jackal-stand-back-right": {
+    "file": "art/desert-dune-jackal-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-mummy-guard-stand-front-left": {
+    "file": "art/desert-mummy-guard-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-mummy-guard-stand-front-right": {
+    "file": "art/desert-mummy-guard-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-mummy-guard-stand-back-left": {
+    "file": "art/desert-mummy-guard-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-mummy-guard-stand-back-right": {
+    "file": "art/desert-mummy-guard-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 128
+  },
+  "desert-sand-wyrm-stand-front-left": {
+    "file": "art/desert-sand-wyrm-stand-front-left.png",
+    "kind": "stand",
+    "width": 256,
+    "height": 224
+  },
+  "desert-sand-wyrm-stand-front-right": {
+    "file": "art/desert-sand-wyrm-stand-front-right.png",
+    "kind": "stand",
+    "width": 256,
+    "height": 224
+  },
+  "desert-sand-wyrm-stand-back-left": {
+    "file": "art/desert-sand-wyrm-stand-back-left.png",
+    "kind": "stand",
+    "width": 256,
+    "height": 224
+  },
+  "desert-sand-wyrm-stand-back-right": {
+    "file": "art/desert-sand-wyrm-stand-back-right.png",
+    "kind": "stand",
+    "width": 256,
+    "height": 224
+  },
+  "frostpeak-crag-ram-stand-front-left": {
+    "file": "art/frostpeak-crag-ram-stand-front-left.png",
+    "kind": "stand",
+    "width": 154,
+    "height": 168
+  },
+  "frostpeak-crag-ram-stand-front-right": {
+    "file": "art/frostpeak-crag-ram-stand-front-right.png",
+    "kind": "stand",
+    "width": 154,
+    "height": 168
+  },
+  "frostpeak-crag-ram-stand-back-left": {
+    "file": "art/frostpeak-crag-ram-stand-back-left.png",
+    "kind": "stand",
+    "width": 154,
+    "height": 168
+  },
+  "frostpeak-crag-ram-stand-back-right": {
+    "file": "art/frostpeak-crag-ram-stand-back-right.png",
+    "kind": "stand",
+    "width": 154,
+    "height": 168
+  },
+  "frostpeak-snow-hare-stand-front-left": {
+    "file": "art/frostpeak-snow-hare-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-snow-hare-stand-front-right": {
+    "file": "art/frostpeak-snow-hare-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-snow-hare-stand-back-left": {
+    "file": "art/frostpeak-snow-hare-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-snow-hare-stand-back-right": {
+    "file": "art/frostpeak-snow-hare-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-ice-wisp-stand-front-left": {
+    "file": "art/frostpeak-ice-wisp-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-ice-wisp-stand-front-right": {
+    "file": "art/frostpeak-ice-wisp-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-ice-wisp-stand-back-left": {
+    "file": "art/frostpeak-ice-wisp-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-ice-wisp-stand-back-right": {
+    "file": "art/frostpeak-ice-wisp-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "frostpeak-rime-stalker-stand-front-left": {
+    "file": "art/frostpeak-rime-stalker-stand-front-left.png",
+    "kind": "stand",
+    "width": 222,
+    "height": 168
+  },
+  "frostpeak-rime-stalker-stand-front-right": {
+    "file": "art/frostpeak-rime-stalker-stand-front-right.png",
+    "kind": "stand",
+    "width": 222,
+    "height": 168
+  },
+  "frostpeak-rime-stalker-stand-back-left": {
+    "file": "art/frostpeak-rime-stalker-stand-back-left.png",
+    "kind": "stand",
+    "width": 222,
+    "height": 168
+  },
+  "frostpeak-rime-stalker-stand-back-right": {
+    "file": "art/frostpeak-rime-stalker-stand-back-right.png",
+    "kind": "stand",
+    "width": 222,
+    "height": 168
+  },
+  "frostpeak-deep-matriarch-stand-front-left": {
+    "file": "art/frostpeak-deep-matriarch-stand-front-left.png",
+    "kind": "stand",
+    "width": 160,
+    "height": 224
+  },
+  "frostpeak-deep-matriarch-stand-front-right": {
+    "file": "art/frostpeak-deep-matriarch-stand-front-right.png",
+    "kind": "stand",
+    "width": 160,
+    "height": 224
+  },
+  "frostpeak-deep-matriarch-stand-back-left": {
+    "file": "art/frostpeak-deep-matriarch-stand-back-left.png",
+    "kind": "stand",
+    "width": 160,
+    "height": 224
+  },
+  "frostpeak-deep-matriarch-stand-back-right": {
+    "file": "art/frostpeak-deep-matriarch-stand-back-right.png",
+    "kind": "stand",
+    "width": 160,
+    "height": 224
+  },
+  "frostpeak-hoarfrost-roc-stand-front-left": {
+    "file": "art/frostpeak-hoarfrost-roc-stand-front-left.png",
+    "kind": "stand",
+    "width": 354,
+    "height": 320
+  },
+  "frostpeak-hoarfrost-roc-stand-front-right": {
+    "file": "art/frostpeak-hoarfrost-roc-stand-front-right.png",
+    "kind": "stand",
+    "width": 354,
+    "height": 320
+  },
+  "frostpeak-hoarfrost-roc-stand-back-left": {
+    "file": "art/frostpeak-hoarfrost-roc-stand-back-left.png",
+    "kind": "stand",
+    "width": 354,
+    "height": 320
+  },
+  "frostpeak-hoarfrost-roc-stand-back-right": {
+    "file": "art/frostpeak-hoarfrost-roc-stand-back-right.png",
+    "kind": "stand",
+    "width": 354,
+    "height": 320
+  },
+  "hollow-spore-puff-stand-front-left": {
+    "file": "art/hollow-spore-puff-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "hollow-spore-puff-stand-front-right": {
+    "file": "art/hollow-spore-puff-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "hollow-spore-puff-stand-back-left": {
+    "file": "art/hollow-spore-puff-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "hollow-spore-puff-stand-back-right": {
+    "file": "art/hollow-spore-puff-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "hollow-glowcap-beetle-stand-front-left": {
+    "file": "art/hollow-glowcap-beetle-stand-front-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "hollow-glowcap-beetle-stand-front-right": {
+    "file": "art/hollow-glowcap-beetle-stand-front-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "hollow-glowcap-beetle-stand-back-left": {
+    "file": "art/hollow-glowcap-beetle-stand-back-left.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "hollow-glowcap-beetle-stand-back-right": {
+    "file": "art/hollow-glowcap-beetle-stand-back-right.png",
+    "kind": "stand",
+    "width": 128,
+    "height": 112
+  },
+  "hollow-mycelid-stand-front-left": {
+    "file": "art/hollow-mycelid-stand-front-left.png",
+    "kind": "stand",
+    "width": 160,
+    "height": 224
+  },
+  "hollow-mycelid-stand-front-right": {
+    "file": "art/hollow-mycelid-stand-front-right.png",
+    "kind": "stand",
+    "width": 160,
+    "height": 224
+  },
+  "hollow-mycelid-stand-back-left": {
+    "file": "art/hollow-mycelid-stand-back-left.png",
+    "kind": "stand",
+    "width": 160,
+    "height": 224
+  },
+  "hollow-mycelid-stand-back-right": {
+    "file": "art/hollow-mycelid-stand-back-right.png",
+    "kind": "stand",
+    "width": 160,
+    "height": 224
+  },
+  "hollow-rootless-king-stand-front-left": {
+    "file": "art/hollow-rootless-king-stand-front-left.png",
+    "kind": "stand",
+    "width": 288,
+    "height": 320
+  },
+  "hollow-rootless-king-stand-front-right": {
+    "file": "art/hollow-rootless-king-stand-front-right.png",
+    "kind": "stand",
+    "width": 288,
+    "height": 320
+  },
+  "hollow-rootless-king-stand-back-left": {
+    "file": "art/hollow-rootless-king-stand-back-left.png",
+    "kind": "stand",
+    "width": 288,
+    "height": 320
+  },
+  "hollow-rootless-king-stand-back-right": {
+    "file": "art/hollow-rootless-king-stand-back-right.png",
+    "kind": "stand",
+    "width": 288,
+    "height": 320
   }
 }

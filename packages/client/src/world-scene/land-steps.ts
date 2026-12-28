@@ -9,8 +9,8 @@ import { registerDiamondTileset, registerKitTileset, registerStoreyTileset, regi
 // tiles. All of it is kept by name where it is made, so the drawing that
 // follows (regions.ts drawRegion) finds it ready.
 
-/** Between two steps, in milliseconds: a frame or two, so the game goes on between them. */
-const AHEAD_MS = 50;
+/** Between two steps, in milliseconds: a frame, so the game goes on between them. */
+const AHEAD_MS = 16;
 
 /** Of the lands around, those that touch `ours`, corners too. */
 export function touching(ours: RegionDef, around: readonly RegionDef[]): RegionDef[] {

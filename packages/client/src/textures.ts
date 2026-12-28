@@ -24,12 +24,6 @@ import { CELL_BASE, drawCellNeighbourhood, groundSpan, noteBigGround } from './g
 const T = TILE_PIXELS;
 /** Each tile is extruded by this much so filtered tiles never show seams. */
 export const TILE_MARGIN = 2;
-/**
- * How the canvases here are kept. Phaser reads back every canvas it is handed
- * as a texture; one kept on the graphics card would stop the game until the
- * card has caught up and sent it.
- */
-const KEPT_IN_MEMORY: CanvasRenderingContext2DSettings = { willReadFrequently: true };
 const TILE_ORDER: Tile[] = [Tile.Ground, Tile.Path, Tile.Water, Tile.Tree, Tile.Rock, Tile.Blocked, Tile.Floor, Tile.Wall, Tile.Door, Tile.Bridge];
 
 /** How a biome is drawn; a wished biome's kit is painted when its first region is wished. */
@@ -126,7 +120,7 @@ export function registerWallFace(scene: Phaser.Scene, face: string, side: 'south
   const source = scene.textures.get(face).getSourceImage() as CanvasImageSource & { width: number; height: number };
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [width / 2, height / 2 + rise];
-  const ctx = canvas.getContext('2d', KEPT_IN_MEMORY)!;
+  const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   // Across the picture runs along the edge; down it runs straight down the screen.
   const [w, h] = [source.width, source.height];
@@ -177,7 +171,7 @@ export function registerWallCopingCap(
   const th = Math.round((height / 2) * thickness);
   canvas.width = Math.ceil(width / 2 + tw);
   canvas.height = Math.ceil(height / 2 + th);
-  const ctx = canvas.getContext('2d', KEPT_IN_MEMORY)!;
+  const ctx = canvas.getContext('2d')!;
   ctx.imageSmoothingEnabled = false;
   ctx.save();
   ctx.beginPath();
@@ -221,7 +215,7 @@ function tileStrip(scene: Phaser.Scene, key: string, sources: Partial<Record<Til
   const canvas = document.createElement('canvas');
   canvas.width = step * (big ? CELL_BASE + big.span * big.span : Math.max(...TILE_ORDER) + 1);
   canvas.height = step;
-  const ctx = canvas.getContext('2d', KEPT_IN_MEMORY)!;
+  const ctx = canvas.getContext('2d')!;
   // Pixel art stays crisp when the art is scaled to the tile.
   ctx.imageSmoothingEnabled = false;
   const slots: [number, string, number, number][] = [];
@@ -280,8 +274,8 @@ export function registerDiamondTileset(scene: Phaser.Scene, square: string, widt
   tiled.width = tiled.height = T * 3;
   const slot = document.createElement('canvas');
   [slot.width, slot.height] = [slotW, slotH];
-  const tctx = tiled.getContext('2d', KEPT_IN_MEMORY)!;
-  const sctx = slot.getContext('2d', KEPT_IN_MEMORY)!;
+  const tctx = tiled.getContext('2d')!;
+  const sctx = slot.getContext('2d')!;
   // Room enough to fill a slot's corners, which lie this far past the square's edges.
   const fill = Math.ceil(T / 2 + DIAMOND_PAD * T * (1 / width + 1 / height)) + 2;
   for (let k = 0; k < slots; k++) {
@@ -298,7 +292,7 @@ export function registerDiamondTileset(scene: Phaser.Scene, square: string, widt
       sctx.clearRect(0, 0, slotW, slotH);
       sctx.setTransform(width / 2 / T, height / 2 / T, -width / 2 / T, height / 2 / T, DIAMOND_PAD + width / 2, DIAMOND_PAD);
       sctx.drawImage(tiled, T - grow, T - grow, T + grow * 2, T + grow * 2, -grow, -grow, T + grow * 2, T + grow * 2);
-      out.getContext('2d', KEPT_IN_MEMORY)!.drawImage(slot, k * slotW, 0);
+      out.getContext('2d')!.drawImage(slot, k * slotW, 0);
     }
   }
   reliefFrom(art, shape);

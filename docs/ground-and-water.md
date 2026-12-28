@@ -328,7 +328,7 @@ picture, not water (Owner, 2026-12-03). Glint sprites and fire frame strips are 
 
 | Way | What moves | Cost | For |
 | --- | --- | --- | --- |
-| The game moves painted pictures | The water tile drifts slowly under a second copy of itself; painted glint sprites fade in and out; lamp light flickers (as today) | Free | Water, lava, cloud sea, fire's light |
+| The game moves painted pictures | The water picture is bent by two slow waves as it is drawn; painted glint sprites fade in and out; lamp light flickers (as today) | Free | Water, lava, cloud sea, fire's light |
 | Painted frame strips | The image model paints a short loop on one sheet, like a walk strip (fire 6 frames, lava bubbles 4) | About $0.04-0.12 a sheet, reviewed before paying | Fire, torches, braziers, small magic |
 
 Rules for anything that moves:

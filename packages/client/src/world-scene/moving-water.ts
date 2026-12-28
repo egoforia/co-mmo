@@ -92,7 +92,8 @@ function paintGrid(scene: Phaser.Scene, w: Water, grow: number): HTMLCanvasEleme
  * to read from; still water has its diamonds cut out here.
  */
 function waterGrid(scene: Phaser.Scene, w: Water, sways: boolean): string {
-  const grid = `water-grid-${w.art}-${w.width}x${w.height}`;
+  // A player may ask for less motion partway: each way keeps its own picture, as only the sway cuts the diamonds itself.
+  const grid = `water-grid-${sways ? 'sways-' : ''}${w.art}-${w.width}x${w.height}`;
   if (scene.textures.exists(grid)) return grid;
   const filled = paintGrid(scene, w, slotFill(w));
   if (sways) addPicture(scene.textures, grid, filled);

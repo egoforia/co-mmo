@@ -1,4 +1,4 @@
-import type { ReliefJob } from './relief-worker.ts';
+import type { ReliefDone, ReliefJob } from './relief-worker.ts';
 
 // The normal map the game works out for a picture, made the same way here so
 // the Art tab can show it (the game makes its own as it loads each picture).
@@ -15,8 +15,9 @@ export async function workedOutNormalMap(url: string): Promise<string> {
   const picture = await createImageBitmap(img);
   if (!worker) {
     worker = new Worker(new URL('./relief-worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = (event: MessageEvent<ReliefJob>) => {
-      waiting.get(event.data.id)?.(event.data.picture);
+    worker.onmessage = (event: MessageEvent<ReliefDone>) => {
+      // A picture handed over whole always comes back with its map.
+      if (event.data.picture) waiting.get(event.data.id)?.(event.data.picture);
       waiting.delete(event.data.id);
     };
   }

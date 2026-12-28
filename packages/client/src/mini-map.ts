@@ -1,6 +1,7 @@
 import type { RegionMap } from '@co-mmo/shared';
+import { DOT_COLORS } from './land-colors.ts';
 import { PROJECTION } from './projection.ts';
-import { floorPlan, PLAN_PIXELS, type PlanPiece } from './mini-map-art.ts';
+import { PLAN_PIXELS, floorPixels, type PlanPiece } from './mini-map-pixels.ts';
 import { MAP_ZOOMS, MAP_ZOOM_START, floorsAt, fromMap, mapCaption, mapTransform, nextZoom, onMap, peekStep } from './mini-map-plan.ts';
 import { isEditing, isTyping } from './ui.ts';
 import type { MiniMapView } from './world-scene.ts';
@@ -14,8 +15,16 @@ import type { MiniMapView } from './world-scene.ts';
 
 /** How often the map is drawn again, in milliseconds: often enough to follow a walk. */
 const REDRAW_MS = 100;
-/** How tall people are drawn on the map, in its pixels: you a little bigger, so you stand out. */
-const FIGURE_PX = { me: 22, player: 15, npc: 13, creature: 13, spot: 11 } as const;
+/** The dots people are on the map: how far across, in its pixels, and their colour, as in God's View. You are bigger and white, so you stand out. */
+const DOTS = {
+  me: { across: 9, color: '#ffffff' },
+  player: { across: 7, color: DOT_COLORS.player },
+  npc: { across: 6, color: DOT_COLORS.npc },
+  creature: { across: 5, color: DOT_COLORS.creature },
+  spot: { across: 5, color: DOT_COLORS.spot },
+} as const;
+/** The thin dark ring round each dot, so it shows on any ground. */
+const RING_COLOR = '#181425';
 /** How much the land below shows through around a floor above it. */
 const BELOW_ALPHA = 0.4;
 
@@ -44,8 +53,8 @@ export class MiniMap {
   private looking: number | undefined;
   /** The floor we were on last time, so looking elsewhere stops when we take the stairs. */
   private mine = 0;
-  private plans = new Map<number, PlanPiece[]>();
-  private planned?: { map: RegionMap; art: number };
+  private plans = new Map<number, Plan[]>();
+  private planned?: RegionMap;
   private timer?: number;
   private state: MapWindow = 'open';
   /** The transform the map was last drawn with, to turn a click back into a tile. */
@@ -150,8 +159,8 @@ export class MiniMap {
     const t = mapTransform(PROJECTION.ground.kind, step, centre.x, centre.y, size);
     this.drawnWith = t;
     ctx.setTransform(...t);
-    // Shrunk, the painted tiles blend smoothly; grown, they keep their edges.
-    ctx.imageSmoothingEnabled = step < PLAN_PIXELS;
+    // Each tile keeps its edges: plain pixels, not a blur.
+    ctx.imageSmoothingEnabled = false;
     // Upstairs, the land shows below around the floor, as in the world; underground it is out of sight.
     if (looking > 0) {
       ctx.globalAlpha = BELOW_ALPHA;
@@ -161,19 +170,22 @@ export class MiniMap {
     this.drawPieces(ctx, view, looking);
 
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.imageSmoothingEnabled = true;
     const dpr = window.devicePixelRatio || 1;
     // On another floor we only look: who is there is out of sight, and we are shown faintly where we stand.
     const shown = looking === view.floor ? [...view.figures.slice(1), me] : [me];
     ctx.globalAlpha = looking === view.floor ? 1 : 0.5;
     for (const f of shown) {
-      if (!view.scene.textures.exists(f.art)) continue;
-      const img = view.scene.textures.get(f.art).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
       const at = onMap(t, f.x, f.y);
-      const h = FIGURE_PX[f.kind] * dpr;
-      const w = (h * img.width) / Math.max(1, img.height);
-      if (at.x < -w || at.y < 0 || at.x > size + w || at.y > size + h) continue;
-      ctx.drawImage(img, at.x - w / 2, at.y - h, w, h);
+      const { across, color } = DOTS[f.kind];
+      const radius = (across * dpr) / 2;
+      if (at.x < -radius || at.y < -radius || at.x > size + radius || at.y > size + radius) continue;
+      ctx.beginPath();
+      ctx.arc(at.x, at.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = color;
+      ctx.fill();
+      ctx.lineWidth = dpr;
+      ctx.strokeStyle = RING_COLOR;
+      ctx.stroke();
     }
     ctx.globalAlpha = 1;
   }
@@ -182,15 +194,15 @@ export class MiniMap {
     for (const p of this.plan(view, floor)) ctx.drawImage(p.canvas, p.x, p.y, p.width, p.height);
   }
 
-  /** A floor's picture, put together once for each layout of the land and again when more art is painted. */
-  private plan(view: MiniMapView, floor: number): PlanPiece[] {
-    if (this.planned?.map !== view.map || this.planned.art !== view.artLoaded) {
+  /** A floor's picture, put together once for each layout of the land. */
+  private plan(view: MiniMapView, floor: number): Plan[] {
+    if (this.planned !== view.map) {
       this.plans.clear();
-      this.planned = { map: view.map, art: view.artLoaded };
+      this.planned = view.map;
     }
     let pieces = this.plans.get(floor);
     if (!pieces) {
-      pieces = floorPlan(view.scene, view.map, floor);
+      pieces = floorPixels(view.map, floor).map(onCanvas);
       this.plans.set(floor, pieces);
     }
     return pieces;
@@ -218,6 +230,18 @@ export class MiniMap {
     }
     return size;
   }
+}
+
+/** A floor's piece as the map draws it. */
+type Plan = Omit<PlanPiece, 'pixels'> & { canvas: HTMLCanvasElement };
+
+/** Puts a piece's pixels on a canvas, to be drawn turned and at any zoom. */
+function onCanvas({ pixels, ...at }: PlanPiece): Plan {
+  const canvas = document.createElement('canvas');
+  canvas.width = at.width * PLAN_PIXELS;
+  canvas.height = at.height * PLAN_PIXELS;
+  canvas.getContext('2d')!.putImageData(new ImageData(pixels, canvas.width, canvas.height), 0, 0);
+  return { ...at, canvas };
 }
 
 /** Names a button for a hover and for screen readers. */

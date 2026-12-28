@@ -179,8 +179,6 @@ export class WorldScene extends Phaser.Scene {
   private houseArt!: HouseArt;
   /** The creature or player we chose by clicking or Tab. */
   private readonly targeting = new Targeting();
-  /** Counts pictures loaded since we started, so the mini map knows when to put its floors together again. */
-  private artLoaded = 0;
   /** The world's pictures, loaded in two waves: ours before the world is drawn, other lands' scenery after. */
   private waves!: ArtWaves;
   /** Cached figure heights and ground-contact vertical origins. */
@@ -493,10 +491,10 @@ export class WorldScene extends Phaser.Scene {
   miniMapView(): MiniMapView | undefined {
     if (!this.predictor || !this.me || !this.sys.isActive()) return undefined;
     const groups = { player: this.remotes, creature: this.creatures, npc: this.npcs };
-    const figures = mapFigures(this, { x: this.shown.x, y: this.shown.y, art: this.me.art }, groups, this.spotSense && !this.floor ? this.map : undefined);
+    const figures = mapFigures(this.shown, groups, this.spotSense && !this.floor ? this.map : undefined, this.floor);
     // While the world editor's camera is free, the map follows the camera instead of us.
     const centre = this.freeCam.active ? this.cameraLocal() : undefined;
-    return { scene: this, map: this.map, artLoaded: this.artLoaded, floor: this.floor, figures, ...(centre ? { centre } : {}) };
+    return { map: this.map, floor: this.floor, figures, ...(centre ? { centre } : {}) };
   }
 
   /** Our gathering spot timers (Character.regrow): spots show Picked, Growing or Ready by them. */
@@ -741,7 +739,6 @@ export class WorldScene extends Phaser.Scene {
     if (this.loadedArt.get(key) !== url) return;
     if (this.textures.exists(key)) this.textures.remove(key);
     this.textures.addImage(key, img);
-    this.artLoaded++;
     // A wished biome's ground, water, trees or rocks were painted: draw the land again.
     if ([...this.drawn.values()].some((r) => r.kit.has(key))) this.redraw(key);
     this.metrics.invalidate(key);

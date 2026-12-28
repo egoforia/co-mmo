@@ -649,10 +649,10 @@ Stewards and the Owner, F3 or Account: frame rate and stutters, draw calls,
 objects, lights, pictures held for the GPU, memory, ping and snapshots, what
 is drawn near you, and the server running your part of the world from
 `GET /api/admin/perf`; it measures nothing while hidden), `mini-map.ts` +
-`mini-map-plan.ts` + `mini-map-art.ts` (the mini map, M or the HUD's Map
-button: your floor centred on you, turned as the camera turns, put together
-from the land's painted tiles, trees, set pieces and people's pictures
-shrunk, with zoom and a look at the other floors where you stand;
+`mini-map-plan.ts` + `mini-map-pixels.ts` (the mini map, M or the HUD's Map
+button: your floor centred on you, turned as the camera turns, in plain
+pixels: one flat colour for each kind of ground (`land-colors.ts`, shared with
+the editor's Plan camera) and dots for people, as in God's View, with zoom and a look at the other floors where you stand;
 minimized or closed it draws nothing; the
 scene hands it `miniMapView()`), `inventory-ui.ts` + `inventory/` (the bag:
 paper doll, 20-cell grid, Sheet tab, item card, drag and drop, item menu,

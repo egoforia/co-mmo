@@ -10,7 +10,9 @@ import {
   editWords,
   generateRegion,
   stampEdit,
+  standWall,
   step,
+  takeDownWall,
   turnSide,
   wallBox,
   wallBetween,
@@ -95,5 +97,23 @@ describe('walls on a tile\'s side', () => {
     const t = WALL_HALF_THICKNESS;
     expect(wallBox({ x: 4, y: 7, along: 'h' })).toEqual({ x: 4, y: 7 - t, w: 1, h: 2 * t });
     expect(wallBox({ x: 4, y: 7, along: 'v' })).toEqual({ x: 4 - t, y: 7, w: 2 * t, h: 1 });
+  });
+
+  it('are found right after each is stood, swapped or taken down, however the list came to be', () => {
+    const map = generateRegion(WORLD_REGIONS[0]!);
+    map.edgeWalls = undefined;
+    const wall = (id: string) => ({ id, floor: 0, style: 'woods-castle', height: 'full' as const });
+    for (let x = 5; x < 9; x++) standWall(map, wall(`a${x}`), x, 5, 'north');
+    standWall(map, wall('swapped'), 6, 4, 'south');
+    expect(map.edgeWalls!.map((w) => w.id)).toEqual(['a5', 'a7', 'a8', 'swapped']);
+    expect(wallOn(map, 6, 5, 'north')?.id).toBe('swapped');
+    expect(takeDownWall(map, 7, 5, 'north')).toBe(true);
+    expect(takeDownWall(map, 7, 5, 'north')).toBe(false);
+    expect(wallOn(map, 7, 5, 'north')).toBeUndefined();
+    // Another list, with two walls on one edge: the first shows again once the last is gone.
+    map.edgeWalls = [{ ...wall('first'), x: 3, y: 3, along: 'h' }, { ...wall('last'), x: 3, y: 3, along: 'h' }];
+    expect(wallOn(map, 3, 3, 'north')?.id).toBe('last');
+    takeDownWall(map, 3, 3, 'north');
+    expect(wallOn(map, 3, 3, 'north')?.id).toBe('first');
   });
 });

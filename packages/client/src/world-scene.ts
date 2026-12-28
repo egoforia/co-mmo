@@ -113,8 +113,8 @@ export type { MapFigure, MiniMapView, SceneCounts, WorldSceneOptions } from './w
 
 /** How faint a Fallen player shows, lying where they fell. */
 const FALLEN_ALPHA = 0.45;
-/** Between the steps that get a land beside ours ready: a frame, so the game goes on between them. */
-const AHEAD_MS = 16;
+/** Between the steps that get a land beside ours ready, in milliseconds: a frame or two, so the game goes on between them. */
+const AHEAD_MS = 50;
 
 export class WorldScene extends Phaser.Scene {
   readonly freeCam = new FreeCamera(this, () => this.me?.body, () => this.fitTint());

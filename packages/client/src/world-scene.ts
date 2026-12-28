@@ -46,7 +46,7 @@ import { PROJECTION } from './projection.ts';
 import { SkyClock } from './sky.ts';
 import { lightTint } from './textures.ts';
 import { ArtWaves } from './world-scene/art-waves.ts';
-import { landSteps } from './world-scene/land-steps.ts';
+import { bringIn, touching } from './world-scene/land-steps.ts';
 import { setCoords } from './ui.ts';
 import { sceneArt } from './wished.ts';
 import { slopeUnder, viewSpot } from './world-scene/slopes.ts';
@@ -113,8 +113,6 @@ export type { MapFigure, MiniMapView, SceneCounts, WorldSceneOptions } from './w
 
 /** How faint a Fallen player shows, lying where they fell. */
 const FALLEN_ALPHA = 0.45;
-/** Between the steps that get a land beside ours ready, in milliseconds: a frame or two, so the game goes on between them. */
-const AHEAD_MS = 50;
 
 export class WorldScene extends Phaser.Scene {
   readonly freeCam = new FreeCamera(this, () => this.me?.body, () => this.fitTint());
@@ -374,24 +372,15 @@ export class WorldScene extends Phaser.Scene {
     this.options.ready?.();
     this.waves.loadLater((asked) => {
       if (asked) for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
-      // One land beside ours a frame or so apart, so the world does not stop while they are drawn.
       let ours = !asked;
-      let ahead: Generator<void> | undefined;
-      const next = () => {
-        // The next land is laid out and its tiles made ready first, a step each time (land-steps.ts).
-        const land = this.landsBeside(this.welcome)[this.waves.neighbours];
-        if (land && !this.drawn.has(land.id)) {
-          ahead ??= landSteps(this, land, this.map.width);
-          if (!ahead.next().done) return void this.time.delayedCall(AHEAD_MS, next);
-        }
-        ahead = undefined;
-        this.waves.neighbours = this.waves.neighbours >= 8 ? Infinity : this.waves.neighbours + 1;
+      bringIn(this, this.waves, (n) => {
+        const land = this.landsBeside(this.welcome)[n];
+        return land && !this.drawn.has(land.id) ? land : undefined;
+      }, () => {
         this.showRegion(this.welcome, ours);
         ours = true;
         this.revealBuildings(true);
-        if (this.waves.neighbours !== Infinity) this.time.delayedCall(50, next);
-      };
-      next();
+      });
     });
   }
 
@@ -918,8 +907,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** The lands that touch ours, corners too, as they are to be drawn. */
   private landsBeside(welcome: WelcomeMessage): RegionDef[] {
-    const { at } = welcome.region.def;
-    return welcome.neighbours.map((n) => this.withPreview(n)).filter((n) => Math.max(Math.abs(n.at.x - at.x), Math.abs(n.at.y - at.y)) === 1);
+    return touching(welcome.region.def, welcome.neighbours).map((n) => this.withPreview(n));
   }
 
   private withPreview(def: RegionDef): RegionDef {

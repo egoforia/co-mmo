@@ -350,14 +350,25 @@ function textureSizes(game: Phaser.Game): TextureSize[] {
   return Object.entries(list).flatMap(([key, texture]) => texture.source.map((s) => ({ key, width: s.width, height: s.height })));
 }
 
-/** The graphics card's name, when the browser tells it: a laptop's own chip draws far less than a separate card. */
+const gpuNames = new WeakMap<WebGLRenderingContext, string | undefined>();
+
+/**
+ * The graphics card's name, when the browser tells it: a laptop's own chip
+ * draws far less than a separate card. Asked once: asking makes the browser
+ * wait for the card, about 20 ms on the Owner's laptop, every time the
+ * numbers were laid out.
+ */
 function gpuName(gl: WebGLRenderingContext): string | undefined {
+  if (gpuNames.has(gl)) return gpuNames.get(gl);
+  let name: string | undefined;
   try {
     const info = gl.getExtension('WEBGL_debug_renderer_info');
-    return info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : undefined;
+    name = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : undefined;
   } catch {
-    return undefined;
+    name = undefined;
   }
+  gpuNames.set(gl, name);
+  return name;
 }
 
 const mb = (bytes: number) => (bytes / 1_048_576).toFixed(0);

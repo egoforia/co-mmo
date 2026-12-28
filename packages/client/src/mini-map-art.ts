@@ -20,33 +20,42 @@ export interface PlanPiece {
 
 const T = TILE_PIXELS;
 
+/** Rows of tiles put down between two rests: a millisecond or so of work. */
+const REST_ROWS = 8;
+
+/** A tile shrunk to PLAN_PIXELS each way: its pixels, row by row. */
+type Swatch = Uint32Array;
+
 /**
  * A floor of a region as the mini map shows it: the whole land for the
  * ground (buildings as their floor plans), or each storey of a floor above
- * or below it over its own rectangle.
+ * or below it over its own rectangle. It rests at each `yield`, so it can be
+ * put together a little at a time (mini-map-keeper.ts).
  */
-export function floorPlan(scene: Phaser.Scene, map: RegionMap, floor: number): PlanPiece[] {
+export function* floorPlan(scene: Phaser.Scene, map: RegionMap, floor: number): Generator<void, PlanPiece[]> {
   const swatch = swatches(scene);
   if (floor !== 0) {
-    return map.storeys
-      .filter((s) => s.floor === floor)
-      .map((s) => {
-        const strip = registerStoreyTileset(scene, s);
-        // Furniture stands on the floor, as it is drawn in the world.
-        const piece = tiles(s.width, s.height, (x, y) => {
-          if (s.covers?.[y * s.width + x] === 0) return undefined;
-          const t = s.tiles[y * s.width + x] as Tile;
-          return swatch(strip, t === Tile.Blocked ? Tile.Floor : t);
-        });
-        const ctx = piece.getContext('2d')!;
-        landmarks(scene, ctx, map, floor, s.x, s.y);
-        stairs(scene, ctx, map, floor, s.x, s.y);
-        return { canvas: piece, x: s.x, y: s.y, width: s.width, height: s.height };
+    const pieces: PlanPiece[] = [];
+    for (const s of map.storeys) {
+      if (s.floor !== floor) continue;
+      const strip = registerStoreyTileset(scene, s);
+      // Furniture stands on the floor, as it is drawn in the world.
+      const piece = yield* tiles(s.width, s.height, (x, y) => {
+        if (s.covers?.[y * s.width + x] === 0) return undefined;
+        const t = s.tiles[y * s.width + x] as Tile;
+        return swatch(strip, t === Tile.Blocked ? Tile.Floor : t);
       });
+      const ctx = piece.getContext('2d')!;
+      landmarks(scene, ctx, map, floor, s.x, s.y);
+      stairs(scene, ctx, map, floor, s.x, s.y);
+      pieces.push({ canvas: piece, x: s.x, y: s.y, width: s.width, height: s.height });
+      yield;
+    }
+    return pieces;
   }
   const land = registerTileset(scene, map.def);
   const inside = map.buildings.map((b) => ({ b, strip: registerBuildingTileset(scene, b.style) }));
-  const canvas = tiles(map.width, map.height, (x, y) => {
+  const canvas = yield* tiles(map.width, map.height, (x, y) => {
     const home = inside.find(({ b }) => x >= b.x && y >= b.y && x < b.x + b.width && y < b.y + b.height);
     const t = groundTile(map, x, y);
     const drawn = home ? undefined : tileBuildingAt(map, x, y);
@@ -54,14 +63,17 @@ export function floorPlan(scene: Phaser.Scene, map: RegionMap, floor: number): P
     return swatch(home?.strip ?? land, home && t === Tile.Ground ? Tile.Floor : t);
   });
   const ctx = canvas.getContext('2d')!;
+  const plant = stamps(ctx);
   for (let y = 0; y < map.height; y++) {
+    if (y % REST_ROWS === 0) yield;
     for (let x = 0; x < map.width; x++) {
       const t = map.tiles[y * map.width + x];
       if (t !== Tile.Tree && t !== Tile.Rock) continue;
       const art = propTexture(scene, map.def.biome, t === Tile.Tree ? 'tree' : 'rock', (x * 7 + y * 13) % 3);
-      if (art) stand(ctx, source(scene, art), x + 0.5, y + 1, t === Tile.Tree ? 1.4 : 1);
+      if (art) plant(source(scene, art), x, y, t === Tile.Tree ? 1.4 : 1);
     }
   }
+  yield;
   landmarks(scene, ctx, map, 0, 0, 0);
   stairs(scene, ctx, map, 0, 0, 0);
   return [{ canvas, x: 0, y: 0, width: map.width, height: map.height }];
@@ -76,18 +88,33 @@ function groundTile(map: RegionMap, x: number, y: number): Tile {
   return around.includes(Tile.Floor) ? Tile.Floor : around.filter((n) => n === Tile.Path).length >= 2 ? Tile.Path : Tile.Ground;
 }
 
-/** A canvas `width` by `height` tiles, each copied from the swatch the callback picks. */
-function tiles(width: number, height: number, pick: (x: number, y: number) => HTMLCanvasElement | undefined): HTMLCanvasElement {
+/**
+ * A canvas `width` by `height` tiles, each copied from the swatch the
+ * callback picks. The pixels are copied here and handed over once: drawing
+ * a land's 65,536 tiles one by one stopped the game for half a second.
+ */
+function* tiles(width: number, height: number, pick: (x: number, y: number) => Swatch | undefined): Generator<void, HTMLCanvasElement> {
   const canvas = document.createElement('canvas');
   canvas.width = width * PLAN_PIXELS;
   canvas.height = height * PLAN_PIXELS;
   const ctx = canvas.getContext('2d')!;
+  const whole = ctx.createImageData(canvas.width, canvas.height);
+  const out = new Uint32Array(whole.data.buffer);
   for (let y = 0; y < height; y++) {
+    if (y % REST_ROWS === 0) yield;
     for (let x = 0; x < width; x++) {
       const s = pick(x, y);
-      if (s) ctx.drawImage(s, x * PLAN_PIXELS, y * PLAN_PIXELS);
+      if (!s) continue;
+      for (let row = 0; row < PLAN_PIXELS; row++) {
+        const from = row * PLAN_PIXELS;
+        const to = (y * PLAN_PIXELS + row) * canvas.width + x * PLAN_PIXELS;
+        for (let i = 0; i < PLAN_PIXELS; i++) out[to + i] = s[from + i]!;
+      }
     }
   }
+  yield;
+  ctx.putImageData(whole, 0, 0);
+  yield;
   return canvas;
 }
 
@@ -141,6 +168,34 @@ function stand(ctx: CanvasRenderingContext2D, img: CanvasImageSource & { width: 
   ctx.drawImage(img, x * PLAN_PIXELS - w / 2, y * PLAN_PIXELS - h, w, h);
 }
 
+/**
+ * Stands the same few pictures on many tiles (a land's trees and rocks), as
+ * `stand` would with their feet at the bottom middle of tile (x, y): each is
+ * shrunk once, then copied. Every tile starts on a whole pixel, so all of a
+ * picture's copies fall between the pixels the same way and look the same.
+ */
+function stamps(ctx: CanvasRenderingContext2D): (img: HTMLImageElement | HTMLCanvasElement, x: number, y: number, width: number) => void {
+  const made = new Map<string, { canvas: HTMLCanvasElement; up: number; left: number }>();
+  const names = new Map<unknown, number>();
+  return (img, x, y, width) => {
+    if (!img.width || !img.height) return;
+    if (!names.has(img)) names.set(img, names.size);
+    const key = `${names.get(img)} ${width}`;
+    let stamp = made.get(key);
+    if (!stamp) {
+      // In whole tiles, with room for all of it round the tile it stands on.
+      const left = Math.ceil(width / 2);
+      const up = Math.ceil((width * img.height) / img.width);
+      const canvas = document.createElement('canvas');
+      canvas.width = (left * 2 + 1) * PLAN_PIXELS;
+      canvas.height = (up + 1) * PLAN_PIXELS;
+      stand(canvas.getContext('2d')!, img, left + 0.5, up + 1, width);
+      made.set(key, (stamp = { canvas, up, left }));
+    }
+    ctx.drawImage(stamp.canvas, (x - stamp.left) * PLAN_PIXELS, (y - stamp.up) * PLAN_PIXELS);
+  };
+}
+
 function source(scene: Phaser.Scene, key: string): HTMLImageElement | HTMLCanvasElement {
   return scene.textures.get(key).getSourceImage() as HTMLImageElement | HTMLCanvasElement;
 }
@@ -150,20 +205,22 @@ function source(scene: Phaser.Scene, key: string): HTMLImageElement | HTMLCanvas
  * putting a land together is copying small squares, not shrinking the
  * painting tens of thousands of times.
  */
-function swatches(scene: Phaser.Scene): (strip: string, tile: Tile) => HTMLCanvasElement | undefined {
-  const made = new Map<string, HTMLCanvasElement | undefined>();
+function swatches(scene: Phaser.Scene): (strip: string, tile: Tile) => Swatch | undefined {
+  const made = new Map<string, Swatch | undefined>();
   return (strip, tile) => {
     const key = `${strip}:${tile}`;
     if (made.has(key)) return made.get(key);
     const src = source(scene, strip);
     const step = T + TILE_MARGIN * 2;
-    let canvas: HTMLCanvasElement | undefined;
+    let swatch: Swatch | undefined;
     if ((tile + 1) * step <= src.width) {
-      canvas = document.createElement('canvas');
+      const canvas = document.createElement('canvas');
       canvas.width = canvas.height = PLAN_PIXELS;
-      canvas.getContext('2d')!.drawImage(src, tile * step + TILE_MARGIN, TILE_MARGIN, T, T, 0, 0, PLAN_PIXELS, PLAN_PIXELS);
+      const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+      ctx.drawImage(src, tile * step + TILE_MARGIN, TILE_MARGIN, T, T, 0, 0, PLAN_PIXELS, PLAN_PIXELS);
+      swatch = new Uint32Array(ctx.getImageData(0, 0, PLAN_PIXELS, PLAN_PIXELS).data.buffer);
     }
-    made.set(key, canvas);
-    return canvas;
+    made.set(key, swatch);
+    return swatch;
   };
 }

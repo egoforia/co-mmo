@@ -1,6 +1,6 @@
-import type { RegionMap } from '@co-mmo/shared';
 import { PROJECTION } from './projection.ts';
 import { floorPlan, PLAN_PIXELS, type PlanPiece } from './mini-map-art.ts';
+import { PlanKeeper } from './mini-map-keeper.ts';
 import { MAP_ZOOMS, MAP_ZOOM_START, floorsAt, fromMap, mapCaption, mapTransform, nextZoom, onMap, peekStep } from './mini-map-plan.ts';
 import { isEditing, isTyping } from './ui.ts';
 import type { MiniMapView } from './world-scene.ts';
@@ -44,14 +44,19 @@ export class MiniMap {
   private looking: number | undefined;
   /** The floor we were on last time, so looking elsewhere stops when we take the stairs. */
   private mine = 0;
-  private plans = new Map<number, PlanPiece[]>();
-  private planned?: { map: RegionMap; art: number };
+  /** The floors' pictures, put together a little at a time. */
+  private readonly plans: PlanKeeper<MiniMapView, PlanPiece>;
   private timer?: number;
   private state: MapWindow = 'open';
   /** The transform the map was last drawn with, to turn a click back into a tile. */
   private drawnWith?: [number, number, number, number, number, number];
 
   constructor(private readonly options: MiniMapOptions) {
+    this.plans = new PlanKeeper<MiniMapView, PlanPiece>({
+      make: (view, floor) => floorPlan(view.scene, view.map, floor),
+      view: () => options.view(),
+      ready: () => this.draw(),
+    });
     const saved = load();
     this.zoom = saved.zoom;
     this.button.hidden = false;
@@ -104,7 +109,6 @@ export class MiniMap {
       this.draw();
     } else {
       this.plans.clear();
-      this.planned = undefined;
       this.canvas.width = this.canvas.height = 0;
     }
     save({ window: state, zoom: this.zoom });
@@ -179,21 +183,7 @@ export class MiniMap {
   }
 
   private drawPieces(ctx: CanvasRenderingContext2D, view: MiniMapView, floor: number): void {
-    for (const p of this.plan(view, floor)) ctx.drawImage(p.canvas, p.x, p.y, p.width, p.height);
-  }
-
-  /** A floor's picture, put together once for each layout of the land and again when more art is painted. */
-  private plan(view: MiniMapView, floor: number): PlanPiece[] {
-    if (this.planned?.map !== view.map || this.planned.art !== view.artLoaded) {
-      this.plans.clear();
-      this.planned = { map: view.map, art: view.artLoaded };
-    }
-    let pieces = this.plans.get(floor);
-    if (!pieces) {
-      pieces = floorPlan(view.scene, view.map, floor);
-      this.plans.set(floor, pieces);
-    }
-    return pieces;
+    for (const p of this.plans.plan(view, floor)) ctx.drawImage(p.canvas, p.x, p.y, p.width, p.height);
   }
 
   /** The up and down buttons work only while there is a floor that way, and zoom stops at its ends. */

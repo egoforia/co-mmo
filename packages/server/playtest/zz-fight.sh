@@ -6,4 +6,4 @@ one() { echo "== $1 load $(cut -d' ' -f1-3 /proc/loadavg)"; shift_name=$1; shift
 one water A=1
 one still1 NOWATER=1
 one still2 NOWATER=1
-one woods NOWATER=1 AT_REGION=whispering-woods
+one woods NOWATER=1 AT_REGION=woods

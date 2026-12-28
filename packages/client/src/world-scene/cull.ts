@@ -44,12 +44,15 @@ export function apart(a: Box, b: Box): boolean {
 
 /** Pictures are judged a slice a frame, this many slices to a sweep: judging thousands every frame cost several milliseconds a frame. */
 export const CULL_SLICES = 6;
-/**
- * Far-off scenery is looked at in more slices still. It comes back while well
- * outside the culling margin, so even running the camera needs far longer
- * than one round to reach it.
- */
+/** Far-off scenery is looked at in more slices still: it comes back while well outside the culling margin. */
 export const FAR_SLICES = CULL_SLICES * 4;
+/**
+ * How far the camera may move in one round of the far slices, as a share of
+ * its view, before all of them are looked at at once. Two rounds of it stay
+ * well inside the room scenery comes back in, so none is missing when a fast
+ * pan or a slow computer reaches it.
+ */
+const FAR_ROUND_SHARE = 0.1;
 /** How far the camera may jump, as a share of the margin, before every picture is judged at once (a teleport, a zoom). */
 export const JUMP_SHARE = 0.5;
 
@@ -69,7 +72,12 @@ export interface Culled {
  */
 export function cullAll(last: Culled | undefined, view: Culled): boolean {
   if (!last || view.width !== last.width || view.height !== last.height) return true;
-  return Math.abs(view.x - last.x) > view.width * CULL_MARGIN * JUMP_SHARE || Math.abs(view.y - last.y) > view.height * CULL_MARGIN * JUMP_SHARE;
+  return movedPast(last, view, CULL_MARGIN * JUMP_SHARE);
+}
+
+/** True when the camera moved more than `share` of its view, across or down. */
+function movedPast(last: Culled, view: Culled, share: number): boolean {
+  return Math.abs(view.x - last.x) > view.width * share || Math.abs(view.y - last.y) > view.height * share;
 }
 
 /** The part of a list of `count` to judge this frame: from `start`, `CULL_SLICES` frames to go round. */
@@ -148,6 +156,7 @@ export function setAside(scene: Phaser.Scene): number {
  */
 export function cullOffscreen(scene: Phaser.Scene): void {
   let last: Culled | undefined;
+  let farRound: Culled | undefined;
   let next = 0;
   let phase = 0;
   const parking = new Parking(scene.children, FAR_SLICES);
@@ -169,6 +178,8 @@ export function cullOffscreen(scene: Phaser.Scene): void {
       if (off !== undefined) pic.cameraFilter = off ? pic.cameraFilter | bit : pic.cameraFilter & ~bit;
     };
     phase = (phase + 1) % FAR_SLICES;
+    const allFar = all || !farRound || movedPast(farRound, seen, FAR_ROUND_SHARE);
+    if (allFar || phase === 0) farRound = seen;
     parking.review(
       (o) => {
         const pic = o as Phaser.GameObjects.Image;
@@ -176,11 +187,10 @@ export function cullOffscreen(scene: Phaser.Scene): void {
         judge(pic);
         return true;
       },
-      all ? 'all' : phase,
+      allFar ? 'all' : phase,
     );
     const list = scene.children.list;
     const { from, to } = all ? { from: 0, to: list.length } : cullSlice(next, list.length);
-    next = to;
     for (let i = from; i < to; i++) {
       const o = list[i]!;
       const scenery = isScenery(o);
@@ -209,9 +219,13 @@ export function cullOffscreen(scene: Phaser.Scene): void {
       if (scenery && outside(pic, away)) parking.park(pic, true);
       else judge(pic);
     }
-    parking.settle();
+    // What left was all in this slice, and the rest moved up into its place.
+    next = to - parking.settle();
     // Each slice is judged from the camera's place now; a jump is measured from the last full judging.
-    if (!all && to >= list.length) last = seen;
+    if (next < list.length) return;
+    if (!all) last = seen;
+    // Round again now, not next frame: scenery coming back lengthens the list, and the sweep would chase its end.
+    next = 0;
   };
   scene.events.on(PRE_RENDER, draw);
   scene.events.once(SHUTDOWN, () => scene.events.off(PRE_RENDER, draw));

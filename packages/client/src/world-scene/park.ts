@@ -183,9 +183,9 @@ export class Parking {
     this.unpark(back);
   }
 
-  /** Takes what was set aside this frame out of the list, in one pass. */
-  settle(): void {
-    if (!this.leaving.size) return;
+  /** Takes what was set aside this frame out of the list, in one pass; gives how many left. */
+  settle(): number {
+    if (!this.leaving.size) return 0;
     const items = this.list.list;
     let w = 0;
     for (let r = 0; r < items.length; r++) {
@@ -193,8 +193,10 @@ export class Parking {
       if (this.leaving.has(o)) setList(o, null);
       else items[w++] = o;
     }
+    const left = items.length - w;
     items.length = w;
     this.leaving.clear();
+    return left;
   }
 
   private unpark(back: Listed[]): void {

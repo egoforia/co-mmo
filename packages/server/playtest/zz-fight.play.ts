@@ -119,6 +119,18 @@ it('fight', async () => {
     const nodes = () => ['CoMmoLit', 'CoMmoLitFigure', 'CoMmoLitTiles'].map((n) => game.renderer.renderNodes.getNode(n));
     const swap = (name: string, to: string, edit: (a: any) => any) => { const back: any[] = []; return { on() { for (const n of nodes()) { const pm = n.programManager; const a = pm.getAddition(name); if (!a) throw new Error('no ' + name); const b = { ...a, name: to, additions: edit({ ...a.additions }) }; pm.replaceAddition(name, b); back.push(() => pm.replaceAddition(to, a)); } }, off() { for (const b of back.splice(0)) b(); } }; };
     V['lamps4'] = swap('CoMmoLighting', 'CoMmoLighting4', (a) => ({ ...a, fragmentHeader: a.fragmentHeader.replace('index < kMaxLights', 'index < 4') }));
+    const reach = (stop: string) => (a: any) => { const h = a.fragmentHeader; const i = h.indexOf('    for (int index'), j = h.indexOf('    // The rim'); return { ...a, fragmentHeader: h.slice(0, i) + `    vec2 here = gl_FragCoord.xy / res;
+    for (int index = 0; index < kMaxLights; ++index)
+    {
+        ${stop}
+        vec3 lampDir = vec3(uLights[index].position.xy / res - here, 0.1);
+        float far2 = dot(lampDir, lampDir) * uCamera.w * uCamera.w;
+        float radius = (uLights[index].radius / res.x * uCamera.w) * uCamera.w;
+        if (far2 < radius * radius) light += uLights[index].color * max(dot(normal, normalize(lampDir)), 0.0) * (1.0 - far2 / (radius * radius)) * uLights[index].intensity;
+    }
+
+` + h.slice(j) }; };
+    V['stop'] = swap('CoMmoLighting', 'CoMmoLightingStop', reach('if (index >= uLightCount) break;'));
     V['lamps0'] = swap('CoMmoLighting', 'CoMmoLighting0', (a) => ({ ...a, fragmentHeader: a.fragmentHeader.replace('index < kMaxLights', 'index < 0') }));
     V['flat'] = swap('CoMmoNormalMap', 'CoMmoNormalFlat', (a) => ({ ...a, fragmentProcess: 'vec4 normTex = vec4(0.5, 0.5, 1.0, 1.0); vec3 normal = vec3(0.0, 0.0, 1.0);' }));
     const pics = () => { const l: any[] = []; each((o) => { if (o.type === 'Image') l.push(o); }); return l; };
@@ -169,7 +181,7 @@ it('fight', async () => {
     const keys: any = {}; const walk2 = (l: any[]) => { for (const o of l) { if (o.list) walk2(o.list); if (o.type === 'Image' && o.visible && !(o.cameraFilter & scene.cameras.main.id)) keys[o.texture.key] = (keys[o.texture.key] ?? 0) + 1; } }; walk2(scene.children.list);
     const plain: any = {}, words: any = {}; const walk3 = (l: any[]) => { for (const o of l) { if (o.list) walk3(o.list); if (!o.visible || o.cameraFilter & scene.cameras.main.id) continue; if (o.type === 'Image') { const k = (o.lighting ? 'lit ' : 'plain ') + o.texture.key; plain[k] = (plain[k] ?? 0) + 1; } if (o.type === 'Text') words[o.text] = (words[o.text] ?? 0) + 1; } }; walk3(scene.children.list);
     w.__top = { images: Object.entries<number>(plain).sort((a, b) => b[1] - a[1]).slice(0, 14), words: Object.entries<number>(words).sort((a, b) => b[1] - a[1]).slice(0, 25) };
-    return { ...w.__top, gpu: i && gl.getParameter(i.UNMASKED_RENDERER_WEBGL), gpuTimer: w.__p.gpuExt, listed: total, kinds, imageTextures: Object.keys(keys).length, playersInView: inView(scene.remotes) + 1, monstersInView: inView(scene.creatures), npcsInView: inView(scene.npcs), lights: scene.lights.lights.length, land: scene.landName?.(scene.welcome.region.def.id), canvas: [scene.game.canvas.width, scene.game.canvas.height], textures: gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) };
+    return { ...w.__top, gpu: i && gl.getParameter(i.UNMASKED_RENDERER_WEBGL), gpuTimer: w.__p.gpuExt, listed: total, kinds, imageTextures: Object.keys(keys).length, playersInView: inView(scene.remotes) + 1, monstersInView: inView(scene.creatures), npcsInView: inView(scene.npcs), lights: scene.lights.lights.length, lightsInView: scene.lights.visibleLights, land: scene.landName?.(scene.welcome.region.def.id), canvas: [scene.game.canvas.width, scene.game.canvas.height], textures: gl.getParameter(gl.MAX_TEXTURE_IMAGE_UNITS) };
   });
   console.log('--- scene', JSON.stringify(info));
   console.log('--- calls a frame', JSON.stringify(await page.evaluate(() => (window as any).__count())));

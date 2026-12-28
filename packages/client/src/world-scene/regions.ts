@@ -65,6 +65,7 @@ import {
 import { groundLayer, ownLooks, rockWalls, wallFaceKey } from './walls.ts';
 import { groundCells, layPatch, stripSpan } from '../ground-cells.ts';
 import { addContactShadow } from './atmosphere.ts';
+import { type GroundShadow, addGroundShadows } from './ground-shadows.ts';
 import { movingWaterLayer } from './moving-water.ts';
 import { markScenery } from './park.ts';
 
@@ -104,6 +105,7 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
   const water = movingWaterLayer(scene, region.ground.slice(y0, y0 + CHUNK).map((row) => row.slice(x0, x0 + CHUNK)), ox + x0, oy + y0, biome, GROUND_DEPTH + 0.1)?.setVisible(currentFloor >= 0);
   if (water) setDepthShade(water, groundDelta);
   const objects: Phaser.GameObjects.GameObject[] = water ? [water] : [];
+  const shadows: GroundShadow[] = [];
   for (let y = y0; y < Math.min(y0 + CHUNK, map.height); y++) {
     for (let x = x0; x < Math.min(x0 + CHUNK, map.width); x++) {
       const tile = map.tiles[y * map.width + x];
@@ -124,12 +126,11 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       const fit = fittedAt({ x: at.x + jitter, y: at.y, scale: 0.85 + rand2(x, y, 7) * 0.3 }, fitOf(key), flip);
       const baseDepth = PROJECTION.depth(feet.x, feet.y);
       const shadowW = (tile === Tile.Tree ? T * 1.45 : T * 1.05) * fit.scale;
-      const shadow = addContactShadow(scene, fit.x, at.y + 2, shadowW, GROUND_SHADOW_DEPTH)?.setVisible(currentFloor >= 0);
+      shadows.push({ x: fit.x, y: at.y + 2, width: shadowW });
       const img = scene.add.image(fit.x, fit.y, key).setOrigin(0.5, 0.97);
       img.setScale(fit.scale).setFlipX(flip);
       img.setDepth(baseDepth - 1);
       setDepthShade(img, groundDelta);
-      if (shadow) objects.push(shadow);
       objects.push(img.setVisible(currentFloor >= 0));
       // A tree that sways (scenery-motion.ts): copies of its painted branches laid over it.
       for (const part of moveScenery(scene, img, key)) {
@@ -138,6 +139,8 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       }
     }
   }
+  const shade = addGroundShadows(scene, shadows, GROUND_SHADOW_DEPTH)?.setVisible(currentFloor >= 0);
+  if (shade) objects.push(shade);
   markScenery([layer, ...objects]);
   return { tilemap, layer, objects, ...(water ? { water: water.tilemap } : {}) };
 }

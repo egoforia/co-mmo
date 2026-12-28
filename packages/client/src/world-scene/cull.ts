@@ -109,13 +109,18 @@ function boxOfLayer(layer: Phaser.Tilemaps.TilemapLayer): Box | undefined {
   return box;
 }
 
-/** True when a plain world picture or tile layer lies outside `view`; undefined for what is neither (rotated, fixed to the screen). */
+/** Pictures and words: words cost a draw of their own each, and a tall tower's stairs alone hold some twenty signs. */
+function isFlat(o: Phaser.GameObjects.GameObject): boolean {
+  return o.type === 'Image' || o.type === 'Text';
+}
+
+/** True when a plain world picture, words or tile layer lies outside `view`; undefined for what is neither (rotated, fixed to the screen). */
 function outside(pic: Phaser.GameObjects.Image, view: Box): boolean | undefined {
   if ((pic as Phaser.GameObjects.GameObject).type === 'TilemapLayer') {
     const box = boxOfLayer(pic as unknown as Phaser.Tilemaps.TilemapLayer);
     return box && apart(box, view);
   }
-  if (pic.type !== 'Image' || pic.scrollFactorX !== 1 || pic.scrollFactorY !== 1 || pic.rotation !== 0) return undefined;
+  if (!isFlat(pic) || pic.scrollFactorX !== 1 || pic.scrollFactorY !== 1 || pic.rotation !== 0) return undefined;
   // pictureBox and apart, without making a box for every picture.
   const width = Math.abs(pic.displayWidth);
   const height = Math.abs(pic.displayHeight);
@@ -133,7 +138,7 @@ export function setAside(scene: Phaser.Scene): number {
 
 /**
  * Before each frame is drawn, keeps the main camera from drawing the plain
- * world images and ground tile layers that lie well off screen. Only
+ * world images, words and ground tile layers that lie well off screen. Only
  * unrotated ones that scroll with the world are judged (a layer by the box
  * of its corner tiles; Phaser culls the tiles of those kept), and
  * characters, containers and screen-fixed overlays are always drawn.
@@ -192,7 +197,7 @@ export function cullOffscreen(scene: Phaser.Scene): void {
         judge(o as unknown as Phaser.GameObjects.Image);
         continue;
       }
-      if (o.type !== 'Image') continue;
+      if (!isFlat(o)) continue;
       const pic = o as Phaser.GameObjects.Image;
       // Hidden ones cost nothing to draw: set scenery aside, and only take our bit off the rest, so they show when shown.
       if (!pic.visible) {

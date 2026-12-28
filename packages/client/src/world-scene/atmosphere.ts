@@ -8,6 +8,7 @@
 
 import type Phaser from 'phaser';
 import type { BiomeId, Weather } from '@co-mmo/shared';
+import { pictureShare } from '../picture-pace.ts';
 import { GROUND_DEPTH, LABEL_DEPTH } from './depth.ts';
 
 /** Phaser.BlendModes values, kept without importing `phaser` at runtime so pure math tests run in Node. */
@@ -295,7 +296,7 @@ export class WorldAtmosphere {
     const spanX = (view.width || cam.width / cam.zoom) + pad * 2;
     const spanY = (view.height || cam.height / cam.zoom) + pad * 2;
     // Counts follow the screen: as dense on a phone as on a desktop, not crowded; fewer with reduced motion.
-    const screen = cam.width * cam.height;
+    const screen = (cam.width * cam.height) / pictureShare() ** 2;
     const calm = this.reducedMotion;
     const motion = calm ? 0 : 1;
 

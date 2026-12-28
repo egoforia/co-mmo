@@ -311,15 +311,16 @@ Sliding and fading a painted picture counts as art from the image model: it
 moves painted pixels and draws nothing new, like the weather layers
 (`docs/art-pipeline.md`, Atmosphere). Video stays on hold.
 
-**Built for water and lava** (`packages/client/src/world-scene/moving-water.ts`).
-Each chunk lays its water as a layer of its own just above the still ground,
-from a one-tile strip of the land's water picture. A single timer per scene
-paints that one diamond again 12 times a second: every row of the picture is
-bent sideways and every column up and down by two slow waves, at most 2.5
+**Built for water and lava** (`packages/client/src/world-scene/moving-water.ts`,
+`packages/client/src/water-node.ts`). Each chunk lays its water as a layer of its
+own just above the still ground, from a grid of the land's water picture painted
+once. The graphics card sways it as it draws the tiles: every row of the picture
+is bent sideways and every column up and down by two slow waves, at most 2.5
 pixels, one sway every 6 seconds (lava 11). The wave lengths divide the tile,
-so the bent picture still repeats seamlessly. Every water tile of the land
-shares that one texture. It holds still for players who ask for reduced
-motion, while the page is hidden, and in automated browsers, so the
+so the bent picture still repeats seamlessly. Never repaint a picture on a canvas
+to move it: doing so for water took a whole frame, 12 times a second, on the
+Owner's laptop (2026-12-28). It holds still for players who ask for reduced
+motion, without WebGL, and in automated browsers, so the
 screenshot runner and robot playtests compare still pictures. To watch it in
 a test browser, override `navigator.webdriver` before the page loads. A first
 try slid the picture under a faint copy of itself; it read as a scrolling

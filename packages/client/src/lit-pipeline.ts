@@ -161,8 +161,8 @@ export class LitFigureQuad extends LitQuad {
 
 /** Tile layers (the ground), lit the same way as scenery. */
 export class LitTiles extends Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTileSprite {
-  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager) {
-    super(manager, { name: LIT_TILES });
+  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager, name = LIT_TILES) {
+    super(manager, { name });
     useOurLighting(this);
   }
 

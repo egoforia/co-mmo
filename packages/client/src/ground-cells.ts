@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { TILE_PIXELS, Tile, rand2 } from '@co-mmo/shared';
+import { addPicture } from './canvas-picture.ts';
 import { PROJECTION } from './projection.ts';
 import { GROUND_DEPTH } from './world-scene/depth.ts';
 
@@ -97,7 +98,7 @@ export function flatPatch(scene: Phaser.Scene, art: string, width: number, heigh
   const ctx = canvas.getContext('2d')!;
   ctx.setTransform(width / 2 / T, height / 2 / T, -width / 2 / T, height / 2 / T, canvas.width / 2, 0);
   ctx.drawImage(source, 0, 0);
-  scene.textures.addCanvas(key, canvas);
+  addPicture(scene.textures, key, canvas);
   return key;
 }
 

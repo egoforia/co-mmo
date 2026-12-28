@@ -14,6 +14,7 @@ import {
   type TileArt,
 } from '@co-mmo/shared';
 import { reliefFrom } from './normal-maps.ts';
+import { addPicture } from './canvas-picture.ts';
 import { CELL_BASE, drawCellNeighbourhood, groundSpan, noteBigGround } from './ground-cells.ts';
 
 // Every picture in the world is art painted by the image model: the approved
@@ -145,7 +146,7 @@ export function registerWallFace(scene: Phaser.Scene, face: string, side: 'south
   ctx.fillStyle = grad;
   ctx.fillRect(0, h - aoH, w, aoH);
   ctx.restore();
-  scene.textures.addCanvas(key, canvas);
+  addPicture(scene.textures, key, canvas);
   return key;
 }
 
@@ -195,7 +196,7 @@ export function registerWallCopingCap(
   }
   ctx.drawImage(source, 0, 0);
   ctx.restore();
-  scene.textures.addCanvas(key, canvas);
+  addPicture(scene.textures, key, canvas);
   return key;
 }
 
@@ -236,7 +237,7 @@ function tileStrip(scene: Phaser.Scene, key: string, sources: Partial<Record<Til
     ctx.drawImage(canvas, x + TILE_MARGIN, 0, 1, step, x, 0, TILE_MARGIN, step);
     ctx.drawImage(canvas, x + TILE_MARGIN + T - 1, 0, 1, step, x + T + TILE_MARGIN, 0, TILE_MARGIN, step);
   }
-  scene.textures.addCanvas(key, canvas);
+  addPicture(scene.textures, key, canvas);
   return key;
 }
 
@@ -296,7 +297,7 @@ export function registerDiamondTileset(scene: Phaser.Scene, square: string, widt
     }
   }
   reliefFrom(art, shape);
-  scene.textures.addCanvas(key, art);
+  addPicture(scene.textures, key, art);
   return key;
 }
 

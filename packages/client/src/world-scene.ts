@@ -199,6 +199,8 @@ export class WorldScene extends Phaser.Scene {
     this.load.on(Phaser.Loader.Events.PROGRESS, () => this.options.loading?.(this.load.totalComplete, this.load.totalToLoad));
     // Our land and every figure first; other lands' scenery after (art-waves.ts).
     this.waves = new ArtWaves(this, this.options.art, this.welcome.region.def.biome);
+    // Laid out while the pictures are on their way (generateRegion keeps it), not once they are all in and everyone waits.
+    setTimeout(() => void generateRegion(this.withPreview(this.welcome.region.def)), 0);
   }
 
   /**

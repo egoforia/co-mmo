@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { TILE_PIXELS, Tile } from '@co-mmo/shared';
 import { DIAMOND_BLEED, DIAMOND_PAD, biomeLook } from '../textures.ts';
+import { addPicture, repaintPicture } from '../canvas-picture.ts';
 import { reliefFrom } from '../normal-maps.ts';
 import { PROJECTION } from '../projection.ts';
 import { groundSpan } from '../ground-cells.ts';
@@ -101,7 +102,7 @@ class WaterMotion {
     this.paint(canvas, water, undefined);
     // Before the texture is added, so its map is worked out from the filled slots.
     reliefFrom(canvas, shape);
-    this.scene.textures.addCanvas(grid, canvas);
+    addPicture(this.scene.textures, grid, canvas);
     if (!this.still) this.moving.set(grid, water);
     return grid;
   }
@@ -110,13 +111,12 @@ class WaterMotion {
     if (document.visibilityState === 'hidden') return;
     const seconds = this.scene.time.now / 1000;
     for (const [key, w] of this.moving) {
-      const texture = this.scene.textures.exists(key) ? (this.scene.textures.get(key) as Phaser.Textures.CanvasTexture) : undefined;
-      if (!texture || !this.scene.textures.exists(w.art)) {
+      if (!this.scene.textures.exists(key) || !this.scene.textures.exists(w.art)) {
         this.moving.delete(key);
         continue;
       }
-      this.paint(texture.getSourceImage() as HTMLCanvasElement, w, seconds);
-      texture.refresh();
+      this.paint(this.scene.textures.get(key).getSourceImage() as HTMLCanvasElement, w, seconds);
+      repaintPicture(this.scene.textures, key);
     }
   }
 
@@ -130,22 +130,27 @@ class WaterMotion {
     const side = w.span * T;
     const margin = Math.ceil(BEND) + 1;
     const edge = grow + margin + 2;
-    const bend = (at: number, across = false) => (seconds === undefined ? 0 : bendAt(wrap(at, T), seconds, w.biome, across));
     // The picture with a band of itself around it, so every bent row or column reads on past its edges.
     this.tiled.width = this.tiled.height = side + edge * 2;
     const tctx = this.tiled.getContext('2d')!;
     for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) tctx.drawImage(source, edge + i * side, edge + j * side, side, side);
-    // The rows sway sideways, then the columns up and down, two pixels at a time.
-    this.rows.width = side + grow * 2;
-    this.rows.height = side + (grow + margin) * 2;
-    const rctx = this.rows.getContext('2d')!;
-    for (let y = 0; y < this.rows.height; y += 2) {
-      const at = y - grow - margin;
-      rctx.drawImage(this.tiled, edge - grow + bend(at), edge + at, this.rows.width, 2, 0, y, this.rows.width, 2);
-    }
     this.cols.width = this.cols.height = side + grow * 2;
     const cctx = this.cols.getContext('2d')!;
-    for (let x = 0; x < this.cols.width; x += 2) cctx.drawImage(this.rows, x, margin + bend(x - grow, true), 2, this.cols.height, x, 0, 2, this.cols.height);
+    if (seconds === undefined) {
+      // Held flat, nothing is bent: the picture goes over in one piece, not row by row.
+      cctx.drawImage(this.tiled, grow - edge, grow - edge);
+    } else {
+      // The rows sway sideways, then the columns up and down, two pixels at a time.
+      const bend = (at: number, across = false) => bendAt(wrap(at, T), seconds, w.biome, across);
+      this.rows.width = side + grow * 2;
+      this.rows.height = side + (grow + margin) * 2;
+      const rctx = this.rows.getContext('2d')!;
+      for (let y = 0; y < this.rows.height; y += 2) {
+        const at = y - grow - margin;
+        rctx.drawImage(this.tiled, edge - grow + bend(at), edge + at, this.rows.width, 2, 0, y, this.rows.width, 2);
+      }
+      for (let x = 0; x < this.cols.width; x += 2) cctx.drawImage(this.rows, x, margin + bend(x - grow, true), 2, this.cols.height, x, 0, 2, this.cols.height);
+    }
     // Each tile's piece turned and squashed as registerDiamondTileset does, into its own slot of the grid.
     const [dw, dh] = [w.width, w.height];
     this.slot.width = dw + DIAMOND_PAD * 2;

@@ -1,7 +1,6 @@
 import Phaser from 'phaser';
 import { fitOf, onFitChange } from '@co-mmo/shared';
 import type { ReliefJob } from './relief-worker.ts';
-import { DRAWN_EVERY, drawnKeys, nextKey, type Drawn } from './normal-map-order.ts';
 
 // Normal maps tell the light which way each pixel of a picture faces, so a
 // lantern lights the near side of a face, a roof or a tree. Players never see
@@ -50,25 +49,19 @@ function setNormalMap(texture: Phaser.Textures.Texture, map: HTMLImageElement | 
 
 /**
  * Gives every picture in `scene` a normal map, now and whenever one is added
- * or repainted, worked out in a worker a few at a time: pictures being drawn
- * first, one started and one handed to the graphics card a frame
- * (normal-map-order.ts). Painted maps named `<key>-normal` win.
+ * or repainted, worked out in a worker a few at a time. Painted maps named
+ * `<key>-normal` win.
  */
 export function shadePictures(scene: Phaser.Scene): void {
   const worker = new Worker(new URL('./relief-worker.ts', import.meta.url), { type: 'module' });
   const queue = new Set(scene.textures.getTextureKeys().filter(isPicture));
   const working = new Map<number, { key: string; source: unknown }>();
-  const ready: { key: string; source: unknown; picture: ImageBitmap }[] = [];
-  let drawn = new Set<string>();
-  let frame = 0;
   let next = 0;
   let closed = false;
 
-  /** Starts working out one waiting picture, if there is room; a painted map is handed over instead. */
-  const startOne = () => {
-    while (working.size < AT_ONCE) {
-      const key = nextKey(queue, drawn);
-      if (key === undefined) return;
+  const pump = () => {
+    for (const key of queue) {
+      if (working.size >= AT_ONCE) return;
       queue.delete(key);
       if (!scene.textures.exists(key)) continue;
       const texture = scene.textures.get(key);
@@ -76,7 +69,7 @@ export function shadePictures(scene: Phaser.Scene): void {
       // A normal map painted in the Art tab wins over one worked out here.
       if (scene.textures.exists(painted)) {
         setNormalMap(texture, scene.textures.get(painted).getSourceImage() as HTMLImageElement);
-        return;
+        continue;
       }
       const source = texture.getSourceImage() as HTMLImageElement | HTMLCanvasElement;
       const shape = standIns.get(source) ?? source;
@@ -86,27 +79,19 @@ export function shadePictures(scene: Phaser.Scene): void {
       working.set(id, { key, source });
       void createImageBitmap(shape).then(
         (picture) => worker.postMessage({ id, picture, emissiveScale } satisfies ReliefJob, [picture]),
-        () => working.delete(id),
+        () => { working.delete(id); pump(); },
       );
-      return;
     }
   };
   worker.onmessage = (event: MessageEvent<ReliefJob>) => {
     const { id, picture } = event.data;
     const job = working.get(id);
     working.delete(id);
-    if (!closed && job) ready.push({ ...job, picture });
-    else picture.close();
-  };
-  /** Each frame: hand one finished map to the card, and start one more. */
-  const step = () => {
-    if (frame++ % DRAWN_EVERY === 0) drawn = drawnKeys(scene.children.list as unknown as Drawn[]);
-    const done = ready.shift();
     // Skip a map for a picture that was repainted or dropped meanwhile.
-    if (done && scene.textures.exists(done.key) && scene.textures.get(done.key).getSourceImage() === done.source) {
-      setNormalMap(scene.textures.get(done.key), done.picture);
-    } else done?.picture.close();
-    startOne();
+    if (!closed && job && scene.textures.exists(job.key) && scene.textures.get(job.key).getSourceImage() === job.source) {
+      setNormalMap(scene.textures.get(job.key), picture);
+    } else picture.close();
+    if (!closed) pump();
   };
   // A painted map needs no worker, so it is handed over at once rather than
   // waiting behind the pictures being worked out (a kit house stood while
@@ -122,18 +107,20 @@ export function shadePictures(scene: Phaser.Scene): void {
     const picture = isPicture(key) ? key : key.endsWith('-normal') ? key.slice(0, -'-normal'.length) : undefined;
     // A painted map arriving after its picture replaces the worked-out one.
     if (picture && !painted(picture)) queue.add(picture);
+    pump();
   };
   const offFit = onFitChange((asset) => {
-    if (scene.textures.exists(asset) && isPicture(asset)) queue.add(asset);
+    if (scene.textures.exists(asset) && isPicture(asset)) {
+      queue.add(asset);
+      pump();
+    }
   });
   scene.textures.on(Phaser.Textures.Events.ADD, onAdd);
-  scene.events.on(Phaser.Scenes.Events.POST_UPDATE, step);
   scene.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
     closed = true;
     offFit();
     scene.textures.off(Phaser.Textures.Events.ADD, onAdd);
-    scene.events.off(Phaser.Scenes.Events.POST_UPDATE, step);
-    for (const r of ready.splice(0)) r.picture.close();
     worker.terminate();
   });
+  pump();
 }

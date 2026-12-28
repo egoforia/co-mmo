@@ -26,14 +26,14 @@ export function isScenery(o: Phaser.GameObjects.GameObject): boolean {
   return scenery.has(o) && !(o as { parentContainer?: unknown }).parentContainer;
 }
 
-/** An object's place in first-drawn order, which settles equal depths. */
-const RANK = Symbol('first drawn');
-/** The Parking that holds an object while it is set aside hidden. */
-const HELD_BY = Symbol('set aside by');
-
-type Listed = Phaser.GameObjects.GameObject & { _depth: number; visible: boolean; [RANK]?: number; [HELD_BY]?: Parking };
+type Listed = Phaser.GameObjects.GameObject & { _depth: number; visible: boolean };
 /** Phaser's own link from an object to the list it is in (null when it is in none). */
 const setList = (o: object, list: Phaser.GameObjects.DisplayList | null) => ((o as { displayList: unknown }).displayList = list);
+
+// What we know of an object is kept beside it, not on it: a property of our own on some
+// objects and not others made every loop over pictures read them more slowly.
+/** The Parking that holds an object while it is set aside hidden. */
+const heldBy = new WeakMap<object, Parking>();
 
 const watched = new WeakSet<object>();
 
@@ -52,7 +52,7 @@ function watchShown(o: object): void {
     ...own,
     set(this: Listed, value: boolean) {
       own.set!.call(this, value);
-      if (value) this[HELD_BY]?.shown(this);
+      if (value) heldBy.get(this)?.shown(this);
     },
   });
 }
@@ -96,6 +96,8 @@ export class Parking {
   /** Visible scenery far off, in as many slices as the culling has. */
   private readonly far: Set<Listed>[];
   private readonly leaving = new Set<object>();
+  /** Each object's place in first-drawn order, which settles equal depths. */
+  private readonly order = new WeakMap<object, number>();
   private next = 0;
   private turn = 0;
   private frame = 0;
@@ -124,7 +126,9 @@ export class Parking {
   }
 
   private rank(o: Listed): number {
-    return (o[RANK] ??= this.next++);
+    let n = this.order.get(o);
+    if (n === undefined) this.order.set(o, (n = this.next++));
+    return n;
   }
 
   /** Sets an object aside (taken out of the list at `settle`): hidden, or visible but far. */
@@ -141,14 +145,14 @@ export class Parking {
 
   private keepHidden(o: Listed): void {
     watchShown(o);
-    o[HELD_BY] = this;
+    heldBy.set(o, this);
     this.hidden.add(o);
   }
 
   /** Called when an object held here hidden is shown: the next review places it. */
   shown(o: Phaser.GameObjects.GameObject): void {
     const l = o as Listed;
-    l[HELD_BY] = undefined;
+    heldBy.delete(l);
     if (this.hidden.delete(l)) this.woken.add(l);
   }
 

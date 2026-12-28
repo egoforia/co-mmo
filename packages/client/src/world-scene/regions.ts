@@ -64,7 +64,7 @@ import {
 } from './types.ts';
 import { groundLayer, ownLooks, rockWalls, wallFaceKey } from './walls.ts';
 import { groundCells, layPatch, stripSpan } from '../ground-cells.ts';
-import { addContactShadow } from './atmosphere.ts';
+import { CONTACT_SHADOW_KEY, addContactShadow } from './atmosphere.ts';
 import { type GroundShadow, addGroundShadows } from './ground-shadows.ts';
 import { movingWaterLayer } from './moving-water.ts';
 import { markScenery } from './park.ts';
@@ -188,7 +188,7 @@ export function drawRegion(scene: Phaser.Scene, map: RegionMap, layout: string, 
   const tilemaps: Phaser.Tilemaps.Tilemap[] = [];
   const kit = new Set<string>();
   const look = biomeLook(map.def.biome);
-  for (const id of [look.ground, look.path, look.water, ...look.trees, ...look.rocks, ...(look.patches ?? [])]) kit.add(id);
+  for (const id of [look.ground, look.path, look.water, ...look.trees, ...look.rocks, ...(look.patches ?? []), CONTACT_SHADOW_KEY]) kit.add(id);
   const data: number[][] = [];
   for (let y = 0; y < map.height; y++) {
     data.push(Array.from(map.tiles.subarray(y * map.width, (y + 1) * map.width)));

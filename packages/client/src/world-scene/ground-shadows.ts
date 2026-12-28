@@ -27,9 +27,9 @@ export function shadowsBox(shadows: readonly GroundShadow[]): { left: number; to
   return box;
 }
 
-/** Lays shadows at one depth, looking as `addContactShadow` makes them; nothing while the pad is not painted. */
+/** Lays shadows at one depth, looking as `addContactShadow` makes them; nothing while the pad is not painted, or without WebGL, which the layer needs. */
 export function addGroundShadows(scene: Phaser.Scene, shadows: readonly GroundShadow[], depth: number): Phaser.GameObjects.SpriteGPULayer | undefined {
-  if (!shadows.length || !scene.textures.exists(CONTACT_SHADOW_KEY)) return undefined;
+  if (!shadows.length || scene.game.renderer.type !== Phaser.WEBGL || !scene.textures.exists(CONTACT_SHADOW_KEY)) return undefined;
   const layer = scene.add.spriteGPULayer(CONTACT_SHADOW_KEY, shadows.length);
   const tint = SHOWN.shadow.tint;
   for (const { x, y, width } of shadows) {

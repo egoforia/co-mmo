@@ -1,5 +1,6 @@
 import type Phaser from 'phaser';
 import { BIOMES, WALK_FRAMES, biomeLook, type ArtEntry, type ArtManifest, type BiomeId } from '@co-mmo/shared';
+import { pictureFrom } from '../picture-address.ts';
 
 // The world's pictures arrive in two waves, so the player stands in the world
 // sooner. The first holds everything but the scenery of other lands: the
@@ -39,6 +40,7 @@ export function artWaves(art: ArtManifest, biome: string): { now: ArtManifest; l
 export function queueArt(scene: Phaser.Scene, art: ArtManifest): void {
   for (const [id, entry] of Object.entries(art)) {
     if (scene.textures.exists(id)) continue;
+    pictureFrom(id, entry.file);
     // A walk strip, or filmed scenery (scenery-motion.ts), is one cycle's frames, side by side.
     if (entry.kind === 'walk' || entry.kind === 'clip') scene.load.spritesheet(id, entry.file, { frameWidth: entry.width / (entry.frames ?? WALK_FRAMES), frameHeight: entry.height });
     else scene.load.image(id, entry.file);

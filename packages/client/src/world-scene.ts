@@ -46,6 +46,7 @@ import { PROJECTION } from './projection.ts';
 import { SkyClock } from './sky.ts';
 import { lightTint } from './textures.ts';
 import { ArtWaves } from './world-scene/art-waves.ts';
+import { bringIn, touching } from './world-scene/land-steps.ts';
 import { setCoords } from './ui.ts';
 import { sceneArt } from './wished.ts';
 import { slopeUnder, viewSpot } from './world-scene/slopes.ts';
@@ -179,8 +180,6 @@ export class WorldScene extends Phaser.Scene {
   private houseArt!: HouseArt;
   /** The creature or player we chose by clicking or Tab. */
   private readonly targeting = new Targeting();
-  /** Counts pictures loaded since we started, so the mini map knows when to put its floors together again. */
-  private artLoaded = 0;
   /** The world's pictures, loaded in two waves: ours before the world is drawn, other lands' scenery after. */
   private waves!: ArtWaves;
   /** Cached figure heights and ground-contact vertical origins. */
@@ -370,32 +369,37 @@ export class WorldScene extends Phaser.Scene {
     });
     this.options.ready?.();
     this.waves.loadLater((asked) => {
-      if (asked) for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
-      // One land beside ours a frame or so apart, so the world does not stop while they are drawn.
-      const next = () => {
-        this.waves.neighbours = this.waves.neighbours >= 8 ? Infinity : this.waves.neighbours + 1;
-        this.showRegion(this.welcome);
+      const show = (sameLand: boolean) => {
+        this.showRegion(this.welcome, sameLand);
         this.revealBuildings(true);
-        if (this.waves.neighbours !== Infinity) this.time.delayedCall(50, next);
       };
-      next();
+      if (asked) {
+        // At once: getting the first land beside ours ready takes many frames, and we stand on this one meanwhile.
+        for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
+        show(false);
+      }
+      bringIn(this, this.waves, (n) => {
+        const land = this.landsBeside(this.welcome)[n];
+        return land && !this.drawn.has(land.id) ? land : undefined;
+      }, () => show(true));
     });
   }
 
   /**
    * Draws our region and every one around it at their places in the world,
    * keeping those already drawn, and lets the camera roam over our region
-   * and those we can walk into.
+   * and those we can walk into. With `sameLand` only the lands beside ours
+   * change, and our own map is kept: a new copy of it makes the mini map put
+   * its whole picture together again (mini-map.ts), which stops the game.
    */
-  private showRegion(welcome: WelcomeMessage): void {
+  private showRegion(welcome: WelcomeMessage, sameLand = false): void {
     const def = this.withPreview(welcome.region.def);
-    this.map = generateRegion(def);
+    if (!sameLand) this.map = generateRegion(def);
     const size = this.map.width;
     this.origin = { x: def.at.x * size, y: def.at.y * size };
     this.marks?.clear();
     // The lands beside ours wait for their scenery's pictures (art-waves.ts).
-    const near = welcome.neighbours.map((n) => this.withPreview(n)).filter((n) => Math.max(Math.abs(n.at.x - def.at.x), Math.abs(n.at.y - def.at.y)) === 1);
-    const around = [def, ...near.slice(0, this.waves.neighbours)];
+    const around = [def, ...this.landsBeside(welcome).slice(0, this.waves.neighbours)];
     const wanted = new Set(around.map((d) => d.id));
     for (const [id, region] of this.drawn) {
       if (!wanted.has(id)) undrawRegion(this, id, region, this.drawn);
@@ -489,10 +493,10 @@ export class WorldScene extends Phaser.Scene {
   miniMapView(): MiniMapView | undefined {
     if (!this.predictor || !this.me || !this.sys.isActive()) return undefined;
     const groups = { player: this.remotes, creature: this.creatures, npc: this.npcs };
-    const figures = mapFigures(this, { x: this.shown.x, y: this.shown.y, art: this.me.art }, groups, this.spotSense && !this.floor ? this.map : undefined);
+    const figures = mapFigures(this.shown, groups, this.spotSense && !this.floor ? this.map : undefined, this.floor);
     // While the world editor's camera is free, the map follows the camera instead of us.
     const centre = this.freeCam.active ? this.cameraLocal() : undefined;
-    return { scene: this, map: this.map, artLoaded: this.artLoaded, floor: this.floor, figures, ...(centre ? { centre } : {}) };
+    return { map: this.map, floor: this.floor, figures, ...(centre ? { centre } : {}) };
   }
 
   /** Our gathering spot timers (Character.regrow): spots show Picked, Growing or Ready by them. */
@@ -737,7 +741,6 @@ export class WorldScene extends Phaser.Scene {
     if (this.loadedArt.get(key) !== url) return;
     if (this.textures.exists(key)) this.textures.remove(key);
     this.textures.addImage(key, img);
-    this.artLoaded++;
     // A wished biome's ground, water, trees or rocks were painted: draw the land again.
     if ([...this.drawn.values()].some((r) => r.kit.has(key))) this.redraw(key);
     this.metrics.invalidate(key);
@@ -900,6 +903,11 @@ export class WorldScene extends Phaser.Scene {
     this.showRegion(this.welcome);
     this.predictor.walkOver(this.map);
     this.revealBuildings(true);
+  }
+
+  /** The lands that touch ours, corners too, as they are to be drawn. */
+  private landsBeside(welcome: WelcomeMessage): RegionDef[] {
+    return touching(welcome.region.def, welcome.neighbours).map((n) => this.withPreview(n));
   }
 
   private withPreview(def: RegionDef): RegionDef {

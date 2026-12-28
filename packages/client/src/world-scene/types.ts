@@ -201,21 +201,16 @@ export const EAST_WALL_TINT = 0xd4d4dc;
 export const HOUSE_RETRY_MS = 5000;
 export const HOUSE_TRIES = 36;
 
-/** Someone the mini map shows: where they stand in our region's tiles, and the picture they wear. */
+/** Someone the mini map shows: where they stand in our region's tiles. */
 export interface MapFigure {
   x: number;
   y: number;
-  art: string;
   kind: 'me' | 'player' | 'creature' | 'npc' | 'spot';
 }
 
 /** What the mini map needs to draw our floor and look at the others. */
 export interface MiniMapView {
-  /** The scene whose painted pictures the map is put together from. */
-  scene: Phaser.Scene;
   map: RegionMap;
-  /** Grows as more art is painted and loaded, so the map is put together again (as it is when `map` is laid out anew). */
-  artLoaded: number;
   /** The floor we are on. */
   floor: number;
   /** Us first, then everyone near us on our floor. */

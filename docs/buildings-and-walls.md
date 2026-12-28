@@ -182,7 +182,7 @@ Every stairway supports 4 cardinal headings resolved via `stairHeading(s)` in `p
 - **Directional Floating Labels**:
   - Ascending (`up`): Golden Amber badge (`#ffd359`, stroke `#2e1e04`, background `#1e1505ee`).
   - Descending (`down`): Cool Cyan badge (`#8ee8f5`, stroke `#062533`, background `#041620ee`).
-- **Mini-Map Navigation Glyphs**: In `packages/client/src/mini-map-art.ts`, stairways render high-contrast directional badges (`▲`/`▼`) at their center coordinates so traversal points pop out clearly on the radar.
+- **Stairs on the mini map**: In `packages/client/src/mini-map-pixels.ts`, the tiles of stairs and ladders are gold where they go up and pale blue where they go down, the colours of their labels in the world.
 
 ### 5. Automated Verification
 - `packages/client/test/biome-stairs.test.ts` programmatically validates all 80 directional biome stairs and 8 generic stairs for file existence, manifest registration, $256 \times 256$ dimensions, and the $L \ge 110$ luminance standard.

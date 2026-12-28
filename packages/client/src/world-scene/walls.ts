@@ -21,6 +21,7 @@ import {
   floorLift,
   wallCapDepth,
 } from './types.ts';
+import { isoCull } from './tile-cull.ts';
 
 /**
  * A ground layer of diamond tiles for the isometric camera, from a strip
@@ -41,13 +42,18 @@ export function diamondLayer(
   const layer = new Phaser.Tilemaps.LayerData({ name: 'ground', width: columns, height: rows, tileWidth: w, tileHeight: h });
   // Before the tiles, which work out where they stand from it.
   layer.orientation = iso;
-  layer.data = tiles.map((row, y) => row.map((index, x) => new Phaser.Tilemaps.Tile(layer, index, x, y, w, h, w, h)));
+  // An empty place holds no tile, which Phaser skips (its typings leave that out): a wall's
+  // caps are a grid of eighth tiles, nearly all empty, and making each one took longer than the rest of the wall.
+  layer.data = tiles.map((row, y) => row.map((index, x) => (index < 0 ? null : new Phaser.Tilemaps.Tile(layer, index, x, y, w, h, w, h)))) as Phaser.Tilemaps.Tile[][];
   const data = new Phaser.Tilemaps.MapData({ name: key, width: columns, height: rows, tileWidth: w, tileHeight: h, orientation: iso, format: Phaser.Tilemaps.Formats.ARRAY_2D, layers: [layer] });
   const tilemap = new Phaser.Tilemaps.Tilemap(scene, data);
   const tileset = tilemap.addTilesetImage(key, key, w, h, DIAMOND_PAD, DIAMOND_PAD * 2)!;
   // Phaser stands each diamond's box, not its top corner, at the tile's place.
   // A plain tile layer: Phaser's GPU layer draws only square grids.
-  return tilemap.createLayer(0, tileset, top.x - w / 2, top.y, false) as Phaser.Tilemaps.TilemapLayer;
+  const made = tilemap.createLayer(0, tileset, top.x - w / 2, top.y, false) as Phaser.Tilemaps.TilemapLayer;
+  // Tests only the tiles that can be on screen, not all of them every frame.
+  made.cullCallback = isoCull;
+  return made;
 }
 
 /** A tile layer of the rows given, its top-left tile at world (x, y), from the tile strip `key`. */

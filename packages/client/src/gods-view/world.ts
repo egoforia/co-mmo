@@ -1,5 +1,6 @@
 // The World tab: the world grid with every region's map, and what needs attention.
 
+import { DOT_COLORS } from '../land-colors.ts';
 import { escapeHtml } from '../ui.ts';
 import { api, usd, when, type Budget, type Entry, type Tab } from './core.ts';
 import { openInspector } from './inspector.ts';
@@ -92,10 +93,10 @@ function drawMaps(): void {
       ctx.fill();
     };
     for (const l of r.landmarks) dot(l.x, l.y, 5, 'rgba(255,255,255,0.35)');
-    for (const n of r.npcs) dot(n.x, n.y, 4, '#6fc3df');
-    for (const c of r.creatures) if (c.alive) dot(c.x, c.y, 3, '#f6757a');
+    for (const n of r.npcs) dot(n.x, n.y, 4, DOT_COLORS.npc);
+    for (const c of r.creatures) if (c.alive) dot(c.x, c.y, 3, DOT_COLORS.creature);
     for (const p of r.players) {
-      dot(p.x, p.y, 5, '#feae34');
+      dot(p.x, p.y, 5, DOT_COLORS.player);
       ctx.fillStyle = '#fff';
       ctx.font = '11px sans-serif';
       ctx.fillText(p.name, p.x * s + 7, p.y * s + 4);

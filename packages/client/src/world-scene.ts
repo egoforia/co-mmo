@@ -487,7 +487,7 @@ export class WorldScene extends Phaser.Scene {
   miniMapView(): MiniMapView | undefined {
     if (!this.predictor || !this.me || !this.sys.isActive()) return undefined;
     const groups = { player: this.remotes, creature: this.creatures, npc: this.npcs };
-    const figures = mapFigures(this.shown, groups, this.spotSense && !this.floor ? this.map : undefined);
+    const figures = mapFigures(this.shown, groups, this.spotSense && !this.floor ? this.map : undefined, this.floor);
     // While the world editor's camera is free, the map follows the camera instead of us.
     const centre = this.freeCam.active ? this.cameraLocal() : undefined;
     return { map: this.map, floor: this.floor, figures, ...(centre ? { centre } : {}) };

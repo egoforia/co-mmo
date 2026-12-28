@@ -68,7 +68,7 @@ export function floorPixels(map: RegionMap, floor: number): PlanPiece[] {
       for (let y = 0; y < s.height; y++) {
         for (let x = 0; x < s.width; x++) {
           const i = y * s.width + x;
-          if (s.covers?.[i] !== 0) sheet.tiles(s.x + x, s.y + y, 1, 1, colors[s.tiles[i]!]!);
+          if (s.covers?.[i] !== 0) sheet.tiles(s.x + x, s.y + y, 1, 1, colors[shownTile(map, floor, s.x + x, s.y + y, s.tiles[i]!)]!);
         }
       }
       return finish(sheet, map, floor);
@@ -77,18 +77,30 @@ export function floorPixels(map: RegionMap, floor: number): PlanPiece[] {
   const sheet = new Sheet(0, 0, map.width, map.height);
   // A gathering spot blocks its tile, but only those who sense it may know it is there.
   const secret = new Set(map.spots.map((s) => s.y * map.width + s.x));
-  // A mountain is solid under its tiers: rock, not something put down there.
-  const mountains = map.storeys.filter((s) => s.mountain && s.floor > 0);
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const i = y * map.width + x;
-      const solid = map.tiles[i] === Tile.Blocked && mountains.some((s) => x >= s.x && y >= s.y && x < s.x + s.width && y < s.y + s.height);
-      const t = secret.has(i) ? Tile.Ground : solid ? Tile.Rock : map.tiles[i]!;
+      const t = secret.has(i) ? spotGround(map, x, y) : shownTile(map, 0, x, y, map.tiles[i]!);
       const inside = t === Tile.Ground && map.tileBuildings?.length ? tileBuildingAt(map, x, y) : undefined;
       sheet.tiles(x, y, 1, 1, colors[inside ? Tile.Floor : t]!);
     }
   }
   return [finish(sheet, map, 0)];
+}
+
+/** A floor's tile as the map shows it: a mountain is solid under its higher tiers, which is rock and not something put down there. */
+function shownTile(map: RegionMap, floor: number, x: number, y: number, t: Tile): Tile {
+  if (t !== Tile.Blocked) return t;
+  const under = map.storeys.some((s) => s.mountain && s.floor > floor && x >= s.x && y >= s.y && x < s.x + s.width && y < s.y + s.height && s.covers?.[(y - s.y) * s.width + x - s.x] !== 0);
+  return under ? Tile.Rock : t;
+}
+
+/** The ground to show in a gathering spot's place: what lies around it, so a gap in a road doesn't give it away. */
+function spotGround(map: RegionMap, x: number, y: number): Tile {
+  const at = (tx: number, ty: number) => (tx < 0 || ty < 0 || tx >= map.width || ty >= map.height ? undefined : map.tiles[ty * map.width + tx]);
+  const around = [at(x, y - 1), at(x, y + 1), at(x - 1, y), at(x + 1, y)];
+  if (around.includes(Tile.Floor)) return Tile.Floor;
+  return around.filter((n) => n === Tile.Path).length >= 2 ? Tile.Path : Tile.Ground;
 }
 
 /** The colour of each Tile, by its value. */
@@ -117,8 +129,9 @@ function finish(sheet: Sheet, map: RegionMap, floor: number): PlanPiece {
   for (const w of map.edgeWalls ?? []) {
     if (w.floor !== floor) continue;
     const [left, top] = [(w.x - sheet.x) * PLAN_PIXELS, (w.y - sheet.y) * PLAN_PIXELS];
-    if (w.along === 'h') sheet.fill(left, top, PLAN_PIXELS, 1, wall);
-    else sheet.fill(left, top, 1, PLAN_PIXELS, wall);
+    // A wall on the far side of the last tiles belongs to the tile past them: it takes the sheet's last pixel.
+    if (w.along === 'h') sheet.fill(left, top === sheet.height * PLAN_PIXELS ? top - 1 : top, PLAN_PIXELS, 1, wall);
+    else sheet.fill(left === sheet.width * PLAN_PIXELS ? left - 1 : left, top, 1, PLAN_PIXELS, wall);
   }
   for (const s of map.stairways) {
     if (s.lower === floor || s.upper === floor) sheet.tiles(s.x, s.y, s.width, s.height, pixel(s.lower === floor ? STAIRS_UP : STAIRS_DOWN));

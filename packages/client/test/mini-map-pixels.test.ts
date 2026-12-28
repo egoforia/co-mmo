@@ -37,6 +37,9 @@ describe('the mini map in pixels', () => {
     map.tiles[5 * map.width + 6] = Tile.Blocked;
     map.spots.push({ id: 's', kind: 'herb', x: 6, y: 5 } as unknown as RegionMap['spots'][number]);
     expect(at(floorPixels(map, 0)[0]!, 6, 5)).toBe(COLORS.ground);
+    // On a road, the road goes on.
+    map.tiles[5 * map.width + 5] = map.tiles[5 * map.width + 7] = Tile.Path;
+    expect(at(floorPixels(map, 0)[0]!, 6, 5)).toBe(COLORS.path);
   });
 
   it('draws a wall on a tile side as a thin line, on its own floor only', () => {
@@ -59,10 +62,27 @@ describe('the mini map in pixels', () => {
     expect(floorPixels(map, -1)).toEqual([]);
   });
 
+  it('draws the walls around a floor above on all four sides', () => {
+    const map = land();
+    addStorey(map, { x: 3, y: 2, width: 6, height: 5 }, 1, 'woods-castle');
+    map.edgeWalls = [];
+    const wall = { id: 'w', floor: 1, style: 'woods-castle', height: 'full' } as const;
+    standWall(map, wall, 5, 2, 'north');
+    standWall(map, wall, 5, 6, 'south');
+    standWall(map, wall, 3, 4, 'west');
+    standWall(map, wall, 8, 4, 'east');
+    const [up] = floorPixels(map, 1);
+    expect([at(up!, 5, 2, 2, 0), at(up!, 5, 6, 2, 3), at(up!, 3, 4, 0, 2), at(up!, 8, 4, 3, 2)]).toEqual(Array(4).fill(COLORS.wall));
+  });
+
   it('shows the inside of a mountain as rock', () => {
     const map = generateRegion(WORLD_REGIONS.find((r) => r.id === 'frostpeak')!);
     const tier = map.storeys.find((s) => s.mountain && s.floor === 1)!;
     const [piece] = floorPixels(map, 0);
+    // The same for a tier with another on top of it.
+    const next = map.storeys.find((s) => s.mountain === tier.mountain && s.floor === 2)!;
+    const middle = floorPixels(map, 1).find((p) => p.x === tier.x && p.y === tier.y)!;
+    expect(at(middle, next.x + (next.width >> 1), next.y + (next.height >> 1))).not.toBe(BLOCKED_COLOR);
     const colors: (string | undefined)[] = [];
     for (let y = tier.y; y < tier.y + tier.height; y++) for (let x = tier.x; x < tier.x + tier.width; x++) if (map.tiles[y * map.width + x] === Tile.Blocked) colors.push(at(piece!, x, y));
     expect(colors.length).toBeGreaterThan(100);

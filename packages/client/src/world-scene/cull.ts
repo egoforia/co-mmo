@@ -44,6 +44,12 @@ export function apart(a: Box, b: Box): boolean {
 
 /** Pictures are judged a slice a frame, this many slices to a sweep: judging thousands every frame cost several milliseconds a frame. */
 export const CULL_SLICES = 6;
+/**
+ * Far-off scenery is looked at in more slices still. It comes back while well
+ * outside the culling margin, so even running the camera needs far longer
+ * than one round to reach it.
+ */
+export const FAR_SLICES = CULL_SLICES * 4;
 /** How far the camera may jump, as a share of the margin, before every picture is judged at once (a teleport, a zoom). */
 export const JUMP_SHARE = 0.5;
 
@@ -139,7 +145,7 @@ export function cullOffscreen(scene: Phaser.Scene): void {
   let last: Culled | undefined;
   let next = 0;
   let phase = 0;
-  const parking = new Parking(scene.children);
+  const parking = new Parking(scene.children, FAR_SLICES);
   parkings.set(scene, parking);
   const draw = () => {
     const cam = scene.cameras.main;
@@ -157,7 +163,7 @@ export function cullOffscreen(scene: Phaser.Scene): void {
       const off = outside(pic, view);
       if (off !== undefined) pic.cameraFilter = off ? pic.cameraFilter | bit : pic.cameraFilter & ~bit;
     };
-    phase = (phase + 1) % CULL_SLICES;
+    phase = (phase + 1) % FAR_SLICES;
     parking.review(
       (o) => {
         const pic = o as Phaser.GameObjects.Image;
@@ -165,7 +171,7 @@ export function cullOffscreen(scene: Phaser.Scene): void {
         judge(pic);
         return true;
       },
-      (i) => all || i % CULL_SLICES === phase,
+      all ? 'all' : phase,
     );
     const list = scene.children.list;
     const { from, to } = all ? { from: 0, to: list.length } : cullSlice(next, list.length);

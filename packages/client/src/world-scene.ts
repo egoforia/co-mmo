@@ -372,9 +372,11 @@ export class WorldScene extends Phaser.Scene {
     this.waves.loadLater((asked) => {
       if (asked) for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
       // One land beside ours a frame or so apart, so the world does not stop while they are drawn.
+      let ours = !asked;
       const next = () => {
         this.waves.neighbours = this.waves.neighbours >= 8 ? Infinity : this.waves.neighbours + 1;
-        this.showRegion(this.welcome);
+        this.showRegion(this.welcome, ours);
+        ours = true;
         this.revealBuildings(true);
         if (this.waves.neighbours !== Infinity) this.time.delayedCall(50, next);
       };
@@ -385,11 +387,13 @@ export class WorldScene extends Phaser.Scene {
   /**
    * Draws our region and every one around it at their places in the world,
    * keeping those already drawn, and lets the camera roam over our region
-   * and those we can walk into.
+   * and those we can walk into. With `sameLand` only the lands beside ours
+   * change, and our own map is kept: a new copy of it makes the mini map put
+   * its whole picture together again (mini-map.ts), which stops the game.
    */
-  private showRegion(welcome: WelcomeMessage): void {
+  private showRegion(welcome: WelcomeMessage, sameLand = false): void {
     const def = this.withPreview(welcome.region.def);
-    this.map = generateRegion(def);
+    if (!sameLand) this.map = generateRegion(def);
     const size = this.map.width;
     this.origin = { x: def.at.x * size, y: def.at.y * size };
     this.marks?.clear();

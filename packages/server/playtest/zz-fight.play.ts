@@ -84,6 +84,7 @@ it('fight', async () => {
     for (const e of scene.time._active) if (e.loop && e.delay > 60 && e.delay < 100) { const g = e.callback; e.callback = function (...a: any[]) { const s = performance.now(); g.apply(this, a); t[' water repaint'] = (t[' water repaint'] ?? 0) + performance.now() - s; t[' water repaints (count)'] = (t[' water repaints (count)'] ?? 0) + 1; }; }
     const ext = gl.getExtension('EXT_disjoint_timer_query') ?? gl.getExtension('EXT_disjoint_timer_query_webgl2'); f.gpuExt = !!ext;
     const two = typeof gl.createQuery === 'function'; const pend: any[] = [];
+    const born = performance.now(); w.__sizes = []; setInterval(() => { const l = w.__sizes, c = game.canvas.width; if (l[l.length - 1]?.[1] !== c) l.push([Math.round((performance.now() - born) / 1000), c]); }, 200);
     const cb = game.loop.callback; let last = 0;
     game.loop.callback = function (...a: any[]) {
       const s = performance.now(); if (f.on && last) f.frames.push(s - last); last = s;
@@ -168,6 +169,7 @@ it('fight', async () => {
     const n = p.frames.length || 1;
     const per = (k: string) => +(((b[k] as number) - (a[k] as number)) * 1000 / n).toFixed(2);
     const row = { label, fps: +(1000 / avg(p.frames)).toFixed(1), low1: +(1000 / pc(p.frames, 0.99)).toFixed(1), workAvg: +avg(p.work).toFixed(2), workP95: +pc(p.work, 0.95).toFixed(2), gpuAvg: +avg(p.gpu).toFixed(2), gpuP95: +(pc(p.gpu, 0.95) || 0).toFixed(2), script: per('ScriptDuration'), layout: per('LayoutDuration'), style: per('RecalcStyleDuration'), task: per('TaskDuration'), over17: +(p.frames.filter((x: number) => x > 18).length / n).toFixed(2), over50: p.frames.filter((x: number) => x > 50).length };
+    console.log('--- canvas', JSON.stringify(await page.evaluate(() => { const g = (window as any).game; return [g.canvas.width, g.canvas.height, (window as any).__sizes]; })));
     rows.push(row); console.log('---', JSON.stringify(row));
     if (detail) console.log(Object.entries(p.t as Record<string, number>).map(([k, v]) => `${(v / n).toFixed(2).padStart(8)} ms  ${k}`).join('\n'));
   };

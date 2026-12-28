@@ -1,5 +1,5 @@
-// Walking a ramp in a real browser: down the east ramp of Frostpeak's Crag
-// Ridge and back up. The walker is drawn on the slope all the way, the
+// Walking a ramp in a real browser: down the one-tile east ramp of
+// Frostpeak's Crag Ridge, back up it from its side, and off again. The walker is drawn on the slope all the way, the
 // screen never fades, and the ramp shows from the floor above.
 // Screenshots land in playtest-results/.
 
@@ -71,13 +71,22 @@ describe('a ramp', () => {
     const at = () => land.position(id)!;
     const shoot = (name: string) => page.screenshot({ path: resolve(shots, `ramp-${name}.png`) });
     await shoot('top');
-    // Down, a tile at a time.
-    for (const [name, x] of [['head', ramp.ramp!.head.x], ['middle', ramp.ramp!.head.x + 1], ['foot', ramp.ramp!.foot.x], ['ground', ramp.ramp!.foot.x + 1]] as const) {
+    // Down, half a tile at a time.
+    for (const [name, x] of [['middle', ramp.x], ['ground', ramp.x + 1]] as const) {
       await holdKey(page, 'ArrowRight', () => at().x >= x + 0.05, 20_000);
       await page.waitForTimeout(700);
       await shoot(name);
     }
     expect(at().floor ?? 0).toBe(0);
+    // Round to its side, and onto it from there.
+    await holdKey(page, 'ArrowDown', () => at().y >= ramp.y + 1.05, 20_000);
+    await holdKey(page, 'ArrowLeft', () => at().x <= ramp.x + 0.95, 20_000);
+    await page.waitForTimeout(700);
+    await shoot('side');
+    await holdKey(page, 'ArrowUp', () => at().y <= ramp.y + 0.95, 20_000);
+    await page.waitForTimeout(700);
+    await shoot('from-side');
+    expect(at()).toMatchObject({ x: ramp.x + 0.5, y: ramp.y + 0.5 });
     await holdKey(page, 'ArrowLeft', () => (at().floor ?? 0) === 1 && at().x <= ramp.top.x + 0.1, 30_000);
     await page.waitForTimeout(700);
     expect(at().floor).toBe(1);
@@ -85,10 +94,10 @@ describe('a ramp', () => {
     const seen = await page.evaluate(() => (window as unknown as { seen: Seen[] }).seen);
     expect(seen.some((s) => s.fading), 'the screen faded').toBe(false);
     expect(new Set(seen.map((s) => s.floor))).toEqual(new Set([0, 1]));
-    // Half the storey is climbed over half the slope: the drawing follows the walk, whatever the floor says.
+    // A storey is climbed over one tile, 160 pixels and 40 on the screen: the drawing follows the walk, whatever the floor says.
     for (let i = 1; i < seen.length; i++) {
       const [a, b] = [seen[i - 1]!, seen[i]!];
-      expect(Math.abs(b.drawnY - a.drawnY), `frame ${i}`).toBeLessThanOrEqual(Math.hypot(b.x - a.x, b.y - a.y) * 100 + 2);
+      expect(Math.abs(b.drawnY - a.drawnY), `frame ${i}`).toBeLessThanOrEqual(Math.hypot(b.x - a.x, b.y - a.y) * 340 + 2);
     }
     expect(problems).toEqual([]);
     await context.close();

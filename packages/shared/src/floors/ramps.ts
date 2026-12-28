@@ -5,13 +5,15 @@ import { HEADING_STEP } from './ramp-walk.ts';
 import { floorName, setOn, stairwayAt, type Heading, type Stairway } from '../floors.ts';
 
 // Ramps: a kind of stairs you walk. A ramp's tiles stand on the lower floor
-// only, one tile wide and two or three long, rising from its foot (the low
+// only, one tile wide and one to three long, rising from its foot (the low
 // end) to its head (the top tile), over which the upper floor needs no floor.
-// To everything but walkers its body is solid, so nothing is placed, blown or
-// shot through it. How it is walked is in ramp-walk.ts.
+// One a single tile long is foot and head at once, open ground stepped onto
+// from any side. To everything but walkers the body of a longer one, past its
+// foot, is solid, so nothing is placed, blown or shot through it. How ramps
+// are walked is in ramp-walk.ts.
 
 /** How long a ramp may be, in tiles. */
-export const RAMP_LENGTHS = [2, 3] as const;
+export const RAMP_LENGTHS = [1, 2, 3] as const;
 
 /** The looks a ramp's picture is painted in. */
 export const RAMP_LOOKS = [
@@ -23,9 +25,14 @@ export const RAMP_LOOKS = [
 /** Which way a ramp's picture rises: away from the camera (north; west mirrors it) or toward it (south; east mirrors it). */
 export type RampWay = 'away' | 'toward';
 
-/** Every ramp picture the game asks for: one per look, length and way, 12 in all. */
+/** The ways a ramp this long can rise, as its picture shows. */
+export function rampWays(length: number): readonly RampWay[] {
+  return length === 1 ? ['away'] : ['away', 'toward'];
+}
+
+/** Every ramp picture the game asks for: one per look, length and way, but only rising away for one tile long (toward the camera its slope would be hidden behind it): 15 in all. */
 export const RAMP_ARTS: { id: string; look: string; length: number; way: RampWay }[] = RAMP_LOOKS.flatMap((l) =>
-  RAMP_LENGTHS.flatMap((length) => (['away', 'toward'] as const).map((way) => ({ id: `ramp-${l.id}-${length}-${way}`, look: l.id, length, way }))),
+  RAMP_LENGTHS.flatMap((length) => rampWays(length).map((way) => ({ id: `ramp-${l.id}-${length}-${way}`, look: l.id, length, way }))),
 );
 
 /**
@@ -34,7 +41,7 @@ export const RAMP_ARTS: { id: string; look: string; length: number; way: RampWay
  * as a ramp rising north or south lies. Undefined for any other id.
  */
 export function rampArtFootprint(id: string): { width: number; height: number } | undefined {
-  const m = /^ramp-.+-([23])-(?:away|toward)$/.exec(id);
+  const m = /^ramp-.+-([123])-(?:away|toward)$/.exec(id);
   return m ? { width: 1, height: Number(m[1]) } : undefined;
 }
 
@@ -61,8 +68,9 @@ export function rampTiles(plan: Pick<RampPlan, 'x' | 'y' | 'length' | 'climbs'>)
 
 /** Why a ramp cannot stand here, in plain words, or undefined when it can. */
 export function rampProblem(map: RegionMap, plan: RampPlan): string | undefined {
-  if (!RAMP_LENGTHS.includes(plan.length as 2 | 3)) return 'A ramp is 2 or 3 tiles long.';
+  if (!RAMP_LENGTHS.includes(plan.length as 1 | 2 | 3)) return 'A ramp is 1 to 3 tiles long.';
   if (!HEADING_STEP[plan.climbs]) return 'A ramp rises north, south, east or west.';
+  if (!rampWays(plan.length).includes(rampWay(plan.climbs))) return 'A ramp 1 tile long rises north or west, so its slope shows. Turn it, or make it longer.';
   const tiles = rampTiles(plan);
   const [dx, dy] = HEADING_STEP[plan.climbs];
   const lower = plan.from;

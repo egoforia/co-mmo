@@ -146,11 +146,68 @@ describe('ramps', () => {
 
   it('are refused in plain words when they do not fit', () => {
     const map = terraced();
-    expect(rampProblem(map, { x: 4, y: 4, length: 4, from: 0, climbs: 'north' })).toMatch(/2 or 3/);
+    expect(rampProblem(map, { x: 4, y: 4, length: 4, from: 0, climbs: 'north' })).toMatch(/1 to 3/);
+    expect(rampProblem(map, { x: 4, y: 4, length: 1, from: 0, climbs: 'south' })).toMatch(/rises north or west/);
     // Rising east into open air: nothing to step off onto at the top.
     expect(rampProblem(map, { x: 22, y: 20, length: 2, from: 0, climbs: 'east' })).toMatch(/top/);
     // Over the ramp already there.
     expect(rampProblem(map, { x: 13, y: 11, length: 2, from: 0, climbs: 'east' })).toMatch(/other stairs|open floor/);
     expect(rampTiles({ x: 3, y: 3, length: 3, climbs: 'west' })).toEqual([{ x: 5, y: 3 }, { x: 4, y: 3 }, { x: 3, y: 3 }]);
+  });
+});
+
+describe('a ramp one tile long', () => {
+  /** The same terrace, with a ramp of a single tile at (14, 10) up to its south edge. */
+  function short(): RegionMap {
+    const map = terraced();
+    map.stairways = [];
+    map.tiles.fill(Tile.Ground);
+    addRamp(map, { x: 14, y: 10, length: 1, from: 0, climbs: 'north', look: 'stone' });
+    return map;
+  }
+
+  /** Walks one way until `done`, or for four seconds. */
+  function walk(map: RegionMap, from: Placed, dx: number, dy: number, done: (p: Placed) => boolean = () => false): Placed[] {
+    const out = [from];
+    while (out.length < 80 && !done(out.at(-1)!)) out.push(walkOn(map, out.at(-1)!, dx, dy));
+    return out;
+  }
+  const onIt = (p: Placed) => Math.abs(p.x - 14.5) < 1e-6 && Math.abs(p.y - 10.5) < 1e-6;
+
+  it.each([['the front', 14.5, 12.5, 0, -1], ['the west', 12.5, 10.5, 1, 0], ['the east', 16.5, 10.5, -1, 0], ['a front corner', 12.5, 12.5, 1, -1]] as const)('is stepped onto from %s, and on up to the floor above', (_, x, y, dx, dy) => {
+    const map = short();
+    const on = walk(map, { x, y, floor: 0 }, dx, dy, (p) => Math.floor(p.x) === 14 && Math.floor(p.y) === 10).at(-1)!;
+    expect(on.floor).toBe(0);
+    expect(onSlope(map, on.x, on.y, 0)).toBeDefined();
+    expect(walk(map, on, 0, -1, (p) => p.y < 8).at(-1)).toMatchObject({ floor: 1 });
+  });
+
+  it('is stepped off any way from above: down its front, or over either side', () => {
+    const map = short();
+    const on = walk(map, { x: 14.5, y: 8.5, floor: 1 }, 0, 1, onIt).at(-1)!;
+    for (const [dx, dy] of [[0, 1], [-1, 0], [1, 0], [1, 1], [-1, 1]] as const) {
+      const off = walk(map, on, dx, dy).at(-1)!;
+      expect(off, `${dx},${dy}`).toMatchObject({ floor: 0 });
+      expect(Math.hypot(off.x - 14.5, off.y - 10.5)).toBeGreaterThan(3);
+    }
+  });
+
+  it('is walked across from side to side without leaving the ground, and never through its tall back', () => {
+    const map = short();
+    expect(walk(map, { x: 12.5, y: 10.5, floor: 0 }, 1, 0).at(-1)).toMatchObject({ floor: 0, y: 10.5 });
+    expect(walk(map, { x: 12.5, y: 10.5, floor: 0 }, 1, 0).at(-1)!.x).toBeGreaterThan(17);
+    expect(walk(map, { x: 14.5, y: 7.5, floor: 0 }, 0, 1).at(-1)).toMatchObject({ y: 9.5, floor: 0 });
+  });
+
+  it('rises evenly from every side', () => {
+    const map = short();
+    for (const [x, y, dx, dy, floor] of [[14.5, 12.5, 0, -1, 0], [12.5, 10.5, 1, 0, 0], [16.5, 10.5, -1, 0, 0], [12.5, 12.5, 1, -1, 0], [14.5, 8.5, 0, 1, 1]] as const) {
+      let up: number = floor;
+      for (const p of walk(map, { x, y, floor }, dx, dy)) {
+        const now = onSlope(map, p.x, p.y, p.floor)?.up ?? p.floor;
+        expect(Math.abs(now - up), `${dx},${dy} at ${p.x},${p.y}`).toBeLessThan(0.25);
+        up = now;
+      }
+    }
   });
 });

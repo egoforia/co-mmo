@@ -332,7 +332,7 @@ export function walkOn(map: RegionMap, at: Placed, dx: number, dy: number, pace 
     return left > 1e-6 ? walkOn(map, next, dx, dy, left, among) : next;
   }
   // Stairs are taken on arriving at a tile's middle, landing on the middle of a tile on the other floor.
-  if (next.to) return next;
+  if (next.to || rampOn(map, Math.floor(next.x), Math.floor(next.y), next.floor)) return next;
   const other = takeStairs(map, next);
   if (!other) return next;
   const mid = spotMiddle(anchorNear(other.x, other.y));

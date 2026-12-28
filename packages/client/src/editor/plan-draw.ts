@@ -1,18 +1,11 @@
 import { Tile, WALL_THICKNESS, isBlocking, tileAt, wallBox, type Outline, type RegionMap, type WorldEditDraft } from '@co-mmo/shared';
+import { BLOCKED_COLOR, DOT_COLORS, landColors } from '../land-colors.ts';
 
 // The Plan camera's picture of a land: its tiles from above, one colour each
 // by biome, on any floor, with buildings outlined, walls on tiles' sides as
 // thin bars, spots, people and monsters as dots, the AI Map Architect's checked
 // steps in cyan and the tool's outlines on top. The editor's own plan, never game art.
 
-const BIOME_COLORS: Record<string, { ground: string; path: string; water: string; tree: string; rock: string; wall: string; floor: string }> = {
-  sanctum: { ground: '#6b6650', path: '#b8aa86', water: '#3b7a9e', tree: '#3c6e3f', rock: '#8a877c', wall: '#d6ccb2', floor: '#9c8665' },
-  'whispering-woods': { ground: '#2f4d2e', path: '#7a6345', water: '#2c5e6e', tree: '#1e3820', rock: '#5b665f', wall: '#5c4632', floor: '#7d6040' },
-  'sunlit-shore': { ground: '#c2a86f', path: '#dfd0a8', water: '#2e6f7a', tree: '#4e8248', rock: '#7d7a72', wall: '#c7b89b', floor: '#a68b60' },
-  'mirage-desert': { ground: '#b88748', path: '#d9b577', water: '#2d7a78', tree: '#5e783c', rock: '#8f6439', wall: '#d4a36a', floor: '#a87b48' },
-  frostpeak: { ground: '#7c99b0', path: '#a8bfd1', water: '#3d6685', tree: '#3b5c63', rock: '#5c6d7e', wall: '#b8cce0', floor: '#786858' },
-  'mushroom-hollow': { ground: '#4a3a66', path: '#735d96', water: '#354d73', tree: '#7a4988', rock: '#5c5270', wall: '#6e578c', floor: '#614c78' },
-};
 const TONES: Record<NonNullable<Outline['tone']>, string> = { aim: '#feae34', held: '#6fd08c', warn: '#f6757a' };
 
 /** What the plan shows besides the tiles. */
@@ -40,7 +33,7 @@ export function drawPlan(canvas: HTMLCanvasElement, p: PlanPicture): void {
   const g = canvas.getContext('2d');
   if (!g) return;
   const { map, cell: c, floor, layers } = p;
-  const palette = BIOME_COLORS[map.def.biome] ?? BIOME_COLORS.sanctum!;
+  const palette = landColors(map.def.biome);
   const box = (x: number, y: number, w = 1, h = 1) => g.fillRect(x * c, y * c, w * c, h * c);
   g.clearRect(0, 0, canvas.width, canvas.height);
   for (let y = 0; y < map.height; y++) {
@@ -48,7 +41,7 @@ export function drawPlan(canvas: HTMLCanvasElement, p: PlanPicture): void {
       const t = tileAt(map, x, y, floor);
       g.fillStyle = t === Tile.Path || t === Tile.Bridge ? palette.path : t === Tile.Water ? palette.water : t === Tile.Tree ? palette.tree
         : t === Tile.Rock ? palette.rock : t === Tile.Wall ? palette.wall : t === Tile.Floor || t === Tile.Door ? palette.floor
-          : t === Tile.Blocked ? '#3d2847' : floor ? '#130f1e' : palette.ground;
+          : t === Tile.Blocked ? BLOCKED_COLOR : floor ? '#130f1e' : palette.ground;
       g.fillRect(x * c, y * c, Math.ceil(c), Math.ceil(c));
       if (layers.hitboxes && isBlocking(t)) {
         g.fillStyle = t === Tile.Wall || t === Tile.Blocked ? 'rgba(246, 117, 122, 0.42)' : 'rgba(242, 160, 107, 0.36)';
@@ -91,10 +84,10 @@ export function drawPlan(canvas: HTMLCanvasElement, p: PlanPicture): void {
     g.arc((x + 0.5) * c, (y + 0.5) * c, Math.max(3, c * 0.45), 0, Math.PI * 2);
     g.fill();
   };
-  if (layers.spots && !floor) for (const s of map.spots ?? []) dot(s.x, s.y, '#a7f070');
+  if (layers.spots && !floor) for (const s of map.spots ?? []) dot(s.x, s.y, DOT_COLORS.spot);
   if (layers.people) {
-    for (const n of map.npcs) if ((n.floor ?? 0) === floor) dot(Math.floor(n.x), Math.floor(n.y), '#6fc3df');
-    for (const s of map.creatures) if ((s.floor ?? 0) === floor) dot(Math.floor(s.x), Math.floor(s.y), '#f6757a');
+    for (const n of map.npcs) if ((n.floor ?? 0) === floor) dot(Math.floor(n.x), Math.floor(n.y), DOT_COLORS.npc);
+    for (const s of map.creatures) if ((s.floor ?? 0) === floor) dot(Math.floor(s.x), Math.floor(s.y), DOT_COLORS.creature);
   }
   // The AI Architect's checked steps.
   g.fillStyle = 'rgba(44, 232, 245, 0.32)';

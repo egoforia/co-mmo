@@ -87,6 +87,8 @@ Read the matching skill or guide before making changes:
   mirrored; characters and anything that walks never are. Wall and floor textures
   are 100% full-bleed and seamless (never on magenta/transparent backgrounds).
   Building and wall guidelines are in `docs/buildings-and-walls.md`.
+- Another exception, the mini map (the Owner's choice on 2026-12-28): it is a map,
+  not game art, drawn in plain pixels and dots by code (`packages/client/src/mini-map-pixels.ts`).
 - Character and creature art pipeline (`docs/art-pipeline.md`): the pipeline is
   AI model and API agnostic, enforcing coherent visual, geometric, and anatomical
   results regardless of which model generated the image or video. Players always

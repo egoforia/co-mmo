@@ -131,6 +131,11 @@ it('fight', async () => {
 
 ` + h.slice(j) }; };
     V['stop'] = swap('CoMmoLighting', 'CoMmoLightingStop', reach('if (index >= uLightCount) break;'));
+    const nest = (lamp: (i: number) => string) => { let b = ''; for (let i = 15; i >= 0; i--) b = `if (uLightCount > ${i}) { ${lamp(i)} ${b} }`; return b; };
+    const oneLamp = (i: string) => `{ vec3 lampDir = vec3(uLights[${i}].position.xy / res - here, 0.1); float far2 = dot(lampDir, lampDir) * uCamera.w * uCamera.w; float radius = (uLights[${i}].radius / res.x * uCamera.w) * uCamera.w; if (far2 < radius * radius) light += uLights[${i}].color * max(dot(normal, normalize(lampDir)), 0.0) * (1.0 - far2 / (radius * radius)) * uLights[${i}].intensity; }`;
+    const lampsAs = (body: string) => (a: any) => { const h = a.fragmentHeader; const i = h.indexOf('    for (int index'), j = h.indexOf('    // The rim'); return { ...a, fragmentHeader: h.slice(0, i) + 'vec2 here = gl_FragCoord.xy / res;\n' + body + '\n' + h.slice(j) }; };
+    V['guard'] = swap('CoMmoLighting', 'CoMmoLightingGuard', lampsAs(`if (uLightCount > 0) { for (int index = 0; index < kMaxLights; ++index) { if (index >= uLightCount) break; ${oneLamp('index')} } }`));
+    V['nested'] = swap('CoMmoLighting', 'CoMmoLightingNested', lampsAs(nest((i) => oneLamp(String(i)))));
     V['lamps0'] = swap('CoMmoLighting', 'CoMmoLighting0', (a) => ({ ...a, fragmentHeader: a.fragmentHeader.replace('index < kMaxLights', 'index < 0') }));
     V['flat'] = swap('CoMmoNormalMap', 'CoMmoNormalFlat', (a) => ({ ...a, fragmentProcess: 'vec4 normTex = vec4(0.5, 0.5, 1.0, 1.0); vec3 normal = vec3(0.0, 0.0, 1.0);' }));
     const pics = () => { const l: any[] = []; each((o) => { if (o.type === 'Image') l.push(o); }); return l; };

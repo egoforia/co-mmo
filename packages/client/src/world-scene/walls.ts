@@ -42,7 +42,9 @@ export function diamondLayer(
   const layer = new Phaser.Tilemaps.LayerData({ name: 'ground', width: columns, height: rows, tileWidth: w, tileHeight: h });
   // Before the tiles, which work out where they stand from it.
   layer.orientation = iso;
-  layer.data = tiles.map((row, y) => row.map((index, x) => new Phaser.Tilemaps.Tile(layer, index, x, y, w, h, w, h)));
+  // An empty place holds no tile, which Phaser skips (its typings leave that out): a wall's
+  // caps are a grid of eighth tiles, nearly all empty, and making each one took longer than the rest of the wall.
+  layer.data = tiles.map((row, y) => row.map((index, x) => (index < 0 ? null : new Phaser.Tilemaps.Tile(layer, index, x, y, w, h, w, h)))) as Phaser.Tilemaps.Tile[][];
   const data = new Phaser.Tilemaps.MapData({ name: key, width: columns, height: rows, tileWidth: w, tileHeight: h, orientation: iso, format: Phaser.Tilemaps.Formats.ARRAY_2D, layers: [layer] });
   const tilemap = new Phaser.Tilemaps.Tilemap(scene, data);
   const tileset = tilemap.addTilesetImage(key, key, w, h, DIAMOND_PAD, DIAMOND_PAD * 2)!;

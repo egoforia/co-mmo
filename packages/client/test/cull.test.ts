@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { CULL_SLICES, apart, cullAll, cullSlice, grownView, pictureBox } from '../src/world-scene/cull.ts';
+import { CULL_SLICES, apart, cullAll, cullSlice, grownView, layerBox, pictureBox } from '../src/world-scene/cull.ts';
 
 describe('culling pictures off screen', () => {
   const view = grownView({ x: 0, y: 0, width: 1000, height: 800 });
@@ -43,5 +43,21 @@ describe('culling pictures off screen', () => {
     // Then it starts again, and a list that shrank starts over.
     expect(cullSlice(next, count).from).toBe(0);
     expect(cullSlice(90, 50)).toEqual({ from: 0, to: Math.ceil(50 / CULL_SLICES) });
+  });
+});
+
+describe('culling ground layers off screen', () => {
+  it('boxes a layer round its corner tiles, a tile wider and taller', () => {
+    // A 32 by 32 diamond layer of 128 x 64 tiles, its top corner tile at (0, 0).
+    const corners = [{ x: 0, y: 0 }, { x: 31 * 64, y: 31 * 32 }, { x: -31 * 64, y: 31 * 32 }, { x: 0, y: 62 * 32 }];
+    expect(layerBox(corners, 128, 64)).toEqual({ left: -31 * 64 - 128, top: -128, right: 31 * 64 + 256, bottom: 62 * 32 + 128 });
+  });
+
+  it('leaves out a layer wholly beyond the view and keeps one reaching into it', () => {
+    const view = grownView({ x: 0, y: 0, width: 1000, height: 800 });
+    const far = layerBox([{ x: 4000, y: 0 }, { x: 6000, y: 1000 }], 128, 64);
+    const near = layerBox([{ x: 1300, y: 0 }, { x: 3000, y: 1000 }], 128, 64);
+    expect(apart(far, view)).toBe(true);
+    expect(apart(near, view)).toBe(false);
   });
 });

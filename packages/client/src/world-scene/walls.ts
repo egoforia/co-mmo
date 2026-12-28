@@ -21,6 +21,7 @@ import {
   floorLift,
   wallCapDepth,
 } from './types.ts';
+import { isoCull } from './tile-cull.ts';
 
 /**
  * A ground layer of diamond tiles for the isometric camera, from a strip
@@ -47,7 +48,10 @@ export function diamondLayer(
   const tileset = tilemap.addTilesetImage(key, key, w, h, DIAMOND_PAD, DIAMOND_PAD * 2)!;
   // Phaser stands each diamond's box, not its top corner, at the tile's place.
   // A plain tile layer: Phaser's GPU layer draws only square grids.
-  return tilemap.createLayer(0, tileset, top.x - w / 2, top.y, false) as Phaser.Tilemaps.TilemapLayer;
+  const made = tilemap.createLayer(0, tileset, top.x - w / 2, top.y, false) as Phaser.Tilemaps.TilemapLayer;
+  // Tests only the tiles that can be on screen, not all of them every frame.
+  made.cullCallback = isoCull;
+  return made;
 }
 
 /** A tile layer of the rows given, its top-left tile at world (x, y), from the tile strip `key`. */

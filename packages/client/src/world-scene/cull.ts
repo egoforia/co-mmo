@@ -72,8 +72,43 @@ export function cullSlice(start: number, count: number): { from: number; to: num
   return { from, to: Math.min(count, from + Math.ceil(count / CULL_SLICES)) };
 }
 
-/** True when a plain world picture lies outside `view`; undefined for what is not one (rotated, fixed to the screen). */
+/**
+ * Where a tile layer's tiles can cover the screen, from where its corner
+ * tiles stand: their box, grown by a tile (and a tile's height again above,
+ * for tiles painted taller than the grid).
+ */
+export function layerBox(corners: readonly { x: number; y: number }[], tileWidth: number, tileHeight: number): Box {
+  const xs = corners.map((c) => c.x);
+  const ys = corners.map((c) => c.y);
+  return { left: Math.min(...xs) - tileWidth, top: Math.min(...ys) - tileHeight * 2, right: Math.max(...xs) + tileWidth * 2, bottom: Math.max(...ys) + tileHeight * 2 };
+}
+
+/** Each tile layer's box, with the place and scale it was worked out for. */
+const layerBoxes = new WeakMap<object, { x: number; y: number; scaleX: number; scaleY: number; box: Box }>();
+
+/** A world tile layer's box on the screen plane; undefined for one fixed to the screen or turned. */
+function boxOfLayer(layer: Phaser.Tilemaps.TilemapLayer): Box | undefined {
+  if (layer.scrollFactorX !== 1 || layer.scrollFactorY !== 1 || layer.rotation !== 0) return undefined;
+  const known = layerBoxes.get(layer);
+  if (known && known.x === layer.x && known.y === layer.y && known.scaleX === layer.scaleX && known.scaleY === layer.scaleY) return known.box;
+  const { width, height } = layer.layer;
+  const tall = Math.max(layer.layer.tileHeight, ...layer.tileset.map((t) => t.tileHeight));
+  const wide = Math.max(layer.layer.tileWidth, ...layer.tileset.map((t) => t.tileWidth));
+  const corners = [[0, 0], [width - 1, 0], [0, height - 1], [width - 1, height - 1]].map(([x, y]) => {
+    const at = layer.tileToWorldXY(x!, y!);
+    return { x: at.x, y: at.y };
+  });
+  const box = layerBox(corners, wide * Math.abs(layer.scaleX), tall * Math.abs(layer.scaleY));
+  layerBoxes.set(layer, { x: layer.x, y: layer.y, scaleX: layer.scaleX, scaleY: layer.scaleY, box });
+  return box;
+}
+
+/** True when a plain world picture or tile layer lies outside `view`; undefined for what is neither (rotated, fixed to the screen). */
 function outside(pic: Phaser.GameObjects.Image, view: Box): boolean | undefined {
+  if ((pic as Phaser.GameObjects.GameObject).type === 'TilemapLayer') {
+    const box = boxOfLayer(pic as unknown as Phaser.Tilemaps.TilemapLayer);
+    return box && apart(box, view);
+  }
   if (pic.type !== 'Image' || pic.scrollFactorX !== 1 || pic.scrollFactorY !== 1 || pic.rotation !== 0) return undefined;
   // pictureBox and apart, without making a box for every picture.
   const width = Math.abs(pic.displayWidth);
@@ -92,8 +127,9 @@ export function setAside(scene: Phaser.Scene): number {
 
 /**
  * Before each frame is drawn, keeps the main camera from drawing the plain
- * world images that lie well off screen. Only unrotated images that scroll
- * with the world are judged; tile layers cull their own tiles, and
+ * world images and ground tile layers that lie well off screen. Only
+ * unrotated ones that scroll with the world are judged (a layer by the box
+ * of its corner tiles; Phaser culls the tiles of those kept), and
  * characters, containers and screen-fixed overlays are always drawn.
  * Scenery that is hidden, or far beyond the view, is set aside off the
  * display list altogether (park.ts) and put back as it comes near or is shown.
@@ -138,7 +174,16 @@ export function cullOffscreen(scene: Phaser.Scene): void {
       const o = list[i]!;
       const scenery = isScenery(o);
       if (o.type === 'TilemapLayer') {
-        if (scenery && !(o as Phaser.Tilemaps.TilemapLayer).visible) parking.park(o, false);
+        const layer = o as Phaser.Tilemaps.TilemapLayer;
+        if (!layer.visible) {
+          if (scenery) parking.park(o, false);
+          else if (layer.cameraFilter & bit) layer.cameraFilter &= ~bit;
+          continue;
+        }
+        // Phaser tests every tile of an isometric layer against the camera each
+        // frame it draws one: 97,900 tiles for some 1,000 on screen. A layer
+        // wholly off screen is left out of the camera instead.
+        judge(o as unknown as Phaser.GameObjects.Image);
         continue;
       }
       if (o.type !== 'Image') continue;

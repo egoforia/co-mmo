@@ -46,7 +46,6 @@ import { PROJECTION } from './projection.ts';
 import { SkyClock } from './sky.ts';
 import { lightTint } from './textures.ts';
 import { ArtWaves } from './world-scene/art-waves.ts';
-import { layOutAhead } from './world-scene/land-ahead.ts';
 import { bringIn, touching } from './world-scene/land-steps.ts';
 import { setCoords } from './ui.ts';
 import { sceneArt } from './wished.ts';
@@ -183,8 +182,6 @@ export class WorldScene extends Phaser.Scene {
   private readonly targeting = new Targeting();
   /** The world's pictures, loaded in two waves: ours before the world is drawn, other lands' scenery after. */
   private waves!: ArtWaves;
-  /** Our land, laid out while its pictures load (land-ahead.ts). */
-  private ahead!: ReturnType<typeof layOutAhead>;
   /** Cached figure heights and ground-contact vertical origins. */
   private readonly metrics = new FigureMetricsCache();
   /** Grounded biome motes, active precipitation, puddle ripples, and creeping mist. */
@@ -202,7 +199,8 @@ export class WorldScene extends Phaser.Scene {
     this.load.on(Phaser.Loader.Events.PROGRESS, () => this.options.loading?.(this.load.totalComplete, this.load.totalToLoad));
     // Our land and every figure first; other lands' scenery after (art-waves.ts).
     this.waves = new ArtWaves(this, this.options.art, this.welcome.region.def.biome);
-    this.ahead = layOutAhead(this.withPreview(this.welcome.region.def));
+    // Laid out while the pictures are on their way (generateRegion keeps it), not once they are all in and everyone waits.
+    setTimeout(() => void generateRegion(this.withPreview(this.welcome.region.def)), 0);
   }
 
   /**
@@ -398,7 +396,7 @@ export class WorldScene extends Phaser.Scene {
    */
   private showRegion(welcome: WelcomeMessage, sameLand = false): void {
     const def = this.withPreview(welcome.region.def);
-    if (!sameLand) this.map = this.ahead.take(def);
+    if (!sameLand) this.map = generateRegion(def);
     const size = this.map.width;
     this.origin = { x: def.at.x * size, y: def.at.y * size };
     this.marks?.clear();

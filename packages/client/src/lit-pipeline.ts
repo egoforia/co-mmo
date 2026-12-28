@@ -70,17 +70,19 @@ vec4 coMmoLight (vec4 color, vec3 normal, float glow)
     // The sky all round, and the sun or moon on the side facing it.
     vec3 light = uAmbientLightColor * (uFill + uSunColor * max(dot(normal, uSunDir), 0.0));
 
-    // Lamps nearby.
+    // Lamps nearby. Most pixels have none in reach, so the costly part is
+    // skipped for those, and the loop ends at the last lamp in view.
+    vec2 here = gl_FragCoord.xy / res;
     for (int index = 0; index < kMaxLights; ++index)
     {
-        if (index < uLightCount)
+        if (index >= uLightCount) break;
+        vec3 lampDir = vec3(uLights[index].position.xy / res - here, 0.1);
+        float far2 = dot(lampDir, lampDir) * uCamera.w * uCamera.w;
+        float radius = (uLights[index].radius / res.x * uCamera.w) * uCamera.w;
+        if (far2 < radius * radius)
         {
-            Light lamp = uLights[index];
-            vec3 lampDir = vec3((lamp.position.xy / res) - (gl_FragCoord.xy / res), 0.1);
-            float distToSurf = length(lampDir) * uCamera.w;
-            float radius = (lamp.radius / res.x * uCamera.w) * uCamera.w;
-            float attenuation = clamp(1.0 - distToSurf * distToSurf / (radius * radius), 0.0, 1.0);
-            light += lamp.color * max(dot(normal, normalize(lampDir)), 0.0) * attenuation * lamp.intensity;
+            float attenuation = 1.0 - far2 / (radius * radius);
+            light += uLights[index].color * max(dot(normal, normalize(lampDir)), 0.0) * attenuation * uLights[index].intensity;
         }
     }
 
@@ -161,8 +163,8 @@ export class LitFigureQuad extends LitQuad {
 
 /** Tile layers (the ground), lit the same way as scenery. */
 export class LitTiles extends Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTileSprite {
-  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager) {
-    super(manager, { name: LIT_TILES });
+  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager, name = LIT_TILES) {
+    super(manager, { name });
     useOurLighting(this);
   }
 

@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { fitOf, onFitChange } from '@co-mmo/shared';
-import type { ReliefJob } from './relief-worker.ts';
+import type { ReliefDone, ReliefJob } from './relief-worker.ts';
+import { addressOf } from './picture-address.ts';
 
 // Normal maps tell the light which way each pixel of a picture faces, so a
 // lantern lights the near side of a face, a roof or a tree. Players never see
@@ -55,9 +56,16 @@ function setNormalMap(texture: Phaser.Textures.Texture, map: HTMLImageElement | 
 export function shadePictures(scene: Phaser.Scene): void {
   const worker = new Worker(new URL('./relief-worker.ts', import.meta.url), { type: 'module' });
   const queue = new Set(scene.textures.getTextureKeys().filter(isPicture));
-  const working = new Map<number, { key: string; source: unknown }>();
+  const working = new Map<number, { key: string; source: unknown; copy: () => void }>();
   let next = 0;
   let closed = false;
+
+  /** Hands the worker a copy of the picture, for one it cannot fetch. */
+  const copy = (id: number, shape: HTMLImageElement | HTMLCanvasElement, emissiveScale: number) =>
+    void createImageBitmap(shape).then(
+      (picture) => worker.postMessage({ id, picture, emissiveScale } satisfies ReliefJob, [picture]),
+      () => { working.delete(id); pump(); },
+    );
 
   const pump = () => {
     for (const key of queue) {
@@ -76,16 +84,17 @@ export function shadePictures(scene: Phaser.Scene): void {
       if (!shape.width || !shape.height || shape.width * shape.height > MAX_PIXELS) continue;
       const id = next++;
       const emissiveScale = emissiveScaleFor(key);
-      working.set(id, { key, source });
-      void createImageBitmap(shape).then(
-        (picture) => worker.postMessage({ id, picture, emissiveScale } satisfies ReliefJob, [picture]),
-        () => { working.delete(id); pump(); },
-      );
+      const url = shape === source ? addressOf(key, source as { src?: string }) : undefined;
+      working.set(id, { key, source, copy: () => copy(id, shape, emissiveScale) });
+      // Whole addresses: a worker reads a bare path from where its own file is.
+      if (url) worker.postMessage({ id, picture: new URL(url, location.href).href, emissiveScale } satisfies ReliefJob);
+      else copy(id, shape, emissiveScale);
     }
   };
-  worker.onmessage = (event: MessageEvent<ReliefJob>) => {
+  worker.onmessage = (event: MessageEvent<ReliefDone>) => {
     const { id, picture } = event.data;
     const job = working.get(id);
+    if (!picture) return job?.copy();
     working.delete(id);
     // Skip a map for a picture that was repainted or dropped meanwhile.
     if (!closed && job && scene.textures.exists(job.key) && scene.textures.get(job.key).getSourceImage() === job.source) {

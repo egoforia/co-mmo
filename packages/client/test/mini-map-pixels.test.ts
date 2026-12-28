@@ -59,6 +59,17 @@ describe('the mini map in pixels', () => {
     expect(floorPixels(map, -1)).toEqual([]);
   });
 
+  it('shows the inside of a mountain as rock', () => {
+    const map = generateRegion(WORLD_REGIONS.find((r) => r.id === 'frostpeak')!);
+    const tier = map.storeys.find((s) => s.mountain && s.floor === 1)!;
+    const [piece] = floorPixels(map, 0);
+    const colors: (string | undefined)[] = [];
+    for (let y = tier.y; y < tier.y + tier.height; y++) for (let x = tier.x; x < tier.x + tier.width; x++) if (map.tiles[y * map.width + x] === Tile.Blocked) colors.push(at(piece!, x, y));
+    expect(colors.length).toBeGreaterThan(100);
+    expect(colors).toContain(landColors('frostpeak').rock);
+    expect(colors).not.toContain(BLOCKED_COLOR);
+  });
+
   it('draws every land of the world without a hole', () => {
     for (const def of WORLD_REGIONS) {
       const [piece] = floorPixels(generateRegion(def), 0);

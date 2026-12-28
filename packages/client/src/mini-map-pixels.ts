@@ -77,10 +77,13 @@ export function floorPixels(map: RegionMap, floor: number): PlanPiece[] {
   const sheet = new Sheet(0, 0, map.width, map.height);
   // A gathering spot blocks its tile, but only those who sense it may know it is there.
   const secret = new Set(map.spots.map((s) => s.y * map.width + s.x));
+  // A mountain is solid under its tiers: rock, not something put down there.
+  const mountains = map.storeys.filter((s) => s.mountain && s.floor > 0);
   for (let y = 0; y < map.height; y++) {
     for (let x = 0; x < map.width; x++) {
       const i = y * map.width + x;
-      const t = secret.has(i) ? Tile.Ground : map.tiles[i]!;
+      const solid = map.tiles[i] === Tile.Blocked && mountains.some((s) => x >= s.x && y >= s.y && x < s.x + s.width && y < s.y + s.height);
+      const t = secret.has(i) ? Tile.Ground : solid ? Tile.Rock : map.tiles[i]!;
       const inside = t === Tile.Ground && map.tileBuildings?.length ? tileBuildingAt(map, x, y) : undefined;
       sheet.tiles(x, y, 1, 1, colors[inside ? Tile.Floor : t]!);
     }

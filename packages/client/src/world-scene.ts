@@ -371,16 +371,19 @@ export class WorldScene extends Phaser.Scene {
     });
     this.options.ready?.();
     this.waves.loadLater((asked) => {
-      if (asked) for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
-      let ours = !asked;
+      const show = (sameLand: boolean) => {
+        this.showRegion(this.welcome, sameLand);
+        this.revealBuildings(true);
+      };
+      if (asked) {
+        // At once: getting the first land beside ours ready takes many frames, and we stand on this one meanwhile.
+        for (const [id, region] of this.drawn) undrawRegion(this, id, region, this.drawn);
+        show(false);
+      }
       bringIn(this, this.waves, (n) => {
         const land = this.landsBeside(this.welcome)[n];
         return land && !this.drawn.has(land.id) ? land : undefined;
-      }, () => {
-        this.showRegion(this.welcome, ours);
-        ours = true;
-        this.revealBuildings(true);
-      });
+      }, () => show(true));
     });
   }
 

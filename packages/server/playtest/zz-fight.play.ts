@@ -112,10 +112,26 @@ it('fight', async () => {
     V['no-labels'] = { on() { for (const r of them()) { hide(r.label); hide(r.bar?.bg); hide(r.bar?.fill); } }, off: restore };
     V['no-others'] = { on() { for (const r of them()) for (const p of [r.body, r.shadow, r.label, r.bar?.bg, r.bar?.fill, r.held?.image, r.offHeld?.image]) hide(p); }, off: restore };
     let up: any; V['no-update'] = { on() { up = scene.sys.sceneUpdate; scene.sys.sceneUpdate = () => {}; }, off() { scene.sys.sceneUpdate = up; } };
-    let texUp: any; V['no-water-paint'] = { on() { texUp = scene.time.addEvent; w.__paused = scene.time._active.filter((e: any) => e.loop && e.delay > 60 && e.delay < 100); for (const e of w.__paused) e.paused = true; }, off() { for (const e of w.__paused) e.paused = false; } };
+    V['no-water-paint'] = { on() { w.__paused = scene.time._active.filter((e: any) => e.loop && e.delay > 60 && e.delay < 100 && !e.paused); for (const e of w.__paused) e.paused = true; }, off() { for (const e of w.__paused) e.paused = false; } };
     let st: any; V['no-hud'] = { on() { st = document.createElement('style'); st.textContent = 'body > *:not(#game){display:none!important}'; document.head.append(st); }, off() { st.remove(); } };
     V['no-atmosphere'] = { on() { const a = scene.atmosphere; w.__atm = a.update; a.update = () => {}; each((o) => { if (o.type === 'ParticleEmitter' && o.visible) hide(o); }); }, off() { scene.atmosphere.update = w.__atm; restore(); } };
     V['half-pixels'] = { on() { const z = scene.cameras.main.zoom; w.__z = z; game.scale.resize(960, 460); game.canvas.style.width = '1920px'; game.canvas.style.height = '919px'; scene.cameras.main.setZoom(z / 2); }, off() { game.scale.resize(1920, 919); game.canvas.style.width = ''; game.canvas.style.height = ''; scene.cameras.main.setZoom(w.__z); } };
+    const nodes = () => ['CoMmoLit', 'CoMmoLitFigure', 'CoMmoLitTiles'].map((n) => game.renderer.renderNodes.getNode(n));
+    const swap = (name: string, to: string, edit: (a: any) => any) => { const back: any[] = []; return { on() { for (const n of nodes()) { const pm = n.programManager; const a = pm.getAddition(name); if (!a) throw new Error('no ' + name); const b = { ...a, name: to, additions: edit({ ...a.additions }) }; pm.replaceAddition(name, b); back.push(() => pm.replaceAddition(to, a)); } }, off() { for (const b of back.splice(0)) b(); } }; };
+    V['lamps4'] = swap('CoMmoLighting', 'CoMmoLighting4', (a) => ({ ...a, fragmentHeader: a.fragmentHeader.replace('index < kMaxLights', 'index < 4') }));
+    V['lamps0'] = swap('CoMmoLighting', 'CoMmoLighting0', (a) => ({ ...a, fragmentHeader: a.fragmentHeader.replace('index < kMaxLights', 'index < 0') }));
+    V['flat'] = swap('CoMmoNormalMap', 'CoMmoNormalFlat', (a) => ({ ...a, fragmentProcess: 'vec4 normTex = vec4(0.5, 0.5, 1.0, 1.0); vec3 normal = vec3(0.0, 0.0, 1.0);' }));
+    const pics = () => { const l: any[] = []; each((o) => { if (o.type === 'Image') l.push(o); }); return l; };
+    const kindHide = (test: (o: any) => boolean) => ({ on() { const l: any[] = []; each((o) => { if (o.visible && test(o)) l.push(o); }); l.forEach(hide); }, off: restore });
+    V['no-ground'] = kindHide((o) => o.type === 'TilemapLayer');
+    V['no-scenery'] = kindHide((o) => o.type === 'Image' && o.lighting);
+    V['no-shadows'] = kindHide((o) => o.type === 'Image' && o.texture.key === 'atmo-contact-shadow');
+    V['no-mist'] = kindHide((o) => o.type === 'Image' && /^atmo-(mote|mist)/.test(o.texture.key));
+    // Prototypes: every shadow on the ground in one go; scenery sharing one sheet (stood in for by one picture).
+    const depths: any[] = []; V['shadows-together'] = { on() { for (const o of pics()) if (o.texture.key === 'atmo-contact-shadow') { depths.push([o, o.depth]); o.setDepth(-499_990); } }, off() { for (const [o, d] of depths.splice(0)) if (o.scene) o.setDepth(d); } };
+    const looks: any[] = []; V['one-sheet'] = { on() { for (const o of pics()) if (o.lighting && /^(frostpeak|woods)-(tree|rock)/.test(o.texture.key)) { const k = o.texture.key.split('-')[0] + '-rock'; if (o.texture.key === k) continue; const [w, h] = [o.displayWidth, o.displayHeight]; looks.push([o, o.texture.key, o.scaleX, o.scaleY]); o.setTexture(k); o.setDisplaySize(w, h); } }, off() { for (const [o, k, x, y] of looks.splice(0)) if (o.scene) { o.setTexture(k); o.setScale(x, y); } } };
+    V['quarter-area'] = { on() { const sc = game.scale; w.__mode = sc.scaleMode; w.__z2 = scene.cameras.main.zoom; sc.scaleMode = 0; sc.resize(960, 460); game.canvas.style.cssText += ';width:1920px!important;height:919px!important'; scene.cameras.main.setZoom(w.__z2 / 2); }, off() { const sc = game.scale; game.canvas.style.cssText = ''; sc.scaleMode = w.__mode; sc.resize(1920, 919); sc.refresh(); scene.cameras.main.setZoom(w.__z2); } };
+    delete V['half-pixels'];
     V['no-render'] = { on() { w.__cr = scene.sys.cameras.render; scene.sys.cameras.render = () => {}; }, off() { delete scene.sys.cameras.render; scene.sys.cameras.render = w.__cr; } };
   });
   const cdp = await context.newCDPSession(page);
@@ -157,12 +173,13 @@ it('fight', async () => {
   console.log('--- scene', JSON.stringify(info));
   console.log('--- calls a frame', JSON.stringify(await page.evaluate(() => (window as any).__count())));
   await page.screenshot({ path: `${OUT}.jpg`, type: 'jpeg', quality: 70 });
-  const names = (await page.evaluate(() => Object.keys((window as any).__v))).filter((n) => !ONLY || ONLY.includes(n) || n === 'base');
+  const names = ONLY ?? await page.evaluate(() => Object.keys((window as any).__v));
+
   for (let r = 0; r < ROUNDS; r++) {
     for (const n of names) {
-      const e = await page.evaluate((n) => { try { (window as any).__v[n].on(); return ''; } catch (x) { return String(x); } }, n); if (e) console.log('--- could not', n, e);
-      await pause(700); await sample(n, n === 'base' && r === 0);
-      await page.evaluate((n) => { try { (window as any).__v[n].off(); } catch {} }, n); await pause(500);
+      const e = await page.evaluate((n) => { try { for (const k of n.split('+')) (window as any).__v[k].on(); return ''; } catch (x) { return String(x); } }, n); if (e) console.log('--- could not', n, e);
+      await pause(700); await sample(n, (n === 'base' && r === 0) || (n.split('+').length > 3 && r === 0)); if (r === 0 && /sheet|shadows-t/.test(n)) console.log('--- calls with', n, JSON.stringify(await page.evaluate(() => (window as any).__count())));
+      await page.evaluate((n) => { for (const k of n.split('+').reverse()) try { (window as any).__v[k].off(); } catch {} }, n); await pause(500);
     }
     await sample('base-again');
   }

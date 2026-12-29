@@ -117,9 +117,16 @@ function boxOfLayer(layer: Phaser.Tilemaps.TilemapLayer): Box | undefined {
   return box;
 }
 
+const keptBoxes = new WeakMap<object, Box>();
+
+/** Tells the culling where a layer of many pictures lies, one that never moves and cannot say itself. */
+export function keepBox(layer: Phaser.GameObjects.GameObject, box: Box): void {
+  keptBoxes.set(layer, box);
+}
+
 /** Pictures and words: words cost a draw of their own each, and a tall tower's stairs alone hold some twenty signs. */
 function isFlat(o: Phaser.GameObjects.GameObject): boolean {
-  return o.type === 'Image' || o.type === 'Text';
+  return o.type === 'Image' || o.type === 'Text' || keptBoxes.has(o);
 }
 
 /** True when a plain world picture, words or tile layer lies outside `view`; undefined for what is neither (rotated, fixed to the screen). */
@@ -128,6 +135,8 @@ function outside(pic: Phaser.GameObjects.Image, view: Box): boolean | undefined 
     const box = boxOfLayer(pic as unknown as Phaser.Tilemaps.TilemapLayer);
     return box && apart(box, view);
   }
+  const kept = pic.type === 'Image' ? undefined : keptBoxes.get(pic);
+  if (kept) return apart(kept, view);
   if (!isFlat(pic) || pic.scrollFactorX !== 1 || pic.scrollFactorY !== 1 || pic.rotation !== 0) return undefined;
   // pictureBox and apart, without making a box for every picture.
   const width = Math.abs(pic.displayWidth);

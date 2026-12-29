@@ -643,7 +643,7 @@ front of them), `tile-stand.ts` (how a picture stands on its tiles: set pieces
 and furniture wider than a tile in the same upright strips, and a picture
 painted for the isometric camera, `view: 'isometric'` in the manifest, as
 wide as its footprint's diamond), `wished.ts` (wished content),
-`lights.ts` + `lit-pipeline.ts` (Phaser 4 render nodes, which swap our parts into Phaser's lighting shader; pictures are lit by the sky's colour, the
+`lights.ts` + `lit-pipeline.ts` + `water-node.ts` (Phaser 4 render nodes, which swap our parts into Phaser's lighting shader, and sway water and lava; pictures are lit by the sky's colour, the
 sun or moon of the hour from shared `lighting.ts`, and lamps at fires,
 lanterns, shrines and windows; characters get a rim light; `light-preview.ts`
 shows the same light in the Art tab), `normal-maps.ts` + `relief.ts` + `relief-worker.ts` (a normal map

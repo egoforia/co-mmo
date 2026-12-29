@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { LIGHT_MOD, TILE_PIXELS, lightGlow, lightStrength, modOn, type Light, type Sun } from '@co-mmo/shared';
 import { LIT, LIT_FIGURE, LIT_SUBMITTER, LIT_TILES, setSun } from './lit-pipeline.ts';
+import { LIT_LAVA, LIT_WATER } from './water-node.ts';
 
 // Lighting for the world. Its pictures are drawn with the Lit render nodes
 // (lit-pipeline.ts, Phaser's lighting plus a sun): each pixel is its painted
@@ -23,6 +24,9 @@ const PICTURES = new Set(['Image', 'Sprite', 'TilemapLayer', 'TileSprite']);
 /** Of those, the ones Phaser draws as tiles, with its tile batcher. */
 const TILED = new Set(['TilemapLayer', 'TileSprite']);
 
+/** Batchers a picture is given as it is made, which the scene's own lighting leaves alone. */
+const CHOSEN = new Set<string | undefined>([LIT_FIGURE, LIT_WATER, LIT_LAVA]);
+
 /** A picture with Phaser 4's lighting switch and render node roles. */
 type Lightable = Phaser.GameObjects.GameObject & Phaser.GameObjects.Components.Lighting & Phaser.GameObjects.Components.RenderNodes;
 
@@ -35,7 +39,7 @@ function batcherOf(pic: Lightable): string | undefined {
 function light(pic: Lightable, batcher: string): void {
   pic.setLighting(true);
   if (TILED.has(pic.type)) {
-    pic.setRenderNodeRole('BatchHandler', LIT_TILES);
+    pic.setRenderNodeRole('BatchHandler', CHOSEN.has(batcher) ? batcher : LIT_TILES);
     return;
   }
   pic.setRenderNodeRole('BatchHandler', batcher);
@@ -63,9 +67,9 @@ export function lightScene(scene: Phaser.Scene, labelDepth: number): boolean {
   const onPreRender = () => {
     for (const o of added) {
       const pic = o as Lightable & Phaser.GameObjects.Image;
-      // Characters were already given the figure batcher, with its rim light;
+      // Characters were already given the figure batcher, with its rim light, and water its own;
       // contact shadows and luminous atmosphere sprites opt out via `unlit`.
-      if (pic.active && PICTURES.has(o.type) && pic.depth < labelDepth && batcherOf(pic) !== LIT_FIGURE && !pic.getData('unlit')) light(pic, LIT);
+      if (pic.active && PICTURES.has(o.type) && pic.depth < labelDepth && !CHOSEN.has(batcherOf(pic)) && !pic.getData('unlit')) light(pic, LIT);
     }
     added = [];
   };
@@ -82,6 +86,11 @@ export function lightScene(scene: Phaser.Scene, labelDepth: number): boolean {
 export function litFigure<T extends Phaser.GameObjects.Image>(scene: Phaser.Scene, pic: T): T {
   if (scene.lights.active) light(pic, LIT_FIGURE);
   return pic;
+}
+
+/** Lights a layer of water or lava tiles, whose painted picture sways as they are drawn (water-node.ts). */
+export function litWater(layer: Phaser.Tilemaps.TilemapLayer, lava: boolean): void {
+  light(layer, lava ? LIT_LAVA : LIT_WATER);
 }
 
 /** Sets the light everything gets with no lamp near: the sky's colour, with the sun or moon and the sky's all-round share. */

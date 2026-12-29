@@ -138,6 +138,16 @@ function outside(pic: Phaser.GameObjects.Image, view: Box): boolean | undefined 
   return left + width < view.left || left > view.right || top + height < view.top || top > view.bottom;
 }
 
+/** Kinds of object that are one flat picture, sized and placed by their origin. */
+const FLAT = new Set(['Image', 'Sprite', 'Text']);
+
+/** Where something that scrolls with the world covers the screen plane; undefined when it cannot be told simply (turned, a tile layer, several things in one). */
+export function boxOnScreen(o: Phaser.GameObjects.GameObject): Box | undefined {
+  const pic = o as Phaser.GameObjects.Image;
+  if (!FLAT.has(o.type) || pic.scrollFactorX !== 1 || pic.scrollFactorY !== 1 || pic.rotation !== 0) return undefined;
+  return pictureBox(pic.x, pic.y, Math.abs(pic.displayWidth), Math.abs(pic.displayHeight), pic.originX, pic.originY);
+}
+
 const parkings = new WeakMap<Phaser.Scene, Parking>();
 
 /** How many objects a scene has set aside off its display list (park.ts), for the performance overlay. */

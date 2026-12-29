@@ -7,6 +7,7 @@
 
 import Phaser from 'phaser';
 import { LIT_STILL, STILL_PAGE, type LitStill, type StillQuad } from '../still-pipeline.ts';
+import { boxOnScreen } from './cull.ts';
 import { type Run, type Still, sortStills, stillRuns, weave } from './still-runs.ts';
 
 /** A picture as it stands: its middle and foot on the screen plane, as an image with this origin would. */
@@ -124,7 +125,9 @@ class StillScenery {
     if (this.stale) this.send();
     if (!this.sorted.length) return seen;
     const { left, right, top, bottom } = camera.worldView;
-    const runs = stillRuns(this.sorted, seen.map((o) => o.depth), { left, right, top, bottom });
+    // Names and the like lie over all of it: no still is ever compared with them.
+    const nearest = this.sorted.at(-1)!.depth;
+    const runs = stillRuns(this.sorted, seen.map((o) => ({ depth: o.depth, box: o.depth < nearest ? boxOnScreen(o) : undefined })), { left, right, top, bottom });
     return weave(seen, runs, (run, i) => {
       const view = (this.views[i] ??= { blendMode: Phaser.BlendModes.NORMAL, run, first: i === 0, renderWebGLStep: (_, me, context) => this.draw(me, context) });
       view.run = run;

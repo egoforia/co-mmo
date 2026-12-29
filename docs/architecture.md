@@ -646,7 +646,9 @@ wide as its footprint's diamond), `wished.ts` (wished content),
 `lights.ts` + `lit-pipeline.ts` + `water-node.ts` (Phaser 4 render nodes, which swap our parts into Phaser's lighting shader, and sway water and lava; pictures are lit by the sky's colour, the
 sun or moon of the hour from shared `lighting.ts`, and lamps at fires,
 lanterns, shrines and windows; characters get a rim light; `light-preview.ts`
-shows the same light in the Art tab), `normal-maps.ts` + `relief.ts` + `relief-worker.ts` (a normal map
+shows the same light in the Art tab), `still-pipeline.ts` +
+`world-scene/still-scenery.ts` + `world-scene/still-runs.ts` (trees and rocks, whose corners are
+sent to the graphics card once and drawn in runs between the walkers and walls that stand among them), `normal-maps.ts` + `relief.ts` + `relief-worker.ts` (a normal map
 worked out for every picture in a worker; a painted `<key>-normal` wins),
 `sound.ts`, `perf-overlay.ts` + `perf-stats.ts` (the performance overlay for
 Stewards and the Owner, F3 or Account: frame rate and stutters, draw calls,

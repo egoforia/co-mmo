@@ -44,6 +44,15 @@ export function apart(a: Box, b: Box): boolean {
 
 /** Pictures are judged a slice a frame, this many slices to a sweep: judging thousands every frame cost several milliseconds a frame. */
 export const CULL_SLICES = 6;
+/** Far-off scenery is looked at in more slices still: it comes back while well outside the culling margin. */
+export const FAR_SLICES = CULL_SLICES * 4;
+/**
+ * How far the camera may move in one round of the far slices, as a share of
+ * its view, before all of them are looked at at once. Two rounds of it stay
+ * well inside the room scenery comes back in, so none is missing when a fast
+ * pan or a slow computer reaches it.
+ */
+const FAR_ROUND_SHARE = 0.1;
 /** How far the camera may jump, as a share of the margin, before every picture is judged at once (a teleport, a zoom). */
 export const JUMP_SHARE = 0.5;
 
@@ -63,7 +72,12 @@ export interface Culled {
  */
 export function cullAll(last: Culled | undefined, view: Culled): boolean {
   if (!last || view.width !== last.width || view.height !== last.height) return true;
-  return Math.abs(view.x - last.x) > view.width * CULL_MARGIN * JUMP_SHARE || Math.abs(view.y - last.y) > view.height * CULL_MARGIN * JUMP_SHARE;
+  return movedPast(last, view, CULL_MARGIN * JUMP_SHARE);
+}
+
+/** True when the camera moved more than `share` of its view, across or down. */
+function movedPast(last: Culled, view: Culled, share: number): boolean {
+  return Math.abs(view.x - last.x) > view.width * share || Math.abs(view.y - last.y) > view.height * share;
 }
 
 /** The part of a list of `count` to judge this frame: from `start`, `CULL_SLICES` frames to go round. */
@@ -103,13 +117,27 @@ function boxOfLayer(layer: Phaser.Tilemaps.TilemapLayer): Box | undefined {
   return box;
 }
 
-/** True when a plain world picture or tile layer lies outside `view`; undefined for what is neither (rotated, fixed to the screen). */
+const keptBoxes = new WeakMap<object, Box>();
+
+/** Tells the culling where a layer of many pictures lies, one that never moves and cannot say itself. */
+export function keepBox(layer: Phaser.GameObjects.GameObject, box: Box): void {
+  keptBoxes.set(layer, box);
+}
+
+/** Pictures and words: words cost a draw of their own each, and a tall tower's stairs alone hold some twenty signs. */
+function isFlat(o: Phaser.GameObjects.GameObject): boolean {
+  return o.type === 'Image' || o.type === 'Text' || keptBoxes.has(o);
+}
+
+/** True when a plain world picture, words or tile layer lies outside `view`; undefined for what is neither (rotated, fixed to the screen). */
 function outside(pic: Phaser.GameObjects.Image, view: Box): boolean | undefined {
   if ((pic as Phaser.GameObjects.GameObject).type === 'TilemapLayer') {
     const box = boxOfLayer(pic as unknown as Phaser.Tilemaps.TilemapLayer);
     return box && apart(box, view);
   }
-  if (pic.type !== 'Image' || pic.scrollFactorX !== 1 || pic.scrollFactorY !== 1 || pic.rotation !== 0) return undefined;
+  const kept = pic.type === 'Image' ? undefined : keptBoxes.get(pic);
+  if (kept) return apart(kept, view);
+  if (!isFlat(pic) || pic.scrollFactorX !== 1 || pic.scrollFactorY !== 1 || pic.rotation !== 0) return undefined;
   // pictureBox and apart, without making a box for every picture.
   const width = Math.abs(pic.displayWidth);
   const height = Math.abs(pic.displayHeight);
@@ -127,7 +155,7 @@ export function setAside(scene: Phaser.Scene): number {
 
 /**
  * Before each frame is drawn, keeps the main camera from drawing the plain
- * world images and ground tile layers that lie well off screen. Only
+ * world images, words and ground tile layers that lie well off screen. Only
  * unrotated ones that scroll with the world are judged (a layer by the box
  * of its corner tiles; Phaser culls the tiles of those kept), and
  * characters, containers and screen-fixed overlays are always drawn.
@@ -137,9 +165,10 @@ export function setAside(scene: Phaser.Scene): number {
  */
 export function cullOffscreen(scene: Phaser.Scene): void {
   let last: Culled | undefined;
+  let farRound: Culled | undefined;
   let next = 0;
   let phase = 0;
-  const parking = new Parking(scene.children);
+  const parking = new Parking(scene.children, FAR_SLICES);
   parkings.set(scene, parking);
   const draw = () => {
     const cam = scene.cameras.main;
@@ -157,7 +186,9 @@ export function cullOffscreen(scene: Phaser.Scene): void {
       const off = outside(pic, view);
       if (off !== undefined) pic.cameraFilter = off ? pic.cameraFilter | bit : pic.cameraFilter & ~bit;
     };
-    phase = (phase + 1) % CULL_SLICES;
+    phase = (phase + 1) % FAR_SLICES;
+    const allFar = all || !farRound || movedPast(farRound, seen, FAR_ROUND_SHARE);
+    if (allFar || phase === 0) farRound = seen;
     parking.review(
       (o) => {
         const pic = o as Phaser.GameObjects.Image;
@@ -165,11 +196,10 @@ export function cullOffscreen(scene: Phaser.Scene): void {
         judge(pic);
         return true;
       },
-      (i) => all || i % CULL_SLICES === phase,
+      allFar ? 'all' : phase,
     );
     const list = scene.children.list;
     const { from, to } = all ? { from: 0, to: list.length } : cullSlice(next, list.length);
-    next = to;
     for (let i = from; i < to; i++) {
       const o = list[i]!;
       const scenery = isScenery(o);
@@ -186,7 +216,7 @@ export function cullOffscreen(scene: Phaser.Scene): void {
         judge(o as unknown as Phaser.GameObjects.Image);
         continue;
       }
-      if (o.type !== 'Image') continue;
+      if (!isFlat(o)) continue;
       const pic = o as Phaser.GameObjects.Image;
       // Hidden ones cost nothing to draw: set scenery aside, and only take our bit off the rest, so they show when shown.
       if (!pic.visible) {
@@ -198,9 +228,13 @@ export function cullOffscreen(scene: Phaser.Scene): void {
       if (scenery && outside(pic, away)) parking.park(pic, true);
       else judge(pic);
     }
-    parking.settle();
+    // What left was all in this slice, and the rest moved up into its place.
+    next = to - parking.settle();
     // Each slice is judged from the camera's place now; a jump is measured from the last full judging.
-    if (!all && to >= list.length) last = seen;
+    if (next < list.length) return;
+    if (!all) last = seen;
+    // Round again now, not next frame: scenery coming back lengthens the list, and the sweep would chase its end.
+    next = 0;
   };
   scene.events.on(PRE_RENDER, draw);
   scene.events.once(SHUTDOWN, () => scene.events.off(PRE_RENDER, draw));

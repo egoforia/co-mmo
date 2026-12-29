@@ -21,6 +21,7 @@ import {
   T,
   wayOnScreen,
 } from './types.ts';
+import { noteStrike } from './soft-picture.ts';
 
 /**
  * A strike landed: number, flash and recoil, or a defeat. A bolt flies
@@ -55,6 +56,7 @@ export function showHit(
 function strike(scene: Phaser.Scene, hit: HitMessage, target: Avatar, hurtMe: boolean, fades: boolean): void {
   // Gone from view while the bolt flew.
   if (!target.body.active) return;
+  noteStrike();
   burst(scene, target, hitArt(hit.ability));
   const number = scene.add
     .text(target.body.x + (Math.random() - 0.5) * T * 0.3, target.body.y - target.body.displayHeight * 0.8, `${hit.amount}`, {

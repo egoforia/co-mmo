@@ -1,5 +1,6 @@
 import Phaser from 'phaser';
 import { RIM_LIGHT, type Sun } from '@co-mmo/shared';
+import { LAMP_ROOM, type Part, lightWithRoom } from './lamp-room.ts';
 
 // How every world picture is lit: Phaser's lighting, plus the sun or moon
 // shining from one side and a rim light on characters. Each pixel is its
@@ -53,10 +54,28 @@ const NORMAL = {
   tags: ['LIGHTING'],
 };
 
-/** The light that reaches a pixel: sky, sun or moon, lamps and rim. */
-const APPLY = {
-  name: 'CoMmoLighting',
-  replaces: 'ApplyLighting',
+/** Adds up the lamps that reach a pixel, for a program that holds `room` of them. */
+const lampSum = (room: number) => room === 0 ? '' : `
+    // Lamps nearby. Most pixels have none in reach, so the costly part is
+    // skipped for those, and the loop ends at the last lamp in view.
+    vec2 here = gl_FragCoord.xy / res;
+    for (int index = 0; index < ${room}; ++index)
+    {
+        if (index >= uLightCount) break;
+        vec3 lampDir = vec3(uLights[index].position.xy / res - here, 0.1);
+        float far2 = dot(lampDir, lampDir) * uCamera.w * uCamera.w;
+        float radius = (uLights[index].radius / res.x * uCamera.w) * uCamera.w;
+        if (far2 < radius * radius)
+        {
+            float attenuation = 1.0 - far2 / (radius * radius);
+            light += uLights[index].color * max(dot(normal, normalize(lampDir)), 0.0) * attenuation * uLights[index].intensity;
+        }
+    }
+`;
+
+/** The light that reaches a pixel: sky, sun or moon, up to `room` lamps, and rim. */
+const apply = (room: number) => ({
+  name: `CoMmoLighting${room}`,
   additions: {
     fragmentHeader: `uniform vec3 uSunDir;
 uniform vec3 uSunColor;
@@ -69,21 +88,7 @@ vec4 coMmoLight (vec4 color, vec3 normal, float glow)
 
     // The sky all round, and the sun or moon on the side facing it.
     vec3 light = uAmbientLightColor * (uFill + uSunColor * max(dot(normal, uSunDir), 0.0));
-
-    // Lamps nearby.
-    for (int index = 0; index < kMaxLights; ++index)
-    {
-        if (index < uLightCount)
-        {
-            Light lamp = uLights[index];
-            vec3 lampDir = vec3((lamp.position.xy / res) - (gl_FragCoord.xy / res), 0.1);
-            float distToSurf = length(lampDir) * uCamera.w;
-            float radius = (lamp.radius / res.x * uCamera.w) * uCamera.w;
-            float attenuation = clamp(1.0 - distToSurf * distToSurf / (radius * radius), 0.0, 1.0);
-            light += lamp.color * max(dot(normal, normalize(lampDir)), 0.0) * attenuation * lamp.intensity;
-        }
-    }
-
+${lampSum(room)}
     // The rim: outlines, where the surface turns away from us.
     float edge = 1.0 - clamp(normal.z, 0.0, 1.0);
     light += uRim * edge * edge;
@@ -96,7 +101,7 @@ vec4 coMmoLight (vec4 color, vec3 normal, float glow)
     fragmentProcess: 'fragColor = coMmoLight(fragColor, normal, 1.0 - normTex.a);',
   },
   tags: ['LIGHTING'],
-};
+});
 
 /** The sun or moon and how much the sky lights all round, shared by every lit batcher. */
 const sky = { sun: { dir: [0, 0, 1], color: [0, 0, 0] } as Sun, fill: 1 };
@@ -115,12 +120,16 @@ type Quad = Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad;
  * shaders by the names of their parts.
  */
 function useOurLighting(node: Quad): void {
-  for (const { replaces, ...part } of [ROTATION, NORMAL, APPLY]) {
+  const programs = node.programManager;
+  const swap = (replaces: string, part: Part) => {
     // Phaser switches LIGHTING parts on and off together, so ours start in the state of the part they replace.
-    const old = node.programManager.getAddition(replaces);
+    const old = programs.getAddition(replaces);
     if (!old) throw new Error(`Phaser's lighting shader has no ${replaces} part to replace`);
-    node.programManager.replaceAddition(replaces, { ...part, disable: !!old.disable } as Phaser.Types.Renderer.WebGL.ShaderAdditionConfig);
-  }
+    programs.replaceAddition(replaces, { ...part, disable: !!old.disable });
+  };
+  for (const { replaces, ...part } of [ROTATION, NORMAL]) swap(replaces, part);
+  swap('ApplyLighting', apply(LAMP_ROOM[0]));
+  lightWithRoom(programs, LAMP_ROOM.map(apply));
 }
 
 /** Sends the sun, sky and rim to the shader while it draws lit pictures. */

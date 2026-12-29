@@ -25,7 +25,8 @@ import {
 } from '@co-mmo/shared';
 import { standOnTiles } from '../kit-house-view.ts';
 import { fittedAt } from '../tile-stand.ts';
-import { moveScenery } from './scenery-motion.ts';
+import { moveScenery, movesByItself } from './scenery-motion.ts';
+import { stillGroup } from './still-scenery.ts';
 import { dropLight } from '../lights.ts';
 import { placeLamps } from './lamps.ts';
 import { tileBuildingViews, tileViewAt, type TileBuildingView } from './tile-buildings.ts';
@@ -106,6 +107,7 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
   if (water) setDepthShade(water, groundDelta);
   const objects: Phaser.GameObjects.GameObject[] = water ? [water] : [];
   const shadows: GroundShadow[] = [];
+  const stills = stillGroup(scene);
   for (let y = y0; y < Math.min(y0 + CHUNK, map.height); y++) {
     for (let x = x0; x < Math.min(x0 + CHUNK, map.width); x++) {
       const tile = map.tiles[y * map.width + x];
@@ -127,6 +129,10 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       const baseDepth = PROJECTION.depth(feet.x, feet.y);
       const shadowW = (tile === Tile.Tree ? T * 1.45 : T * 1.05) * fit.scale;
       shadows.push({ x: fit.x, y: at.y + 2, width: shadowW });
+      if (stills && !movesByItself(scene, key)) {
+        stills.stand(biome, key, { x: fit.x, y: fit.y, originX: 0.5, originY: 0.97, scale: fit.scale, flip, depth: baseDepth - 1 });
+        continue;
+      }
       const img = scene.add.image(fit.x, fit.y, key).setOrigin(0.5, 0.97);
       img.setScale(fit.scale).setFlipX(flip);
       img.setDepth(baseDepth - 1);
@@ -141,6 +147,10 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
   }
   const shade = addGroundShadows(scene, shadows, GROUND_SHADOW_DEPTH)?.setVisible(currentFloor >= 0);
   if (shade) objects.push(shade);
+  if (stills) {
+    setDepthShade(stills.setVisible(currentFloor >= 0), groundDelta);
+    objects.push(stills);
+  }
   markScenery([layer, ...objects]);
   return { tilemap, layer, objects, ...(water ? { water: water.tilemap } : {}) };
 }

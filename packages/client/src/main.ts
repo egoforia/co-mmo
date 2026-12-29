@@ -27,6 +27,7 @@ import { FallenUi } from './fallen-ui.ts';
 import { GaugeUi } from './gauge-ui.ts';
 import { LIT_NODES } from './lit-pipeline.ts';
 import { WATER_NODES } from './water-node.ts';
+import { STILL_NODES } from './still-pipeline.ts';
 import { handler } from './async-handler.ts';
 import { setUpBelt, type BeltStrip } from './inventory/belt-strip.ts';
 import { showLoading, showStartingUp, showUpdating } from './loading-screen.ts';
@@ -532,7 +533,7 @@ function play(token: string): void {
       antialias: true,
       // The world's lighting: the sun, the sky and lamps, with a rim light on characters.
       // Room for the lamps, fires and lit windows near us, not just a few.
-      render: { maxLights: 16, renderNodes: { ...LIT_NODES, ...WATER_NODES } },
+      render: { maxLights: 16, renderNodes: { ...LIT_NODES, ...WATER_NODES, ...STILL_NODES } },
       scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
       // Phaser keeps a frame slower than 5 a second at a sixtieth of a second, so the
       // world ran in slow motion on a machine that slow (walking at a twentieth of its

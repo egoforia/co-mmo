@@ -102,6 +102,11 @@ function play(films: Film[], seconds: number): void {
   }
 }
 
+/** True when a picture's painted parts move, or it was filmed: then it stands as an image, for `moveScenery` to set going. */
+export function movesByItself(scene: Phaser.Scene, asset: string): boolean {
+  return !still() && (motionsOf(asset).length > 0 || (Boolean(clipSeconds[`${asset}-clip`]) && scene.textures.exists(`${asset}-clip`)));
+}
+
 /**
  * Sets a standing picture's moving parts going, if it has any; returns the
  * copies laid over it, to be kept and hidden with it. Nothing moves, and

@@ -643,7 +643,7 @@ front of them), `tile-stand.ts` (how a picture stands on its tiles: set pieces
 and furniture wider than a tile in the same upright strips, and a picture
 painted for the isometric camera, `view: 'isometric'` in the manifest, as
 wide as its footprint's diamond), `wished.ts` (wished content),
-`lights.ts` + `lit-pipeline.ts` (Phaser 4 render nodes, which swap our parts into Phaser's lighting shader; pictures are lit by the sky's colour, the
+`lights.ts` + `lit-pipeline.ts` + `water-node.ts` (Phaser 4 render nodes, which swap our parts into Phaser's lighting shader, and sway water and lava; pictures are lit by the sky's colour, the
 sun or moon of the hour from shared `lighting.ts`, and lamps at fires,
 lanterns, shrines and windows; characters get a rim light; `light-preview.ts`
 shows the same light in the Art tab), `still-pipeline.ts` +
@@ -654,7 +654,9 @@ worked out for every picture in a worker; a painted `<key>-normal` wins),
 Stewards and the Owner, F3 or Account: frame rate and stutters, draw calls,
 objects, lights, pictures held for the GPU, memory, ping and snapshots, what
 is drawn near you, and the server running your part of the world from
-`GET /api/admin/perf`; it measures nothing while hidden), `mini-map.ts` +
+`GET /api/admin/perf`; it measures nothing while hidden), `picture-pace.ts` +
+`world-scene/soft-picture.ts` (in a heavy fight that runs late the world is drawn at three
+quarters sharpness, only while that helps; windows and chat stay sharp), `mini-map.ts` +
 `mini-map-plan.ts` + `mini-map-pixels.ts` (the mini map, M or the HUD's Map
 button: your floor centred on you, turned as the camera turns, in plain
 pixels: one flat colour for each kind of ground (`land-colors.ts`, shared with

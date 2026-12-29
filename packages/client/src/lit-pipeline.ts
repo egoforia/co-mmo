@@ -25,7 +25,7 @@ export const LIT_SUBMITTER = 'CoMmoLitSubmitter';
 // Phaser passes each picture's turn (radians, within ±2π) to the shader in
 // one number. A mirrored picture's normal map must face the other way too,
 // so its turn is sent FLIP higher and the vertex shader takes it back off.
-const FLIP = 100;
+export const FLIP = 100;
 
 /** Reads the turn and the mirror flag out of Phaser's rotation number. */
 const ROTATION = {
@@ -107,6 +107,11 @@ export function setSun(sun: Sun, fill: number): void {
   sky.fill = fill;
 }
 
+/** A part of Phaser's lighting shader and the one of ours that takes its place. */
+export type LitPart = Phaser.Types.Renderer.WebGL.ShaderAdditionConfig & { replaces: string };
+
+const PARTS: readonly LitPart[] = [ROTATION, NORMAL, APPLY];
+
 type Quad = Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad;
 
 /**
@@ -114,8 +119,8 @@ type Quad = Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad;
  * they replace. They have names of their own, because Phaser keeps compiled
  * shaders by the names of their parts.
  */
-function useOurLighting(node: Quad): void {
-  for (const { replaces, ...part } of [ROTATION, NORMAL, APPLY]) {
+function useOurLighting(node: Quad, parts: readonly LitPart[]): void {
+  for (const { replaces, ...part } of parts) {
     // Phaser switches LIGHTING parts on and off together, so ours start in the state of the part they replace.
     const old = node.programManager.getAddition(replaces);
     if (!old) throw new Error(`Phaser's lighting shader has no ${replaces} part to replace`);
@@ -140,9 +145,9 @@ const NO_RIM = [0, 0, 0];
 export class LitQuad extends Phaser.Renderer.WebGL.RenderNodes.BatchHandlerQuad {
   protected rim: readonly number[] = NO_RIM;
 
-  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager, name = LIT) {
+  constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager, name = LIT, parts: readonly LitPart[] = []) {
     super(manager, { name });
-    useOurLighting(this);
+    useOurLighting(this, PARTS.map((part) => parts.find((p) => p.replaces === part.replaces) ?? part));
   }
 
   override setupUniforms(drawingContext: Phaser.Renderer.WebGL.DrawingContext): void {
@@ -163,7 +168,7 @@ export class LitFigureQuad extends LitQuad {
 export class LitTiles extends Phaser.Renderer.WebGL.RenderNodes.BatchHandlerTileSprite {
   constructor(manager: Phaser.Renderer.WebGL.RenderNodes.RenderNodeManager) {
     super(manager, { name: LIT_TILES });
-    useOurLighting(this);
+    useOurLighting(this, PARTS);
   }
 
   override setupUniforms(drawingContext: Phaser.Renderer.WebGL.DrawingContext): void {

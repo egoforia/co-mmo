@@ -78,6 +78,7 @@ import { HeldHurt, holdFor } from './world-scene/hit-timing.ts';
 import { Targeting } from './world-scene/targeting.ts';
 import { mapFigures } from './world-scene/map-figures.ts';
 import { cullOffscreen } from './world-scene/cull.ts';
+import { pictureShare, softenHeavyFights } from './world-scene/soft-picture.ts';
 import { placeRemotes } from './world-scene/remote-view.ts';
 import { applyFloorView, floorViewKey } from './world-scene/floor-view.ts';
 import { seeThroughWalls } from './world-scene/edge-walls.ts';
@@ -364,6 +365,7 @@ export class WorldScene extends Phaser.Scene {
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => this.scale.off(Phaser.Scale.Events.RESIZE, this.fitTint, this));
     // Pictures well off screen are not drawn: each would cost a draw call.
     cullOffscreen(this);
+    softenHeavyFights(this, () => [...this.remotes.values(), ...this.creatures.values()], () => this.freeCam.active);
     this.atmosphere = new WorldAtmosphere(this);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.atmosphere?.destroy();
@@ -522,7 +524,7 @@ export class WorldScene extends Phaser.Scene {
       if (!words || !img.active) return;
       const top = img.getTopCenter();
       tip = this.add
-        .text(top.x ?? img.x, (top.y ?? img.y) - 6, words, { fontFamily: UI_FONT, fontSize: `${Math.round(15 / this.cameras.main.zoom)}px`, color: '#f4ecd2', backgroundColor: '#1b1410dd', padding: { x: 8, y: 4 } })
+        .text(top.x ?? img.x, (top.y ?? img.y) - 6, words, { fontFamily: UI_FONT, fontSize: `${Math.round((15 * pictureShare()) / this.cameras.main.zoom)}px`, color: '#f4ecd2', backgroundColor: '#1b1410dd', padding: { x: 8, y: 4 } })
         .setOrigin(0.5, 1)
         .setDepth(LABEL_DEPTH - 2);
     });

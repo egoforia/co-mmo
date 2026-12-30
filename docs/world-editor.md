@@ -153,8 +153,8 @@ kind, so every monster of a kind stays the same size wherever it lives. The
 home's **Size and loot in God's View** link opens that monster's card on
 God's View's **Monsters** tab in a new tab.
 
-**Turning a piece.** A picked set piece, piece of furniture or landmark (a
-bell tower the land was made with, too) has a **Way it stands** fold, the
+**Turning a piece.** A picked set piece, piece of furniture or landmark (the
+standing stones the land was made with, too) has a **Way it stands** fold, the
 same four ways the Set piece tool offers: towards us or away, as painted or
 mirrored. Choose one and press **Turn it**, or press **R** (Shift R turns it
 back) to turn it at once. Each turn is a draft like any other change. A

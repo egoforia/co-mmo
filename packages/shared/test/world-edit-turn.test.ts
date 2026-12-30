@@ -12,19 +12,19 @@ const plain = generateRegion(sanctumDef);
 
 describe('turning a piece', () => {
   it('turns a landmark the land was made with, by its name, keeping its foot and name', () => {
-    const tower = plain.landmarks.find((l) => l.asset === 'sanctum-bell-tower')!;
-    expect(tower.id).toMatch(/^gen:landmark:/);
-    const box = landmarkBox(tower);
+    const stones = plain.landmarks.find((l) => l.asset === 'sanctum-standing-stones')!;
+    expect(stones.id).toMatch(/^gen:landmark:/);
+    const box = landmarkBox(stones);
     const at: TilePoint = [box.left, box.top];
-    expect(checkEdit(plain, { kind: 'turn', at, angle: 'behind', target: tower.id }, CREATURES)).toBeUndefined();
-    const map = edited(stamp({ kind: 'turn', at, angle: 'behind', target: tower.id }));
-    const turned = thingById(map, tower.id);
+    expect(checkEdit(plain, { kind: 'turn', at, angle: 'behind', target: stones.id }, CREATURES)).toBeUndefined();
+    const map = edited(stamp({ kind: 'turn', at, angle: 'behind', target: stones.id }));
+    const turned = thingById(map, stones.id);
     expect(turned?.kind).toBe('landmark');
-    expect(turned?.thing).toMatchObject({ asset: 'sanctum-bell-tower', x: tower.x, y: tower.y, angle: 'behind', footprint: tower.footprint });
+    expect(turned?.thing).toMatchObject({ asset: 'sanctum-standing-stones', x: stones.x, y: stones.y, angle: 'behind', footprint: stones.footprint });
     expect(blocked(map)).toBe(blocked(plain));
     // Back as painted, it keeps no way at all, as before.
-    const back = edited(stamp({ kind: 'turn', at, angle: 'behind', target: tower.id }), stamp({ kind: 'turn', at, angle: 'painted', target: tower.id }));
-    expect(thingById(back, tower.id)?.thing).not.toHaveProperty('angle');
+    const back = edited(stamp({ kind: 'turn', at, angle: 'behind', target: stones.id }), stamp({ kind: 'turn', at, angle: 'painted', target: stones.id }));
+    expect(thingById(back, stones.id)?.thing).not.toHaveProperty('angle');
   });
 
   it('swaps the tiles a mirrored piece blocks, and back', () => {
@@ -74,8 +74,8 @@ describe('turning a piece', () => {
   });
 
   it('leaves furniture that can be walked through walkable', () => {
-    const tower = plain.landmarks.find((l) => l.asset === 'sanctum-bell-tower')!;
-    const spot: TilePoint = [Math.floor(tower.x) + 6, Math.floor(tower.y) + 6];
+    const stones = plain.landmarks.find((l) => l.asset === 'sanctum-standing-stones')!;
+    const spot: TilePoint = [Math.floor(stones.x) + 6, Math.floor(stones.y) + 6];
     const asset = Object.entries(BUILDING_STYLES).flatMap(([id, st]) => Object.keys(st.furniture).map((k) => `${id}-furniture-${k}`))[0]!;
     const put = stamp({ kind: 'furniture', asset, at: [spot[0] + 0.5, spot[1] + 1], footprint: [1, 1], walkable: true });
     const before = edited(put);

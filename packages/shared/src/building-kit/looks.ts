@@ -49,6 +49,23 @@ export const TEMPLE_STONE: KitLook = {
   },
 };
 
+/** The Sanctum's old bell tower: weathered obsidian-slate, bone-ivory quoins and creeping dark ivy (after its painted picture). */
+export const BELL_TOWER_STONE: KitLook = {
+  id: 'old-bell-tower',
+  name: 'Old bell tower stone',
+  words: {
+    panel: 'one outside wall section of an old gothic bell tower, between two corner quoins: weathered dark obsidian-slate blocks with a few strands of dark creeping ivy low down on the left and one slim pale bone-ivory string course running across it at two thirds of its height.',
+    inside: 'the same wall seen from inside the tower: rough weathered obsidian-slate blocks with pale bone-ivory mortar, and a worn dark oak rail along the lower third.',
+    door: 'a narrow pointed-arch door of dark weathered oak planks filling the whole arch, bound with two black iron straps, with a small tarnished brass ring handle.',
+    window: 'an open lancet arch: flat even deep twilight indigo shadow inside it with no glass, no reflections and no frame, edged by a thin pale bone-ivory stone reveal that reaches all four edges.',
+    plaster: 'plain weathered dark obsidian-slate stone with a few very faint flat facets, nothing else.',
+    floor: 'worn square dark slate flagstones in muted charcoal and bone-grey, four rows from top to bottom, with thin pale mortar joints.',
+    roof: 'weathered verdigris bronze roofing: flat patina-teal and oxidized dark bronze sheets in rows running from left to right, five rows from top to bottom, with thin raised seams between them.',
+    stone: 'a wall of large dressed weathered obsidian-slate ashlar blocks, four rows from top to bottom, four or five blocks in each row, joints offset from row to row, thin pale bone-ivory mortar lines all equally thick.',
+    timber: 'one long coping stone of carved pale bone-ivory limestone (`L >= 135` coping contrast) with a fine straight chisel grain running from left to right along the strip.',
+  },
+};
+
 /** Mossgate Castle: deep pine-charcoal bastion stone, creeping dark moss, and storm-slate roofs. */
 export const CASTLE_STONE: KitLook = {
   id: 'castle-stone',
@@ -119,5 +136,5 @@ export const ZEPHYR_MARBLE: KitLook = {
 
 /** Every kit look the game ships with, by id. */
 export const KIT_LOOKS: Record<string, KitLook> = Object.fromEntries(
-  [TIMBER_COTTAGE, TEMPLE_STONE, CASTLE_STONE, CORAL_PALACE, DESERT_SANDSTONE, ZEPHYR_MARBLE].map((l) => [l.id, l]),
+  [TIMBER_COTTAGE, TEMPLE_STONE, CASTLE_STONE, CORAL_PALACE, DESERT_SANDSTONE, ZEPHYR_MARBLE, BELL_TOWER_STONE].map((l) => [l.id, l]),
 );

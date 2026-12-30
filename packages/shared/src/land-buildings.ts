@@ -30,6 +30,23 @@ export const LAND_BUILDING_STYLES: Record<string, BuildingStyle> = {
       pew: { name: 'pew', look: 'a carved low-poly smoked-oak temple pew with gothic lancet tracery on its back', width: 3 },
     },
   },
+  // The Sanctum's old bell tower, once one painted picture (world/bell-tower.ts): built by
+  // the kit in a look of its own, painted after that picture; its bell is the temple's rack.
+  'sanctum-bell-tower': {
+    id: 'sanctum-bell-tower',
+    name: 'The Old Bell Tower',
+    biome: 'sanctum',
+    kit: 'old-bell-tower',
+    kitShape: { roof: 'flat', battlements: true, numStoreys: 3 },
+    references: ['sanctum-bell-tower', 'sanctum-shrine'],
+    exterior:
+      'a tall slender ruined gothic belfry of weathered dark obsidian-slate with pale bone-ivory corner quoins and string courses, crumbling battlements at one corner, ' +
+      'a pointed lancet doorway with a warm amber iron lantern beside it, dark creeping ivy up one buttress, and a great verdigris bronze bell in the open arches at the top',
+    floor: 'worn square dark slate flagstones in muted charcoal and bone-grey with thin pale mortar joints',
+    wall: 'the top of a thick weathered obsidian-slate tower wall topped with a pale bone-ivory limestone coping cap (`L >= 135`)',
+    door: 'a worn dark slate threshold with a tarnished-brass strip running left to right',
+    furniture: {},
+  },
   'sanctum-cathedral': {
     id: 'sanctum-cathedral',
     name: 'The High Cathedral of the Bell',

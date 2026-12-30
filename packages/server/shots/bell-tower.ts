@@ -21,19 +21,19 @@ const stepBack = async (page: Page) => {
     const camera = game.scene.getScene('world').cameras.main;
     camera.stopFollow();
     camera.setZoom(0.35);
-    camera.scrollY -= 700;
+    camera.scrollY -= 740;
   });
 };
 
 export const BELL_TOWER_SHOTS: Shot[] = [
   {
     name: 'bell-tower-outside',
-    about: 'The Sanctum\'s old bell tower from the road, out of reach of its cutaway: a stone tower of three storeys with battlements.',
+    about: 'The Sanctum\'s old bell tower from the road, out of reach of its cutaway: the shape and paint of its first picture.',
     region: 'sanctum',
     hideUi: true,
     at: byTower(0, 8),
     open: stepBack,
-    mustSee: ['a square stone tower three storeys high under a flat roof with battlements', 'its doorway on the south wall where the road meets it', 'arches open in every bay of the top storey'],
+    mustSee: ['a tall slate tower with pale corner stones, ivy up its left corner and a buttress on its right wall', 'a pointed doorway with a lit lantern, where the road meets it', 'the broken, roofless belfry with a big green bell showing through its arches and its fallen corner'],
   },
   {
     name: 'bell-tower-ground',

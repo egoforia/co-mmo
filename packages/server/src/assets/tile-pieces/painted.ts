@@ -113,6 +113,7 @@ function readView(r: ReturnType<typeof render>, faces: Face[], paint: Uint8Array
     const p: buildingKit.Vec3 = [r.pos[i * 3]!, r.pos[i * 3 + 1]!, r.pos[i * 3 + 2]!];
     const [s, t] = [dot(p, f.es), dot(p, f.et)];
     const m = f.mapping;
+    if (m.kind === 'picture') continue; // a place in a picture of one building, not a texture tiles share
     const [u, v, w, h, place] = m.kind === 'fit'
       ? [(s - dot(m.bl, f.es)) / (dot(m.br, f.es) - dot(m.bl, f.es)), (t - dot(m.bl, f.et)) / (dot(m.tl, f.et) - dot(m.bl, f.et)), length(sub(m.br, m.bl)), length(sub(m.tl, m.bl)), `${id}`]
       : [s / m.s - Math.floor(s / m.s), t / m.t - Math.floor(t / m.t), m.s, m.t, `${f.n.map((c) => c.toFixed(1)).join()}:${dot(p, f.n).toFixed(1)}:${Math.floor(s / m.s)}:${Math.floor(t / m.t)}`];

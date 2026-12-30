@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { generateRegion, regionDef } from '../src/world.ts';
 import { Tile, tileAt } from '../src/world/map.ts';
-import { BELL_RACK_ID, BELL_TOWER_FLOORS, BELL_TOWER_STYLE } from '../src/world/bell-tower.ts';
+import { BELL_RACK_ID, BELL_TOWER_FLOORS, BELL_TOWER_SPEC, BELL_TOWER_STYLE } from '../src/world/bell-tower.ts';
 import { floorChecks } from '../src/floors.ts';
+import { kitShapeProblems } from '../src/building-kit/shape-problems.ts';
 import { kitHouse } from '../src/building-kit/houses.ts';
 
 // The Sanctum's old bell tower, a building of three floors (world/bell-tower.ts).
@@ -16,10 +17,14 @@ describe('the Sanctum bell tower', () => {
   it('stands as a kit house where the old picture stood, with its doorway onto the road', () => {
     expect(tower).toBeDefined();
     expect(map.landmarks.some((l) => l.asset === 'sanctum-bell-tower')).toBe(false);
-    expect(kitHouse(tower)?.look).toBe('bell-tower-stone');
-    expect(tower.door).toEqual({ x, y: y - 1 });
-    expect([tileAt(map, x, y - 1), tileAt(map, x + 1, y - 1)]).toEqual([Tile.Door, Tile.Door]);
+    expect(kitHouse(tower)?.look).toBe('old-bell-tower');
+    expect(tower.door).toEqual({ x: x - 1, y: y - 1 });
+    expect([tileAt(map, x - 1, y - 1), tileAt(map, x, y - 1)]).toEqual([Tile.Door, Tile.Door]);
     expect(tileAt(map, x, y)).toBe(Tile.Path);
+  });
+
+  it('has a shape of its own that holds together, its bell and lantern hung from it', () => {
+    expect(kitShapeProblems(BELL_TOWER_SPEC)).toEqual([]);
   });
 
   it('has a floor above the hall and the belfry above that, joined by named stairs', () => {

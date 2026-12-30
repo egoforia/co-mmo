@@ -26,8 +26,8 @@ export function insideMask(b: KitBuilding, r: Render): Uint8Array {
   return ins;
 }
 
-/** Background pixels the building closes round, in the final-size picture: holes you could see through. */
-function seeThrough(r: Render): number {
+/** Background pixels the building closes round, in the final-size picture: holes you could see through, other than its open arches. */
+function seeThrough(b: KitBuilding, r: Render): number {
   const { w, h, ss } = r.cv;
   const alpha = down(Array.from(r.fid, (f) => (f >= 0 ? 1 : 0)), w, h, 1, ss);
   const [W, H] = [w / ss, h / ss];
@@ -44,8 +44,9 @@ function seeThrough(r: Render): number {
       stack.push(j);
     }
   }
+  const open = b.open.map((line) => cover([line.map((p) => r.cv.px(p).map((v) => v / ss) as [number, number])], 0, 0, W, H));
   let holes = 0;
-  for (let i = 0; i < W * H; i++) if (alpha[i]! <= 0.5 && !reached[i]) holes++;
+  for (let i = 0; i < W * H; i++) if (alpha[i]! <= 0.5 && !reached[i] && !open.some((m) => m[i])) holes++;
   return holes;
 }
 
@@ -123,7 +124,7 @@ export function pictureChecks(b: KitBuilding, r: Render): KitCheck[] {
     if (Math.hypot(cr - 1, cg, cb - 1) < 0.35 || Math.hypot(cr, cg - 1, cb) < 0.35) layout++;
   }
   const shown = faces.flatMap((f, i) => (f.tag === 'hidden' && vis[i]! > 0 ? [`${f.part}: ${vis[i]} px`] : []));
-  const holes = seeThrough(r);
+  const holes = seeThrough(b, r);
   const fought = fights(r);
   const out = [
     check('faces meant to be hidden stay hidden (wall ends inside posts, tops under beams)', !shown.length, shown.slice(0, 6).join('; ')),

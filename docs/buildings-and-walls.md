@@ -277,12 +277,17 @@ building kit is a tool for making art:
   the look is painted again. The paintings themselves stay with the Owner
   (`<artDir>/piece-paintings/`); a look the Owner paints anew takes its
   colours from their own ticked paintings only.
-- **The old bell tower's look** (`bell-tower-stone`, 2026-12-30). The Sanctum's
-  old bell tower was one painted picture; it now stands as a kit house of
-  three storeys (`shared/src/world/bell-tower.ts`) in a look of its own,
-  baked from a copy of the temple's texture sheet, so it shows the kit's
-  colours until the Owner paints it. Its style lists the old picture as a
-  reference and keeps it as its exterior, so the painting can follow it.
+- **The old bell tower** (`old-bell-tower`, 2026-12-30). The Sanctum's old bell
+  tower was one painted picture; it now stands as a kit house of three storeys
+  (`shared/src/world/bell-tower.ts`) that keeps that picture's shape and paint.
+  Its spec has `form: 'bell-tower'`, a shape of its own
+  (`building-kit/bell-tower.ts`) with outlines traced on the picture
+  (`bell-tower-trace.ts`): whole stone walls, a pointed doorway, a buttress and
+  a broken belfry with its bell. Every face takes its colours from the place it
+  was painted in the picture (the `picture` mapping), kept with its layers as
+  `assets/kit-sheets/old-bell-tower/picture*.png` and made for free by
+  `packages/server/src/tools/bell-tower-pictures.ts`. It needs no paid painting.
+  After changing its outlines, run `npm run bake-pieces -- --look old-bell-tower`.
 - **Watch for:** the model may furnish a cutaway (tables, beds, rugs). Those
   pass the checks but repeat across every floor piece, so do not tick them.
 - **3D kit houses switch** (God's View settings, off by default). On, the

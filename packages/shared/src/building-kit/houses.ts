@@ -59,7 +59,8 @@ export function kitHouse(b: Building): KitHouse | undefined {
   const D = across / BAY_TILES;
   const W = deep / BAY_TILES;
   if (!Number.isInteger(D) || !Number.isInteger(W) || D < 1 || W < 1) return undefined;
-  if (!Number.isInteger(door) || door < 0 || door >= D || b.door.y !== floor.bottom) return undefined;
+  // a form of its own has its doorway where its shape does
+  if ((!Number.isInteger(door) && !b.kit?.form) || door < 0 || door >= D || b.door.y !== floor.bottom) return undefined;
   // Designed in the world editor: built as it was drawn, when it still fits its walls.
   if (b.kit) {
     if (b.kit.D !== D || b.kit.W !== W) return undefined;

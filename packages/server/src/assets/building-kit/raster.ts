@@ -218,6 +218,10 @@ export function render(faces: Face[], textures: Record<string, Texture>, cv: Kit
           sample(tex, Math.min(Math.max(uu, 0), 1), Math.min(Math.max(vv, 0), 1), false, r.col, at * 3);
         } else if (mp.kind === 'tile') {
           sample(tex, s_ / mp.s, t_ / mp.t, true, r.col, at * 3);
+        } else if (mp.kind === 'picture') {
+          const uu = (p0 * mp.u[0] + p1 * mp.u[1] + p2 * mp.u[2] + mp.u[3]) / tex.w;
+          const vv = 1 - (p0 * mp.v[0] + p1 * mp.v[1] + p2 * mp.v[2] + mp.v[3]) / tex.h;
+          sample(tex, Math.min(Math.max(uu, 0), 1), Math.min(Math.max(vv, 0), 1), false, r.col, at * 3);
         }
         r.nrm[at * 3] = n0;
         r.nrm[at * 3 + 1] = n1;

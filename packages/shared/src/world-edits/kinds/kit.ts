@@ -76,6 +76,7 @@ function specProblem(spec: BuildingSpec): string | undefined {
   const bays = (n: unknown) => Number.isInteger(n) && (n as number) >= 1 && (n as number) <= KIT_LIMITS.bays;
   if (!spec || !bays(spec.W) || !bays(spec.D)) return `A kit building is 1 to ${KIT_LIMITS.bays} bays across and deep.`;
   if (!Array.isArray(spec.storeys) || spec.storeys.length < 1 || spec.storeys.length > KIT_LIMITS.storeys) return `A kit building has 1 to ${KIT_LIMITS.storeys} storeys.`;
+  if (spec.form) return undefined; // its doorway is part of its shape
   let doors = 0;
   for (const [i, layout] of spec.storeys.entries()) {
     for (const side of SIDES) {

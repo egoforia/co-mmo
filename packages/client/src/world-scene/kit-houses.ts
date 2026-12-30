@@ -9,12 +9,13 @@ import Phaser from 'phaser';
 import { buildingKit } from '@co-mmo/shared';
 import { type HouseArt, type HouseSource, type KnownHouse, standHouse } from '../kit-house-view.ts';
 import { PROJECTION } from '../projection.ts';
+import { standKitFloors } from './kit-floors.ts';
 import { markScenery } from './park.ts';
 import { dressTileBuildings } from './tile-buildings.ts';
 import { type BuildingView, type DrawnRegion, HOUSE_RETRY_MS, HOUSE_TRIES } from './types.ts';
 
 /** Stands a kit house on a building's floor: its outside from afar, its cutaway close by, with the furniture inside. */
-export function standKitHouse(scene: Phaser.Scene, region: DrawnRegion, v: BuildingView, known: KnownHouse, onPlaced: () => void): void {
+export function standKitHouse(scene: Phaser.Scene, region: DrawnRegion, v: BuildingView, known: KnownHouse, houseArt: HouseArt, onPlaced: () => void): void {
   const house = buildingKit.kitHouse(v.building);
   if (!house) return;
   const { frame, outside, inside } = known;
@@ -43,6 +44,7 @@ export function standKitHouse(scene: Phaser.Scene, region: DrawnRegion, v: Build
   v.kitOutside = { texture: outside, frame, floor, storeys: house.spec.storeys.length };
   region.objects.push(...v.outside, ...cutaway);
   markScenery([...v.outside, ...cutaway]);
+  standKitFloors(scene, region, v, known, houseArt);
   onPlaced();
 }
 
@@ -60,7 +62,7 @@ export function standKnownHouses(scene: Phaser.Scene, region: DrawnRegion, house
     const key = houseKey(v);
     const known = key ? houseArt.recall(key) : undefined;
     if (!known || v.kit) continue;
-    standKitHouse(scene, region, v, known, () => undefined);
+    standKitHouse(scene, region, v, known, houseArt, () => undefined);
     stood = true;
   }
   return stood;
@@ -94,13 +96,13 @@ export async function raiseHouses(
     done.add(info.key);
     const [outside, inside] = await Promise.all([houseArt.view(info, 'outside'), houseArt.view(info, 'storey-1')]);
     if (!outside || !inside) continue;
-    const known = { frame: info.frame, outside, inside };
+    const known: KnownHouse = { frame: info.frame, outside, inside, info, upper: new Map() };
     houseArt.remember(info.key, known);
     // Drawn again or let go while the pictures loaded: that drawing stands its own.
     if (drawn.get(id) !== region) continue;
     // Each building of this house not yet standing in these pictures (standing in older ones, it takes the new).
     for (const v of region.buildings) {
-      if (houseKey(v) === info.key && v.kitOutside?.texture !== outside) standKitHouse(scene, region, v, known, onPlaced);
+      if (houseKey(v) === info.key && v.kitOutside?.texture !== outside) standKitHouse(scene, region, v, known, houseArt, onPlaced);
     }
   }
   // By the wall clock: the server's drawing does not wait for our frames.

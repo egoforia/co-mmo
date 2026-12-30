@@ -1,5 +1,6 @@
 // Shots of the Sanctum's old bell tower (shared world/bell-tower.ts): from the
-// road outside, and opened up on each of its three floors.
+// road outside, and opened up on each of its three floors; and the High
+// Cathedral's upper floor, the other one drawn in its house's own cutaway.
 
 import type { Page } from 'playwright';
 import type { RegionMap } from '@co-mmo/shared';
@@ -49,14 +50,27 @@ export const BELL_TOWER_SHOTS: Shot[] = [
     region: 'sanctum',
     hideUi: true,
     at: byTower(-2, -4, 1),
-    mustSee: ['the first floor open, with no roof over it', 'the head of the stairs from the hall and a second flight on up'],
+    mustSee: ['the first floor inside tall slate walls like the hall\'s, its near walls cut low', 'the tower\'s painted walls going on down under it', 'the head of the stairs from the hall and a second flight on up'],
   },
   {
     name: 'bell-tower-belfry',
-    about: 'The belfry at the top of the bell tower, with the bell rack hung along its north wall.',
+    about: 'The belfry at the top of the bell tower, with the big bell hung in the middle.',
     region: 'sanctum',
     hideUi: true,
-    at: byTower(0, -3, 2),
-    mustSee: ['the belfry open, the bell rack with its bells standing along the far wall', 'the far walls standing whole, as every kit house\'s upper floors are drawn', 'nothing of the floors below in front of it'],
+    at: byTower(1.5, -3, 2),
+    mustSee: ['the big green bell hanging from its beam in the middle of the floor', 'an arch open in each far wall, under the broken battlements', 'the tower\'s painted walls going on down under it', 'nothing of the floors below in front of it'],
+  },
+  {
+    name: 'sanctum-cathedral-upper-floor',
+    about: 'The High Cathedral\'s first floor, in its house\'s own cutaway like the ground floor.',
+    region: 'sanctum',
+    hideUi: true,
+    at: (map) => {
+      const b = map.buildings.find((x) => x.style === 'sanctum-cathedral');
+      const way = b && map.stairways.find((w) => w.lower === 0 && w.x >= b.x && w.x < b.x + b.width && w.y >= b.y && w.y < b.y + b.height);
+      if (!way) throw new Error('There are no stairs up in the cathedral here.');
+      return { ...way.top, floor: 1 };
+    },
+    mustSee: ['the first floor inside tall painted far walls with windows, its near walls cut low', 'the furniture and stairs standing on its floor', 'the cathedral\'s painted outside going on down under it'],
   },
 ];

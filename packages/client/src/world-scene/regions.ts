@@ -310,6 +310,8 @@ const floors: FloorView[] = map.storeys.map((storey) => {
           ownLooks(storey, ox, oy),
         ).map((o) => o.setData('upperShell', true))
       : [];
+  // The plain room, until its kit house brings its own (kit-floors.ts).
+  for (const o of [layer, ...cutawayWalls]) o.setData('room', true);
   return {
     storey,
     objects: [layer, ...cutawayWalls, ...upperShellWalls],
@@ -489,6 +491,7 @@ export function revealBuildings(
     if (!v.outside.length) continue;
     const rx = worldX - v.ox;
     const ry = worldY - v.oy;
+    if (v.loadFloors && nearBuilding(v.building, rx, ry)) v.loadFloors();
     const open = floor === 0 && nearBuilding(v.building, rx, ry, v.kit ? undefined : 1.2);
     if (open === v.open && !instant) continue;
     if (open !== v.open) changed = true;

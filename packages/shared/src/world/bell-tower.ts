@@ -8,7 +8,7 @@ import { Tile, building, type Building, type RegionMap } from './map.ts';
 // to walk into; it now stands as a kit house of its own look (the Owner
 // paints it on the Building pieces page, after the old picture): a hall on
 // the ground, the ringers' floor above it, and the belfry at the top, open
-// through an arch in every bay, with the temple's bell rack hung in it.
+// through an arch in every bay, with the big bell hung in it.
 
 /** Its building style (land-buildings.ts). */
 export const BELL_TOWER_STYLE = 'sanctum-bell-tower';
@@ -16,8 +16,8 @@ export const BELL_TOWER_STYLE = 'sanctum-bell-tower';
 /** Its floor inside the walls, in tiles each way: two bays of the kit. */
 export const BELL_TOWER_FLOOR = 4;
 
-/** The belfry's bell rack's name on the land. */
-export const BELL_RACK_ID = 'gen:landmark:bell-tower-rack';
+/** The big bell's name on the land. */
+export const BELL_ID = 'gen:landmark:bell-tower-bell';
 
 /** What its floors are called, ground first. */
 export const BELL_TOWER_FLOORS = ['Bell Tower', 'Ringers\' Floor', 'Belfry'] as const;
@@ -44,12 +44,12 @@ export function layBellTower(map: RegionMap, x: number, y: number): Building {
   map.buildings.push(tower);
   const [fx, fy] = [left + 1, top + 1];
   for (const floor of [1, 2]) addStorey(map, tower, floor, BELL_TOWER_STYLE);
-  // Up from the north-west corner of the hall, then on up from the middle of the ringers' floor.
+  // The big bell in the middle of the belfry, open floor on every side of it; laid before the stairs, so their landing falls clear of it.
+  // A name of its own, so saved edits that pointed at the old tower's picture find nothing rather than the bell.
+  map.landmarks.push({ id: BELL_ID, asset: furnitureArt(BELL_TOWER_STYLE, 'bell'), x: fx + 2, y: fy + 3, footprint: { width: 2, height: 2 }, floor: 2 });
+  for (const [dx, dy] of [[1, 1], [2, 1], [1, 2], [2, 2]] as const) setOn(map, 2, fx + dx, fy + dy, Tile.Blocked);
+  // Up from the north-west corner of the hall, then on up in the north-east corner, clear of the bell.
   addStairs(map, { kind: 'stairs', x: fx, y: fy + 1, width: 2, height: 1, from: 0, names: { lower: BELL_TOWER_FLOORS[0], upper: BELL_TOWER_FLOORS[1] } });
-  addStairs(map, { kind: 'stairs', x: fx + 2, y: fy + 2, width: 2, height: 1, from: 1, names: { lower: BELL_TOWER_FLOORS[1], upper: BELL_TOWER_FLOORS[2] } });
-  // The bell rack along the belfry's north wall, clear of the stairs' head.
-  // A name of its own, so saved edits that pointed at the old tower's picture find nothing rather than the rack.
-  map.landmarks.push({ id: BELL_RACK_ID, asset: furnitureArt('sanctum-temple', 'bell-rack'), x: fx + 1.5, y: fy + 1, footprint: { width: 3, height: 1 }, floor: 2 });
-  for (let i = 0; i < 3; i++) setOn(map, 2, fx + i, fy, Tile.Blocked);
+  addStairs(map, { kind: 'stairs', x: fx + 2, y: fy, width: 2, height: 1, from: 1, names: { lower: BELL_TOWER_FLOORS[1], upper: BELL_TOWER_FLOORS[2] } });
   return tower;
 }

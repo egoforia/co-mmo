@@ -31,7 +31,7 @@ export const LAND_BUILDING_STYLES: Record<string, BuildingStyle> = {
     },
   },
   // The Sanctum's old bell tower, once one painted picture (world/bell-tower.ts): built by
-  // the kit in a look of its own, painted after that picture; its bell is the temple's rack.
+  // the kit in a look of its own, painted after that picture; its big bell is cut from it too (server tools/bell-tower-bell.ts).
   'sanctum-bell-tower': {
     id: 'sanctum-bell-tower',
     name: 'The Old Bell Tower',
@@ -45,7 +45,9 @@ export const LAND_BUILDING_STYLES: Record<string, BuildingStyle> = {
     floor: 'worn square dark slate flagstones in muted charcoal and bone-grey with thin pale mortar joints',
     wall: 'the top of a thick weathered obsidian-slate tower wall topped with a pale bone-ivory limestone coping cap (`L >= 135`)',
     door: 'a worn dark slate threshold with a tarnished-brass strip running left to right',
-    furniture: {},
+    furniture: {
+      bell: { name: 'great bell', look: 'a great verdigris bronze bell hanging from a thick dark timber beam, painted without a frame or a floor', width: 2 },
+    },
   },
   'sanctum-cathedral': {
     id: 'sanctum-cathedral',

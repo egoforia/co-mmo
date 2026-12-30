@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { buildingKit, fitOf, hashString } from '@co-mmo/shared';
 import { PROJECTION } from './projection.ts';
+import { floorDepthOffset, floorLift } from './world-scene/depth.ts';
 import { TilePieceArt } from './tile-piece-art.ts';
 import { STRIP, depthAt, fittedAt, standing, type Floor } from './tile-stand.ts';
 
@@ -23,6 +24,37 @@ export interface KnownHouse {
   /** Texture keys of its outside and its ground storey's cutaway. */
   outside: string;
   inside: string;
+  /** The views the server offers of it, to load an upper storey's cutaway once someone goes near. */
+  info: KitHouseInfo;
+  /** Texture keys of its upper storeys' cutaways loaded so far, by floor. */
+  upper: Map<number, string>;
+}
+
+/** How far up a house's picture a storey's floor lies, in bays along the ground: floor 1 is the first storey up. (The kit's sizes are named in full: taking the namespace apart would bundle all of the 3D kit.) */
+const floorRise = (floor: number): number => (floor * buildingKit.K.H + buildingKit.K.floorUp) * buildingKit.C30 * buildingKit.R2;
+
+/**
+ * An upper storey's cutaway without the storeys it was drawn standing on:
+ * everything below the foot of its near walls is cut off. The floors under
+ * us are stood on their own (world-scene/below.ts), where the game puts them.
+ */
+function storeyOnly(img: HTMLImageElement, frame: Frame, floor: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  [canvas.width, canvas.height] = [img.naturalWidth, img.naturalHeight];
+  const g = canvas.getContext('2d')!;
+  const [ox, oy] = frame.origin;
+  // The near walls' outer faces stand a little out from the floor's edge.
+  const corner = oy + (buildingKit.K.t - floorRise(floor)) * frame.u;
+  g.beginPath();
+  g.moveTo(0, 0);
+  g.lineTo(canvas.width, 0);
+  g.lineTo(canvas.width, corner - (canvas.width - ox) / 2);
+  g.lineTo(ox, corner);
+  g.lineTo(0, corner - ox / 2);
+  g.closePath();
+  g.clip();
+  g.drawImage(img, 0, 0);
+  return canvas;
 }
 
 /**
@@ -54,21 +86,23 @@ export class HouseArt {
     return known && this.scene.textures.exists(known.outside) && this.scene.textures.exists(known.inside) ? known : undefined;
   }
 
-  /** The texture key of a house view's picture once it and its normal map have loaded, or undefined if one would not load. */
-  async view(info: KitHouseInfo, view: string): Promise<string | undefined> {
+  /** The texture key of a house view's picture once it and its normal map have loaded, or undefined if one would not load. `floor`: an upper storey's, cut off from the storeys under it. */
+  async view(info: KitHouseInfo, view: string, floor = 0): Promise<string | undefined> {
     const maps = info.views?.[view];
     if (!maps) return undefined;
     // Named by its picture too: a new picture is a texture of its own, never one swapped in under strips standing now.
     const key = `kit-house-${info.key}-${view}-${hashString(maps.picture).toString(36)}`;
     // The normal map goes first, so the light never works one out for the picture itself.
-    const ok = (await this.load(`${key}-normal`, maps.normal)) && (await this.load(key, maps.picture));
+    const { frame } = info;
+    const cut = floor > 0 && frame ? (img: HTMLImageElement) => storeyOnly(img, frame, floor) : undefined;
+    const ok = (await this.load(`${key}-normal`, maps.normal, cut)) && (await this.load(key, maps.picture, cut));
     return ok ? key : undefined;
   }
 
-  private load(key: string, url: string): Promise<boolean> {
+  private load(key: string, url: string, cut?: (img: HTMLImageElement) => HTMLCanvasElement): Promise<boolean> {
     const known = this.loaded.get(key);
     if (known?.url === url) return known.done;
-    const done = this.fetch(key, url);
+    const done = this.fetch(key, url, cut);
     this.loaded.set(key, { url, done });
     // A picture that would not load may be asked for again later.
     void done.then((ok) => {
@@ -77,7 +111,7 @@ export class HouseArt {
     return done;
   }
 
-  private async fetch(key: string, url: string): Promise<boolean> {
+  private async fetch(key: string, url: string, cut?: (img: HTMLImageElement) => HTMLCanvasElement): Promise<boolean> {
     const { textures } = this.scene;
     const img = new Image();
     img.src = url;
@@ -89,7 +123,8 @@ export class HouseArt {
     // A newer picture for this key was asked for while this one loaded.
     if (this.loaded.get(key)?.url !== url) return false;
     if (textures.exists(key)) textures.remove(key);
-    textures.addImage(key, img);
+    // A canvas is as good a source as a picture to Phaser; only its types want the picture.
+    textures.addImage(key, cut ? (cut(img) as unknown as HTMLImageElement) : img);
     return true;
   }
 }
@@ -99,20 +134,22 @@ export class HouseArt {
  * the house's edge at its place on screen: an outside by its near walls
  * (south and east), so whoever is behind the house is hidden by it all, roof
  * included; a cutaway by its far walls (north and west), so whoever is in
- * the room stands in front of them.
+ * the room stands in front of them. An upper `storey`'s cutaway stands with
+ * its floor where the game walks that storey (the kit's storeys are taller).
  */
-export function standHouse(scene: Phaser.Scene, texture: string, frame: Frame, floor: Floor, outside: boolean): Phaser.GameObjects.Image[] {
+export function standHouse(scene: Phaser.Scene, texture: string, frame: Frame, floor: Floor, outside: boolean, storey = 0): Phaser.GameObjects.Image[] {
   const { left: L, top: T, right: R, bottom: B } = floor;
   // The picture is pinned by the kit's corner, the floor's south-east corner, and scaled so a bay spans its tiles.
   const corner = PROJECTION.toScreen(R, B);
   const scale = (PROJECTION.toScreen(R, B - buildingKit.BAY_TILES).x - corner.x) / frame.u;
   const run: [number, number][] = outside ? [[L, B], [R, B], [R, T]] : [[L, B], [L, T], [R, T]];
+  const y = storey ? corner.y + floorRise(storey) * frame.u * scale - floorLift(storey) : corner.y;
   const strips: Phaser.GameObjects.Image[] = [];
   for (let x0 = 0; x0 < frame.width; x0 += STRIP) {
     const w = Math.min(STRIP, frame.width - x0);
     const middle = corner.x + (x0 + w / 2 - frame.origin[0]) * scale;
-    const strip = scene.add.image(corner.x, corner.y, texture).setOrigin(frame.origin[0] / frame.width, frame.origin[1] / frame.height);
-    strip.setScale(scale).setCrop(x0, 0, w, frame.height).setDepth(depthAt(middle, run));
+    const strip = scene.add.image(corner.x, y, texture).setOrigin(frame.origin[0] / frame.width, frame.origin[1] / frame.height);
+    strip.setScale(scale).setCrop(x0, 0, w, frame.height).setDepth(floorDepthOffset(storey) + depthAt(middle, run));
     strips.push(strip);
   }
   return strips;

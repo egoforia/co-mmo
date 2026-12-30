@@ -197,6 +197,8 @@ export function floorViewKey(
     for (const v of region.buildings) parts.push(v.open ? 'o' : 'c', v.outside.length, v.inside.length, v.kitOutside?.texture ?? '');
     for (const v of region.tileBuildings) parts.push(tileShowing(v.building, inLandOf(region, map, shown), mine, id === currentRegionId ? here : here && {}), idOf(v.art));
     if (id !== currentRegionId) continue;
+    // A storey stood in its house's own cutaway has a new list of objects (kit-floors.ts).
+    for (const f of region.floors) parts.push(idOf(f.objects));
     // Whether each upper storey would hide us changes with where we stand, within a tile.
     for (const f of region.floors) {
       const s = f.storey;

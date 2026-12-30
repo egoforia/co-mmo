@@ -73,6 +73,7 @@ Vertical wall extrusion and cutaway rendering are handled by `rockWalls()` in [`
 - **Vertical Cliff Skirts (`skirt` & `cliffDrops`):** Elevated storeys (`floor > 0`) hang vertical cliff/support walls (`skirt`) down from `floorLift(f)` along their outer South and East ledges to the next storey below (or `0` on open ground). Above-ground Frostpeak cliff skirts (`floor > 0`) use `frostpeak-eyrie-wall` (carved pale Zephyr marble), while subterranean caverns (`floor < 0`) use `frostpeak-sunken-drafts-wall`.
 - When standing on an upper floor (`mine > 0`), lower storeys (`0 .. mine - 1`, including surrounding ground and vertical cliff walls) remain visible and dimmed underneath via `setDepthShade()`.
 - From upstairs, enclosed floors beneath you stand on **closed, full-height walls** (`showFloorsBelow` in `world-scene/below.ts`): the ground floor of a building you are directly over (`covered`), and each enclosed lower storey (`!s.open`). Open outdoor terraces (`s.open === true`) are supported from underneath by their vertical cliff skirts and never have closed full-height room walls erected above their floor. Over a building, its ground-floor cutaway (kit house strips, furniture, labels) is hidden, so no one sees into the rooms under their feet, while standalone ground-floor buildings elsewhere in the region remain closed (`v.outside`) unless `mine === 0`. A kit house under you shows its own painted outside cut at your floor (`standHouseBottom` in `kit-house-view.ts`), so its storeys look the same from upstairs as from outside; lower storeys inside it are pictured by the house rather than by style walls. Only your own floor is a cutaway.
+- An upper floor that is one room over the whole of a kit house (`fillsHouse`) stands in the house's own cutaway of that storey (`storey-2.png`, `storey-3.png`...), like its ground floor (`world-scene/kit-floors.ts`). The picture loads once someone comes near the house, is cut off below its near walls, and is let down so its floor lies where the game walks it. Until then, and on floors of another shape (terraces, setbacks, rooms with walls of their own), the floor is drawn from the style's floor and wall tiles.
 
 ### 5. Draw Order (`depth.ts`)
 - Phaser draws lower depths first. Anything upright sorts at its feet, `PROJECTION.depth(x, y) = (x + y) * 40`, which is **negative north-west of the world origin** (Frostpeak, Whispering Woods, Mushroom Hollow). Never give a world layer a small fixed depth like `-1`: it ends up in front of everyone standing where `x + y < 0`.
@@ -288,6 +289,9 @@ building kit is a tool for making art:
   `assets/kit-sheets/old-bell-tower/picture*.png` and made for free by
   `packages/server/src/tools/bell-tower-pictures.ts`. It needs no paid painting.
   After changing its outlines, run `npm run bake-pieces -- --look old-bell-tower`.
+  Its opened belfry leaves the bell out: that hangs there as furniture
+  (`sanctum-bell-tower-furniture-bell`), so people can walk behind it, cut
+  for free from the same picture by `packages/server/src/tools/bell-tower-bell.ts`.
 - **Watch for:** the model may furnish a cutaway (tables, beds, rugs). Those
   pass the checks but repeat across every floor piece, so do not tick them.
 - **3D kit houses switch** (God's View settings, off by default). On, the

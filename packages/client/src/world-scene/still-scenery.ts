@@ -47,6 +47,11 @@ export class StillGroup extends Phaser.GameObjects.GameObject {
     return this.shown;
   }
 
+  /** Phaser hides whatever it lets go this way, so it must be allowed: when it was not, letting go of land stopped the game. */
+  set visible(shown: boolean) {
+    this.setVisible(shown);
+  }
+
   setVisible(shown: boolean): this {
     if (shown !== this.shown) this.scenery.changed();
     this.shown = shown;

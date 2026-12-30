@@ -140,7 +140,7 @@ export const BIOME_KIT: KitAsset[] = [
     details: ['faint softly feathered underwater current veils dissolving smoothly into dark oasis water', 'no glint dots, no shimmer specks, nothing floating on it, very low contrast'], mood: 'hushed, sacred, nocturnal, still',
   },
   {
-    id: 'desert-cactus-a', name: 'Arm cactus', kind: 'prop', biome: 'mirage-desert', references: ['desert-ruin', 'desert-cactus-folk'],
+    id: 'desert-cactus-a', name: 'Arm cactus', kind: 'prop', biome: 'mirage-desert', references: ['desert-ruin', 'woods-tree-a'],
     silhouetteHook: 'a tall ribbed twilight saguaro cactus with two raised arms and a luminous night-blooming flower', body: 'sculpted low-poly ribbed cactus',
     materials: ['dark cactus skin', 'night blossom'], colors: { main: 'deep olive-slate green (#2b4538)', secondary: 'dusty umber-green (#3b4f3a)', accent: 'luminous turquoise-and-amber night blossom (#4de8d2)' },
     details: ['pale bone spines'], mood: 'solemn, starlit',
@@ -152,8 +152,8 @@ export const BIOME_KIT: KitAsset[] = [
     details: ['bone-pale spines', 'small glowing buds'], mood: 'ancient, arid',
   },
   {
-    id: 'desert-rock', name: 'Obsidian & sandstone rock', kind: 'prop', biome: 'mirage-desert', references: ['desert-ruin'],
-    silhouetteHook: 'a wind-sheared burnt-umber sandstone and black obsidian outcrop with a turquoise mineral vein', body: 'low wide faceted outcrop',
+    id: 'desert-rock', name: 'Obsidian & sandstone rock', kind: 'prop', biome: 'mirage-desert', references: ['frostpeak-rock'],
+    silhouetteHook: 'a wind-sheared burnt-umber sandstone boulder with a few black obsidian shards at its foot and one thin turquoise mineral vein', body: 'one natural boulder, low and squat, about twice as wide as it is tall, broken into a few broad tilted facets; a wild rock nobody built, with no bricks, blocks, steps, runes or carvings',
     materials: ['burnt sandstone', 'black obsidian'], colors: { main: 'burnt umber-ochre (#6e452b)', secondary: 'faceted black obsidian (#28242e)', accent: 'turquoise soul-stone vein (#4de8d2)' },
     details: ['wind-carved strata'], mood: 'ancient, monumental',
   },

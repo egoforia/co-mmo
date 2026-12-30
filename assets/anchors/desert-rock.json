@@ -6,10 +6,10 @@
     "kind": "prop",
     "biome": "mirage-desert",
     "references": [
-      "desert-ruin"
+      "frostpeak-rock"
     ],
-    "silhouetteHook": "a wind-sheared burnt-umber sandstone and black obsidian outcrop with a turquoise mineral vein",
-    "body": "low wide faceted outcrop",
+    "silhouetteHook": "a wind-sheared burnt-umber sandstone boulder with a few black obsidian shards at its foot and one thin turquoise mineral vein",
+    "body": "one natural boulder, low and squat, about twice as wide as it is tall, broken into a few broad tilted facets; a wild rock nobody built, with no bricks, blocks, steps, runes or carvings",
     "materials": [
       "burnt sandstone",
       "black obsidian"
@@ -24,13 +24,13 @@
     ],
     "mood": "ancient, monumental"
   },
-  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Mirage Desert. Palette leans on its key colours; light tint and mood of Mirage Desert.\nSubject: Obsidian & sandstone rock (prop). Most recognisable feature: a wind-sheared burnt-umber sandstone and black obsidian outcrop with a turquoise mineral vein. Body and shape: low wide faceted outcrop. Materials: burnt sandstone, black obsidian. Colours: main burnt umber-ochre (#6e452b), secondary faceted black obsidian (#28242e), small accent of turquoise soul-stone vein (#4de8d2). Details: wind-carved strata. Mood: ancient, monumental.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
+  "prompt": "Stylised low-poly luminous dark-fantasy isometric game art (\"Twilight Mythic\"), light-neutral.\nCarved faceted shapes built from bold crisp geometric planes like sculpted obsidian, weathered bone, smoked oak and tarnished brass; facets meet at clean bevel seams with no outlines, brush texture or noise.\nNO BAKED LIGHTING: every material is one flat base colour on all its facets, with no cast shadow, lit side, specular highlight, gradient or halo spill; keep solid values above pure black (L >= 24).\n60/30/10 twilight-mineral palette: 60% obsidian-slate, pine-moss, basalt and smoked umber; 30% weathered bone-ivory, tarnished brass and oxblood; 10% crisp ember-amber or cyan-wishstuff accents. Zero humans: every person is anthropomorphic beastfolk. No writing anywhere.\nA single game sprite in classic 2:1 isometric view, looking down at about 30 degrees from one corner, standing upright, centred, with empty margin all around it.\nBackground: one flat solid pure magenta (#FF00FF) filling everything behind the subject,\nwith no floor, scenery, gradient, glow, vignette or shadow on it. No magenta anywhere in the subject.\nBiome: Mirage Desert. Palette leans on its key colours; light tint and mood of Mirage Desert.\nSubject: Obsidian & sandstone rock (prop). Most recognisable feature: a wind-sheared burnt-umber sandstone boulder with a few black obsidian shards at its foot and one thin turquoise mineral vein. Body and shape: one natural boulder, low and squat, about twice as wide as it is tall, broken into a few broad tilted facets; a wild rock nobody built, with no bricks, blocks, steps, runes or carvings. Materials: burnt sandstone, black obsidian. Colours: main burnt umber-ochre (#6e452b), secondary faceted black obsidian (#28242e), small accent of turquoise soul-stone vein (#4de8d2). Details: wind-carved strata. Mood: ancient, monumental.\nAvoid: photorealistic, painterly, watercolour, brush strokes, anime cel shading, outlines, thick black outlines, shading, cast shadow, drop shadow, highlights, gradients, glow, texture, noise, pure black, pure white, bright candy pastel, neon, lens flare, blur, top-down view, human, human face, human skin, human ears, human hands, text, letters, words, labels with writing, watermark, signature, frame, border, vignette, background scenery, floor, floor tile or deck under it, base plate, platform, ground shadow, cast shadow, gradient background.",
   "references": [
-    "desert-ruin"
+    "frostpeak-rock"
   ],
   "provider": "gemini",
   "model": "gemini-2.5-flash-image",
   "styleVersion": 4,
   "mimeType": "image/png",
-  "createdAt": "2026-10-14T18:30:55.518Z"
+  "createdAt": "2026-12-30T19:31:13.750Z"
 }

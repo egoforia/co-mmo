@@ -76,13 +76,4 @@ export const BELL_TOWER_SHOTS: Shot[] = [
     at: upInCathedral(1),
     mustSee: ['the first floor inside tall painted far walls with windows, its near walls cut low', 'the furniture and stairs standing on its floor', 'the cathedral\'s painted outside going on down under it'],
   },
-  {
-    name: 'sanctum-cathedral-high-belfry',
-    about: 'The High Cathedral\'s second floor, an open terrace standing as high as its house\'s storeys.',
-    region: 'sanctum',
-    hideUi: true,
-    at: upInCathedral(2),
-    open: stepBack,
-    mustSee: ['the terrace standing over the cathedral, whose two storeys below it are whole', 'the player on the terrace\'s floor'],
-  },
 ];

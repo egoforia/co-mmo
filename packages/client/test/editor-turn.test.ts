@@ -8,8 +8,8 @@ import { keyAction } from '../src/editor/edit-keys.ts';
 
 const key = (k: string, more: Partial<KeyboardEvent> = {}) => ({ key: k, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...more }) as KeyboardEvent;
 const map = generateRegion(WORLD_REGIONS.find((r) => r.id === 'sanctum')!);
-const tower = map.landmarks.find((l) => l.asset === 'sanctum-bell-tower')!;
-const box = landmarkBox(tower);
+const stones = map.landmarks.find((l) => l.asset === 'sanctum-standing-stones')!;
+const box = landmarkBox(stones);
 
 describe('turning a picked piece', () => {
   it('shows how it stands now in a Way it stands fold', () => {
@@ -26,10 +26,10 @@ describe('turning a picked piece', () => {
     expect(keyAction(key('r'), core, {})).toBeUndefined();
     core.press('sanctum', map, [box.left, box.top], 0);
     expect(keyAction(key('r'), core, {})).toEqual({ turn: 1 });
-    expect(core.turnPick(1)).toEqual({ draft: { kind: 'turn', at: [box.left, box.top], angle: 'mirrored', target: tower.id, level: 0 }, region: 'sanctum' });
+    expect(core.turnPick(1)).toEqual({ draft: { kind: 'turn', at: [box.left, box.top], angle: 'mirrored', target: stones.id, level: 0 }, region: 'sanctum' });
     expect(core.turnPick(-1)?.draft).toMatchObject({ kind: 'turn', angle: 'painted' });
     expect(core.turnPick(-1)?.draft).toMatchObject({ kind: 'turn', angle: 'behind-mirrored' });
     core.set('insp.turn.angle', 'behind');
-    expect(core.pickAction('apply:turn').draft).toMatchObject({ kind: 'turn', angle: 'behind', target: tower.id });
+    expect(core.pickAction('apply:turn').draft).toMatchObject({ kind: 'turn', angle: 'behind', target: stones.id });
   });
 });

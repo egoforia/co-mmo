@@ -17,6 +17,7 @@ import { footprintWords } from '../src/assets/style.ts';
 import { TILE_BUILDING_SHOTS } from './tile-buildings.ts';
 import { MOUNTAIN_SHOTS } from './mountains.ts';
 import { BUILDING_TOOL_SHOTS } from './building-tool.ts';
+import { BELL_TOWER_SHOTS } from './bell-tower.ts';
 
 /** Where the camera stands: a tile on a floor. */
 export interface Spot {
@@ -1741,17 +1742,17 @@ export const SHOTS: Shot[] = [
   },
   {
     name: 'editor-turn-piece',
-    about: 'Select picks the Sanctum bell tower (a landmark the land was made with), then R turns it: the tower stands mirrored as a draft and the inspector\'s Way it stands fold shows the new way.',
+    about: 'Select picks the standing stones by the Sanctum graveyard (a landmark the land was made with), then R turns it: the stones stand mirrored as a draft and the inspector\'s Way it stands fold shows the new way.',
     region: 'sanctum',
     at: (map) => {
-      const tower = map.landmarks.find((l) => l.asset === 'sanctum-bell-tower');
-      if (!tower) throw new Error('There is no bell tower here.');
-      return { x: Math.floor(tower.x) + 2, y: Math.floor(tower.y) + 1 };
+      const stones = map.landmarks.find((l) => l.asset === 'sanctum-standing-stones');
+      if (!stones) throw new Error('There are no standing stones here.');
+      return { x: Math.floor(stones.x) + 2, y: Math.floor(stones.y) + 1 };
     },
     open: async (page) => {
       await page.click('#edit-world-button');
       await page.waitForSelector('#editor:not([hidden])');
-      // A point on the screen over the tower's tiles (the game puts its scene on window for checks like this).
+      // A point on the screen over the stones' tiles (the game puts its scene on window for checks like this).
       const at = await page.evaluate(() => {
         const scene = (window as unknown as { scene: any }).scene;
         const box = scene.game.canvas.getBoundingClientRect();
@@ -1760,15 +1761,15 @@ export const SHOTS: Shot[] = [
             const x = box.left + box.width / 2 + Math.cos((a * Math.PI) / 8) * r;
             const y = box.top + box.height / 2 + Math.sin((a * Math.PI) / 8) * r;
             const t = scene.tileAt(x, y);
-            const tower = t?.map.landmarks.find((l: any) => l.asset === 'sanctum-bell-tower');
-            if (!tower) continue;
-            const [w, h] = [tower.footprint.width, tower.footprint.height];
-            if (t.x >= tower.x - w / 2 && t.x < tower.x + w / 2 && t.y >= tower.y - h && t.y < tower.y) return { x, y };
+            const stones = t?.map.landmarks.find((l: any) => l.asset === 'sanctum-standing-stones');
+            if (!stones) continue;
+            const [w, h] = [stones.footprint.width, stones.footprint.height];
+            if (t.x >= stones.x - w / 2 && t.x < stones.x + w / 2 && t.y >= stones.y - h && t.y < stones.y) return { x, y };
           }
         }
         return undefined;
       });
-      if (!at) throw new Error('The bell tower is not in view.');
+      if (!at) throw new Error('The standing stones are not in view.');
       await page.mouse.click(at.x, at.y);
       await page.waitForSelector('#editor details[data-section="turn"]');
       await page.keyboard.press('r');
@@ -1778,7 +1779,7 @@ export const SHOTS: Shot[] = [
       await page.waitForTimeout(1200);
     },
     mustSee: [
-      'the bell tower outlined in green, drawn mirrored (its door and windows on the other side from editor-inspector\'s Sanctum and main)',
+      'the standing stones outlined in green, drawn mirrored (the other way round from main)',
       'the inspector: "A piece" with "Piece" beside it, Move, Copy and Take away, and a "Way it stands" section open with "Towards us, mirrored" chosen and a "Turn it" button',
       'the top bar\'s drafts pill counting 1 draft',
     ],
@@ -1936,4 +1937,5 @@ export const SHOTS: Shot[] = [
   ...TILE_BUILDING_SHOTS,
   ...MOUNTAIN_SHOTS,
   ...BUILDING_TOOL_SHOTS,
+  ...BELL_TOWER_SHOTS,
 ];

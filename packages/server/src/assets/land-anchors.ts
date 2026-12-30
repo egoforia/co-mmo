@@ -75,9 +75,9 @@ export const LAND_ANCHORS: KitAsset[] = ([
 
   // Whispering Woods
   {
-    id: 'woods-fairy-ring', name: 'Fairy ring', kind: 'set-piece', biome: 'whispering-woods', references: ['woods-tree-a'],
+    id: 'woods-fairy-ring', name: 'Fairy ring', kind: 'set-piece', biome: 'whispering-woods', references: ['mushroom-hollow-tree-b'],
     silhouetteHook: 'a wide ring of tall faceted bioluminescent cyan-teal and dusk-crimson spore mushrooms standing in a circle',
-    body: 'low wide oval ring of about ten sculpted low-poly mushrooms with plain faceted teal caps, much wider than it is tall, knee-to-waist high, every stem standing free, the middle of the ring empty; no disc, plinth, soil or moss carpet joining them', materials: ['bioluminescent mushroom', 'dark pine moss', 'spore light'],
+    body: 'low wide circle of sculpted low-poly mushrooms, some knee-to-waist high, every stem standing free, the middle of the ring empty; no disc, plinth, soil or moss carpet joining them', materials: ['bioluminescent mushroom', 'dark pine moss', 'spore light'],
     colors: { main: 'deep pine-teal (#1f4742) and cyan-teal caps (#4de8d2)', secondary: 'dusk-crimson gills (#8f2f42)', accent: 'warm amber firefly spores (#ffb35c)' }, details: ['a small tuft of pine moss at the foot of each stem'], mood: 'uncanny, folkloric, hushed',
   },
   {
@@ -178,7 +178,7 @@ export const LAND_ANCHORS: KitAsset[] = ([
     id: 'desert-wyrm-bones', name: 'Wyrm bones', kind: 'set-piece', biome: 'mirage-desert', references: ['desert-ruin'],
     silhouetteHook: 'the colossal weathered bone-ivory ribcage and horned skull of an ancient sand leviathan lying in one long curve',
     body: 'long arc of towering faceted ribs and a horned wyrm skull, the bones alone with nothing between or under them', materials: ['weathered leviathan bone', 'obsidian grit', 'soul-crystal'],
-    colors: { main: 'weathered smoked bone-ivory (#c9bfa8)', secondary: 'burnt umber shadow facets (#5c3c28)', accent: 'luminous turquoise soul-crystals (#4de8d2) growing inside the ribs' }, details: ['chipped, weathered bone ends', 'every rib the same pale ivory from the spine to its tip, no pink or purple on the bones'], mood: 'elegiac, eerie, awe-inspiring',
+    colors: { main: 'weathered smoked bone-ivory (#c9bfa8)', secondary: 'burnt umber shadow facets (#5c3c28)', accent: 'luminous turquoise soul-crystals (#4de8d2) growing inside the ribs' }, details: ['chipped, weathered bone ends'], mood: 'elegiac, eerie, awe-inspiring',
   },
   {
     id: 'desert-dune-jackal', name: 'Dune Jackal', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],

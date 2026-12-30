@@ -119,8 +119,8 @@ export const BIOME_KIT: KitAsset[] = [
     details: ['dark sea coconuts', 'encrusted pale barnacles at the root'], mood: 'windswept, nocturnal',
   },
   {
-    id: 'shore-palm-b', name: 'Short palm', kind: 'prop', biome: 'sunlit-shore', references: ['woods-tree-a'],
-    silhouetteHook: 'a short stout storm-weathered coastal palm standing straight up, its broad umbrella of dark slate-green fronds wider than the tree is tall', body: 'thick upright ringed driftwood trunk no taller than the crown, long heavy arching palm fronds, each one folded along its middle',
+    id: 'shore-palm-b', name: 'Short palm', kind: 'prop', biome: 'sunlit-shore', references: ['shore-palm-a'],
+    silhouetteHook: 'a stout storm-weathered coastal palm with a broad umbrella of dark slate-green fronds', body: 'short ringed driftwood trunk, heavy faceted fronds',
     materials: ['palm bark', 'fronds'], colors: { main: 'dark kelp-teal (#284d48)', secondary: 'weathered ash-brown trunk (#453e38)', accent: 'muted crimson sea-pod' },
     details: ['dark sea-pods under the crown'], mood: 'weathered, coastal',
   },
@@ -146,8 +146,8 @@ export const BIOME_KIT: KitAsset[] = [
     details: ['pale bone spines'], mood: 'solemn, starlit',
   },
   {
-    id: 'desert-cactus-b', name: 'Barrel cactus cluster', kind: 'prop', biome: 'mirage-desert', references: ['sanctum-rock'],
-    silhouetteHook: 'three separate round barrel cacti side by side, a big one in the middle and two small ones, with glowing amber night-buds on top', body: 'squat ribbed globes like faceted pumpkins, the whole group wider than tall; no arms, no trunk, no pot, no ground under them',
+    id: 'desert-cactus-b', name: 'Barrel cactus cluster', kind: 'prop', biome: 'mirage-desert', references: ['desert-cactus-a', 'desert-ruin'],
+    silhouetteHook: 'a cluster of three faceted dark barrel cacti with glowing amber night-buds', body: 'low cluster, wider than tall, growing straight out of nothing: no pot, base, slab or ground under it',
     materials: ['cactus'], colors: { main: 'deep sage-umber (#324a3b)', secondary: 'burnt ochre base (#6e482c)', accent: 'warm amber night-buds (#f2b84b)' },
     details: ['bone-pale spines', 'small glowing buds'], mood: 'ancient, arid',
   },

@@ -128,7 +128,8 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       const fit = fittedAt({ x: at.x + jitter, y: at.y, scale: 0.85 + rand2(x, y, 7) * 0.3 }, fitOf(key), flip);
       const baseDepth = PROJECTION.depth(feet.x, feet.y);
       const shadowW = (tile === Tile.Tree ? T * 1.45 : T * 1.05) * fit.scale;
-      shadows.push({ x: fit.x, y: at.y + 2, width: shadowW });
+      // Under the tile's middle, where its foot stands: a leaning palm's picture is moved to put it there.
+      shadows.push({ x: at.x + jitter, y: at.y + 2, width: shadowW });
       if (stills && !movesByItself(scene, key)) {
         stills.stand(biome, key, { x: fit.x, y: fit.y, originX: 0.5, originY: 0.97, scale: fit.scale, flip, depth: baseDepth - 1 });
         continue;

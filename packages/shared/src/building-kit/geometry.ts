@@ -21,11 +21,15 @@ export const unit = (p: Vec3): Vec3 => scale(p, 1 / length(p));
  * How a texture covers a face. 'tile' repeats it every s by t world units,
  * anchored to the world so faces in one plane continue each other, with its
  * grain along a chosen direction; 'fit' stretches it once over the rectangle
- * given by three world corners (bottom left, bottom right, top left).
+ * given by three world corners (bottom left, bottom right, top left);
+ * 'picture' takes each point's paint from where it stands in a painted
+ * picture of the whole building: pixels across and down, each a row of how
+ * far one step along a, b and up moves, then where the corner is.
  */
 export type Mapping =
   | { kind: 'tile'; s: number; t: number; grain?: Vec3 }
-  | { kind: 'fit'; bl: Vec3; br: Vec3; tl: Vec3 };
+  | { kind: 'fit'; bl: Vec3; br: Vec3; tl: Vec3 }
+  | { kind: 'picture'; u: readonly [number, number, number, number]; v: readonly [number, number, number, number] };
 
 /** A painted texture by name and how it is laid on a face. */
 export interface Paint {

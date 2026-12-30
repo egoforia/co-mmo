@@ -36,7 +36,7 @@ export const LAND_BUILDING_STYLES: Record<string, BuildingStyle> = {
     id: 'sanctum-bell-tower',
     name: 'The Old Bell Tower',
     biome: 'sanctum',
-    kit: 'bell-tower-stone',
+    kit: 'old-bell-tower',
     kitShape: { roof: 'flat', battlements: true, numStoreys: 3 },
     references: ['sanctum-bell-tower', 'sanctum-shrine'],
     exterior:

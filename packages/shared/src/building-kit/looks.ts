@@ -51,7 +51,7 @@ export const TEMPLE_STONE: KitLook = {
 
 /** The Sanctum's old bell tower: weathered obsidian-slate, bone-ivory quoins and creeping dark ivy (after its painted picture). */
 export const BELL_TOWER_STONE: KitLook = {
-  id: 'bell-tower-stone',
+  id: 'old-bell-tower',
   name: 'Old bell tower stone',
   words: {
     panel: 'one outside wall section of an old gothic bell tower, between two corner quoins: weathered dark obsidian-slate blocks with a few strands of dark creeping ivy low down on the left and one slim pale bone-ivory string course running across it at two thirds of its height.',

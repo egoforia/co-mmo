@@ -5,6 +5,7 @@
 
 import { Z, add, arch, box, cross, offsetRing, prism, rect, region, scale, solidsOf, type Face, type Mapping, type Paint, type Solid, type Vec2, type Vec3 } from './geometry.ts';
 import { addFlatRoof, addTowers } from './crown.ts';
+import { addBellTower } from './bell-tower.ts';
 import { addRoof, type RoofInfo } from './roof.ts';
 import { CUT_LOW, placeStairs, type Flight } from './stairs.ts';
 import { C30, K, R2, RUNS, S30, SIDES, TILE, tile, type KitSizes, type Side, type TileSizes } from './sizes.ts';
@@ -106,6 +107,8 @@ export class KitBuilding {
   blocks: BlockLine[] = [];
   joints: Joint[] = [];
   roof?: RoofInfo;
+  /** Outlines of openings sight passes through by design, such as a belfry's arches. */
+  open: Vec3[][] = [];
 
   constructor(
     readonly spec: BuildingSpec,
@@ -116,6 +119,10 @@ export class KitBuilding {
     this.T = { ...TILE, ...opts.tiles };
     this.W = spec.W;
     this.D = spec.D;
+    if (spec.form === 'bell-tower') {
+      addBellTower(this);
+      return;
+    }
     const n = spec.storeys.length;
     const top = this.cut === null ? n : this.cut + 1;
     placeStairs(this);

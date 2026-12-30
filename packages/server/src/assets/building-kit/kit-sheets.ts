@@ -176,6 +176,20 @@ export class KitSheets {
     return kept;
   }
 
+  /** Painted pictures of a whole building, `picture.png` and its layers `picture-<name>.png`: what a form of its own takes its paint from. */
+  private async pictures(look: string): Promise<Record<string, Texture>> {
+    const out: Record<string, Texture> = {};
+    if (!this.options.shippedDir) return out;
+    const folder = join(this.options.shippedDir, look);
+    for (const file of (await readdir(folder).catch(() => [] as string[])).filter((f) => /^picture(-\w+)?\.png$/.test(f))) {
+      const img = await readImg(join(folder, file));
+      out[file.slice(0, -4)] = { w: img.w, h: img.h, rgb: Float32Array.from(img.d, (v) => v / 255) };
+    }
+    // painted light in the picture, such as a lantern's glass, shines at night as window glass does
+    if (out.picture) out['window@picture'] = out.picture;
+    return out;
+  }
+
   /** The textures the renderer draws a look with: only those that passed, each resized once to the detail a render shows. */
   async textures(look: string): Promise<LookTextures> {
     const checked = await this.checked(look);
@@ -186,6 +200,7 @@ export class KitSheets {
       const tile = checked.tiles[name];
       textures[name] = await prefilter(T, tile ?? R[name]!.world, Boolean(tile));
     }
+    Object.assign(textures, await this.pictures(look));
     if (look !== 'timber-cottage') {
       const fallback = await this.textures('timber-cottage');
       for (const t of KIT_TEXTURES) {

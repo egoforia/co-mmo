@@ -35,6 +35,8 @@ export interface BuildingSpec {
   /** The ridge runs along a or b; along the longer side when not given. */
   ridge?: 'a' | 'b';
   chimney?: readonly [number, number] | null;
+  /** A one-off building with a shape of its own (bell-tower.ts here): its walls, openings and top come from it. */
+  form?: 'bell-tower';
   /** true places a flight between every two storeys. */
   stairs?: boolean | StairPlace[];
 }

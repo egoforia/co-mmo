@@ -166,6 +166,14 @@ export function relation(b: KitBuilding, r: Relation, n = 9): { ok: boolean; det
 export function shapeChecks(b: KitBuilding): KitCheck[] {
   const out: KitCheck[] = b.contacts.map((c) => ({ ...c, check: `fits: ${c.check}` }));
   for (const r of b.relations) out.push({ check: `meets: ${r.what}`, ...relation(b, r) });
+  if (!b.spec.form) out.push(...framed(b)); // a form of its own has whole walls, not bays between posts
+  out.push(floats(b));
+  return out;
+}
+
+/** The timber frame's own checks: every bay there, each from post to post. */
+function framed(b: KitBuilding): KitCheck[] {
+  const out: KitCheck[] = [];
   // every wall has all its bays (a missing piece would open a hole into the room)
   const missing: string[] = [];
   for (let i = 0; i < b.rooms.length; i++) {
@@ -189,7 +197,11 @@ export function shapeChecks(b: KitBuilding): KitCheck[] {
     if (Math.abs(x0 - Math.round(x0)) > 1e-9 || Math.abs(x1 - Math.round(x1)) > 1e-9 || Math.abs(x1 - x0 - 1) > 1e-9 || !onPosts) off.push(`${p.faces[0]!.part} runs ${x0.toFixed(3)}..${x1.toFixed(3)}`);
   }
   out.push({ check: 'every wall bay runs from post to post', ok: !off.length, detail: off.join('; ') });
-  // every part is joined to the ground through parts it really touches
+  return out;
+}
+
+/** Every part is joined to the ground through parts it really touches. */
+function floats(b: KitBuilding): KitCheck {
   const boxes = b.parts.map(aabb);
   const near = (i: number, j: number) => [0, 1, 2].every((c) => boxes[i]![0][c]! <= boxes[j]![1][c]! + TOL && boxes[j]![0][c]! <= boxes[i]![1][c]! + TOL);
   const seen = new Set(b.parts.map((_, i) => i).filter((i) => boxes[i]![0][2] <= TOL));
@@ -204,6 +216,5 @@ export function shapeChecks(b: KitBuilding): KitCheck[] {
     }
   }
   const floating = [...new Set(b.parts.filter((_, i) => !seen.has(i)).map((p) => p.name))].sort();
-  out.push({ check: 'nothing floats', ok: !floating.length, detail: floating.join(', ') });
-  return out;
+  return { check: 'nothing floats', ok: !floating.length, detail: floating.join(', ') };
 }

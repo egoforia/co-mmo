@@ -91,7 +91,7 @@ export type WorldEditDraft = EditPlace & (
   | { kind: 'storey'; at: TilePoint; size: [width: number, height: number]; storey: number; style: string; open?: boolean }
   /**
    * A flight of stairs, a ladder or a ramp (`way`) with its top-left tile at `at`, from floor `from` up to the one
-   * above, climbed walking `climbs`. A ramp is 1 wide and 2 or 3 long, painted in `look`. Older edits say `ladder: true`.
+   * above, climbed walking `climbs`. A ramp is 1 wide and 1 to 3 long, painted in `look`. Older edits say `ladder: true`.
    */
   | { kind: 'stairs'; at: TilePoint; size: [width: number, height: number]; from: number; climbs?: 'north' | 'south' | 'east' | 'west'; way?: 'ladder' | 'ramp'; look?: string; ladder?: boolean }
   /** A building style's piece of furniture standing on the edit's floor, its picture's bottom centre at `at` (tiles, may be halves); it blocks its footprint unless `walkable`. */

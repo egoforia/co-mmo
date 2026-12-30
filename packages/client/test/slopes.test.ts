@@ -33,7 +33,8 @@ describe('whoever walks a ramp', () => {
     const head = { x: r.ramp!.head.x + 0.5, y: r.ramp!.head.y + 0.5 };
     expect(standingAt(map, 0, 0, head.x, head.y, 0)).toEqual(standingAt(map, 0, 0, head.x, head.y, 1));
     expect(standingAt(map, 0, 0, head.x, head.y, 0).depth).toBeGreaterThan(floorDepthOffset(1));
-    expect(slopeUnder(map, head.x, head.y + 0.6, 1)?.up).toBeCloseTo(0.633, 2);
+    expect(slopeUnder(map, head.x, head.y + 0.6, 1)?.up, 'still on the ground before it').toBe(0);
+    expect(slopeUnder(map, head.x - 0.6, head.y, 1)?.up, 'or beside it').toBe(0);
     expect(slopeUnder(map, r.top.x, r.top.y, 0)?.up).toBe(1);
     expect(slopeUnder(map, r.bottom.x, r.bottom.y, 0)).toBeUndefined();
     // The view from the head is its landing's, so the floors do not flicker.

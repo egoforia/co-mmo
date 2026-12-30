@@ -8,13 +8,15 @@
 
 import type Phaser from 'phaser';
 import type { BiomeId, Weather } from '@co-mmo/shared';
+import { pictureShare } from '../picture-pace.ts';
 import { GROUND_DEPTH, LABEL_DEPTH } from './depth.ts';
 
 /** Phaser.BlendModes values, kept without importing `phaser` at runtime so pure math tests run in Node. */
 const BLEND_NORMAL = 0;
 const BLEND_ADD = 1;
 
-const CONTACT_SHADOW_KEY = 'atmo-contact-shadow';
+/** The painted pad every contact shadow is made from. */
+export const CONTACT_SHADOW_KEY = 'atmo-contact-shadow';
 const MOTE_KEY = 'atmo-mote';
 const SNOW_KEY = 'atmo-snowflake';
 const STREAK_KEY = 'atmo-rain-streak';
@@ -26,7 +28,7 @@ const MIST_KEY = 'atmo-mist';
  * Each picture's size on screen at scale 1, in world pixels, whatever size it
  * is painted at, and how opaque its most solid part is drawn.
  */
-const SHOWN = {
+export const SHOWN = {
   mote: { width: 24, height: 24 },
   streak: { width: 6, height: 44, alpha: 0.78 },
   dust: { width: 36, height: 18 },
@@ -295,7 +297,7 @@ export class WorldAtmosphere {
     const spanX = (view.width || cam.width / cam.zoom) + pad * 2;
     const spanY = (view.height || cam.height / cam.zoom) + pad * 2;
     // Counts follow the screen: as dense on a phone as on a desktop, not crowded; fewer with reduced motion.
-    const screen = cam.width * cam.height;
+    const screen = (cam.width * cam.height) / pictureShare() ** 2;
     const calm = this.reducedMotion;
     const motion = calm ? 0 : 1;
 

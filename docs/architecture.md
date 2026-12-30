@@ -260,17 +260,19 @@ a `Storey` on the map, its own tiles over a rectangle (`tileAt` and
 on the two floors it joins; stepping onto it puts you on the landing beside
 it on the other floor (`walkOn`, used by the server and by each browser's
 prediction alike). A ramp (`floors/ramps.ts`, `addRamp`) is the exception:
-1 wide and 2 or 3 long, its tiles stand on the lower floor only, and it is
+1 wide and 1 to 3 long, its tiles stand on the lower floor only, and it is
 walked like any ground (`floors/ramp-walk.ts`). You get on and off at its two
-ends, never over its sides. Its head tile belongs to both floors (over the
+ends, never over its sides, except that one a single tile long is stepped onto
+and off from any side (and only rises north or west, so its slope shows). Its head tile belongs to both floors (over the
 top one, no floor needed), and your floor changes as you walk off the head,
 not when you step onto the ramp. `onSlope` says how high up you are, the same
 from either floor, so the browser draws everyone rising evenly
 (`client/src/world-scene/slopes.ts`) and never fades the screen as it does
 for stairs. Out in the open a ramp's picture shows from the floors above too.
-Walkers head for `stairsEntry`, the end on their floor. Its picture (12 in the Art
-tab, `server/src/assets/ramp-kit.ts`: stone, wood or earth, 2 or 3 long,
-rising away or toward the camera) stands on its tiles like a set piece,
+Walkers head for `stairsEntry`, the end on their floor. Its picture (15 in the Art
+tab, `server/src/assets/ramp-kit.ts`: stone, wood or earth, 1 to 3 long,
+rising away or toward the camera; the ones 1 long are made from the ones 2 long by
+`npm run shorten-ramps`) stands on its tiles like a set piece,
 mirrored for ramps climbing west or east; a land's own
 `ramp-<biome>-<look>-<length>-<way>` wins (`rampTexture` in
 `client/src/stair-art.ts`). Until one is painted a ramp shows its labels. A
@@ -290,7 +292,9 @@ follows its prey up stairs or a ramp within its leash, never up a ladder; people
 live upstairs come down to the square. `buildFloors` gives a building floors
 and finds room for each flight; the world editor's Floors tool uses it. The
 browser draws your active floor along with non-occluding upper storeys above
-(`compromisesPlayerView` in `world-scene/regions.ts`) and depth-shaded lower
+(`compromisesPlayerView` in `world-scene/floor-view.ts`; the ground of an open
+floor above is lit a step lighter for each floor up, `setDepthShade`, so its
+far edges show) and depth-shaded lower
 storeys and vertical cliff skirts (`skirt` in `world-scene/walls.ts`) below
 when above ground (`mine >= 0`), while enclosed lower storeys (`!s.open`)
 stand on closed full-height walls (`world-scene/below.ts`); underground
@@ -639,16 +643,20 @@ front of them), `tile-stand.ts` (how a picture stands on its tiles: set pieces
 and furniture wider than a tile in the same upright strips, and a picture
 painted for the isometric camera, `view: 'isometric'` in the manifest, as
 wide as its footprint's diamond), `wished.ts` (wished content),
-`lights.ts` + `lit-pipeline.ts` (Phaser 4 render nodes, which swap our parts into Phaser's lighting shader; pictures are lit by the sky's colour, the
+`lights.ts` + `lit-pipeline.ts` + `water-node.ts` (Phaser 4 render nodes, which swap our parts into Phaser's lighting shader, and sway water and lava; pictures are lit by the sky's colour, the
 sun or moon of the hour from shared `lighting.ts`, and lamps at fires,
 lanterns, shrines and windows; characters get a rim light; `light-preview.ts`
-shows the same light in the Art tab), `normal-maps.ts` + `relief.ts` + `relief-worker.ts` (a normal map
+shows the same light in the Art tab), `still-pipeline.ts` +
+`world-scene/still-scenery.ts` + `world-scene/still-runs.ts` (trees and rocks, whose corners are
+sent to the graphics card once and drawn in runs between the walkers and walls that stand among them), `normal-maps.ts` + `relief.ts` + `relief-worker.ts` (a normal map
 worked out for every picture in a worker; a painted `<key>-normal` wins),
 `sound.ts`, `perf-overlay.ts` + `perf-stats.ts` (the performance overlay for
 Stewards and the Owner, F3 or Account: frame rate and stutters, draw calls,
 objects, lights, pictures held for the GPU, memory, ping and snapshots, what
 is drawn near you, and the server running your part of the world from
-`GET /api/admin/perf`; it measures nothing while hidden), `mini-map.ts` +
+`GET /api/admin/perf`; it measures nothing while hidden), `picture-pace.ts` +
+`world-scene/soft-picture.ts` (in a heavy fight that runs late the world is drawn at three
+quarters sharpness, only while that helps; windows and chat stay sharp), `mini-map.ts` +
 `mini-map-plan.ts` + `mini-map-pixels.ts` (the mini map, M or the HUD's Map
 button: your floor centred on you, turned as the camera turns, in plain
 pixels: one flat colour for each kind of ground (`land-colors.ts`, shared with

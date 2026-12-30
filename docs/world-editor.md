@@ -101,7 +101,9 @@ goes back to the tool. Furniture inside stays while it still fits.
 **What** setting picks Stairs, a Ladder (monsters cannot climb it) or a
 Ramp. **R** turns which way it climbs, and Shift R turns it back.
 
-A ramp is 1 tile wide and 2 or 3 long, in stone, wood or earth. It stands on
+A ramp is 1 tile wide and 1 to 3 long, in stone, wood or earth. One a single
+tile long is stepped onto from any side and rises north or west; a longer one
+is walked on and off at its two ends. It stands on
 the lower floor only, rising toward the floor above, and needs open floor in
 front of both ends. Its ghost shows the ramp's tiles and, a shade apart, the
 two landings: where you stand before walking up, and where you arrive on top.

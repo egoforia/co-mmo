@@ -18,7 +18,11 @@ export function slopeUnder(map: RegionMap, x: number, y: number, floor: number):
   const here = onSlope(map, x, y, floor);
   if (here) return here;
   const [tx, ty] = [Math.floor(x), Math.floor(y)];
-  if (floor && !storeyAt(map, tx, ty, floor)) return onSlope(map, x, y, floor - 1);
+  if (floor && !storeyAt(map, tx, ty, floor)) {
+    // One a single tile long may still be a step away, on the ground beside it.
+    const near = map.stairways?.find((s) => s.ramp && s.upper === floor && s.width * s.height === 1 && Math.abs(s.x - tx) <= 1 && Math.abs(s.y - ty) <= 1);
+    return onSlope(map, x, y, floor - 1) ?? (near && { way: near, up: 0 });
+  }
   const left = map.stairways?.find((s) => s.ramp && s.lower === floor && Math.floor(s.top.x) === tx && Math.floor(s.top.y) === ty);
   return left && !openTile(map, tx, ty, floor) ? { way: left, up: 1 } : undefined;
 }

@@ -20,13 +20,14 @@ export const CRAG_RIDGE: MountainPlan = {
     { x: 62, y: 84, width: 26, height: 2 },
     { x: 79, y: 58, width: 2, height: 54 },
   ],
+  // One tile long, stepped onto from any side.
   ramps: [
     // Up from the ground on the west side, in the corner beside the southern spur.
-    { x: 72, y: 101, length: 3, from: 0, climbs: 'north', look: 'stone' },
+    { x: 72, y: 101, length: 1, from: 0, climbs: 'north', look: 'stone' },
     // From the first tier to the second, and the second to the peak.
-    { x: 74, y: 92, length: 3, from: 1, climbs: 'north', look: 'stone' },
-    { x: 75, y: 82, length: 2, from: 2, climbs: 'north', look: 'stone' },
+    { x: 74, y: 92, length: 1, from: 1, climbs: 'north', look: 'stone' },
+    { x: 75, y: 82, length: 1, from: 2, climbs: 'north', look: 'stone' },
     // Back down to the ground on the east side.
-    { x: 88, y: 95, length: 3, from: 0, climbs: 'west', look: 'stone' },
+    { x: 88, y: 95, length: 1, from: 0, climbs: 'west', look: 'stone' },
   ],
 };

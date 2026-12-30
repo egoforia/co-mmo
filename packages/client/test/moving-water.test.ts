@@ -2,8 +2,12 @@ import { describe, expect, it, vi } from 'vitest';
 import { TILE_PIXELS, Tile } from '@co-mmo/shared';
 
 vi.mock('phaser', () => ({ default: {} }));
+// Phaser's own batchers, which only a browser has.
+vi.mock('../src/lit-pipeline.ts', () => ({ LitTiles: class {}, LIT: '', LIT_FIGURE: '', LIT_SUBMITTER: '', LIT_TILES: '', setSun: () => {} }));
 
-const { bendAt, slotFill, waveSeconds, waterRows } = await import('../src/world-scene/moving-water.ts');
+const { slotFill, waterRows } = await import('../src/world-scene/moving-water.ts');
+const { BEND, waveSeconds, waveTurn } = await import('../src/water-node.ts');
+const { DIAMOND_PAD } = await import('../src/textures.ts');
 
 describe('moving water', () => {
   it('keeps only the water of a chunk, and nothing when it has none', () => {
@@ -19,20 +23,25 @@ describe('moving water', () => {
   });
 
   it('sways slowly, and lava slower', () => {
-    expect(waveSeconds('sanctum')).toBeGreaterThanOrEqual(4);
-    expect(waveSeconds('ember-wastes')).toBeGreaterThan(waveSeconds('sanctum'));
+    expect(waveSeconds(false)).toBeGreaterThanOrEqual(4);
+    expect(waveSeconds(true)).toBeGreaterThan(waveSeconds(false));
   });
 
-  it('bends each row and column only a few pixels', () => {
-    for (let s = 0; s < 20; s += 0.7) for (let at = 0; at < TILE_PIXELS; at += 9) for (const across of [false, true]) expect(Math.abs(bendAt(at, s, 'sanctum', across))).toBeLessThanOrEqual(3);
+  it('starts over after five sways without a jump, so its numbers stay small', () => {
+    for (const lava of [false, true]) {
+      const round = waveSeconds(lava) * 5;
+      expect(waveTurn(round * 40 + 1.3, lava)).toBeCloseTo(waveTurn(1.3, lava), 6);
+      // Both waves, the second at 0.6 of the pace, are back where they began.
+      const end = waveTurn(round - 1e-9, lava);
+      for (const pace of [1, 0.6]) expect(Math.sin(end * pace)).toBeCloseTo(0, 6);
+    }
   });
 
-  it('meets itself at the tile edges, so the bent picture still repeats seamlessly', () => {
-    for (const s of [0, 1.3, 4.2]) for (const across of [false, true]) expect(bendAt(TILE_PIXELS, s, 'sanctum', across)).toBeCloseTo(bendAt(0, s, 'sanctum', across), 6);
-  });
-
-  it('comes back to where it started after a sway', () => {
-    expect(bendAt(17, waveSeconds('sanctum') * 5, 'sanctum')).toBeCloseTo(bendAt(17, 0, 'sanctum'), 6);
+  it('bends the picture less than the paint kept round each diamond', () => {
+    // Both ways at once, turned into the diamond as the tile is.
+    const { width, height } = { width: 160, height: 80 };
+    expect((BEND * 2 * width) / 2 / TILE_PIXELS).toBeLessThan(DIAMOND_PAD);
+    expect((BEND * 2 * height) / 2 / TILE_PIXELS).toBeLessThan(DIAMOND_PAD);
   });
 
   it('runs the stand-in for the light far enough to fill every corner of its slot', () => {

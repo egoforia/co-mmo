@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { CULL_SLICES, apart, cullAll, cullSlice, grownView, layerBox, pictureBox } from '../src/world-scene/cull.ts';
+import { CULL_SLICES, apart, cullAll, cullOffscreen, cullSlice, grownView, layerBox, pictureBox } from '../src/world-scene/cull.ts';
+import { markScenery } from '../src/world-scene/park.ts';
 
 describe('culling pictures off screen', () => {
   const view = grownView({ x: 0, y: 0, width: 1000, height: 800 });
@@ -59,5 +60,44 @@ describe('culling ground layers off screen', () => {
     const near = layerBox([{ x: 1300, y: 0 }, { x: 3000, y: 1000 }], 128, 64);
     expect(apart(far, view)).toBe(true);
     expect(apart(near, view)).toBe(false);
+  });
+});
+
+describe('panning over set-aside scenery', () => {
+  /** A scene of 10 px pictures, as cullOffscreen reads it. */
+  function fakeScene(xs: number[]) {
+    const list = {
+      list: [] as object[],
+      sortChildrenFlag: false,
+      addCallback() {},
+      queueDepthSort() { this.sortChildrenFlag = true; },
+      sortByDepth() { return 0; },
+      depthSort() {},
+    };
+    const pics = xs.map((x) => ({ type: 'Image', x, y: 400, displayWidth: 10, displayHeight: 10, originX: 0, originY: 0, scrollFactorX: 1, scrollFactorY: 1, rotation: 0, cameraFilter: 0, visible: true, _depth: 0, scene: {}, displayList: list }));
+    list.list.push(...pics);
+    markScenery(pics as never);
+    let draw = () => {};
+    const worldView = { x: 0, y: 0, width: 1000, height: 800 };
+    const scene = { children: list, cameras: { main: { id: 1, worldView } }, events: { on: (_: string, f: () => void) => { draw = f; }, once() {}, off() {} } };
+    cullOffscreen(scene as never);
+    return { pics, list, worldView, frame: () => draw() };
+  }
+
+  it('has every picture drawn by the time it comes into view, at a walk and at a fast pan', () => {
+    for (const speed of [5, 20, 60, 110]) {
+      const { pics, list, worldView, frame } = fakeScene(Array.from({ length: 600 }, (_, i) => i * 13));
+      let aside = 0;
+      for (let n = 0; n < 6000 / speed; n++) {
+        frame();
+        const drawn = new Set(list.list);
+        aside = Math.max(aside, pics.length - drawn.size);
+        const { x, width } = worldView;
+        const missing = pics.filter((p) => p.x + 10 > x && p.x < x + width && (!drawn.has(p) || p.cameraFilter & 1));
+        expect(missing.map((p) => p.x), `speed ${speed}, frame ${n}`).toEqual([]);
+        worldView.x += speed;
+      }
+      expect(aside).toBeGreaterThan(300);
+    }
   });
 });

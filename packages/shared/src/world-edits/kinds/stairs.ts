@@ -45,7 +45,7 @@ function lay(map: RegionMap, edit: StairsEdit): boolean {
 /** The ghost of a ramp: its foot and body, the spot over its head, and both landings. */
 function rampOutline(at: [number, number], v: Record<string, FieldValue>): Outline[] {
   const climbs = (HEADINGS.includes(v.climbs as Heading) ? v.climbs : 'north') as Heading;
-  const length = Number(v.length) || 2;
+  const length = Number(v.length) || 1;
   const tiles = rampTiles({ x: at[0], y: at[1], length, climbs });
   const [dx, dy] = STEP[climbs];
   const foot = tiles[0]!;
@@ -69,10 +69,10 @@ export const STAIRS: EditKind<'stairs'> = {
     { key: 'climbs', label: 'Climbing', type: 'choice', choices: () => HEADINGS.map((h) => ({ id: h, name: h })), turns: true },
     { key: 'width', label: 'Across', type: 'number', min: 1, max: 6, default: 2, when: (v) => v.way !== 'ramp' },
     { key: 'height', label: 'Deep', type: 'number', min: 1, max: 6, default: 3, when: (v) => v.way !== 'ramp' },
-    { key: 'length', label: 'Long', type: 'number', min: RAMP_LENGTHS[0], max: RAMP_LENGTHS.at(-1)!, default: 3, when: (v) => v.way === 'ramp' },
+    { key: 'length', label: 'Long', type: 'number', min: RAMP_LENGTHS[0], max: RAMP_LENGTHS.at(-1)!, default: 1, when: (v) => v.way === 'ramp' },
     { key: 'look', label: 'Look', type: 'choice', choices: () => RAMP_LOOKS.map((l) => ({ ...l })), default: () => 'stone', when: (v) => v.way === 'ramp' },
   ],
-  shape: '{"kind":"stairs","at":[x,y],"size":[2,3],"from":0,"climbs":"north"} (add "way":"ladder", or "way":"ramp" with "size":[1,3] rising north or south, [3,1] east or west, and "look":"stone"|"wood"|"earth")',
+  shape: '{"kind":"stairs","at":[x,y],"size":[2,3],"from":0,"climbs":"north"} (add "way":"ladder", or "way":"ramp" with "size":[1,3] rising north or south, [3,1] east or west, or [1,1] rising north or west, and "look":"stone"|"wood"|"earth")',
   outline: (_map, { at }, v) => (v.way === 'ramp' ? rampOutline(at, v) : [{ x: at[0], y: at[1], w: Number(v.width) || 1, h: Number(v.height) || 1 }]),
   make(use, v) {
     const climbs = String(v.climbs) as Heading;

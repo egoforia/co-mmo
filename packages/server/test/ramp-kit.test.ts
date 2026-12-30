@@ -4,15 +4,16 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import sharp from 'sharp';
 import { raiseRamp, raisedLength } from '../src/assets/ramp-raise.ts';
+import { shortenRamp } from '../src/assets/ramp-shorten.ts';
 import { RAMP_KIT, rampBox } from '../src/assets/ramp-kit.ts';
 import { kitPieces } from '../src/assets/sea-cave-kit.ts';
 import { pictureName } from '../src/assets/names.ts';
 import { SPRITE_FRAMING, buildPrompt } from '../src/assets/style.ts';
 
 describe('the ramp pictures', () => {
-  it('are 12: three looks, two lengths, rising away or toward the camera', () => {
+  it('are 15: three looks, three lengths, rising away or toward the camera, one tile long only away', () => {
     expect(RAMP_KIT.map((a) => a.id)).toEqual(RAMP_ARTS.map((r) => r.id));
-    expect(RAMP_KIT).toHaveLength(12);
+    expect(RAMP_KIT).toHaveLength(15);
     expect(RAMP_KIT.map((a) => a.id)).toContain('ramp-wood-2-toward');
     expect(pictureName('ramp-stone-3-away')).toBe('Stone ramp, 3 long, rising away');
   });
@@ -29,9 +30,21 @@ describe('the ramp pictures', () => {
   });
 
   it('are listed in the Art tab, waiting to be painted', () => {
-    expect(kitPieces().filter((a) => a.id.startsWith('ramp-'))).toHaveLength(12);
+    expect(kitPieces().filter((a) => a.id.startsWith('ramp-'))).toHaveLength(15);
     expect(rampBox('ramp-wood-3-away')).toEqual({ width: 192, height: 224 });
     expect(rampBox('galleon-deck')).toBeUndefined();
+  });
+
+  it('makes the pictures one tile long from the painted ones two long, as shipped', async () => {
+    const art = resolve(import.meta.dirname, '../../client/public/art');
+    for (const look of ['stone', 'wood', 'earth']) {
+      const made = await shortenRamp(await readFile(resolve(art, `ramp-${look}-2-away.png`)), 2, 1);
+      const { width } = await sharp(made).metadata();
+      expect(width).toBe(160);
+      const pixels = (png: Buffer) => sharp(png).ensureAlpha().raw().toBuffer();
+      const same = (await pixels(made)).equals(await pixels(await readFile(resolve(art, `ramp-${look}-1-away.png`))));
+      expect(same, `${look}: run npm run shorten-ramps`).toBe(true);
+    }
   });
 
   it('raises a ramp painted half a storey high to the floor above, its foot staying put', async () => {

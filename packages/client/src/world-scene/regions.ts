@@ -25,7 +25,8 @@ import {
 } from '@co-mmo/shared';
 import { standOnTiles } from '../kit-house-view.ts';
 import { fittedAt } from '../tile-stand.ts';
-import { moveScenery } from './scenery-motion.ts';
+import { moveScenery, movesByItself } from './scenery-motion.ts';
+import { stillGroup } from './still-scenery.ts';
 import { dropLight } from '../lights.ts';
 import { placeLamps } from './lamps.ts';
 import { tileBuildingViews, tileViewAt, type TileBuildingView } from './tile-buildings.ts';
@@ -64,7 +65,8 @@ import {
 } from './types.ts';
 import { groundLayer, ownLooks, rockWalls, wallFaceKey } from './walls.ts';
 import { groundCells, layPatch, stripSpan } from '../ground-cells.ts';
-import { addContactShadow } from './atmosphere.ts';
+import { CONTACT_SHADOW_KEY, addContactShadow } from './atmosphere.ts';
+import { type GroundShadow, addGroundShadows } from './ground-shadows.ts';
 import { movingWaterLayer } from './moving-water.ts';
 import { markScenery } from './park.ts';
 
@@ -104,6 +106,8 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
   const water = movingWaterLayer(scene, region.ground.slice(y0, y0 + CHUNK).map((row) => row.slice(x0, x0 + CHUNK)), ox + x0, oy + y0, biome, GROUND_DEPTH + 0.1)?.setVisible(currentFloor >= 0);
   if (water) setDepthShade(water, groundDelta);
   const objects: Phaser.GameObjects.GameObject[] = water ? [water] : [];
+  const shadows: GroundShadow[] = [];
+  const stills = stillGroup(scene);
   for (let y = y0; y < Math.min(y0 + CHUNK, map.height); y++) {
     for (let x = x0; x < Math.min(x0 + CHUNK, map.width); x++) {
       const tile = map.tiles[y * map.width + x];
@@ -124,12 +128,15 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
       const fit = fittedAt({ x: at.x + jitter, y: at.y, scale: 0.85 + rand2(x, y, 7) * 0.3 }, fitOf(key), flip);
       const baseDepth = PROJECTION.depth(feet.x, feet.y);
       const shadowW = (tile === Tile.Tree ? T * 1.45 : T * 1.05) * fit.scale;
-      const shadow = addContactShadow(scene, fit.x, at.y + 2, shadowW, GROUND_SHADOW_DEPTH)?.setVisible(currentFloor >= 0);
+      shadows.push({ x: fit.x, y: at.y + 2, width: shadowW });
+      if (stills && !movesByItself(scene, key)) {
+        stills.stand(biome, key, { x: fit.x, y: fit.y, originX: 0.5, originY: 0.97, scale: fit.scale, flip, depth: baseDepth - 1 });
+        continue;
+      }
       const img = scene.add.image(fit.x, fit.y, key).setOrigin(0.5, 0.97);
       img.setScale(fit.scale).setFlipX(flip);
       img.setDepth(baseDepth - 1);
       setDepthShade(img, groundDelta);
-      if (shadow) objects.push(shadow);
       objects.push(img.setVisible(currentFloor >= 0));
       // A tree that sways (scenery-motion.ts): copies of its painted branches laid over it.
       for (const part of moveScenery(scene, img, key)) {
@@ -137,6 +144,12 @@ export function drawChunk(scene: Phaser.Scene, region: DrawnRegion, x0: number, 
         objects.push(part);
       }
     }
+  }
+  const shade = addGroundShadows(scene, shadows, GROUND_SHADOW_DEPTH)?.setVisible(currentFloor >= 0);
+  if (shade) objects.push(shade);
+  if (stills) {
+    setDepthShade(stills.setVisible(currentFloor >= 0), groundDelta);
+    objects.push(stills);
   }
   markScenery([layer, ...objects]);
   return { tilemap, layer, objects, ...(water ? { water: water.tilemap } : {}) };
@@ -185,7 +198,7 @@ export function drawRegion(scene: Phaser.Scene, map: RegionMap, layout: string, 
   const tilemaps: Phaser.Tilemaps.Tilemap[] = [];
   const kit = new Set<string>();
   const look = biomeLook(map.def.biome);
-  for (const id of [look.ground, look.path, look.water, ...look.trees, ...look.rocks, ...(look.patches ?? [])]) kit.add(id);
+  for (const id of [look.ground, look.path, look.water, ...look.trees, ...look.rocks, ...(look.patches ?? []), CONTACT_SHADOW_KEY]) kit.add(id);
   const data: number[][] = [];
   for (let y = 0; y < map.height; y++) {
     data.push(Array.from(map.tiles.subarray(y * map.width, (y + 1) * map.width)));

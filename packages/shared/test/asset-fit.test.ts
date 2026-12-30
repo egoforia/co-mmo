@@ -111,4 +111,15 @@ describe('asset fits', () => {
     expect(typeof validateFit({ asset: 'sanctum-shrine', offset: [0, 0], light: { emissive: 2.5 } })).toBe('string');
     expect(typeof validateFit({ asset: 'sanctum-shrine', offset: [0, 0], light: { emissive: -0.1 } })).toBe('string');
   });
+
+  it('starts from where the game ships a picture, until the Studio chooses', () => {
+    expect(fitOf('shore-palm-b')?.offset).toEqual([48, 0]);
+    applyFit('palm', { at: 1, fit: { asset: 'shore-palm-b', offset: [3, 4] } });
+    expect(fitOf('shore-palm-b')?.offset).toEqual([3, 4]);
+    // "Back where it was painted" is a choice too.
+    applyFit('palm', { at: 2, fit: { asset: 'shore-palm-b', offset: [0, 0] } });
+    expect(fitOf('shore-palm-b')).toBeUndefined();
+    removeFit('palm');
+    expect(fitOf('shore-palm-b')?.offset).toEqual([48, 0]);
+  });
 });

@@ -75,16 +75,16 @@ export const LAND_ANCHORS: KitAsset[] = ([
 
   // Whispering Woods
   {
-    id: 'woods-fairy-ring', name: 'Fairy ring', kind: 'set-piece', biome: 'whispering-woods', references: ['woods-tree-house'],
-    silhouetteHook: 'a wide ring of tall faceted bioluminescent cyan-teal and dusk-crimson spore mushrooms around a hollow of dark pine moss',
-    body: 'low wide circle of sculpted low-poly mushrooms, some knee-to-waist high, no ground plinth', materials: ['bioluminescent mushroom', 'dark pine moss', 'spore light'],
-    colors: { main: 'deep pine-teal (#1f4742) and cyan-teal caps (#4de8d2)', secondary: 'dusk-crimson gills (#8f2f42)', accent: 'warm amber firefly spores (#ffb35c)' }, details: ['faint amber spore motes over the dark moss'], mood: 'uncanny, folkloric, hushed',
+    id: 'woods-fairy-ring', name: 'Fairy ring', kind: 'set-piece', biome: 'whispering-woods', references: ['mushroom-hollow-tree-b'],
+    silhouetteHook: 'a wide ring of tall faceted bioluminescent cyan-teal and dusk-crimson spore mushrooms standing in a circle',
+    body: 'low wide circle of sculpted low-poly mushrooms, some knee-to-waist high, every stem standing free, the middle of the ring empty; no disc, plinth, soil or moss carpet joining them', materials: ['bioluminescent mushroom', 'dark pine moss', 'spore light'],
+    colors: { main: 'deep pine-teal (#1f4742) and cyan-teal caps (#4de8d2)', secondary: 'dusk-crimson gills (#8f2f42)', accent: 'warm amber firefly spores (#ffb35c)' }, details: ['a small tuft of pine moss at the foot of each stem'], mood: 'uncanny, folkloric, hushed',
   },
   {
-    id: 'woods-fallen-giant', name: 'Fallen giant tree', kind: 'set-piece', biome: 'whispering-woods', references: ['woods-tree-house'],
+    id: 'woods-fallen-giant', name: 'Fallen giant tree', kind: 'set-piece', biome: 'whispering-woods', references: ['woods-tree-a'],
     silhouetteHook: 'an enormous fallen hollow charcoal-bark trunk cloaked in pine-teal moss, wide enough to walk inside',
     body: 'very long and wide faceted log lying left to right, torn buttress roots at one end', materials: ['charcoal bark', 'pine-teal moss', 'dark ferns'],
-    colors: { main: 'charcoal-umber bark (#332620)', secondary: 'deep pine-teal moss (#1e423a)', accent: 'oxblood-russet shelf fungi and cyan spore glints' }, details: ['dark ferns along the spine', 'shadowed hollow opening at one end'], mood: 'ancient, hushed, monumental',
+    colors: { main: 'charcoal-umber bark (#332620)', secondary: 'deep pine-teal moss (#1e423a)', accent: 'oxblood-russet shelf fungi and cyan spore glints' }, details: ['dark ferns along the spine', 'hollow opening at one end, dark umber inside'], mood: 'ancient, hushed, monumental',
   },
   {
     id: 'woods-castle-gate', name: 'Mossgate ruin', kind: 'set-piece', biome: 'whispering-woods', references: ['woods-tree-house'],
@@ -121,13 +121,13 @@ export const LAND_ANCHORS: KitAsset[] = ([
     colors: { main: 'smoked driftwood-umber (#382e28)', secondary: 'weathered bone-grey torn canvas (#9c968c)', accent: 'oxblood pennant (#7a222c) and cyan barnacle bioluminescence (#5ef2e4)' }, details: ['pale barnacle clusters along the keel', 'tarnished brass stern lantern', 'no pink or purple anywhere'], mood: 'haunted, brine-soaked, ancient',
   },
   {
-    id: 'shore-giant-shell', name: 'Giant spiral shell', kind: 'set-piece', biome: 'sunlit-shore', references: ['shore-lighthouse'],
-    silhouetteHook: 'a colossal abyssal nacre spiral conch shell as big as a cottage, encrusted with dark basalt barnacles and cyan sea-glow',
-    body: 'wide faceted spiral leviathan shell with its chambered aperture facing the viewer', materials: ['abyssal mother-of-pearl', 'crimson coral', 'barnacles'],
-    colors: { main: 'smoked plum-nacre (#54485c) and deep crimson coral (#7d2b3b)', secondary: 'weathered bone-pearl lip (#c8c0b4)', accent: 'bioluminescent cyan inner chamber shimmer (#5ef2e4)' }, details: ['barnacle ridges along the whorls', 'dark kelp fronds'], mood: 'ancient, oceanic, wondrous',
+    id: 'shore-giant-shell', name: 'Giant spiral shell', kind: 'set-piece', biome: 'sunlit-shore', references: ['shore-palm-a'],
+    silhouetteHook: 'a colossal abyssal nacre sea-snail shell as big as a cottage, lying on its side, one big round flat coil like a nautilus, encrusted with dark basalt barnacles and cyan sea-glow',
+    body: 'wide faceted round coil, wider than it is tall, resting low, with its chambered aperture at the lower right facing the viewer', materials: ['abyssal mother-of-pearl', 'crimson coral', 'barnacles'],
+    colors: { main: 'dark slate-blue nacre (#3f4c63) and deep crimson coral (#7d2b3b)', secondary: 'weathered bone-pearl lip (#c8c0b4)', accent: 'bioluminescent cyan inner chamber shimmer (#5ef2e4)' }, details: ['barnacle ridges along the whorls', 'dark kelp fronds'], mood: 'ancient, oceanic, wondrous',
   },
   {
-    id: 'shore-tide-shrine', name: 'Tide shrine', kind: 'set-piece', biome: 'sunlit-shore', references: ['shore-lighthouse'],
+    id: 'shore-tide-shrine', name: 'Tide shrine', kind: 'set-piece', biome: 'sunlit-shore', references: ['shore-lighthouse', 'sanctum-shrine'],
     silhouetteHook: 'a carved dark volcanic-basalt and pale whalebone shrine cradling a luminous cyan-teal sea-glass orb in a sculpted wave',
     body: 'slender gothic-coastal reliquary cairn about two people tall', materials: ['volcanic basalt', 'weathered whalebone', 'sea glass', 'tarred rope'],
     colors: { main: 'wet charcoal basalt (#283040) and pale bone-stone (#cfc6b4)', secondary: 'deep abyssal teal wave carving (#1f4652)', accent: 'luminous cyan sea-glass orb (#5ef2e4) and crimson coral votives' }, details: ['barnacles and pearl offerings at the base'], mood: 'solemn, sacred, tidal',
@@ -169,16 +169,16 @@ export const LAND_ANCHORS: KitAsset[] = ([
     colors: { main: 'burnt umber-ochre sandstone (#784d30)', secondary: 'faceted black obsidian tiers (#26222c)', accent: 'tarnished antique gold capstone (#d49b38) and turquoise soul-fire (#4de8d2)' }, details: ['carved jackal sentinel statues flanking the portal', 'drifted umber sand along the lower steps'], mood: 'monumental, ancient, solemn',
   },
   {
-    id: 'desert-obelisk', name: 'Sun obelisk', kind: 'set-piece', biome: 'mirage-desert', references: ['desert-ruin'],
+    id: 'desert-obelisk', name: 'Sun obelisk', kind: 'set-piece', biome: 'mirage-desert', references: ['desert-pyramid'],
     silhouetteHook: 'a tall needle obelisk of scorched oxblood granite and black obsidian etched with glowing turquoise hieroglyphs and a tarnished-gold pyramidion',
     body: 'slender four-sided monolith six people tall on a stepped dark stone plinth', materials: ['scorched oxblood granite', 'black obsidian', 'tarnished gold'],
     colors: { main: 'scorched oxblood-sienna granite (#5e312b)', secondary: 'black obsidian base (#26222c)', accent: 'tarnished gold tip (#d49b38) and turquoise rune inlays (#4de8d2)' }, details: ['chipped low-poly stone facets', 'umber sand drifted at the plinth'], mood: 'ancient, starlit, solemn',
   },
   {
     id: 'desert-wyrm-bones', name: 'Wyrm bones', kind: 'set-piece', biome: 'mirage-desert', references: ['desert-ruin'],
-    silhouetteHook: 'the colossal weathered bone-ivory ribcage and horned skull of an ancient sand leviathan half-buried in dark umber dunes',
-    body: 'long arc of towering faceted ribs and a horned wyrm skull', materials: ['weathered leviathan bone', 'obsidian grit', 'soul-crystal'],
-    colors: { main: 'weathered smoked bone-ivory (#c9bfa8)', secondary: 'burnt umber shadow facets (#5c3c28)', accent: 'luminous turquoise soul-crystals (#4de8d2) growing inside the ribs' }, details: ['umber sand drifted around the vertebrae'], mood: 'elegiac, eerie, awe-inspiring',
+    silhouetteHook: 'the colossal weathered bone-ivory ribcage and horned skull of an ancient sand leviathan lying in one long curve',
+    body: 'long arc of towering faceted ribs and a horned wyrm skull, the bones alone with nothing between or under them', materials: ['weathered leviathan bone', 'obsidian grit', 'soul-crystal'],
+    colors: { main: 'weathered smoked bone-ivory (#c9bfa8)', secondary: 'burnt umber shadow facets (#5c3c28)', accent: 'luminous turquoise soul-crystals (#4de8d2) growing inside the ribs' }, details: ['chipped, weathered bone ends'], mood: 'elegiac, eerie, awe-inspiring',
   },
   {
     id: 'desert-dune-jackal', name: 'Dune Jackal', kind: 'monster', biome: 'mirage-desert', references: ['desert-scarab'],

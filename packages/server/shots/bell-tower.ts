@@ -57,6 +57,6 @@ export const BELL_TOWER_SHOTS: Shot[] = [
     region: 'sanctum',
     hideUi: true,
     at: byTower(0, -3, 2),
-    mustSee: ['the belfry open, the bell rack with its bells standing along the far wall', 'arches in the walls', 'nothing of the floors below in front of it'],
+    mustSee: ['the belfry open, the bell rack with its bells standing along the far wall', 'the far walls standing whole, as every kit house\'s upper floors are drawn', 'nothing of the floors below in front of it'],
   },
 ];

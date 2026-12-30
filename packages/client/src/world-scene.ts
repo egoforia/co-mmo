@@ -83,6 +83,7 @@ import { placeRemotes } from './world-scene/remote-view.ts';
 import { applyFloorView, floorViewKey } from './world-scene/floor-view.ts';
 import { seeThroughWalls } from './world-scene/edge-walls.ts';
 import { lightLamps } from './world-scene/lamps.ts';
+import { liftAt, tileSeen } from './world-scene/floor-height.ts';
 import { raiseHouses } from './world-scene/kit-houses.ts';
 import { putInPlace } from './world-scene/redraw.ts';
 import {
@@ -103,7 +104,6 @@ import {
   type WorldSceneOptions,
   cameraZoom,
   floorDepthOffset,
-  floorLift,
 } from './world-scene/types.ts';
 
 import { FreeCamera } from './world-scene/free-camera.ts';
@@ -583,7 +583,7 @@ export class WorldScene extends Phaser.Scene {
     this.marks ??= new Marks(this);
     this.marks.sync([...(snapshot.marks ?? []), ...this.aimed(snapshot.creatures ?? [])], (x, y, floor) => {
       const at = PROJECTION.toScreen(this.origin.x + x, this.origin.y + y);
-      return { x: at.x, y: at.y - floorLift(floor), depth: floorDepthOffset(floor) + PROJECTION.depth(this.origin.x + x, this.origin.y + y) };
+      return { x: at.x, y: at.y - liftAt(this.map, x, y, floor), depth: floorDepthOffset(floor) + PROJECTION.depth(this.origin.x + x, this.origin.y + y) };
     });
     syncAvatars(this, this.npcs, snapshot.npcs ?? [], at, (n) => makeNpc(this, this.metrics, n), kept);
     for (const n of snapshot.npcs ?? []) npcLook(this, this.metrics, this.npcs.get(n.id), n, this.options.npcNews?.(n.id, this.sky.phase()));
@@ -854,7 +854,7 @@ export class WorldScene extends Phaser.Scene {
     this.sky.setIndoors(indoorsAt(this.drawn.values(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor));
     this.applyFloor(!instant);
     // After the floor view, which sets every picture solid again.
-    seeThroughWalls(this.drawn.values(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor);
+    seeThroughWalls(this.drawn.values(), this.origin.x + this.shown.x, this.origin.y + this.shown.y, this.shownFloor, liftAt(this.map, this.shown.x, this.shown.y, this.shownFloor));
   }
 
   private readInput(): { dx: number; dy: number } {
@@ -976,7 +976,7 @@ export class WorldScene extends Phaser.Scene {
   /** Centres the free camera on a tile of a land drawn around us, on the floor shown. */
   lookAt(map: RegionMap, x: number, y: number): void {
     const p = PROJECTION.toScreen(map.def.at.x * map.width + x + 0.5, map.def.at.y * map.height + y + 0.5);
-    this.freeCam.centreOn(p.x, p.y - floorLift(this.shownFloor));
+    this.freeCam.centreOn(p.x, p.y - liftAt(map, x, y, this.shownFloor));
   }
 
   /** The middle of the screen in the tiles of the land we are in (it may lie beyond its edge). */
@@ -988,14 +988,7 @@ export class WorldScene extends Phaser.Scene {
 
   /** The world tile (not rounded) under a point on the screen, on the floor shown: the projection turned back by its own three points. */
   private worldTile(screenX: number, screenY: number): { x: number; y: number } {
-    const at = this.cameras.main.getWorldPoint(screenX, screenY);
-    const o = PROJECTION.toScreen(0, 0);
-    const ex = PROJECTION.toScreen(1, 0);
-    const ey = PROJECTION.toScreen(0, 1);
-    const [ax, ay, bx, by] = [ex.x - o.x, ex.y - o.y, ey.x - o.x, ey.y - o.y];
-    const det = ax * by - bx * ay;
-    const [sx, sy] = [at.x - o.x, at.y + floorLift(this.shownFloor) - o.y];
-    return { x: (sx * by - bx * sy) / det, y: (ax * sy - sx * ay) / det };
+    return tileSeen(this.map, this.origin, this.shownFloor, this.cameras.main.getWorldPoint(screenX, screenY));
   }
 
   /** The land and tile in the middle of the screen. */
@@ -1008,7 +1001,7 @@ export class WorldScene extends Phaser.Scene {
   tileCorners(map: RegionMap, x: number, y: number, width = 1, height = 1): Phaser.Math.Vector2[] {
     const ox = map.def.at.x * map.width;
     const oy = map.def.at.y * map.height;
-    const lift = floorLift(this.shownFloor);
+    const lift = liftAt(map, x, y, this.shownFloor);
     return [[x, y], [x + width, y], [x + width, y + height], [x, y + height]].map(([cx, cy]) => {
       const p = PROJECTION.toScreen(ox + cx!, oy + cy!);
       return new Phaser.Math.Vector2(p.x, p.y - lift);

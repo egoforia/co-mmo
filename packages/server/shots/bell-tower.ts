@@ -15,6 +15,14 @@ const byTower = (dx: number, dy: number, floor = 0) => (map: RegionMap) => {
   return { x: b.door.x + 1 + dx, y: b.door.y + 0.5 + dy, floor };
 };
 
+/** At the top of the cathedral's way up to a floor. */
+const upInCathedral = (floor: number) => (map: RegionMap) => {
+  const b = map.buildings.find((x) => x.style === 'sanctum-cathedral');
+  const way = b && map.stairways.find((w) => w.upper === floor && w.x >= b.x && w.x < b.x + b.width && w.y >= b.y && w.y < b.y + b.height);
+  if (!way) throw new Error('There is no way up in the cathedral here.');
+  return { ...way.top, floor };
+};
+
 /** Draws the camera back and up, so the whole tower fits the screen. */
 const stepBack = async (page: Page) => {
   await page.evaluate(() => {
@@ -65,12 +73,16 @@ export const BELL_TOWER_SHOTS: Shot[] = [
     about: 'The High Cathedral\'s first floor, in its house\'s own cutaway like the ground floor.',
     region: 'sanctum',
     hideUi: true,
-    at: (map) => {
-      const b = map.buildings.find((x) => x.style === 'sanctum-cathedral');
-      const way = b && map.stairways.find((w) => w.lower === 0 && w.x >= b.x && w.x < b.x + b.width && w.y >= b.y && w.y < b.y + b.height);
-      if (!way) throw new Error('There are no stairs up in the cathedral here.');
-      return { ...way.top, floor: 1 };
-    },
+    at: upInCathedral(1),
     mustSee: ['the first floor inside tall painted far walls with windows, its near walls cut low', 'the furniture and stairs standing on its floor', 'the cathedral\'s painted outside going on down under it'],
+  },
+  {
+    name: 'sanctum-cathedral-high-belfry',
+    about: 'The High Cathedral\'s second floor, an open terrace standing as high as its house\'s storeys.',
+    region: 'sanctum',
+    hideUi: true,
+    at: upInCathedral(2),
+    open: stepBack,
+    mustSee: ['the terrace standing over the cathedral, whose two storeys below it are whole', 'the player on the terrace\'s floor'],
   },
 ];

@@ -7,7 +7,8 @@ import { makeLight, placeLight } from '../lights.ts';
 import { PROJECTION } from '../projection.ts';
 import { followFit, standing } from '../tile-stand.ts';
 import type { TileBuildingView } from './tile-buildings.ts';
-import { T, floorLift, landmarkFeet, type BuildingView, type DrawnRegion, type Lamp } from './types.ts';
+import { liftAt } from './floor-height.ts';
+import { T, landmarkFeet, type BuildingView, type DrawnRegion, type Lamp } from './types.ts';
 
 /** A point on a landmark's picture, moved as its fit moves the picture (standOnTiles). */
 function followPicture(scene: Phaser.Scene, l: RegionMap['landmarks'][number], ox: number, oy: number, point: { x: number; y: number }, art: ArtManifest): { x: number; y: number } {
@@ -36,12 +37,12 @@ export function placeLamps(scene: Phaser.Scene, map: RegionMap, ox: number, oy: 
     const floor = l.floor ?? 0;
     const home = { x: at.x + glow.at[0], y: at.y - GLOW_LIFT + glow.at[1] };
     const placed = scene.textures.exists(l.asset) ? followPicture(scene, l, ox, oy, home, art) : home;
-    add(glow.light, placed.x, placed.y - floorLift(floor), false, floor, { x: Math.floor(l.x), y: Math.floor(l.y - 0.01) });
+    add(glow.light, placed.x, placed.y - liftAt(map, l.x, l.y - 0.01, floor), false, floor, { x: Math.floor(l.x), y: Math.floor(l.y - 0.01) });
   }
   // Lights the world editor stood on their own.
   for (const l of map.lights ?? []) {
     const at = PROJECTION.toScreen(ox + l.x, oy + l.y);
-    add(l.light, at.x, at.y - floorLift(l.floor) - T * 0.6, false, l.floor, { x: Math.floor(l.x), y: Math.floor(l.y) });
+    add(l.light, at.x, at.y - liftAt(map, l.x, l.y, l.floor) - T * 0.6, false, l.floor, { x: Math.floor(l.x), y: Math.floor(l.y) });
   }
   for (const v of views) {
     if (!v.outside.length) continue;

@@ -6,7 +6,7 @@ import Phaser from 'phaser';
 import { Tile, storeyAt, type RegionMap, type TileRect } from '@co-mmo/shared';
 import { type BuildingView, type DrawnRegion, type FloorView, overlaps, setDepthShade, setShown } from './types.ts';
 import { standHouseBottom } from '../kit-house-view.ts';
-import { floorLift } from './depth.ts';
+import { liftAt } from './floor-height.ts';
 import { ownLooks, rockWalls } from './walls.ts';
 
 type Wall = Phaser.GameObjects.Image | Phaser.Tilemaps.TilemapLayer;
@@ -48,7 +48,7 @@ function closedWalls(scene: Phaser.Scene, region: DrawnRegion, key: BuildingView
   let walls: Wall[];
   if ('building' in key && kit) {
     // A kit house: its own painted outside, cut at our floor, so its storeys under us look the same from upstairs as from outside.
-    walls = standHouseBottom(scene, kit.texture, kit.frame, kit.floor, floorLift(kitStoreysUnder(key, mine)));
+    walls = standHouseBottom(scene, kit.texture, kit.frame, kit.floor, liftAt(map, key.building.x, key.building.y, kitStoreysUnder(key, mine)));
     cutFrom.set(key, cut);
   } else if ('building' in key) {
     const b = key.building;

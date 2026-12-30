@@ -5,7 +5,11 @@ import type { BuildingView, DrawnRegion } from '../src/world-scene/types.ts';
 
 vi.mock('phaser', () => ({ default: {} }));
 
-const { fillsHouse, standKitFloors } = await import('../src/world-scene/kit-floors.ts');
+const { standKitFloors } = await import('../src/world-scene/kit-floors.ts');
+const { fillsHouse, liftAt, tileSeen } = await import('../src/world-scene/floor-height.ts');
+const { HOUSE_RETRY_MS } = await import('../src/world-scene/types.ts');
+const { PROJECTION } = await import('../src/projection.ts');
+const { floorLift } = await import('../src/world-scene/depth.ts');
 
 /** Just enough of a picture standing in a scene. */
 function picture(data: Record<string, unknown> = {}) {
@@ -31,6 +35,26 @@ const map: RegionMap = generateRegion(regionDef('sanctum')!);
 const tower = map.buildings.find((b) => b.style === 'sanctum-bell-tower')!;
 const ringers = map.storeys.find((s) => s.floor === 1 && s.style === tower.style)!;
 
+describe('the height of floors', () => {
+  it('is the house\'s own storey height inside a kit house drawn storey by storey, and the land\'s elsewhere', () => {
+    // A storey of the kit is 1.6 bays of two tiles: 313 pixels up the screen, where the land's floors rise 160.
+    expect([1, 2].map((f) => liftAt(map, tower.x + 2, tower.y + 2, f))).toEqual([323, 637]);
+    expect(liftAt(map, tower.x + 2, tower.y + 2, 0)).toBe(0);
+    expect(liftAt(map, tower.x - 3, tower.y, 1)).toBe(floorLift(1));
+    const inn = map.buildings.find((b) => b.style === 'sanctum-inn')!;
+    expect(liftAt(map, inn.x + 2, inn.y + 2, 1), 'its floor is another shape').toBe(floorLift(1));
+  });
+
+  it('is undone when a point of the screen is turned back into a tile', () => {
+    for (const [x, y, floor] of [[tower.x + 2.5, tower.y + 3.5, 1], [tower.x + 3.5, tower.y + 2.5, 2], [tower.x - 6.5, tower.y + 4.5, 1], [10.5, 12.5, 0]] as const) {
+      const at = PROJECTION.toScreen(100 + x, 200 + y);
+      const seen = tileSeen(map, { x: 100, y: 200 }, floor, { x: at.x, y: at.y - liftAt(map, x, y, floor) });
+      expect(seen.x).toBeCloseTo(100 + x);
+      expect(seen.y).toBeCloseTo(200 + y);
+    }
+  });
+});
+
 describe('the upper floors of a kit house', () => {
   it('are drawn in the house\'s cutaway only when they are one room over the whole of it', () => {
     expect(fillsHouse(ringers, tower)).toBe(true);
@@ -53,7 +77,7 @@ describe('the upper floors of a kit house', () => {
     standKitFloors(scene as never, region, v, known, { view } as unknown as HouseArt);
     expect(view, 'nobody is near yet').not.toHaveBeenCalled();
     v.loadFloors!();
-    await Promise.resolve();
+    await new Promise((r) => setTimeout(r, 0));
     expect(view).toHaveBeenCalledWith(known.info, 'storey-2', 1);
     expect(v.loadFloors, 'asked for once').toBeUndefined();
     expect(room.active).toBe(false);
@@ -65,5 +89,22 @@ describe('the upper floors of a kit house', () => {
     standKitFloors(scene as never, { map, floors: [again], objects: [] } as unknown as DrawnRegion, v, known, { view } as unknown as HouseArt);
     expect(again.objects).toHaveLength(2);
     expect(view).toHaveBeenCalledTimes(1);
+  });
+
+  it('keep the plain room when the picture will not load, and ask again a little later', async () => {
+    vi.useFakeTimers();
+    const room = picture({ room: true });
+    const region = { map, floors: [{ storey: ringers, objects: [room] }], objects: [room] } as unknown as DrawnRegion;
+    const frame = { width: 64, height: 40, origin: [32, 36] as [number, number], u: 10 };
+    const v = { building: tower, outside: [picture()], kitOutside: { texture: 'out', frame, floor: { left: 0, top: 0, right: 4, bottom: 4 }, storeys: 3 } } as unknown as BuildingView;
+    const known: KnownHouse = { frame, outside: 'out', inside: 'in', info: { building: 0, key: 'k', status: 'ready', frame, views: { 'storey-2': { picture: 'p', normal: 'n', glow: 'g' } } }, upper: new Map() };
+    standKitFloors({ textures: { exists: () => true } } as never, region, v, known, { view: () => Promise.resolve(undefined) } as unknown as HouseArt);
+    v.loadFloors!();
+    await vi.advanceTimersByTimeAsync(1);
+    expect(room.active).toBe(true);
+    expect(v.loadFloors, 'not every frame').toBeUndefined();
+    await vi.advanceTimersByTimeAsync(HOUSE_RETRY_MS);
+    expect(v.loadFloors).toBeTypeOf('function');
+    vi.useRealTimers();
   });
 });

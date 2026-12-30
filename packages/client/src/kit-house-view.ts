@@ -1,7 +1,8 @@
 import Phaser from 'phaser';
 import { buildingKit, fitOf, hashString } from '@co-mmo/shared';
 import { PROJECTION } from './projection.ts';
-import { floorDepthOffset, floorLift } from './world-scene/depth.ts';
+import { floorDepthOffset } from './world-scene/depth.ts';
+import { floorRise } from './world-scene/floor-height.ts';
 import { TilePieceArt } from './tile-piece-art.ts';
 import { STRIP, depthAt, fittedAt, standing, type Floor } from './tile-stand.ts';
 
@@ -29,9 +30,6 @@ export interface KnownHouse {
   /** Texture keys of its upper storeys' cutaways loaded so far, by floor. */
   upper: Map<number, string>;
 }
-
-/** How far up a house's picture a storey's floor lies, in bays along the ground: floor 1 is the first storey up. (The kit's sizes are named in full: taking the namespace apart would bundle all of the 3D kit.) */
-const floorRise = (floor: number): number => (floor * buildingKit.K.H + buildingKit.K.floorUp) * buildingKit.C30 * buildingKit.R2;
 
 /**
  * An upper storey's cutaway without the storeys it was drawn standing on:
@@ -134,22 +132,22 @@ export class HouseArt {
  * the house's edge at its place on screen: an outside by its near walls
  * (south and east), so whoever is behind the house is hidden by it all, roof
  * included; a cutaway by its far walls (north and west), so whoever is in
- * the room stands in front of them. An upper `storey`'s cutaway stands with
- * its floor where the game walks that storey (the kit's storeys are taller).
+ * the room stands in front of them. An upper storey's cutaway (`up`) stands
+ * with its floor where the game walks it, `lift` pixels up the screen.
  */
-export function standHouse(scene: Phaser.Scene, texture: string, frame: Frame, floor: Floor, outside: boolean, storey = 0): Phaser.GameObjects.Image[] {
+export function standHouse(scene: Phaser.Scene, texture: string, frame: Frame, floor: Floor, outside: boolean, up?: { floor: number; lift: number }): Phaser.GameObjects.Image[] {
   const { left: L, top: T, right: R, bottom: B } = floor;
   // The picture is pinned by the kit's corner, the floor's south-east corner, and scaled so a bay spans its tiles.
   const corner = PROJECTION.toScreen(R, B);
   const scale = (PROJECTION.toScreen(R, B - buildingKit.BAY_TILES).x - corner.x) / frame.u;
   const run: [number, number][] = outside ? [[L, B], [R, B], [R, T]] : [[L, B], [L, T], [R, T]];
-  const y = storey ? corner.y + floorRise(storey) * frame.u * scale - floorLift(storey) : corner.y;
+  const y = up ? corner.y + floorRise(up.floor) * frame.u * scale - up.lift : corner.y;
   const strips: Phaser.GameObjects.Image[] = [];
   for (let x0 = 0; x0 < frame.width; x0 += STRIP) {
     const w = Math.min(STRIP, frame.width - x0);
     const middle = corner.x + (x0 + w / 2 - frame.origin[0]) * scale;
     const strip = scene.add.image(corner.x, y, texture).setOrigin(frame.origin[0] / frame.width, frame.origin[1] / frame.height);
-    strip.setScale(scale).setCrop(x0, 0, w, frame.height).setDepth(floorDepthOffset(storey) + depthAt(middle, run));
+    strip.setScale(scale).setCrop(x0, 0, w, frame.height).setDepth(floorDepthOffset(up?.floor ?? 0) + depthAt(middle, run));
     strips.push(strip);
   }
   return strips;

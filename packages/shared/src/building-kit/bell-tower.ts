@@ -6,6 +6,7 @@
 // on; every face then takes its paint from the same place in the picture.
 
 import { Z, add, box, prism, rect, region, scale, type Face, type Mapping, type Paint, type Vec2, type Vec3 } from './geometry.ts';
+import { floorTop } from './storey-tops.ts';
 import type { KitBuilding } from './building.ts';
 import { facet, ring, spire } from './crown.ts';
 import * as TRACE from './bell-tower-trace.ts';
@@ -16,8 +17,8 @@ const OUT = 0.06;
 const THICK = 0.25;
 /** The stone step round the foot: how far out from the floor's edges, and how high. */
 const STEP = { out: 0.42, h: 0.14 };
-/** The belfry's floor and the beam its bell hangs from. */
-const BELFRY = 3.95;
+/** The belfry's floor. */
+const BELFRY = floorTop({ form: 'bell-tower' }, 2);
 
 // The picture's camera: where the walls' near corner meets the step, and its pixels to a bay across, back and up.
 const [CX, CY] = [512, 899];
@@ -118,9 +119,7 @@ function farWalls(b: KitBuilding, arch: Vec2[], inner = pictured('picture-inside
 
 /**
  * The belfry opened up: its far walls and arches as they show from outside,
- * the near ones cut low. It was painted higher up than the kit's third
- * storey, so it is built where it was painted and then let down onto it. The
- * bell hangs in it as furniture (world/bell-tower.ts), so people can pass
+ * the near ones cut low. The bell hangs in it as furniture (world/bell-tower.ts), so people can pass
  * behind it.
  */
 function belfry(b: KitBuilding): void {
@@ -128,7 +127,6 @@ function belfry(b: KitBuilding): void {
   const paint = pictured();
   const top = b.paint('timber', [1, 0, 0]);
   const t = b.k.t / 2;
-  const down = b.floorTop(2) - BELFRY;
   const stone = b.paint('stone');
   // bare stone like the rooms below; their tops keep the painting's
   // set back as far as the rooms' below, so the stairs' head fits between them
@@ -141,25 +139,12 @@ function belfry(b: KitBuilding): void {
     b.add(slab(b, wall, rect(x0, x1, STEP.h, low), -t, t, { front: paint, back: pictured('picture-inside'), side: top }, `cut.${wall}`, [], 'cut'), 'bay', { side: wall, storey: 2 });
   }
   b.add(box(t, b.W - t, t, b.D - t, BELFRY - 0.15, BELFRY, b.paint('floor', [1, 0, 0]), top, 'floor2'), 'floor', { storey: 2 });
-  b.rooms.push({ a: [t, b.W - t], b: [t, b.D - t], z: [BELFRY + down, BELFRY + down + 3], storey: 2 });
+  b.rooms.push({ a: [t, b.W - t], b: [t, b.D - t], z: [BELFRY, BELFRY + 3], storey: 2 });
   // sight passes through the arches, their very edges too
   const middle = (i: 0 | 1) => arch.reduce((sum, p) => sum + p[i], 0) / arch.length;
   const mid: Vec2 = [middle(0), middle(1)];
-  const see = arch.map(([x, z]): Vec2 => [mid[0] + (x - mid[0]) * 1.03, mid[1] + (z - mid[1]) * 1.03 + down]);
+  const see = arch.map(([x, z]): Vec2 => [mid[0] + (x - mid[0]) * 1.03, mid[1] + (z - mid[1]) * 1.03]);
   b.open.push(see.map(([x, z]): Vec3 => [b.W - t, x, z]), see.map(([x, z]): Vec3 => [x, b.D - t, z]));
-  lower(b, down);
-}
-
-/** Moves everything built up or down, its paint with it. */
-function lower(b: KitBuilding, by: number): void {
-  const moved = (p: Vec3): Vec3 => [p[0], p[1], p[2] + by];
-  for (const f of b.faces) {
-    f.pts = f.pts.map(moved);
-    f.holes = f.holes.map((h) => h.map(moved));
-    const m = f.mapping;
-    if (m.kind === 'picture') f.mapping = { ...m, v: [m.v[0], m.v[1], m.v[2], m.v[3] - m.v[2] * by] };
-  }
-  for (const s of new Set(b.parts.flatMap((p) => p.solids))) s.o = moved(s.o);
 }
 
 /** The bell as it hangs in the opened belfry (its picture as furniture): its beam comes from the far wall, over the arch, and is cut where the near wall is. `floor` is how high the belfry's floor lies under it. */
@@ -241,7 +226,8 @@ function cutaway(b: KitBuilding, i: number): void {
   const t = k.t / 2;
   const zt = b.floorTop(i);
   const low = zt + k.cut;
-  const high = i * k.H + k.H;
+  const line = i ? zt - k.floorUp : 0; // where the storey starts, and the next one
+  const high = b.floorTop(i + 1) - k.floorUp;
   b.rooms.push({ a: [t, b.W - t], b: [t, b.D - t], z: [zt, high], storey: i });
   const door = TRACE.DOOR.map((p) => traced(p, 'left'));
   const [d0, d1] = [Math.min(...door.map((p) => p[0])), Math.max(...door.map((p) => p[0]))];
@@ -260,9 +246,9 @@ function cutaway(b: KitBuilding, i: number): void {
     const n = wall === 'right' ? b.D : b.W;
     for (let j = 0; j < n; j++) {
       const [x0, x1] = [j ? j : far[0]!, j + 1 < n ? j + 1 : far[1]!];
-      const f = slab(b, wall, rect(x0, x1, i ? high - k.H : base, high), -t, t, { front: b.paint('stone'), back: b.paint('stone'), side: top }, `cut.${wall}.${j}`, [], 'cut');
+      const f = slab(b, wall, rect(x0, x1, i ? line : base, high), -t, t, { front: b.paint('stone'), back: b.paint('stone'), side: top }, `cut.${wall}.${j}`, [], 'cut');
       b.add(f, 'bay', { side: wall, storey: i, bay: j });
-      if (i) b.add(slab(b, wall, rect(x0, x1, base, high - k.H), -t, t, { front: b.paint('stone'), side: top }, `under.${wall}.${j}`), 'bay', { side: wall, bay: j });
+      if (i) b.add(slab(b, wall, rect(x0, x1, base, line), -t, t, { front: b.paint('stone'), side: top }, `under.${wall}.${j}`), 'bay', { side: wall, bay: j });
     }
   }
   b.add(box(t, b.W - t, t, b.D - t, i ? zt - 0.15 : 0, zt, b.paint('floor', [1, 0, 0]), top, `floor${i}`), 'floor', { storey: i });

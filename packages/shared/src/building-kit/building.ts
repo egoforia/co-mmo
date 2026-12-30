@@ -8,6 +8,7 @@ import { addFlatRoof, addTowers } from './crown.ts';
 import { addBellTower } from './bell-tower.ts';
 import { addRoof, type RoofInfo } from './roof.ts';
 import { CUT_LOW, placeStairs, type Flight } from './stairs.ts';
+import { floorTop } from './storey-tops.ts';
 import { C30, K, R2, RUNS, S30, SIDES, TILE, tile, type KitSizes, type Side, type TileSizes } from './sizes.ts';
 import { openingsOf, type BuildingSpec, type Opening } from './spec.ts';
 
@@ -174,7 +175,7 @@ export class KitBuilding {
 
   /** The top of storey i's floor. */
   floorTop(i: number): number {
-    return i === 0 ? this.k.floor : i * this.k.H + this.k.floorUp;
+    return floorTop(this.spec, i, this.k);
   }
 
   /**

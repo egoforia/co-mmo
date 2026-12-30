@@ -49,6 +49,8 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
       const ty = across ? wall.y - 1 : wall.y;
       if (storeyAt(map, tx, ty, wall.floor + 1)) continue;
     }
+    // On the edge of a taller house, it stands with the house's floor.
+    const lift = Math.max(liftAt(map, wall.x, wall.y, wall.floor), wall.along === 'h' ? liftAt(map, wall.x, wall.y - 1, wall.floor) : liftAt(map, wall.x - 1, wall.y, wall.floor));
     const face = wallFaceKey(scene, wall.style) ?? wallFaceKey(scene, FALLBACK_BUILDING_STYLE);
     if (!face) continue;
     const rise = riseOf(wall);
@@ -60,7 +62,7 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
     const at = PROJECTION.toScreen(x, y);
     const depth = floorDepthOffset(wall.floor) + (across ? PROJECTION.depth(x + 0.5, y) : PROJECTION.depth(x, y + 0.5));
     const image = scene.add
-      .image(across ? at.x : at.x - ground.width / 2, at.y - liftAt(map, wall.x, wall.y, wall.floor) - rise, key)
+      .image(across ? at.x : at.x - ground.width / 2, at.y - lift - rise, key)
       .setOrigin(0, 0)
       .setDepth(depth)
       .setData('edgeWall', true);
@@ -71,7 +73,7 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
     if (capKey) {
       const tw = Math.round((ground.width / 2) * (1 / 8));
       cap = scene.add
-        .image(across ? at.x - tw : at.x - ground.width / 2, at.y - liftAt(map, wall.x, wall.y, wall.floor) - rise, capKey)
+        .image(across ? at.x - tw : at.x - ground.width / 2, at.y - lift - rise, capKey)
         .setOrigin(0, 0)
         .setDepth(depth + 0.1)
         .setData('edgeWall', true);

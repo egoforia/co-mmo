@@ -6,6 +6,7 @@
 export * from './geometry.ts';
 export * from './sizes.ts';
 export * from './spec.ts';
+export * from './storey-tops.ts';
 export * from './building.ts';
 export { bellAlone } from './bell-tower.ts';
 export * from './roof.ts';

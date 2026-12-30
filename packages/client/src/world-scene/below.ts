@@ -6,6 +6,7 @@ import Phaser from 'phaser';
 import { Tile, storeyAt, type RegionMap, type TileRect } from '@co-mmo/shared';
 import { type BuildingView, type DrawnRegion, type FloorView, overlaps, setDepthShade, setShown } from './types.ts';
 import { standHouseBottom } from '../kit-house-view.ts';
+import { floorLift } from './depth.ts';
 import { liftAt } from './floor-height.ts';
 import { ownLooks, rockWalls } from './walls.ts';
 
@@ -18,7 +19,7 @@ const cutFrom = new WeakMap<BuildingView, string | undefined>();
 
 /** How many of a kit house's storeys stand under someone on `mine`: those of its painted outside, up to our floor. */
 function kitStoreysUnder(v: BuildingView, mine: number): number {
-  return v.kitOutside ? Math.max(1, Math.min(mine, v.kitOutside.storeys)) : 0;
+  return v.kitOutside ? Math.max(1, Math.min(mine, v.kitOutside.spec.storeys.length)) : 0;
 }
 
 /** A rectangle of one floor's tiles, row by row. */
@@ -79,6 +80,9 @@ function closedWalls(scene: Phaser.Scene, region: DrawnRegion, key: BuildingView
       undefined,
       ownLooks(s, ox, oy),
     );
+    // As high as the storey they close (floor-height.ts).
+    const higher = liftAt(map, s.x, s.y, s.floor) - floorLift(s.floor);
+    for (const w of walls) w.y -= higher;
   }
   for (const w of walls) w.setData('shell', false).setVisible(false);
   region.objects.push(...walls);

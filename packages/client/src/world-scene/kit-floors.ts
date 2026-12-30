@@ -5,17 +5,17 @@
 
 import type Phaser from 'phaser';
 import { type HouseArt, type KnownHouse, standHouse } from '../kit-house-view.ts';
-import { fillsHouse, liftAt } from './floor-height.ts';
+import { fillsHouse, floorRise, liftAt } from './floor-height.ts';
 import { markScenery } from './park.ts';
 import { type BuildingView, type DrawnRegion, type FloorView, HOUSE_RETRY_MS, HOUSE_TRIES } from './types.ts';
 
 /** Stands one storey's cutaway in place of its plain room; the furniture, stairs and walls laid by hand stay. */
 function standFloor(scene: Phaser.Scene, region: DrawnRegion, v: BuildingView, f: FloorView, texture: string): void {
   if (!v.kitOutside) return;
-  const { frame, floor } = v.kitOutside;
+  const { frame, floor, spec } = v.kitOutside;
   const room = new Set(f.objects.filter((o) => o.getData('room')));
   for (const o of room) o.destroy();
-  const strips = standHouse(scene, texture, frame, floor, false, { floor: f.storey.floor, lift: liftAt(region.map, f.storey.x, f.storey.y, f.storey.floor) });
+  const strips = standHouse(scene, texture, frame, floor, false, { floor: f.storey.floor, rise: floorRise(spec, f.storey.floor), lift: liftAt(region.map, f.storey.x, f.storey.y, f.storey.floor) });
   // Hidden until the floor view next looks: the new list of objects tells it to (floorViewKey).
   for (const strip of strips) strip.setData('room', true).setVisible(false);
   // The room's own floor lay under every shadow; the cutaway's strips do not, so each shadow goes just under what casts it.
@@ -35,6 +35,8 @@ function standFloor(scene: Phaser.Scene, region: DrawnRegion, v: BuildingView, f
  */
 export function standKitFloors(scene: Phaser.Scene, region: DrawnRegion, v: BuildingView, known: KnownHouse, houseArt: HouseArt): void {
   const floors = region.floors.filter((f) => f.storey.floor > 0 && known.info.views?.[`storey-${f.storey.floor + 1}`] && fillsHouse(f.storey, v.building));
+  const spec = v.kitOutside?.spec;
+  if (!spec) return;
   const missing: FloorView[] = [];
   for (const f of floors) {
     const texture = known.upper.get(f.storey.floor);
@@ -46,7 +48,7 @@ export function standKitFloors(scene: Phaser.Scene, region: DrawnRegion, v: Buil
     v.loadFloors = undefined;
     void Promise.all(wanted.map(async (f) => {
       const { floor } = f.storey;
-      const texture = await houseArt.view(known.info, `storey-${floor + 1}`, floor);
+      const texture = await houseArt.view(known.info, `storey-${floor + 1}`, floorRise(spec, floor));
       if (!texture) return [f];
       known.upper.set(floor, texture);
       if (standing()) standFloor(scene, region, v, f, texture);

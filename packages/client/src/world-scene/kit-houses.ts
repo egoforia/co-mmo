@@ -41,11 +41,17 @@ export function standKitHouse(scene: Phaser.Scene, region: DrawnRegion, v: Build
   v.outside = standHouse(scene, outside, frame, floor, true);
   v.inside = [...cutaway, ...furniture];
   v.kit = true;
-  v.kitOutside = { texture: outside, frame, floor, storeys: house.spec.storeys.length };
+  v.kitOutside = { texture: outside, frame, floor, spec: house.spec };
   region.objects.push(...v.outside, ...cutaway);
   markScenery([...v.outside, ...cutaway]);
   standKitFloors(scene, region, v, known, houseArt);
   onPlaced();
+}
+
+/** The upper cutaways a house already has loaded, but those painted anew since. */
+function upperKept(before: KnownHouse | undefined, info: KnownHouse['info']): KnownHouse['upper'] {
+  const picture = (of: KnownHouse['info'], floor: number) => of.views?.[`storey-${floor + 1}`]?.picture;
+  return new Map([...(before?.upper ?? [])].filter(([floor]) => picture(before!.info, floor) === picture(info, floor)));
 }
 
 /** The key naming a building's kit house pictures, when it is one. */
@@ -96,7 +102,7 @@ export async function raiseHouses(
     done.add(info.key);
     const [outside, inside] = await Promise.all([houseArt.view(info, 'outside'), houseArt.view(info, 'storey-1')]);
     if (!outside || !inside) continue;
-    const known: KnownHouse = { frame: info.frame, outside, inside, info, upper: new Map() };
+    const known: KnownHouse = { frame: info.frame, outside, inside, info, upper: upperKept(houseArt.recall(info.key), info) };
     houseArt.remember(info.key, known);
     // Drawn again or let go while the pictures loaded: that drawing stands its own.
     if (drawn.get(id) !== region) continue;

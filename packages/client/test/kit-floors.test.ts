@@ -37,12 +37,22 @@ const ringers = map.storeys.find((s) => s.floor === 1 && s.style === tower.style
 
 describe('the height of floors', () => {
   it('is the house\'s own storey height inside a kit house drawn storey by storey, and the land\'s elsewhere', () => {
-    // A storey of the kit is 1.6 bays of two tiles: 313 pixels up the screen, where the land's floors rise 160.
-    expect([1, 2].map((f) => liftAt(map, tower.x + 2, tower.y + 2, f))).toEqual([323, 637]);
+    // The tower's floors lie at its painted string courses; a storey of the kit is 313 pixels, where the land's floors rise 160.
+    expect([1, 2].map((f) => liftAt(map, tower.x + 2, tower.y + 2, f))).toEqual([412, 774]);
+    const cathedral = map.buildings.find((b) => b.style === 'sanctum-cathedral')!;
+    expect(liftAt(map, cathedral.x + 2, cathedral.y + 2, 1)).toBe(323);
     expect(liftAt(map, tower.x + 2, tower.y + 2, 0)).toBe(0);
     expect(liftAt(map, tower.x - 3, tower.y, 1)).toBe(floorLift(1));
     const inn = map.buildings.find((b) => b.style === 'sanctum-inn')!;
     expect(liftAt(map, inn.x + 2, inn.y + 2, 1), 'its floor is another shape').toBe(floorLift(1));
+  });
+
+  it('is one height all over a storey: one beside the house or reaching past its walls keeps the land\'s', () => {
+    const terrace = (x: number, width: number): Storey => ({ ...ringers, x, y: tower.y + 1, width, height: 3, floor: 3, open: true, tiles: new Uint8Array(width * 3).fill(Tile.Floor) });
+    const past = { ...map, storeys: [...map.storeys, terrace(tower.x + 1, 8)] };
+    for (const x of [tower.x + 1, tower.x + 7]) expect(liftAt(past, x, tower.y + 1, 3)).toBe(floorLift(3));
+    const beside = { ...map, storeys: [...map.storeys, terrace(tower.x + tower.width, 3)] };
+    expect(liftAt(beside, tower.x + tower.width, tower.y + 1, 3)).toBe(floorLift(3));
   });
 
   it('is undone when a point of the screen is turned back into a tile', () => {
@@ -70,7 +80,7 @@ describe('the upper floors of a kit house', () => {
     const floor = { storey: ringers, objects: [room, chair] };
     const region = { map, floors: [floor], objects: [room, chair, outside] } as unknown as DrawnRegion;
     const frame = { width: 64, height: 40, origin: [32, 36] as [number, number], u: 10 };
-    const v = { building: tower, outside: [outside], kitOutside: { texture: 'out', frame, floor: { left: 0, top: 0, right: 4, bottom: 4 }, storeys: 3 } } as unknown as BuildingView;
+    const v = { building: tower, outside: [outside], kitOutside: { texture: 'out', frame, floor: { left: 0, top: 0, right: 4, bottom: 4 }, spec: tower.kit } } as unknown as BuildingView;
     const known: KnownHouse = { frame, outside: 'out', inside: 'in', info: { building: 0, key: 'k', status: 'ready', frame, views: { 'storey-2': { picture: 'p', normal: 'n', glow: 'g' } } }, upper: new Map() };
     const view = vi.fn(() => Promise.resolve('upstairs'));
     const scene = { add: { image: () => picture() }, textures: { exists: () => true } };
@@ -78,7 +88,7 @@ describe('the upper floors of a kit house', () => {
     expect(view, 'nobody is near yet').not.toHaveBeenCalled();
     v.loadFloors!();
     await new Promise((r) => setTimeout(r, 0));
-    expect(view).toHaveBeenCalledWith(known.info, 'storey-2', 1);
+    expect(view).toHaveBeenCalledWith(known.info, 'storey-2', expect.any(Number));
     expect(v.loadFloors, 'asked for once').toBeUndefined();
     expect(room.active).toBe(false);
     expect(floor.objects).toContain(chair);
@@ -96,7 +106,7 @@ describe('the upper floors of a kit house', () => {
     const room = picture({ room: true });
     const region = { map, floors: [{ storey: ringers, objects: [room] }], objects: [room] } as unknown as DrawnRegion;
     const frame = { width: 64, height: 40, origin: [32, 36] as [number, number], u: 10 };
-    const v = { building: tower, outside: [picture()], kitOutside: { texture: 'out', frame, floor: { left: 0, top: 0, right: 4, bottom: 4 }, storeys: 3 } } as unknown as BuildingView;
+    const v = { building: tower, outside: [picture()], kitOutside: { texture: 'out', frame, floor: { left: 0, top: 0, right: 4, bottom: 4 }, spec: tower.kit } } as unknown as BuildingView;
     const known: KnownHouse = { frame, outside: 'out', inside: 'in', info: { building: 0, key: 'k', status: 'ready', frame, views: { 'storey-2': { picture: 'p', normal: 'n', glow: 'g' } } }, upper: new Map() };
     standKitFloors({ textures: { exists: () => true } } as never, region, v, known, { view: () => Promise.resolve(undefined) } as unknown as HouseArt);
     v.loadFloors!();

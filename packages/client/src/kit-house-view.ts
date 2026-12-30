@@ -2,7 +2,6 @@ import Phaser from 'phaser';
 import { buildingKit, fitOf, hashString } from '@co-mmo/shared';
 import { PROJECTION } from './projection.ts';
 import { floorDepthOffset } from './world-scene/depth.ts';
-import { floorRise } from './world-scene/floor-height.ts';
 import { TilePieceArt } from './tile-piece-art.ts';
 import { STRIP, depthAt, fittedAt, standing, type Floor } from './tile-stand.ts';
 
@@ -34,15 +33,16 @@ export interface KnownHouse {
 /**
  * An upper storey's cutaway without the storeys it was drawn standing on:
  * everything below the foot of its near walls is cut off. The floors under
- * us are stood on their own (world-scene/below.ts), where the game puts them.
+ * us are stood on their own (world-scene/below.ts). `rise`: how far up its
+ * floor lies (floorRise).
  */
-function storeyOnly(img: HTMLImageElement, frame: Frame, floor: number): HTMLCanvasElement {
+function storeyOnly(img: HTMLImageElement, frame: Frame, rise: number): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
   [canvas.width, canvas.height] = [img.naturalWidth, img.naturalHeight];
   const g = canvas.getContext('2d')!;
   const [ox, oy] = frame.origin;
   // The near walls' outer faces stand a little out from the floor's edge.
-  const corner = oy + (buildingKit.K.t - floorRise(floor)) * frame.u;
+  const corner = oy + (buildingKit.K.t - rise) * frame.u;
   g.beginPath();
   g.moveTo(0, 0);
   g.lineTo(canvas.width, 0);
@@ -84,15 +84,15 @@ export class HouseArt {
     return known && this.scene.textures.exists(known.outside) && this.scene.textures.exists(known.inside) ? known : undefined;
   }
 
-  /** The texture key of a house view's picture once it and its normal map have loaded, or undefined if one would not load. `floor`: an upper storey's, cut off from the storeys under it. */
-  async view(info: KitHouseInfo, view: string, floor = 0): Promise<string | undefined> {
+  /** The texture key of a house view's picture once it and its normal map have loaded, or undefined if one would not load. `rise`: an upper storey's (floorRise), cut off from the storeys under it. */
+  async view(info: KitHouseInfo, view: string, rise = 0): Promise<string | undefined> {
     const maps = info.views?.[view];
     if (!maps) return undefined;
     // Named by its picture too: a new picture is a texture of its own, never one swapped in under strips standing now.
     const key = `kit-house-${info.key}-${view}-${hashString(maps.picture).toString(36)}`;
     // The normal map goes first, so the light never works one out for the picture itself.
     const { frame } = info;
-    const cut = floor > 0 && frame ? (img: HTMLImageElement) => storeyOnly(img, frame, floor) : undefined;
+    const cut = rise > 0 && frame ? (img: HTMLImageElement) => storeyOnly(img, frame, rise) : undefined;
     const ok = (await this.load(`${key}-normal`, maps.normal, cut)) && (await this.load(key, maps.picture, cut));
     return ok ? key : undefined;
   }
@@ -133,15 +133,15 @@ export class HouseArt {
  * (south and east), so whoever is behind the house is hidden by it all, roof
  * included; a cutaway by its far walls (north and west), so whoever is in
  * the room stands in front of them. An upper storey's cutaway (`up`) stands
- * with its floor where the game walks it, `lift` pixels up the screen.
+ * with its floor where the game walks it, `lift` pixels up the screen, from `rise` bays up its picture.
  */
-export function standHouse(scene: Phaser.Scene, texture: string, frame: Frame, floor: Floor, outside: boolean, up?: { floor: number; lift: number }): Phaser.GameObjects.Image[] {
+export function standHouse(scene: Phaser.Scene, texture: string, frame: Frame, floor: Floor, outside: boolean, up?: { floor: number; rise: number; lift: number }): Phaser.GameObjects.Image[] {
   const { left: L, top: T, right: R, bottom: B } = floor;
   // The picture is pinned by the kit's corner, the floor's south-east corner, and scaled so a bay spans its tiles.
   const corner = PROJECTION.toScreen(R, B);
   const scale = (PROJECTION.toScreen(R, B - buildingKit.BAY_TILES).x - corner.x) / frame.u;
   const run: [number, number][] = outside ? [[L, B], [R, B], [R, T]] : [[L, B], [L, T], [R, T]];
-  const y = up ? corner.y + floorRise(up.floor) * frame.u * scale - up.lift : corner.y;
+  const y = up ? corner.y + up.rise * frame.u * scale - up.lift : corner.y;
   const strips: Phaser.GameObjects.Image[] = [];
   for (let x0 = 0; x0 < frame.width; x0 += STRIP) {
     const w = Math.min(STRIP, frame.width - x0);

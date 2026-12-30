@@ -20,14 +20,14 @@ export function fillsHouse(s: Storey, b: TileRect & { style: string }): boolean 
 }
 
 /** How far up a house's picture a storey's floor lies, in bays along the ground: floor 1 is the first storey up. (The kit's sizes are named in full: taking the namespace apart would bundle all of the 3D kit.) */
-export const floorRise = (floor: number): number => (floor * buildingKit.K.H + buildingKit.K.floorUp) * buildingKit.C30 * buildingKit.R2;
+export const floorRise = (spec: buildingKit.BuildingSpec, floor: number): number => buildingKit.floorTop(spec, floor) * buildingKit.C30 * buildingKit.R2;
 
 /** Screen pixels to a bay along the ground. */
 const bayPixels = (): number => PROJECTION.toScreen(buildingKit.BAY_TILES, 0).x - PROJECTION.toScreen(0, 0).x;
 
 interface TallHouse {
   building: TileRect;
-  storeys: number;
+  spec: buildingKit.BuildingSpec;
 }
 
 /** Each land's houses with floors at the kit's height, worked out once for the storeys it has. */
@@ -38,20 +38,28 @@ function tallHouses(map: RegionMap): TallHouse[] {
   if (known?.storeys === map.storeys.length) return known.houses;
   const houses = map.buildings.flatMap((building) => {
     if (!map.storeys.some((s) => s.floor === 1 && fillsHouse(s, building))) return [];
-    const storeys = buildingKit.kitHouse(building)?.spec.storeys.length ?? 1;
-    return storeys > 1 ? [{ building, storeys }] : [];
+    const spec = buildingKit.kitHouse(building)?.spec;
+    return spec && spec.storeys.length > 1 ? [{ building, spec }] : [];
   });
   tall.set(map, { storeys: map.storeys.length, houses });
   return houses;
 }
 
-/** How far up the screen `floor` stands at a place of a land, in pixels. */
+/** True when a storey lies wholly over a building. */
+const over = (s: TileRect, b: TileRect): boolean => s.x >= b.x && s.y >= b.y && s.x + s.width <= b.x + b.width && s.y + s.height <= b.y + b.height;
+
+/**
+ * How far up the screen `floor` stands at a place of a land, in pixels. A
+ * storey stands at one height all over: one reaching past a tall house's
+ * walls keeps the land's.
+ */
 export function liftAt(map: RegionMap, x: number, y: number, floor: number): number {
   if (floor <= 0 || PROJECTION.ground.kind !== 'diamond') return floorLift(floor);
-  const house = tallHouses(map).find(({ building: b }) => x >= b.x && y >= b.y && x <= b.x + b.width && y <= b.y + b.height);
-  if (!house) return floorLift(floor);
-  const inHouse = Math.min(floor, house.storeys);
-  return Math.round(floorRise(inHouse) * bayPixels()) + floorLift(floor - inHouse);
+  const house = tallHouses(map).find(({ building: b }) => x >= b.x && y >= b.y && x < b.x + b.width && y < b.y + b.height);
+  const storey = house && storeyAt(map, Math.floor(x), Math.floor(y), floor);
+  if (!house || (storey && !over(storey, house.building))) return floorLift(floor);
+  const inHouse = Math.min(floor, house.spec.storeys.length);
+  return Math.round(floorRise(house.spec, inHouse) * bayPixels()) + floorLift(floor - inHouse);
 }
 
 /**

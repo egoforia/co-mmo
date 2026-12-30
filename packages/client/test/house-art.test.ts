@@ -73,7 +73,7 @@ describe('kit house pictures', () => {
   it('remembers a house whose pictures loaded, while they stay loaded', () => {
     const { scene, textures } = fakeScene();
     const art = new HouseArt(scene as never);
-    const known = { frame: { width: 10, height: 10, origin: [5, 9] as [number, number], u: 4 }, outside: 'a', inside: 'b' };
+    const known = { frame: { width: 10, height: 10, origin: [5, 9] as [number, number], u: 4 }, outside: 'a', inside: 'b', info: info as never, upper: new Map<number, string>() };
     expect(art.recall('house')).toBeUndefined();
     art.remember('house', known);
     expect(art.recall('house'), 'its pictures are not loaded').toBeUndefined();

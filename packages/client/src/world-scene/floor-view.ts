@@ -6,7 +6,8 @@
 import Phaser from 'phaser';
 import { seenFromGround, storeyAt, type RegionMap } from '@co-mmo/shared';
 import { PROJECTION } from '../projection.ts';
-import { type DrawnRegion, floorLift, overlaps, setDepthShade, setShown, within } from './types.ts';
+import { type DrawnRegion, overlaps, setDepthShade, setShown, within } from './types.ts';
+import { liftAt } from './floor-height.ts';
 import { closedWallsIn, showFloorsBelow } from './below.ts';
 import { showTileBuildings, tileBuildingObjects } from './tile-buildings.ts';
 import { tileShowing } from './tile-layers.ts';
@@ -47,9 +48,9 @@ function compromisesPlayerView(
     const ox = region.map.def.at.x * region.map.width;
     const oy = region.map.def.at.y * region.map.height;
     const pScreen = PROJECTION.toScreen(ox + shown.x, oy + shown.y);
-    const pY = pScreen.y - floorLift(mine);
-    const sTopY = PROJECTION.toScreen(ox + s.x, oy + s.y).y - floorLift(s.floor + 1);
-    const sBottomY = PROJECTION.toScreen(ox + s.x + s.width, oy + s.y + s.height).y - floorLift(s.floor);
+    const pY = pScreen.y - liftAt(region.map, shown.x, shown.y, mine);
+    const sTopY = PROJECTION.toScreen(ox + s.x, oy + s.y).y - liftAt(region.map, s.x, s.y, s.floor + 1);
+    const sBottomY = PROJECTION.toScreen(ox + s.x + s.width, oy + s.y + s.height).y - liftAt(region.map, s.x, s.y, s.floor);
     const sLeftX = PROJECTION.toScreen(ox + s.x, oy + s.y + s.height).x;
     const sRightX = PROJECTION.toScreen(ox + s.x + s.width, oy + s.y).x;
     if (pScreen.x + 24 >= sLeftX && pScreen.x - 24 <= sRightX && pY + 12 >= sTopY && pY - 88 <= sBottomY) {
@@ -197,6 +198,8 @@ export function floorViewKey(
     for (const v of region.buildings) parts.push(v.open ? 'o' : 'c', v.outside.length, v.inside.length, v.kitOutside?.texture ?? '');
     for (const v of region.tileBuildings) parts.push(tileShowing(v.building, inLandOf(region, map, shown), mine, id === currentRegionId ? here : here && {}), idOf(v.art));
     if (id !== currentRegionId) continue;
+    // A storey stood in its house's own cutaway has a new list of objects (kit-floors.ts).
+    for (const f of region.floors) parts.push(idOf(f.objects));
     // Whether each upper storey would hide us changes with where we stand, within a tile.
     for (const f of region.floors) {
       const s = f.storey;

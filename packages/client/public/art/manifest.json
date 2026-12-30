@@ -2695,6 +2695,13 @@
     "width": 384,
     "height": 360
   },
+  "sanctum-bell-tower-furniture-bell": {
+    "file": "art/sanctum-bell-tower-furniture-bell.png",
+    "kind": "furniture",
+    "width": 320,
+    "height": 531,
+    "view": "isometric"
+  },
   "sanctum-temple-furniture-bell-rack": {
     "file": "art/sanctum-temple-furniture-bell-rack.png",
     "kind": "furniture",

@@ -4,7 +4,8 @@
 
 import { onSlope, openTile, storeyAt, type OnSlope, type RegionMap } from '@co-mmo/shared';
 import { PROJECTION } from '../projection.ts';
-import { floorDepthOffset, floorLift } from './depth.ts';
+import { floorDepthOffset } from './depth.ts';
+import { liftAt } from './floor-height.ts';
 
 /** From this near a ramp's top, in tiles, a body reaches up over the floor above, so it is drawn with it. */
 const OVER_THE_EDGE = 2;
@@ -31,9 +32,10 @@ export function slopeUnder(map: RegionMap, x: number, y: number, floor: number):
 export function standingAt(map: RegionMap, ox: number, oy: number, x: number, y: number, floor: number): { lift: number; depth: number } {
   const slope = slopeUnder(map, x, y, floor);
   const depth = PROJECTION.depth(ox + x, oy + y);
-  if (!slope) return { lift: floorLift(floor), depth: floorDepthOffset(floor) + depth };
+  if (!slope) return { lift: liftAt(map, x, y, floor), depth: floorDepthOffset(floor) + depth };
   const { way, up } = slope;
-  const lift = floorLift(way.lower) + (floorLift(way.upper) - floorLift(way.lower)) * up;
+  const [from, to] = [liftAt(map, way.bottom.x, way.bottom.y, way.lower), liftAt(map, way.top.x, way.top.y, way.upper)];
+  const lift = from + (to - from) * up;
   const toTop = (1 - up) * Math.max(way.width, way.height);
   if (toTop < OVER_THE_EDGE) return { lift, depth: floorDepthOffset(way.upper) + depth };
   // In front of the ramp's own picture, which is sorted by its near edges (tile-stand.ts), its shadow too.

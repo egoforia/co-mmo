@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { generateRegion, regionDef } from '../src/world.ts';
 import { Tile, tileAt } from '../src/world/map.ts';
-import { BELL_RACK_ID, BELL_TOWER_FLOORS, BELL_TOWER_SPEC, BELL_TOWER_STYLE } from '../src/world/bell-tower.ts';
+import { BELL_ID, BELL_TOWER_FLOORS, BELL_TOWER_SPEC, BELL_TOWER_STYLE } from '../src/world/bell-tower.ts';
 import { floorChecks } from '../src/floors.ts';
 import { kitShapeProblems } from '../src/building-kit/shape-problems.ts';
 import { kitHouse } from '../src/building-kit/houses.ts';
@@ -36,9 +36,9 @@ describe('the Sanctum bell tower', () => {
   });
 
   it('hangs the bell in the belfry, on tiles nobody walks through', () => {
-    const bell = map.landmarks.find((l) => l.asset === 'sanctum-temple-furniture-bell-rack' && l.floor === 2)!;
-    expect(bell.id).toBe(BELL_RACK_ID);
-    for (let dx = -1.5; dx < 1.5; dx++) expect(tileAt(map, Math.floor(bell.x + dx), bell.y - 1, 2)).toBe(Tile.Blocked);
+    const bell = map.landmarks.find((l) => l.asset === 'sanctum-bell-tower-furniture-bell' && l.floor === 2)!;
+    expect(bell.id).toBe(BELL_ID);
+    for (const [dx, dy] of [[-1, -1], [0, -1], [-1, -2], [0, -2]] as const) expect(tileAt(map, bell.x + dx, bell.y + dy, 2)).toBe(Tile.Blocked);
   });
 
   it('brings no floor problems', () => {

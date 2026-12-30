@@ -74,6 +74,7 @@ export * from './fashion-styles.ts';
 export * from './trials.ts';
 export * from './calling-wish.ts';
 export * from './places.ts';
+export { BELL_TOWER_SPEC, BELL_TOWER_STYLE } from './world/bell-tower.ts';
 export * from './world/camps.ts';
 export * from './champions.ts';
 export * from './world-edits.ts';

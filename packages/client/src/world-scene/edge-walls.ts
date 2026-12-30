@@ -2,6 +2,7 @@ import type Phaser from 'phaser';
 import { FALLBACK_BUILDING_STYLE, storeyAt, type EdgeWall, type RegionMap } from '@co-mmo/shared';
 import { PROJECTION } from '../projection.ts';
 import { registerWallCopingCap, registerWallFace } from '../textures.ts';
+import { liftAt } from './floor-height.ts';
 import { EAST_WALL_TINT, WALL_RISE, floorDepthOffset, floorLift, type DrawnRegion } from './types.ts';
 import { wallFaceKey } from './walls.ts';
 
@@ -48,6 +49,8 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
       const ty = across ? wall.y - 1 : wall.y;
       if (storeyAt(map, tx, ty, wall.floor + 1)) continue;
     }
+    // On the edge of a taller house, it stands with the house's floor.
+    const lift = Math.max(liftAt(map, wall.x, wall.y, wall.floor), wall.along === 'h' ? liftAt(map, wall.x, wall.y - 1, wall.floor) : liftAt(map, wall.x - 1, wall.y, wall.floor));
     const face = wallFaceKey(scene, wall.style) ?? wallFaceKey(scene, FALLBACK_BUILDING_STYLE);
     if (!face) continue;
     const rise = riseOf(wall);
@@ -59,7 +62,7 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
     const at = PROJECTION.toScreen(x, y);
     const depth = floorDepthOffset(wall.floor) + (across ? PROJECTION.depth(x + 0.5, y) : PROJECTION.depth(x, y + 0.5));
     const image = scene.add
-      .image(across ? at.x : at.x - ground.width / 2, at.y - floorLift(wall.floor) - rise, key)
+      .image(across ? at.x : at.x - ground.width / 2, at.y - lift - rise, key)
       .setOrigin(0, 0)
       .setDepth(depth)
       .setData('edgeWall', true);
@@ -70,7 +73,7 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
     if (capKey) {
       const tw = Math.round((ground.width / 2) * (1 / 8));
       cap = scene.add
-        .image(across ? at.x - tw : at.x - ground.width / 2, at.y - floorLift(wall.floor) - rise, capKey)
+        .image(across ? at.x - tw : at.x - ground.width / 2, at.y - lift - rise, capKey)
         .setOrigin(0, 0)
         .setDepth(depth + 0.1)
         .setData('edgeWall', true);
@@ -86,11 +89,12 @@ export function standEdgeWalls(scene: Phaser.Scene, map: RegionMap, ox: number, 
  * (x, y) on `floor` and over them on the screen, and solid again the rest:
  * walls on a tile's side, and the tall ones inside an opened building drawn
  * tile by tile, which can stand between us and the camera round a yard.
+ * `lift`: how far up the screen they stand (floor-height.ts).
  */
-export function seeThroughWalls(regions: Iterable<Pick<DrawnRegion, 'edgeWalls' | 'tileBuildings'>>, x: number, y: number, floor: number): void {
+export function seeThroughWalls(regions: Iterable<Pick<DrawnRegion, 'edgeWalls' | 'tileBuildings'>>, x: number, y: number, floor: number, lift = floorLift(floor)): void {
   const me = PROJECTION.toScreen(x, y);
   const myDepth = PROJECTION.depth(x, y);
-  const meY = me.y - floorLift(floor);
+  const meY = me.y - lift;
   // In front means drawn after us on our floor, and over any of the space our figure stands in (about a storey tall above our feet, a body wide).
   // A wall's box is measured only for walls on our floor and in front: this runs every frame for every wall.
   const look = (on: number, image: Phaser.GameObjects.Image, cap?: Phaser.GameObjects.Image) => {

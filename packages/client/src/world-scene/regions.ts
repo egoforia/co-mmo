@@ -68,6 +68,7 @@ import { groundCells, layPatch, stripSpan } from '../ground-cells.ts';
 import { CONTACT_SHADOW_KEY, addContactShadow } from './atmosphere.ts';
 import { type GroundShadow, addGroundShadows } from './ground-shadows.ts';
 import { movingWaterLayer } from './moving-water.ts';
+import { liftAt } from './floor-height.ts';
 import { markScenery } from './park.ts';
 
 export function dropChunk(chunk: Chunk): void {
@@ -311,6 +312,11 @@ const floors: FloorView[] = map.storeys.map((storey) => {
           ownLooks(storey, ox, oy),
         ).map((o) => o.setData('upperShell', true))
       : [];
+  // The plain room, until its kit house brings its own (kit-floors.ts).
+  for (const o of [layer, ...cutawayWalls]) o.setData('room', true);
+  // In a house with taller storeys, all of it stands as high as they do (floor-height.ts).
+  const higher = liftAt(map, storey.x, storey.y, storey.floor) - lift;
+  for (const o of [layer, ...cutawayWalls, ...upperShellWalls]) o.y -= higher;
   return {
     storey,
     objects: [layer, ...cutawayWalls, ...upperShellWalls],
@@ -373,7 +379,7 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
     const pic = piecePicture(l);
     const tiles = { left: ox + pic.left, top: oy + pic.top, right: ox + pic.left + pic.width, bottom: oy + pic.top + pic.height };
     const floor = l.floor ?? 0;
-    const lift = floorLift(floor);
+    const lift = liftAt(map, l.x, l.y - 0.01, floor);
     const depthOff = floorDepthOffset(floor);
     // Standing the way it was turned: its own picture for that way, or its partner's mirrored (piece-angles.ts).
     const shown = angleShown(l.asset, l.angle, (id) => scene.textures.exists(id));
@@ -389,7 +395,7 @@ export function placeLandmarks(scene: Phaser.Scene, map: RegionMap, ox: number, 
       const centre = PROJECTION.toScreen((tiles.left + tiles.right) * 0.5, (tiles.top + tiles.bottom) * 0.5);
       const shadowSpan = Math.min(Math.max(pic.width, pic.height), 4) * T * 1.15;
       const shadow = addContactShadow(scene, centre.x, centre.y - lift + 2, shadowSpan, landmarkShadowDepth(map, ox, oy, floors, l, floor));
-      if (shadow) parts.unshift(shadow);
+      if (shadow) parts.unshift(shadow.setData('caster', parts[0]));
     }
     const [tx, ty] = [Math.floor(l.x), Math.floor(l.y - 0.01)];
     if (l.floor) floorAt(floors, tx, ty, l.floor)?.objects.push(...parts);
@@ -426,7 +432,7 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
       const tiles = { left: ox + s.x, top: oy + s.y, right: ox + s.x + s.width, bottom: oy + s.y + s.height };
       const parts = standOnTiles(scene, ramp.key, tiles, manifest[ramp.key]?.view === 'isometric', ramp.mirrored);
       for (const part of parts) {
-        part.y -= floorLift(s.lower);
+        part.y -= liftAt(map, s.x, s.y, s.lower);
         part.setDepth(part.depth + floorDepthOffset(s.lower));
       }
       if (s.lower) floorAt(floors, s.x, s.y, s.lower)?.objects.push(...parts);
@@ -441,7 +447,7 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
       const entry = s.ramp ? stairsEntry(s, floor) : undefined;
       const feet = entry ? { x: ox + entry.x, y: oy + entry.y } : PROJECTION.stand(ox + s.x, oy + s.y, s.width, s.height);
       const at = PROJECTION.toScreen(feet.x, feet.y);
-      const lift = floorLift(floor);
+      const lift = liftAt(map, s.x, s.y, floor);
       const depthOff = floorDepthOffset(floor);
       if (art && scene.textures.exists(art)) {
         const fit = fittedAt({ x: at.x, y: at.y - lift, scale: 1 }, fitOf(art));
@@ -490,6 +496,7 @@ export function revealBuildings(
     if (!v.outside.length) continue;
     const rx = worldX - v.ox;
     const ry = worldY - v.oy;
+    if (v.loadFloors && nearBuilding(v.building, rx, ry)) v.loadFloors();
     const open = floor === 0 && nearBuilding(v.building, rx, ry, v.kit ? undefined : 1.2);
     if (open === v.open && !instant) continue;
     if (open !== v.open) changed = true;

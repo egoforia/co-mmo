@@ -64,7 +64,7 @@ const LANDS: RegionDef[] = [...WORLD_REGIONS, ARCH_TESTBED_REGION];
 // tunnels and ramps (floors/mountains.ts); then its tiers turned solid under the next, and its west ramp moved.
 // Updated again: the ridge's ramps are one tile long, with open ground beside them.
 const EXPECTED: Record<string, number> = {
-  sanctum: 1135126894,
+  sanctum: 1194941252,
   woods: 868971857,
   shore: 4214622821,
   desert: 1522541777,

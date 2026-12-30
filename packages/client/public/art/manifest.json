@@ -2401,6 +2401,30 @@
     "width": 384,
     "height": 768
   },
+  "sanctum-bell-tower-door": {
+    "file": "art/sanctum-bell-tower-door.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-bell-tower-exterior": {
+    "file": "art/sanctum-bell-tower-exterior.webp",
+    "kind": "building",
+    "width": 384,
+    "height": 768
+  },
+  "sanctum-bell-tower-floor": {
+    "file": "art/sanctum-bell-tower-floor.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
+  "sanctum-bell-tower-wall": {
+    "file": "art/sanctum-bell-tower-wall.png",
+    "kind": "tile",
+    "width": 128,
+    "height": 128
+  },
   "sanctum-blossom-tree-a": {
     "file": "art/sanctum-blossom-tree-a.png",
     "kind": "prop",

@@ -268,7 +268,7 @@ building kit is a tool for making art:
   they stand on, and a house draws them only in its own band and on empty
   pixels, so they never cover a house or repeat along a ridge. The band is
   not marked in the guide: a marked band was painted over.
-- **Shipped painted looks.** All six looks ship painted (2026-12-22):
+- **Shipped painted looks.** The first six looks ship painted (2026-12-22):
   `pieces.png` holds the painted colours, `pieces-kit.png` the kit's own
   colours (what a guide and "use none" start from), and `extras.json` with
   `pieces-extras.png` the rooftop extras. A bake that gives the same pieces
@@ -277,6 +277,12 @@ building kit is a tool for making art:
   the look is painted again. The paintings themselves stay with the Owner
   (`<artDir>/piece-paintings/`); a look the Owner paints anew takes its
   colours from their own ticked paintings only.
+- **The old bell tower's look** (`bell-tower-stone`, 2026-12-30). The Sanctum's
+  old bell tower was one painted picture; it now stands as a kit house of
+  three storeys (`shared/src/world/bell-tower.ts`) in a look of its own,
+  baked from a copy of the temple's texture sheet, so it shows the kit's
+  colours until the Owner paints it. Its style lists the old picture as a
+  reference and keeps it as its exterior, so the painting can follow it.
 - **Watch for:** the model may furnish a cutaway (tables, beds, rugs). Those
   pass the checks but repeat across every floor piece, so do not tick them.
 - **3D kit houses switch** (God's View settings, off by default). On, the

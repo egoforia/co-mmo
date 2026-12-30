@@ -3,6 +3,7 @@ import { placer, creatures, type FurnishHow } from './world/layout-kit.ts';
 import { block, building, disc, road, Tile, type RegionMap } from './world/map.ts';
 import { SEA_CAVE_SIZE, buildSeaCave, seaCaveBuilt } from './sea-cave.ts';
 import { layGalleon } from './galleon.ts';
+import { layBellTower } from './world/bell-tower.ts';
 
 // The great places of each launch land: temples, caves, castles, palaces,
 // tombs and wonders out in the wilds, each joined to the middle by a road
@@ -49,6 +50,15 @@ export type Place =
     /** Open ground around it, in tiles. */
     clearing: number;
     den?: Den;
+  }
+  | {
+    /** The Sanctum's old bell tower, a building of three floors (world/bell-tower.ts). */
+    kind: 'bell-tower';
+    /** The middle of the outside of its doorway, from the middle of the land, in tiles. */
+    at: [number, number];
+    /** Open ground around it, in tiles. */
+    clearing: number;
+    den?: Den;
   };
 
 const MOTHS: Den = { creature: 'lantern-moth', name: 'Lantern Moth', asset: 'sanctum-lantern-moth', count: 6 };
@@ -72,7 +82,7 @@ export const BIOME_PLACES: Partial<Record<BiomeId, Place[]>> = {
     },
     { kind: 'landmark', asset: 'sanctum-standing-stones', at: [44, 34], footprint: [4, 2], clearing: 6, den: MOTHS },
     { kind: 'landmark', asset: 'sanctum-fountain', at: [-12, 16], footprint: [2, 1], clearing: 4 },
-    { kind: 'landmark', asset: 'sanctum-bell-tower', at: [-60, 40], footprint: [2, 2], clearing: 5, den: MOTHS },
+    { kind: 'bell-tower', at: [-60, 40], clearing: 5, den: MOTHS },
   ],
   'whispering-woods': [
     {
@@ -163,6 +173,12 @@ export function layPlaces(map: RegionMap, c: number): void {
       for (const [key, x, y, w, h, how] of place.furniture ?? []) put(key, x, y, w, h, how);
       if (place.npc) map.npcs.push({ id: place.npc.id, name: place.npc.name, asset: place.npc.asset, x: left + 1 + place.npc.x, y: top + 1 + place.npc.y });
       if (place.den) indoors(map, b.x + 1, b.y + 1, b.width - 2, b.height - 2, place.den);
+    } else if (place.kind === 'bell-tower') {
+      const [x, y] = [c + place.at[0], c + place.at[1]];
+      disc(map, x, y - 1, place.clearing, Tile.Ground);
+      const tower = layBellTower(map, x, y);
+      road(map, tower.door.x, tower.door.y + 1, c, c);
+      if (place.den) around(map, x, y, place.clearing + 3, place.den);
     } else {
       const x = c + place.at[0];
       const y = c + place.at[1];

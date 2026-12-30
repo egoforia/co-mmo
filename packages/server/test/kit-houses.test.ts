@@ -67,7 +67,7 @@ describe('kit houses on the server', () => {
     const player = account(store, 'Pip');
     const res = await fetch(`${base}/api/kit-houses?region=sanctum`, { headers: { authorization: `Bearer ${player.token}` } });
     const { houses } = (await res.json()) as { houses: buildingKit.KitHouseInfo[] };
-    expect(houses).toHaveLength(5);
+    expect(houses).toHaveLength(6);
     for (const h of houses) expect(h).toMatchObject({ status: 'failed', failed: [NO_PIECES] });
   });
 
@@ -87,8 +87,8 @@ describe('kit houses on the server', () => {
       if (houses.length && houses.every((h) => h.status !== 'building')) break;
       await new Promise((r) => setTimeout(r, 50));
     }
-    // Every kit house in the region (Arcanum, Temple, Cathedral, Scriptorium, Inn), waiting for its look to be painted.
-    expect(houses).toHaveLength(5);
+    // Every kit house in the region (Arcanum, Temple, Cathedral, Scriptorium, Inn, Bell Tower), waiting for its look to be painted.
+    expect(houses).toHaveLength(6);
     expect(houses.find((h) => h.building === index)).toMatchObject({ status: 'failed' });
     for (const h of houses) expect(h.failed![0]).toMatch(/not painted yet/);
   });
@@ -98,7 +98,7 @@ describe('kit houses on the server', () => {
     const player = account(store, 'Pip');
     const res = await fetch(`${base}/api/kit-houses?region=sanctum`, { headers: { authorization: `Bearer ${player.token}` } });
     const { houses } = (await res.json()) as { houses: buildingKit.KitHouseInfo[] };
-    expect(houses).toHaveLength(5);
+    expect(houses).toHaveLength(6);
     for (const h of houses) {
       expect(h.status, h.key).toBe('ready');
       expect(h.views!.outside!.picture).toMatch(new RegExp(`^/wished-art/piece-houses/${h.key}/outside\\.png\\?v=\\d+$`));

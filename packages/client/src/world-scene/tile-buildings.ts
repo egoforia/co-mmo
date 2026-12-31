@@ -142,8 +142,11 @@ function turn(scene: Phaser.Scene, objects: Phaser.GameObjects.GameObject[], on:
     setShown(o, true);
     from.set(full, [...(from.get(full) ?? []), o]);
   }
+  // What comes in rises fast and what goes out falls late (sin and cos of the same quarter turn), so halfway
+  // both are still 0.7 solid and the ground hardly shows through; two even fades left it a quarter seen.
+  // Unlike a kit house, the outside cannot simply fade over a solid inside: their pieces sort tile by tile among each other.
   for (const [full, targets] of from) {
-    scene.tweens.add({ targets, alpha: on ? full : 0, duration: FADE_MS, ease: 'Sine.easeInOut', ...(on ? {} : { onComplete: () => targets.forEach((o) => o.scene && setShown(o, false)) }) });
+    scene.tweens.add({ targets, alpha: on ? full : 0, duration: FADE_MS, ease: on ? 'Sine.easeOut' : 'Sine.easeIn', ...(on ? {} : { onComplete: () => targets.forEach((o) => o.scene && setShown(o, false)) }) });
   }
 }
 

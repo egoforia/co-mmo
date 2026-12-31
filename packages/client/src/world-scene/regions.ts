@@ -70,6 +70,7 @@ import { type GroundShadow, addGroundShadows } from './ground-shadows.ts';
 import { movingWaterLayer } from './moving-water.ts';
 import { liftAt } from './floor-height.ts';
 import { markScenery } from './park.ts';
+import { fadeBuilding } from './building-fade.ts';
 
 export function dropChunk(chunk: Chunk): void {
   for (const o of chunk.objects) o.destroy();
@@ -482,7 +483,7 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
   return open;
 }
 
-/** Near a building, fade its exterior away to show the inside; farther off, fade it back. */
+/** Near a building, fade its exterior away to show the inside; farther off, fade it back over the inside (building-fade.ts). */
 export function revealBuildings(
   scene: Phaser.Scene,
   buildings: BuildingView[],
@@ -500,13 +501,7 @@ export function revealBuildings(
     const open = floor === 0 && nearBuilding(v.building, rx, ry, v.kit ? undefined : 1.2);
     if (open === v.open && !instant) continue;
     if (open !== v.open) changed = true;
-    v.open = open;
-    const fades = [...v.outside.map((target) => ({ target, alpha: open ? 0 : 1 })), ...v.inside.map((target) => ({ target, alpha: open ? 1 : 0 }))];
-    for (const { target, alpha } of fades) {
-      scene.tweens.killTweensOf(target);
-      if (instant) target.setAlpha(alpha);
-      else scene.tweens.add({ targets: target, alpha, duration: 350, ease: 'Sine.easeInOut' });
-    }
+    fadeBuilding(scene, v, open, instant);
   }
   return changed;
 }

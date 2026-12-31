@@ -250,6 +250,19 @@ const floors: FloorView[] = map.storeys.map((storey) => {
   }
   const hasWall = Boolean(wallFaceKey(scene, storey.style, storey.art));
   const floorRows = hasWall ? rows.map((row) => row.map((t) => (t === Tile.Wall ? Tile.Floor : t))) : rows;
+  // Option B: Carve out upper-floor tiles over descending stairwells so the lower floor / up-stair peeks through the opening.
+  for (const s of map.stairways) {
+    if (s.kind === 'ramp' || s.kind === 'ladder' || s.upper !== storey.floor) continue;
+    for (let ty = s.y; ty < s.y + s.height; ty++) {
+      const ly = ty - storey.y;
+      if (ly < 0 || ly >= storey.height) continue;
+      for (let tx = s.x; tx < s.x + s.width; tx++) {
+        const lx = tx - storey.x;
+        if (lx < 0 || lx >= storey.width) continue;
+        floorRows[ly]![lx] = -1;
+      }
+    }
+  }
   const lift = floorLift(storey.floor);
   const layer = groundLayer(scene, floorRows, ox + storey.x, oy + storey.y, roomFloorDepth(ox + storey.x, oy + storey.y, storey.floor), registerStoreyTileset(scene, storey));
   layer.y -= lift;
@@ -444,7 +457,8 @@ export function placeStairs(scene: Phaser.Scene, map: RegionMap, ox: number, oy:
       const depthOff = floorDepthOffset(floor);
       if (art && scene.textures.exists(art)) {
         const fit = fittedAt({ x: at.x, y: at.y - lift, scale: 1 }, fitOf(art));
-        const img = scene.add.image(fit.x, fit.y, art).setOrigin(0.5, 0.92).setScale(fit.scale);
+        // Ascending flights stand from their front corner (0.5, 0.92); descending stairwell rims center on the floor hole (0.5, 0.65).
+        const img = scene.add.image(fit.x, fit.y, art).setOrigin(0.5, isUp ? 0.92 : 0.65).setScale(fit.scale);
         img.setDepth(depthOff + PROJECTION.depth(feet.x, feet.y) - 1);
         img.setInteractive({ useHandCursor: true });
         img.on('pointerover', () => img.setTint(0xfff8d0));

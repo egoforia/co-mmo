@@ -189,31 +189,52 @@ describe('all 10 biomes have 4-sided published stairs in manifest and on disk', 
 describe('stairs standardization rules', () => {
   const biomes = Object.keys(BIOMES) as BiomeId[];
 
-  it('guarantees every biome stair base asset meets the minimum luminance readability threshold (L >= 110)', async () => {
+  it('guarantees all 80 directional biome stairs and 8 generic directional stairs meet L >= 110, 256x256, down height 170-195px, and distinct north/south geometry', async () => {
     const sharp = (await import('sharp')).default;
-    for (const biome of biomes) {
-      for (const dir of ['up', 'down'] as const) {
-        const filePath = resolve(ART_DIR, `stairs-${biome}-${dir}.png`);
-        const { data } = await sharp(filePath).raw().toBuffer({ resolveWithObject: true });
-        let solidPixels = 0;
-        let totalR = 0;
-        let totalG = 0;
-        let totalB = 0;
-        for (let i = 0; i < data.length; i += 4) {
-          if (data[i + 3]! > 20) {
-            solidPixels++;
-            totalR += data[i]!;
-            totalG += data[i + 1]!;
-            totalB += data[i + 2]!;
+    const { readFileSync } = await import('node:fs');
+    const prefixes = [...biomes.map((b) => `stairs-${b}`), 'stairs'];
+    for (const prefix of prefixes) {
+      for (const heading of ['north', 'south', 'east', 'west'] as const) {
+        for (const dir of ['up', 'down'] as const) {
+          const id = `${prefix}-${heading}-${dir}`;
+          const filePath = resolve(ART_DIR, `${id}.png`);
+          const { data, info } = await sharp(filePath).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+          expect(info.width, `${id} width`).toBe(256);
+          expect(info.height, `${id} height`).toBe(256);
+
+          let solidPixels = 0;
+          let totalR = 0;
+          let totalG = 0;
+          let totalB = 0;
+          let minY = 256;
+          let maxY = -1;
+          for (let y = 0; y < 256; y++) {
+            for (let x = 0; x < 256; x++) {
+              const i = (y * 256 + x) * 4;
+              if (data[i + 3]! > 20) {
+                solidPixels++;
+                totalR += data[i]!;
+                totalG += data[i + 1]!;
+                totalB += data[i + 2]!;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+              }
+            }
+          }
+          expect(solidPixels, `${id} solidPixels`).toBeGreaterThan(10_000);
+          const lum = Math.round((0.299 * totalR + 0.587 * totalG + 0.114 * totalB) / solidPixels);
+          expect(lum, `${id} luminance (${lum}) must be >= 110`).toBeGreaterThanOrEqual(110);
+          if (dir === 'down') {
+            const bboxH = maxY - minY + 1;
+            expect(bboxH, `${id} down bboxH (${bboxH}) must be 170-195`).toBeGreaterThanOrEqual(170);
+            expect(bboxH, `${id} down bboxH (${bboxH}) must be 170-195`).toBeLessThanOrEqual(195);
           }
         }
-        expect(solidPixels).toBeGreaterThan(10_000);
-        const avgR = totalR / solidPixels;
-        const avgG = totalG / solidPixels;
-        const avgB = totalB / solidPixels;
-        const lum = Math.round(0.299 * avgR + 0.587 * avgG + 0.114 * avgB);
-        expect(lum, `${biome} ${dir} stairs luminance (${lum}) must be >= 110 for in-game readability`).toBeGreaterThanOrEqual(110);
       }
+      // Verify true north/south rotation (not a brightness-shifted clone)
+      const nUp = readFileSync(resolve(ART_DIR, `${prefix}-north-up.png`));
+      const sUp = readFileSync(resolve(ART_DIR, `${prefix}-south-up.png`));
+      expect(nUp.equals(sUp), `${prefix} north-up and south-up must differ`).toBe(false);
     }
   });
 

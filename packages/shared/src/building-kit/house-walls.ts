@@ -1,6 +1,6 @@
 import { Tile, tileAt, type Building, type RegionMap } from '../world/map.ts';
+import type { Corner } from './crown.ts';
 import { BAY_TILES, kitHouse } from './houses.ts';
-import { K } from './sizes.ts';
 import { BELL_TOWER_WALL_FACES, KIT_WALL_FACES, type WallFaces } from './wall-faces.ts';
 
 // The hitbox of a kit house's walls. In the land a house's walls are a ring
@@ -8,9 +8,11 @@ import { BELL_TOWER_WALL_FACES, KIT_WALL_FACES, type WallFaces } from './wall-fa
 // edges, a quarter of a tile thick. Bodies are stopped by the walls as drawn
 // (the Owner's choice of 2026-12-31), not by the whole ring: a band along
 // each edge of the floor, as far out and in as the wall's faces, broken
-// where the ring has a doorway. The ring's tiles stay wall tiles, so paths,
-// spawns and the editor still treat them as taken; on floors above the
-// ground the ring stays solid too, past the walls being thin air.
+// across the ring's door tiles (both of them, so a body walking tile by tile
+// still goes through), and each corner tower as a solid square. The ring's
+// tiles stay wall tiles, so paths, spawns and the editor still treat them as
+// taken; on floors above the ground the ring stays solid too, past the walls
+// being thin air.
 
 /** A box of tiles, (x, y) its north-west corner. */
 export interface TileBox {
@@ -20,7 +22,7 @@ export interface TileBox {
   h: number;
 }
 
-/** A kit house as its walls stop bodies: its floor's edges and how far the walls reach either side of them, in tiles. */
+/** A kit house as its walls stop bodies: its floor's edges, how far the walls reach either side of them, and its towers, in tiles. */
 interface HouseWalls {
   left: number;
   top: number;
@@ -28,9 +30,17 @@ interface HouseWalls {
   bottom: number;
   out: number;
   in: number;
-  /** A kit doorway is drawn narrower than its two door tiles; a form of its own (the bell tower) is open across them. */
-  doorWidth?: number;
+  /** Its corner towers' squares (a round one by the square round it). */
+  towers: TileBox[];
 }
+
+/** Where a kit corner is, in bays: a runs north and b west from the floor's south-east corner (houses.ts). */
+const CORNER_AT: Record<Corner, (W: number, D: number) => [number, number]> = {
+  'front-left': () => [0, 0],
+  'front-right': (W) => [W, 0],
+  'back-left': (_W, D) => [0, D],
+  'back-right': (W, D) => [W, D],
+};
 
 const found = new WeakMap<Building, { style: string; kit: Building['kit']; walls: HouseWalls | undefined }>();
 
@@ -42,7 +52,13 @@ function wallsOf(b: Building): HouseWalls | undefined {
   let walls: HouseWalls | undefined;
   if (house) {
     const faces: WallFaces = house.spec.form === 'bell-tower' ? BELL_TOWER_WALL_FACES : KIT_WALL_FACES;
-    walls = { ...house.floor, out: faces.out * BAY_TILES, in: faces.in * BAY_TILES, ...(house.spec.form ? {} : { doorWidth: K.doorW * BAY_TILES }) };
+    const { right, bottom } = house.floor;
+    const towers = (house.spec.towers ?? []).map((t): TileBox => {
+      const [a, c] = CORNER_AT[t.corner](house.spec.W, house.spec.D);
+      const half = ((t.size ?? 1) * BAY_TILES) / 2;
+      return { x: right - c * BAY_TILES - half, y: bottom - a * BAY_TILES - half, w: 2 * half, h: 2 * half };
+    });
+    walls = { ...house.floor, out: faces.out * BAY_TILES, in: faces.in * BAY_TILES, towers };
   }
   found.set(b, { style: b.style, kit: b.kit, walls });
   return walls;
@@ -64,54 +80,39 @@ export function inKitHouseRing(map: RegionMap, tx: number, ty: number, floor = 0
   return false;
 }
 
-/**
- * The stretches along one side of a house its wall stands on, from its ring
- * tiles `from` to `to`: wall tiles are wall, a run of others a doorway,
- * narrowed to the house's doorway width about its middle.
- */
-function solidRuns(from: number, to: number, isWall: (i: number) => boolean, doorWidth: number | undefined): [number, number][] {
+/** The runs of wall tiles along one side of a house's ring, tiles `from` to `to`; doorways fall between them. */
+function wallRuns(from: number, to: number, isWall: (i: number) => boolean): [number, number][] {
   const runs: [number, number][] = [];
-  const push = (a: number, b: number) => {
+  for (let i = from; i <= to; i++) {
+    if (!isWall(i)) continue;
     const last = runs[runs.length - 1];
-    if (last && last[1] === a) last[1] = b;
-    else runs.push([a, b]);
-  };
-  let i = from;
-  while (i <= to) {
-    const wall = isWall(i);
-    let j = i;
-    while (j + 1 <= to && isWall(j + 1) === wall) j++;
-    if (wall) push(i, j + 1);
-    else if (doorWidth !== undefined && j + 1 - i > doorWidth) {
-      const mid = (i + j + 1) / 2;
-      push(i, mid - doorWidth / 2);
-      push(mid + doorWidth / 2, j + 1);
-    }
-    i = j + 1;
+    if (last && last[1] === i) last[1] = i + 1;
+    else runs.push([i, i + 1]);
   }
   return runs;
 }
 
-/** The boxes a kit house's walls stop bodies in on a floor (the ground unless said): one along each stretch of wall, as thick as it is drawn. */
+/** True when a floor is one of the house's own: the ground, or a storey over exactly its tiles (not a cellar or terrace that only reaches under or over it). */
+function ownFloor(map: RegionMap, b: Building, floor: number): boolean {
+  return floor === 0 || map.storeys.some((s) => s.floor === floor && s.x === b.x && s.y === b.y && s.width === b.width && s.height === b.height);
+}
+
+/** The boxes a kit house's walls stop bodies in on a floor (the ground unless said): one along each stretch of wall, as thick as it is drawn, and its towers. */
 export function kitWallBoxes(map: RegionMap, b: Building, floor = 0): TileBox[] {
   const w = wallsOf(b);
-  if (!w) return [];
+  if (!w || !ownFloor(map, b, floor)) return [];
   const wallAt = (tx: number, ty: number) => tileAt(map, tx + 0.5, ty + 0.5, floor) === Tile.Wall;
-  const boxes: TileBox[] = [];
-  const [x0, x1, y0, y1] = [w.left - w.out, w.right + w.out, w.top - w.out, w.bottom + w.out];
-  const clip = (a: number, b2: number, lo: number, hi: number): [number, number] | undefined => {
-    const [p, q] = [Math.max(a, lo), Math.min(b2, hi)];
-    return q > p ? [p, q] : undefined;
-  };
+  const boxes: TileBox[] = [...w.towers];
   const along = (runs: [number, number][], lo: number, hi: number, make: (p: number, q: number) => TileBox) => {
     for (const [a, c] of runs) {
-      const span = clip(a, c, lo, hi);
-      if (span) boxes.push(make(span[0], span[1]));
+      const [p, q] = [Math.max(a, lo), Math.min(c, hi)];
+      if (q > p) boxes.push(make(p, q));
     }
   };
+  const [x0, x1, y0, y1] = [w.left - w.out, w.right + w.out, w.top - w.out, w.bottom + w.out];
   // West and east walls run down the ring's columns, corners included; north and south along its rows.
-  const rows = (col: number) => solidRuns(w.top - 1, w.bottom, (ty) => wallAt(col, ty), w.doorWidth);
-  const cols = (row: number) => solidRuns(w.left - 1, w.right, (tx) => wallAt(tx, row), w.doorWidth);
+  const rows = (col: number) => wallRuns(w.top - 1, w.bottom, (ty) => wallAt(col, ty));
+  const cols = (row: number) => wallRuns(w.left - 1, w.right, (tx) => wallAt(tx, row));
   along(rows(w.left - 1), y0, y1, (p, q) => ({ x: w.left - w.out, y: p, w: w.out + w.in, h: q - p }));
   along(rows(w.right), y0, y1, (p, q) => ({ x: w.right - w.in, y: p, w: w.out + w.in, h: q - p }));
   along(cols(w.top - 1), x0, x1, (p, q) => ({ x: p, y: w.top - w.out, w: q - p, h: w.out + w.in }));

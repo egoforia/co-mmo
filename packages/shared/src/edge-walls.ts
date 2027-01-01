@@ -1,3 +1,4 @@
+import { K } from './building-kit/sizes.ts';
 import type { RegionMap } from './world/map.ts';
 
 // Walls along one side of a tile (the world editor's Wall tool): thin
@@ -43,9 +44,21 @@ export const WALL_THICKNESS = 1 / 8;
 /** Half how thick a wall is, in tiles: a body is stopped this far from its line. */
 export const WALL_HALF_THICKNESS = WALL_THICKNESS / 2;
 
-/** The box of tiles a wall stops bodies in: its edge, `WALL_HALF_THICKNESS` either side (the editor's Hitboxes draw it). */
-export function wallBox(wall: Pick<EdgeWall, 'x' | 'y' | 'along'>): { x: number; y: number; w: number; h: number } {
-  const t = WALL_HALF_THICKNESS;
+/**
+ * How thick an outside wall of a building drawn tile by tile is, in tiles:
+ * the kit's wall (K.t, a bay being two tiles), as its pieces and their
+ * cutaways draw it. Its hitbox is as thick (the Owner's choice of 2026-12-31).
+ */
+export const BUILDING_WALL_THICKNESS = K.t * 2;
+
+/** Half how thick a wall stands, in tiles: a building's as drawn by its pieces, a wall on its own the Wall tool's 1/8. */
+export function wallHalfThickness(wall: Pick<EdgeWall, 'building'>): number {
+  return wall.building ? BUILDING_WALL_THICKNESS / 2 : WALL_HALF_THICKNESS;
+}
+
+/** The box of tiles a wall stops bodies in: its edge, half its thickness either side (the editor's Hitboxes draw it). */
+export function wallBox(wall: Pick<EdgeWall, 'x' | 'y' | 'along' | 'building'>): { x: number; y: number; w: number; h: number } {
+  const t = wallHalfThickness(wall);
   return wall.along === 'h' ? { x: wall.x, y: wall.y - t, w: 1, h: t * 2 } : { x: wall.x - t, y: wall.y, w: t * 2, h: 1 };
 }
 
@@ -111,16 +124,20 @@ export function takeDownWall(map: RegionMap, x: number, y: number, side: WallSid
 export function touchesEdgeWall(map: RegionMap, x: number, y: number, floor: number, r: number): boolean {
   if (!map.edgeWalls?.length) return false;
   const walls = index(map);
-  const reach = r + WALL_HALF_THICKNESS;
+  // The furthest a wall's line can be and still touch the body; each wall found then by its own thickness.
+  const reach = r + Math.max(WALL_HALF_THICKNESS, BUILDING_WALL_THICKNESS / 2);
+  const hits = (wall: EdgeWall | undefined, off: number) => wall !== undefined && off < r + wallHalfThickness(wall);
   // Walls running east-west whose line is within reach, along the columns the body spans.
   for (let ey = Math.ceil(y - reach); ey <= Math.floor(y + reach); ey++) {
-    if (Math.abs(y - ey) >= reach) continue;
-    for (let ex = Math.floor(x - r); ex <= Math.floor(x + r); ex++) if (walls.has(key(floor, 'h', ex, ey))) return true;
+    const off = Math.abs(y - ey);
+    if (off >= reach) continue;
+    for (let ex = Math.floor(x - r); ex <= Math.floor(x + r); ex++) if (hits(walls.get(key(floor, 'h', ex, ey)), off)) return true;
   }
   // Walls running north-south, along the rows the body spans.
   for (let ex = Math.ceil(x - reach); ex <= Math.floor(x + reach); ex++) {
-    if (Math.abs(x - ex) >= reach) continue;
-    for (let ey = Math.floor(y - r); ey <= Math.floor(y + r); ey++) if (walls.has(key(floor, 'v', ex, ey))) return true;
+    const off = Math.abs(x - ex);
+    if (off >= reach) continue;
+    for (let ey = Math.floor(y - r); ey <= Math.floor(y + r); ey++) if (hits(walls.get(key(floor, 'v', ex, ey)), off)) return true;
   }
   return false;
 }

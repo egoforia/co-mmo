@@ -18,4 +18,6 @@ export * from './shape-checker.ts';
 export * from './samples.ts';
 export * from './looks.ts';
 export * from './houses.ts';
+export * from './house-walls.ts';
+export * from './wall-faces.ts';
 export * from './tile-kit/index.ts';

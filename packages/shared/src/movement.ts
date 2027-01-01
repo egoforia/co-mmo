@@ -1,7 +1,8 @@
 import { PLAYER_RADIUS, PLAYER_SPEED, TICK_SECONDS } from './constants.ts';
 import { touchesEdgeWall } from './edge-walls.ts';
 import { roomFor, type Among } from './hit-boxes.ts';
-import { OPPOSITE, isBlocking, tileAt, type RegionMap, type Side } from './world/map.ts';
+import { inKitHouseRing, touchesKitWall } from './building-kit/house-walls.ts';
+import { OPPOSITE, Tile, isBlocking, tileAt, type RegionMap, type Side } from './world/map.ts';
 
 export interface Vec2 {
   x: number;
@@ -35,12 +36,19 @@ export function step(map: RegionMap, pos: Vec2, dx: number, dy: number, floor = 
 export function collides(map: RegionMap, x: number, y: number, floor = 0): boolean {
   const r = PLAYER_RADIUS;
   return (
-    isBlocking(tileAt(map, x - r, y - r, floor)) ||
-    isBlocking(tileAt(map, x + r, y - r, floor)) ||
-    isBlocking(tileAt(map, x - r, y + r, floor)) ||
-    isBlocking(tileAt(map, x + r, y + r, floor)) ||
-    touchesEdgeWall(map, x, y, floor, r)
+    solidAt(map, x - r, y - r, floor) ||
+    solidAt(map, x + r, y - r, floor) ||
+    solidAt(map, x - r, y + r, floor) ||
+    solidAt(map, x + r, y + r, floor) ||
+    touchesEdgeWall(map, x, y, floor, r) ||
+    touchesKitWall(map, x, y, floor, r)
   );
+}
+
+/** True when the tile under a point blocks bodies; a kit house's ring of wall tiles stops them only where its walls are drawn (touchesKitWall). */
+function solidAt(map: RegionMap, x: number, y: number, floor: number): boolean {
+  const t = tileAt(map, x, y, floor);
+  return isBlocking(t) && !(t === Tile.Wall && inKitHouseRing(map, Math.floor(x), Math.floor(y), floor));
 }
 
 /**

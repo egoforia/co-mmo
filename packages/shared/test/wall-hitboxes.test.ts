@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BUILDING_WALL_THICKNESS, PLAYER_RADIUS, WALL_THICKNESS, WORLD_REGIONS, buildingKit, building, collides, generateRegion, regionDef, standWall, touchesEdgeWall, wallBox, type RegionMap } from '../src/index.ts';
+import { walkOn, BUILDING_WALL_THICKNESS, PLAYER_RADIUS, WALL_THICKNESS, WORLD_REGIONS, buildingKit, building, collides, generateRegion, regionDef, standWall, touchesEdgeWall, wallBox, type RegionMap } from '../src/index.ts';
 import { BELL_TOWER_STYLE } from '../src/world/bell-tower.ts';
 import { TILE_BAYS, TILE_KIT } from '../src/building-kit/tile-kit/sizes.ts';
 
@@ -130,6 +130,29 @@ describe('kit house towers', () => {
         const own = s.x === b.x && s.y === b.y && s.width === b.width && s.height === b.height;
         if (!own) expect(kitWallBoxes(map, b, s.floor).length === 0 || map.storeys.some((o) => o.floor === s.floor && o.x === b.x && o.y === b.y && o.width === b.width && o.height === b.height)).toBe(true);
       }
+    }
+  });
+});
+
+describe('walking through a kit house doorway', () => {
+  it('goes in and out up the middle of either door tile, tick by tick, never wedged', () => {
+    const map = blank();
+    const house = building(map, 10, 10, 6, 4, 'sanctum-arcanum');
+    map.buildings.push(house);
+    const southY = house.y + house.height - 1;
+    for (const x of [house.door.x + 0.5, house.door.x + 1.5]) {
+      let at = { x, y: southY + 1.5, floor: 0 };
+      const walk = (dy: number, until: (y: number) => boolean) => {
+        for (let tick = 0; tick < 200 && !until(at.y); tick++) {
+          at = walkOn(map, at, 0, dy);
+          // What the server's unsticking looks at each tick (region/upkeep.ts).
+          expect(collides(map, at.x, at.y, at.floor), `${at.x}, ${at.y}`).toBe(false);
+        }
+      };
+      walk(-1, (y) => y <= southY - 1.5);
+      expect(at.y, `in at ${x}`).toBeLessThanOrEqual(southY - 1.5);
+      walk(1, (y) => y >= southY + 1.5);
+      expect(at.y, `out at ${x}`).toBeGreaterThanOrEqual(southY + 1.5);
     }
   });
 });

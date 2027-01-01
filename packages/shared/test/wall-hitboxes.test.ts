@@ -123,6 +123,18 @@ describe('kit house towers', () => {
     }
   });
 
+  it('keeps a big tower\'s hitbox to its building\'s tiles, where the land lets things stand past them', () => {
+    const map = generateRegion(regionDef('woods')!);
+    const castle = map.buildings.find((b) => (kitHouse(b)?.spec.towers ?? []).some((t) => (t.size ?? 1) > 1))!;
+    expect(castle).toBeDefined();
+    for (const box of kitWallBoxes(map, castle)) {
+      expect(box.x).toBeGreaterThanOrEqual(castle.x);
+      expect(box.y).toBeGreaterThanOrEqual(castle.y);
+      expect(box.x + box.w).toBeLessThanOrEqual(castle.x + castle.width);
+      expect(box.y + box.h).toBeLessThanOrEqual(castle.y + castle.height);
+    }
+  });
+
   it('puts no wall bands on another storey that only reaches over a house', () => {
     const map = generateRegion(regionDef('sanctum')!);
     for (const b of map.buildings) {

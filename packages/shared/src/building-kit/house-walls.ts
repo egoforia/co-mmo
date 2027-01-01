@@ -30,7 +30,12 @@ interface HouseWalls {
   bottom: number;
   out: number;
   in: number;
-  /** Its corner towers' squares (a round one by the square round it). */
+  /**
+   * Its corner towers' squares (a round one by the square round it), kept to
+   * the building's own tiles: a big tower is drawn a little past its ring,
+   * over the clearing, where the land lets things stand, so the hitbox stops
+   * at the ring as the wall tiles did before.
+   */
   towers: TileBox[];
 }
 
@@ -56,7 +61,10 @@ function wallsOf(b: Building): HouseWalls | undefined {
     const towers = (house.spec.towers ?? []).map((t): TileBox => {
       const [a, c] = CORNER_AT[t.corner](house.spec.W, house.spec.D);
       const half = ((t.size ?? 1) * BAY_TILES) / 2;
-      return { x: right - c * BAY_TILES - half, y: bottom - a * BAY_TILES - half, w: 2 * half, h: 2 * half };
+      const [mx, my] = [right - c * BAY_TILES, bottom - a * BAY_TILES];
+      const [x0, y0] = [Math.max(b.x, mx - half), Math.max(b.y, my - half)];
+      const [x1, y1] = [Math.min(b.x + b.width, mx + half), Math.min(b.y + b.height, my + half)];
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     });
     walls = { ...house.floor, out: faces.out * BAY_TILES, in: faces.in * BAY_TILES, towers };
   }
@@ -123,6 +131,7 @@ export function kitWallBoxes(map: RegionMap, b: Building, floor = 0): TileBox[] 
 /** True when a body of half-width `r` at (x, y) on a floor would overlap the drawn walls of a kit house. */
 export function touchesKitWall(map: RegionMap, x: number, y: number, floor: number, r: number): boolean {
   for (const b of map.buildings) {
+    // Its walls and towers all lie on its own tiles.
     if (x + r <= b.x || y + r <= b.y || x - r >= b.x + b.width || y - r >= b.y + b.height) continue;
     for (const box of kitWallBoxes(map, b, floor)) {
       if (x + r > box.x && x - r < box.x + box.w && y + r > box.y && y - r < box.y + box.h) return true;

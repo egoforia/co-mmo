@@ -205,6 +205,10 @@ export class Parking {
       setList(o, this.list);
       this.list.list.push(o);
     }
+    // Sorted now, not on the next frame: Phaser sorts the list before PRE_RENDER, where the culling
+    // puts things back, so this frame would draw them last, on top of everything (a house's
+    // cutaway flashed over its outside for a frame as we walked up to it).
     this.list.queueDepthSort();
+    this.list.depthSort();
   }
 }

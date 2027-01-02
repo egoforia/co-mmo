@@ -71,6 +71,20 @@ describe('setting scenery aside', () => {
     expect(a.displayList).toBe(l);
   });
 
+  it('puts a shown object back in its place at once, before the frame draws', () => {
+    // Phaser sorts the list before the culling looks: whatever comes back must not wait for the next sort.
+    const l = fakeList(['floor', 'wall', 'roof']);
+    l.list.forEach((o, i) => (o._depth = i));
+    const p = new Parking(l as never, 1);
+    const wall = l.list[1]!;
+    wall.visible = false;
+    p.park(wall as never, false);
+    p.settle();
+    wall.visible = true;
+    p.review(() => true, 0);
+    expect(names(l)).toEqual(['floor', 'wall', 'roof']);
+  });
+
   it('forgets destroyed objects and keeps far ones that were hidden until shown', () => {
     const l = fakeList(['a', 'b']);
     const p = new Parking(l as never, 2);

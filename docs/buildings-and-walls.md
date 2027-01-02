@@ -292,6 +292,8 @@ building kit is a tool for making art:
   Its opened belfry leaves the bell out: that hangs there as furniture
   (`sanctum-bell-tower-furniture-bell`), so people can walk behind it, cut
   for free from the same picture by `packages/server/src/tools/bell-tower-bell.ts`.
+  To do the same with another piece of scenery, follow
+  [scenery-to-building.md](scenery-to-building.md).
 - **Watch for:** the model may furnish a cutaway (tables, beds, rugs). Those
   pass the checks but repeat across every floor piece, so do not tick them.
 - **3D kit houses switch** (God's View settings, off by default). On, the

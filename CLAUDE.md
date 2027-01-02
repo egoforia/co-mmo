@@ -13,6 +13,7 @@ Read the matching skill or guide before making changes:
 | --- | --- |
 | Adding/splitting modules & swappable contracts | `.claude/skills/co-mmo-module/SKILL.md`, `docs/architecture.md` |
 | Art, sound, isometric camera, building kit & walks | `.claude/skills/co-mmo-art/SKILL.md`, `docs/art-pipeline.md`, `docs/buildings-and-walls.md`, `docs/ground-and-water.md` |
+| Turning a piece of scenery into a building with floors to climb | `docs/scenery-to-building.md` |
 | Player-, Steward- & Owner-facing text and God dialogue | `.claude/skills/co-mmo-player-words/SKILL.md` |
 | Running the game, Scale mode & robot playtests | `.claude/skills/co-mmo-run/SKILL.md`, `docs/playtest.md`, `docs/scale.md` |
 | Git worktrees that run their own code | `docs/worktrees.md` |

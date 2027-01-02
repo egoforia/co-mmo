@@ -97,6 +97,8 @@ export interface BuildingView {
   /** Floor, walls and furniture: hidden while the outside shows. */
   inside: (Phaser.GameObjects.Image | Phaser.GameObjects.Text | Phaser.Tilemaps.TilemapLayer)[];
   open: boolean;
+  /** True while its outside fades back over its inside, which still shows underneath until then (building-fade.ts). */
+  closing?: boolean;
   /** True once a kit house stands in place of its painted picture. */
   kit?: boolean;
   /** Loads and stands its upper storeys' cutaways (world-scene/kit-floors.ts), while some still wait for someone to come near. */

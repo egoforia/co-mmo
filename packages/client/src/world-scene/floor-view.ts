@@ -110,7 +110,8 @@ export function applyFloorView(
         if (!scene.tweens.isTweening(o)) o.setAlpha(mine === 0 && v.open ? 0 : 1);
       }
       for (const o of v.inside) {
-        const showInside = mine === 0 && v.open;
+        // Closing, the inside stays under the outside fading back over it (building-fade.ts).
+        const showInside = mine === 0 && (v.open || Boolean(v.closing));
         o.setVisible(!under && showInside);
         setDepthShade(o, groundDelta, false);
         if (!scene.tweens.isTweening(o)) o.setAlpha(showInside ? 1 : 0);

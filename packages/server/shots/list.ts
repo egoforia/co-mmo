@@ -1689,6 +1689,24 @@ export const SHOTS: Shot[] = [
     ],
   },
   {
+    name: 'editor-house-hitboxes',
+    about: 'Inside the Arcanum with Hitboxes switched on: its walls stop bodies in a red band as thick as the cutaway draws them, on the floor\'s edges, not in the whole ring of wall tiles.',
+    region: 'sanctum',
+    at: inside('sanctum-arcanum'),
+    open: async (page) => {
+      await page.click('#edit-world-button');
+      await page.waitForSelector('#editor:not([hidden])');
+      await page.click('#editor input[name="hitboxes"]');
+      await page.mouse.move(40, 700);
+      await page.waitForTimeout(1200);
+    },
+    mustSee: [
+      'a thin red band under each of the Arcanum\'s walls, as thick as the cut walls, closed at the corners',
+      'the band in the south wall broken at the doorway',
+      'no whole red tiles in the ring round the house\'s floor',
+    ],
+  },
+  {
     name: 'editor-wall-picked',
     about: 'Select picks one wall of the L from editor-wall (pointer near its side of the tile): the inspector names the wall and offers its look and height for this wall or its whole run.',
     region: 'arch-testbed',

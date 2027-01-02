@@ -1,5 +1,5 @@
 import type Phaser from 'phaser';
-import { Tile, isBlocking, tileAt, wallBox } from '@co-mmo/shared';
+import { Tile, buildingKit, isBlocking, tileAt, wallBox } from '@co-mmo/shared';
 import type { WorldScene } from '../world-scene.ts';
 import { GRID_RADIUS, drawTileGrid } from './tile-grid.ts';
 
@@ -48,7 +48,8 @@ export function drawMarks(scene: WorldScene, hitboxes: Phaser.GameObjects.Graphi
   for (let ty = Math.max(0, cy - GRID_RADIUS); ty <= Math.min(map.height - 1, cy + GRID_RADIUS); ty++) {
     for (let tx = Math.max(0, cx - GRID_RADIUS); tx <= Math.min(map.width - 1, cx + GRID_RADIUS); tx++) {
       const t = tileAt(map, tx, ty, floor);
-      if (!isBlocking(t)) continue;
+      // A kit house's ring of wall tiles stops bodies only where its walls are drawn, boxed below.
+      if (!isBlocking(t) || (t === Tile.Wall && buildingKit.inKitHouseRing(map, tx, ty, floor))) continue;
       const pts = scene.tileCorners(map, tx, ty, 1, 1);
       const colour = t === Tile.Wall || t === Tile.Blocked ? 0xf6757a : 0xf2a06b;
       hitboxes.fillStyle(colour, 0.35);
@@ -57,10 +58,13 @@ export function drawMarks(scene: WorldScene, hitboxes: Phaser.GameObjects.Graphi
       hitboxes.strokePoints(pts, true);
     }
   }
-  // Walls on a tile's side stop bodies only in a thin band along their edge.
-  for (const w of map.edgeWalls ?? []) {
-    if (w.floor !== floor || Math.abs(w.x - cx) > GRID_RADIUS || Math.abs(w.y - cy) > GRID_RADIUS) continue;
-    const b = wallBox(w);
+  // Walls on a tile's side, and a kit house's walls, stop bodies only in a band as thick as they are drawn.
+  const bands = (map.edgeWalls ?? []).filter((w) => w.floor === floor && Math.abs(w.x - cx) <= GRID_RADIUS && Math.abs(w.y - cy) <= GRID_RADIUS).map(wallBox);
+  for (const house of map.buildings) {
+    if (house.x > cx + GRID_RADIUS || house.y > cy + GRID_RADIUS || house.x + house.width < cx - GRID_RADIUS || house.y + house.height < cy - GRID_RADIUS) continue;
+    bands.push(...buildingKit.kitWallBoxes(map, house, floor));
+  }
+  for (const b of bands) {
     const pts = scene.tileCorners(map, b.x, b.y, b.w, b.h);
     hitboxes.fillStyle(WALL_MARK, 0.6);
     hitboxes.fillPoints(pts, true);

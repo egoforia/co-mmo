@@ -1,4 +1,4 @@
-import { Tile, WALL_THICKNESS, isBlocking, tileAt, wallBox, type Outline, type RegionMap, type WorldEditDraft } from '@co-mmo/shared';
+import { Tile, buildingKit, isBlocking, tileAt, wallBox, wallHalfThickness, type Outline, type RegionMap, type WorldEditDraft } from '@co-mmo/shared';
 import { BLOCKED_COLOR, DOT_COLORS, landColors } from '../land-colors.ts';
 
 // The Plan camera's picture of a land: its tiles from above, one colour each
@@ -43,7 +43,7 @@ export function drawPlan(canvas: HTMLCanvasElement, p: PlanPicture): void {
         : t === Tile.Rock ? palette.rock : t === Tile.Wall ? palette.wall : t === Tile.Floor || t === Tile.Door ? palette.floor
           : t === Tile.Blocked ? BLOCKED_COLOR : floor ? '#130f1e' : palette.ground;
       g.fillRect(x * c, y * c, Math.ceil(c), Math.ceil(c));
-      if (layers.hitboxes && isBlocking(t)) {
+      if (layers.hitboxes && isBlocking(t) && !(t === Tile.Wall && buildingKit.inKitHouseRing(map, x, y, floor))) {
         g.fillStyle = t === Tile.Wall || t === Tile.Blocked ? 'rgba(246, 117, 122, 0.42)' : 'rgba(242, 160, 107, 0.36)';
         box(x, y);
       }
@@ -65,11 +65,11 @@ export function drawPlan(canvas: HTMLCanvasElement, p: PlanPicture): void {
   for (const b of map.buildings) g.strokeRect(b.x * c, b.y * c, b.width * c, b.height * c);
   // Walls on a tile's side, as thin boxes along their edges.
   g.fillStyle = palette.wall;
-  const thick = Math.max(2, c * WALL_THICKNESS) / c;
   for (const w of map.edgeWalls ?? []) {
+    const thick = Math.max(2, c * 2 * wallHalfThickness(w)) / c;
     if (w.floor === floor) box(w.x - (w.along === 'v' ? thick / 2 : 0), w.y - (w.along === 'h' ? thick / 2 : 0), w.along === 'h' ? 1 : thick, w.along === 'v' ? 1 : thick);
   }
-  // With Hitboxes on, the band each wall stops bodies in, in the blocked tiles' red.
+  // With Hitboxes on, the band each wall stops bodies in, in the blocked tiles' red: a kit house's as its walls are drawn.
   if (layers.hitboxes) {
     g.fillStyle = 'rgba(246, 117, 122, 0.85)';
     for (const w of map.edgeWalls ?? []) {
@@ -77,6 +77,7 @@ export function drawPlan(canvas: HTMLCanvasElement, p: PlanPicture): void {
       const b = wallBox(w);
       box(b.x, b.y, b.w, b.h);
     }
+    for (const house of map.buildings) for (const b of buildingKit.kitWallBoxes(map, house, floor)) box(b.x, b.y, b.w, b.h);
   }
   const dot = (x: number, y: number, colour: string) => {
     g.fillStyle = colour;

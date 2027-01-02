@@ -155,10 +155,12 @@ export const ANCHORS: (AssetDescription & { id: string; references?: string[]; t
     details: ['curved obsidian horn', 'engraved tomb-glyphs on the wing-cases'], mood: 'ancient, ward-bound, relentless', extra: { threat: 'normal', movement: 'scuttle and roll' },
   },
   {
-    id: 'desert-cactus-folk', name: 'Cactus Elder', kind: 'npc', biome: 'mirage-desert',
-    silhouetteHook: 'a gnarled ribbed night-saguaro elder wrapped in an oxblood-and-ochre desert mantle, crowned with a luminous turquoise night-blossom',
-    body: 'ancient non-human botanical Cactid elder, 3 heads tall, faceted dark-olive ribbed body, bone-spine brows, amber eyes', materials: ['ribbed night-cactus', 'woven desert wool', 'bone spines'],
-    colors: { main: 'deep olive-slate green (#2b4538)', secondary: 'oxblood and burnt-ochre poncho (#6e3228)', accent: 'luminous turquoise-and-gold night flower (#4de8d2)' }, details: ['woven geometric desert mantle', 'carved ironwood staff'],
+    id: 'desert-cactus-folk', name: 'Cactus Elder', kind: 'npc', biome: 'mirage-desert', references: ['desert-sultana'],
+    silhouetteHook: 'an ancient upright desert tortoise-folk elder with a tall domed low-poly shell on the back: big flat facets, a few dark plate grooves and a rim of chunky angular blocks, bare on top',
+    body: 'Testudine desert-tortoise beastfolk, 3.5 heads tall, standing on only two thick scaled legs, a real tortoise head with a blunt beak, heavy wrinkled eyelids and amber eyes on a long creased neck, broad clawed forefeet as empty hands hanging at the sides; nothing growing on the shell; no human face, no human skin',
+    materials: ['weathered faceted tortoise shell', 'creased desert hide', 'woven desert wool', 'green-bronze'],
+    colors: { main: 'burnt umber and ochre shell plates (#7a5230)', secondary: 'oxblood and burnt-ochre woven mantle (#6e3228) over dusty olive hide', accent: 'amber eyes and green-bronze bells' },
+    details: ['old green-bronze caravan bells on a cord round the neck'],
     mood: 'ancient, solemn, sanctuary-wise', extra: { role: 'elder' },
   },
   // A plain picture of each weapon and off-hand family, for held items.

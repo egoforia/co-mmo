@@ -43,7 +43,7 @@ export const NPC_ROUTINES: Record<string, Partial<Routine>> = {
     dusk: { place: 'square', words: 'Marina clicks two pearls together by the lantern-post, trading wreck-tales with travellers.' },
   },
   'cactus-elder': {
-    dawn: { place: 'work', words: 'The Cactus Elder drinks the cold desert dew before it vanishes into the sand.' },
+    dawn: { place: 'work', words: 'The Cactus Elder drinks the cold dew from their own shell before the sun can take it.' },
     night: { place: 'work', words: 'The Cactus Elder stands motionless beneath the stars, counting constellations older than the Sun King.' },
   },
   'brother-tolle': {

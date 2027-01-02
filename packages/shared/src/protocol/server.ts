@@ -186,7 +186,7 @@ export interface DialogueMessage {
   wares?: ShopDef;
   /** A Path mentor after the trial: the Paths the player may choose (trials.ts). */
   paths?: PathChoice[];
-  /** Who they are and where they belong, under their name ("Night-blooming saguaro sage · The Oasis, Mirage Desert"). */
+  /** Who they are and where they belong, under their name ("Tortoise sage of the oasis · The Oasis, Mirage Desert"). */
   role?: string;
   /** What the player can ask them now (lore/index.ts). */
   topics?: TopicView[];

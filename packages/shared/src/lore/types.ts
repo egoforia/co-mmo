@@ -39,7 +39,7 @@ export interface LoreTopic {
 
 /** Everything one person can tell. */
 export interface NpcLore {
-  /** Who they are, in a few words: "Night-blooming saguaro sage". */
+  /** Who they are, in a few words: "Tortoise sage of the oasis". */
   role: string;
   /** Where they belong: "The Oasis, Mirage Desert". */
   home: string;

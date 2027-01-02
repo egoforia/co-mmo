@@ -23,7 +23,7 @@ export const PERSON_LOOKS: { id: string; name: string }[] = [
   { id: 'woods-old-knight', name: 'An old knight (Sir Alder)' },
   { id: 'shore-trader', name: 'A shore trader (Marina)' },
   { id: 'shore-sea-queen', name: 'A sea queen (Queen Nerissa)' },
-  { id: 'desert-cactus-folk', name: 'Cactus folk (the Cactus Elder)' },
+  { id: 'desert-cactus-folk', name: 'Tortoise folk (the Cactus Elder)' },
   { id: 'desert-sultana', name: 'A desert sultana (Sultana Zahra)' },
   { id: 'hollow-mother-morel', name: 'A mushroom elder (Mother Morel)' },
   { id: 'frostpeak-ysolde', name: 'A Frostpeak elder (Ysolde)' },

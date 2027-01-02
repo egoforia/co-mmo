@@ -5,13 +5,13 @@ import type { NpcLore } from './types.ts';
 
 export const DESERT_LORE: Record<string, NpcLore> = {
   'cactus-elder': {
-    role: 'Night-blooming saguaro sage',
+    role: 'Tortoise sage of the oasis',
     home: 'The Oasis, Mirage Desert',
     topics: [
       {
         id: 'self',
         ask: 'Who are you, Elder?',
-        says: 'A cactus that would not stop listening. My roots drink from water three dynasties old, and every caravan that rested in my shade left a little of its talk in me. I bloom only at night. The dunes forget by day; I prefer to remember in the dark.',
+        says: 'A tortoise who would not stop listening. I have drunk from this water for three dynasties, and every caravan that rested in my shade left a little of its talk with me. I walk little, and mostly at night. The dunes forget by day; I prefer to remember in the dark.',
       },
       {
         id: 'oasis',
@@ -22,7 +22,7 @@ export const DESERT_LORE: Record<string, NpcLore> = {
         id: 'sun-king',
         ask: 'How did the Sun King fall?',
         tale: 'sun-king',
-        says: 'I was a seedling when he made his wish. ‘Let my reign never end,’ he said, and the Listener heard him. His reign did not end. He did. Now his jackals march out each night to guard a throne of dust, and none of them knows the throne is empty.',
+        says: 'I was a hatchling when he made his wish. ‘Let my reign never end,’ he said, and the Listener heard him. His reign did not end. He did. Now his jackals march out each night to guard a throne of dust, and none of them knows the throne is empty.',
       },
       {
         id: 'tomb',

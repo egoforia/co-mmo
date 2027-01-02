@@ -46,7 +46,7 @@ shared rules.
 
 ## Writing lore
 
-Each person in `LORE` has a `role` ("Night-blooming saguaro sage"), a `home`
+Each person in `LORE` has a `role` ("Tortoise sage of the oasis"), a `home`
 ("The Oasis, Mirage Desert") and two to four `topics`:
 
 - `id`: unique for this person. Never rename one players may have heard: the

@@ -490,7 +490,7 @@ export const NPC_GREETINGS: Record<string, string> = {
   'sister-amala': 'Keep close to the shrine\'s glow, Wishbearer. What is spoken here is remembered against the Hush.',
   'old-bramble': 'Mind the black roots and mind the spore-caps; half this forest has forgotten who planted it.',
   marina: 'Barnacles, black pearl and wreck-iron. Tell me what the tide spared you, and we will trade.',
-  'cactus-elder': 'Drink while the oasis remembers it is water, traveller. My spines have outlived three dynasties.',
+  'cactus-elder': 'Drink while the oasis remembers it is water, traveller. My shell has outlived three dynasties.',
   // The five Sanctum mentors teach their Calling, and send its players on their trial at level 10 (trials.ts).
   'bramble-ursine-npc': 'Stand like petrified root against the dark, Wishbearer. I teach the Wardens; return at level 10, and I will send you to fallen Mossgate.',
   'tide-lutran-npc': 'Even in the blackest tide, wishstuff glimmers for those who dare spin it. I teach the Wishweavers; at level 10, the abyssal halls await.',

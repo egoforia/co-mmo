@@ -20,7 +20,7 @@ describe('asking people questions', () => {
     const { region, conn } = talkBeside('cactus-elder');
     region.handle('a', { t: 'interact' });
     const talk = of(conn, 'dialogue').at(-1)!;
-    expect(talk.role).toBe('Night-blooming saguaro sage · The Oasis, Mirage Desert');
+    expect(talk.role).toBe('Tortoise sage of the oasis · The Oasis, Mirage Desert');
     expect(talk.topics!.map((t) => t.id)).toEqual(['self', 'oasis', 'sun-king']);
     expect(talk.topics![2]!.tale).toEqual({ title: TALES['sun-king']!.title, heard: 0, of: tellingsOf('sun-king').length });
   });
